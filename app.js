@@ -206,6 +206,12 @@ var App = (function () {
     if (n >= 3 && n <= 10) return arNum(n) + ' ' + few;
     return arNum(n) + ' ' + many;
   }
+  /* زرار صوت: لو مفيش كليب مسجّل بيختفي بدل ما يبقى زرار ميت */
+  function bindAudio(btn, key) {
+    if (window.Voice && key) { Voice.bind(btn, key); } else { btn.style.display = 'none'; }
+    return btn;
+  }
+
   function lettersAr(n) { return countAr(n, 'ولا حرف', 'حرف واحد', 'حرفين', 'حروف', 'حرفًا'); }
   function starsAr(n) { return countAr(n, 'ولا نجمة', 'نجمة واحدة', 'نجمتين', 'نجوم', 'نجمة'); }
 
@@ -423,9 +429,7 @@ var App = (function () {
     s.appendChild(el('h2', 'section-title', '🔷 الأشكال'));
     var shapes = el('div', 'tile-grid');
     SHAPES.forEach(function (sh) {
-      var b = el('button', 'tile sun', '<span class="t-emoji">' + sh.emoji + '</span><span class="t-title">' + sh.ar + '</span><span class="t-sub">' + sh.en + '</span>');
-      b.type = 'button';
-      b.onclick = function () { Sound.say([{ t: sh.ar, lang: 'ar' }, { t: sh.en, lang: 'en' }]); };
+      var b = el('div', 'tile sun', '<span class="t-emoji">' + sh.emoji + '</span><span class="t-title">' + sh.ar + '</span><span class="t-sub">' + sh.en + '</span>');
       shapes.appendChild(b);
     });
     s.appendChild(shapes);
@@ -433,10 +437,9 @@ var App = (function () {
     s.appendChild(el('h2', 'section-title', '🎨 الألوان'));
     var colors = el('div', 'tile-grid');
     COLORS.forEach(function (c) {
-      var b = el('button', 'tile',
+      var b = el('div', 'tile',
         '<span class="t-emoji"><i style="display:inline-block;width:40px;height:40px;border-radius:50%;background:' + c.hex + '"></i></span><span class="t-title">' + c.ar + '</span><span class="t-sub">' + c.en + '</span>');
       b.type = 'button';
-      b.onclick = function () { Sound.say([{ t: c.ar, lang: 'ar' }, { t: c.en, lang: 'en' }]); };
       colors.appendChild(b);
     });
     s.appendChild(colors);
@@ -467,7 +470,7 @@ var App = (function () {
     var actions = el('div', 'actions');
     var listen = el('button', 'btn', '🔊 اسمع الرقم');
     listen.type = 'button';
-    listen.onclick = function () { Sound.say([{ t: N.ar, lang: 'ar' }, { t: N.en, lang: 'en' }]); };
+    bindAudio(listen, 'num-' + N.n);
     var trace = el('button', 'btn teal', '✍️ اكتب الرقم');
     trace.type = 'button';
     trace.onclick = function () { go('#/trace/num/' + i); };
@@ -495,7 +498,7 @@ var App = (function () {
       var row = el('div', 'word-row', '<span class="we">' + w.e + '</span><span class="ww">' + w.w + '<div style="font-size:13px;color:#8A7461;font-weight:600">' + w.ar + '</div></span>');
       var b = el('button', 'spk', '🔊');
       b.type = 'button';
-      b.onclick = function () { Sound.say([{ t: w.w, lang: 'en' }, { t: w.ar, lang: 'ar' }]); };
+      bindAudio(b, 'en-word-' + String(w.w).toLowerCase().replace(/[^a-z0-9]+/g, '-'));
       row.appendChild(b);
       words.appendChild(row);
     });
@@ -530,7 +533,7 @@ var App = (function () {
     var actions = el('div', 'actions');
     var listen = el('button', 'btn teal', '🔊 Listen');
     listen.type = 'button';
-    listen.onclick = function () { Sound.say([{ t: L.ch, lang: 'en' }, { t: L.word, lang: 'en' }]); };
+    bindAudio(listen, 'en-letter-' + String(L.ch).toLowerCase());
     actions.appendChild(listen);
     s.appendChild(actions);
     var p = el('div', 'prompt');

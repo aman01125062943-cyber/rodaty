@@ -33,7 +33,7 @@
     done.type = 'button';
     var listen = el('button', 'btn sun', '🔊 اسمع');
     listen.type = 'button';
-    listen.onclick = function () { Sound.say([{ t: glyph, lang: 'ar' }]); };
+    if (window.Voice && window.Voice.letterKey && Voice.letterKey(glyph)) { Voice.bind(listen, Voice.letterKey(glyph)); } else { listen.style.display = 'none'; }
     actions.appendChild(clear); actions.appendChild(done); actions.appendChild(listen);
     s.appendChild(actions);
 
