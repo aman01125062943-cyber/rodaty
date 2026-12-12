@@ -502,6 +502,57 @@ const CURRICULUM = [
     return tip;
   }
 
+  /* ---------- زرار «قول الحرف» (مايك) ---------- */
+  function micBtn(ch) {
+    var b = el('button', 'btn purple wide mic-btn', '🎤 قول الحرف');
+    b.type = 'button';
+    if (!window.Mic || !Mic.supported()) { b.style.display = 'none'; return b; }
+    var tries = 0;
+    b.onclick = function (e) {
+      e.preventDefault();
+      if (b.disabled) return;
+      b.disabled = true;
+      var old = b.textContent;
+      b.textContent = '🎤 اسمع… قول الحرف';
+      if (window.Sound) Sound.unlock();
+      Mic.listen(ch).then(function (res) {
+        b.disabled = false;
+        if (res.ok) {
+          b.textContent = '✅ برافو!';
+          App.addStars(1);
+          if (window.Praise) Praise.show();
+          setTimeout(function () { b.textContent = old; }, 2200);
+          return;
+        }
+        if (res.error === 'not-allowed' || res.error === 'service-not-allowed') {
+          b.textContent = '🎤 المايك مقفول — اسمح له من المتصفح';
+          setTimeout(function () { b.textContent = old; }, 2600);
+          return;
+        }
+        tries++;
+        if (tries >= 2) {
+          /* طفل ٣ سنين — بنقبل ومبنقولوش غلط */
+          b.textContent = '👏 تمام، كمّل';
+          App.addStars(1);
+          if (window.Praise) Praise.show();
+          setTimeout(function () { b.textContent = old; }, 2200);
+          return;
+        }
+        b.textContent = '🎤 قولها تاني يا بطل';
+        setTimeout(function () { b.textContent = old; }, 2400);
+      });
+    };
+    return b;
+  }
+
+  function lessonLetter(ls) {
+    var m = /^حرف\s+(.)/.exec(ls.title || '');
+    if (m) return m[1];
+    var m2 = /^Letter\s+([A-Za-z])/.exec(ls.title || '');
+    if (m2) return m2[1];
+    return null;
+  }
+
   function plainOf(b) {
     if (b.t === 'lines') return b.x.join(' . ');
     if (b.t === 'list') return (b.title ? b.title + '. ' : '') + b.items.join('. ');
@@ -509,6 +560,8 @@ const CURRICULUM = [
     if (b.t === 'words') return (b.title ? b.title + '. ' : '') + b.items.join('. ');
     return b.x;
   }
+
+  S.micBtn = micBtn;
 
   S.dars = function (bookId, idx) {
     var f = findBook(bookId);
@@ -537,6 +590,8 @@ const CURRICULUM = [
     head.appendChild(all);
     s.appendChild(head);
 
+    var _ch = lessonLetter(ls);
+    if (_ch) { s.appendChild(micBtn(_ch)); }
     ls.blocks.forEach(function (b) { s.appendChild(blockEl(b)); });
 
     var key = 'dars_' + ls.id;
