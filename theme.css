@@ -796,3 +796,9 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
   .mic-btn svg{ width:44px; height:44px }
   .step-note{ padding:4px 0 }
 }
+
+/* ===== التشجيع: بانر جوه الخطوة، مش طاير فوق الكروت ===== */
+.praise-inline{ background:var(--coral); color:#fff; font-weight:900; font-size:19px; text-align:center;
+  padding:10px 14px; border-radius:18px; box-shadow:0 4px 0 var(--coral-d); margin:0 0 12px;
+  animation:pop .2s ease-out }
+.praise-inline.is-out{ opacity:0; transition:opacity .22s ease }

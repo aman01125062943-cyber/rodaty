@@ -37,6 +37,23 @@ const Praise = (function () {
   }
 
   function toast(text) {
+    /* التشجيع جوه الخطوة نفسها (مش فوق الكروت) — مفيش أي تراكب */
+    var step = document.querySelector('.steps-body .step-node:not([style*="display: none"])');
+    if (!step) {
+      var nodes = document.querySelectorAll('.steps-body .step-node');
+      for (var k = 0; k < nodes.length; k++) { if (nodes[k].offsetHeight > 0) { step = nodes[k]; break; } }
+    }
+    if (step) {
+      var inl = document.createElement('div');
+      inl.className = 'praise-inline';
+      inl.textContent = text;
+      step.insertBefore(inl, step.firstChild);
+      setTimeout(function () {
+        inl.classList.add('is-out');
+        setTimeout(function () { inl.remove(); }, 240);
+      }, 2000);
+      return;
+    }
     if (!host) {
       host = document.createElement('div');
       host.className = 'praise-toast';
