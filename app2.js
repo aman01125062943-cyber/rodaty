@@ -37,16 +37,24 @@
     actions.appendChild(clear); actions.appendChild(done); actions.appendChild(listen);
     s.appendChild(actions);
 
-    var cells = {};
-    var drawing = false, lastX = 0, lastY = 0, dpr = 1, W = 0, H = 0;
+    var strokes = [], activeStroke = null, activePointer = null;
+    var submitted = false, dpr = 1, W = 0, H = 0;
+    var hint = s.querySelector('.trace-hint');
+    hint.setAttribute('role', 'status');
 
     function setup() {
+      if (!cv.isConnected) return;
       var rect = cv.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
       dpr = window.devicePixelRatio || 1;
       W = rect.width; H = rect.height;
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       drawGuide();
+      strokes.forEach(function (stroke) {
+        paint(stroke[0], stroke[0]);
+        for (var i = 1; i < stroke.length; i++) paint(stroke[i - 1], stroke[i]);
+      });
     }
 
     function drawGuide() {
@@ -69,81 +77,121 @@
       ctx.fillText(glyph, W / 2, H / 2 + H * 0.03);
     }
 
-    function pos(e) {
+    function point(e) {
       var r = cv.getBoundingClientRect();
-      var t = e.touches ? e.touches[0] : e;
-      return { x: t.clientX - r.left, y: t.clientY - r.top };
+      return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)),
+               y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) };
     }
 
-    function mark(x, y) {
-      var c = Math.floor(x / 26) + ',' + Math.floor(y / 26);
-      cells[c] = 1;
+    function paint(a, b) {
+      var ctx = cv.getContext('2d');
+      ctx.strokeStyle = '#F2704F';
+      ctx.lineWidth = 16;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(a.x * W, a.y * H);
+      ctx.lineTo(b.x * W + (a === b ? 0.1 : 0), b.y * H);
+      ctx.stroke();
     }
 
     function start(e) {
+      if (submitted || activePointer !== null || e.button !== 0) return;
       e.preventDefault();
-      drawing = true;
-      var p = pos(e); lastX = p.x; lastY = p.y;
-      mark(p.x, p.y);
-      var ctx = cv.getContext('2d');
-      ctx.strokeStyle = '#F2704F';
-      ctx.lineWidth = 16;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(p.x, p.y);
-      ctx.lineTo(p.x + 0.1, p.y + 0.1);
-      ctx.stroke();
+      if (!W || !H) setup();
+      activePointer = e.pointerId;
+      var p = point(e);
+      activeStroke = [p];
+      strokes.push(activeStroke);
+      paint(p, p);
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
     }
-    function move(e) {
-      if (!drawing) return;
-      e.preventDefault();
-      var p = pos(e);
-      var ctx = cv.getContext('2d');
-      ctx.strokeStyle = '#F2704F';
-      ctx.lineWidth = 16;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(lastX, lastY);
-      ctx.lineTo(p.x, p.y);
-      ctx.stroke();
-      mark(p.x, p.y);
-      lastX = p.x; lastY = p.y;
-    }
-    function end() { drawing = false; }
 
-    cv.addEventListener('touchstart', start, { passive: false });
-    cv.addEventListener('touchmove', move, { passive: false });
-    cv.addEventListener('touchend', end);
-    cv.addEventListener('mousedown', start);
-    cv.addEventListener('mousemove', move);
-    window.addEventListener('mouseup', end);
+    function move(e) {
+      if (e.pointerId !== activePointer || !activeStroke) return;
+      var p = point(e), prev = activeStroke[activeStroke.length - 1];
+      if (p.x === prev.x && p.y === prev.y) return;
+      activeStroke.push(p);
+      paint(prev, p);
+    }
+    function end(e) {
+      if (e.pointerId !== activePointer) return;
+      if (e.type === 'pointerup') move(e);
+      activeStroke = null;
+      activePointer = null;
+    }
+
+    cv.addEventListener('pointerdown', start);
+    cv.addEventListener('pointermove', move);
+    cv.addEventListener('pointerup', end);
+    cv.addEventListener('pointercancel', end);
+    cv.addEventListener('lostpointercapture', end);
+
+    function strokeStats(stroke) {
+      var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, length = 0;
+      stroke.forEach(function (p, i) {
+        var x = p.x * W, y = p.y * H;
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+        if (i) length += Math.hypot(x - stroke[i - 1].x * W, y - stroke[i - 1].y * H);
+      });
+      return { x: maxX - minX, y: maxY - minY, length: length,
+               endToEndY: Math.abs(stroke[0].y - stroke[stroke.length - 1].y) * H };
+    }
+
+    function feedback(text) {
+      hint.textContent = text;
+      App.toast(text);
+    }
 
     clear.onclick = function () {
-      cells = {};
+      strokes = [];
+      activeStroke = null;
+      activePointer = null;
       drawGuide();
+      hint.textContent = 'اتبع الشكل الرمادي بإصبعك.';
       Sound.sfx.tap();
     };
 
     done.onclick = function () {
-      var n = Object.keys(cells).length;
-      if (n < 12) {
-        App.toast('اكتب الحرف الأول ✍️');
-        Sound.say([{ t: 'اكْتُب الْحَرْف', lang: 'ar' }]);
+      if (submitted) return;
+      if (!strokes.length) {
+        feedback(kind === 'num' ? 'اكتب الرقم الأول ✍️' : 'اكتب الحرف الأول ✍️');
         return;
       }
+      var stats = strokes.map(strokeStats);
+      var longEnough = stats.some(function (st) { return Math.max(st.x, st.y) >= Math.min(W, H) * 0.16; });
+      if (!longEnough) {
+        feedback('جرّب ترسم خط أطول ✍️');
+        return;
+      }
+      /* الألف: خط شبه رأسي، في أي اتجاه، والهمزة اختيارية في التمرين. */
+      if (/^[اأإآٱ]$/.test(glyph) && !stats.some(function (st) {
+        return st.y >= H * 0.18 && st.x <= st.y * 0.50 &&
+               st.endToEndY >= st.y * 0.75 && st.length <= st.y * 1.6;
+      })) {
+        feedback('جرّب ترسم الألف زي الخط الرمادي ✍️');
+        return;
+      }
+      submitted = true;
+      done.disabled = true;
+      clear.disabled = true;
       App.markLearned(learnKey);
       App.addStars(3);
       Sound.sfx.win();
       App.confetti(26);
-      Sound.say([{ t: 'أَحْسَنْت! كَتَبْت ' + glyph, lang: 'ar' }]);
-      App.toast('شاطر! +٣ نجوم ⭐');
-      setTimeout(function () { App.go('#/ar'); }, 1600);
+      feedback('شاطر! +٣ نجوم ⭐');
+      setTimeout(function () { if (s.isConnected) App.go('#/ar'); }, 1600);
     };
 
-    setTimeout(function () { setup(); Sound.say([{ t: 'اكْتُب ' + glyph, lang: 'ar' }]); }, 60);
-    window.addEventListener('resize', function () { setup(); });
+    requestAnimationFrame(setup);
+    if (window.ResizeObserver) {
+      var resize = new ResizeObserver(function () {
+        if (!cv.isConnected) { resize.disconnect(); return; }
+        setup();
+      });
+      resize.observe(cv);
+    }
     return s;
   };
 
