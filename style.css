@@ -63,8 +63,8 @@ body{
   display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;flex:0 0 auto;
   overflow:visible;
 }
-#star-counter svg{display:block}
-#star-count{line-height:1;font-size:17px;min-width:11px;text-align:center;display:inline-block}
+#star-counter svg{display:block;width:17px;height:17px}
+#star-count{line-height:1;font-size:19px;font-weight:900;min-width:12px;text-align:center;display:inline-block;letter-spacing:0}
 .icon-btn{
   border:none;background:var(--card);color:var(--ink);
   width:44px;height:44px;border-radius:16px;font-size:20px;
