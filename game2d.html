@@ -23,6 +23,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .jmp{width:108px;height:108px;border-radius:50%;border:0;background:#F5B731;box-shadow:0 6px 0 #C98F00,0 10px 22px #0003;color:#7A4A00;font-weight:900;font-size:15px;display:grid;place-items:center;line-height:1.1}
 .jmp b{font-size:26px;display:block}
 .jmp:active{transform:translateY(5px);box-shadow:0 1px 0 #C98F00}
+.goal{position:absolute;top:calc(88px + env(safe-area-inset-top));right:0;left:0;text-align:center;font-weight:900;font-size:17px;color:#2E7D6B;z-index:5;text-shadow:0 1px 0 #fff}
 .win{position:absolute;inset:0;display:none;place-items:center;background:#00000055;z-index:20;padding:18px}
 .win.on{display:grid}
 .card{background:#FFFDF7;border-radius:26px;padding:22px 18px;text-align:center;max-width:320px;width:100%;box-shadow:0 16px 40px #0005}
@@ -41,6 +42,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   <div class="pill sun">مستوى ١</div>
 </div>
 <div class="bar"><i id="fill"></i></div>
+<div class="goal" id="goal">اجمع حرف «أ»</div>
 <div class="pad">
   <div style="display:flex;gap:14px">
     <button class="mv" id="bl">◀</button>
@@ -75,9 +77,25 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
            bad:function(){beep(240,140,0.16,'sawtooth',0.045);},
            win:function(){[523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,f,0.15,'triangle',0.06);},i*120);});}};
 
-  /* ===== المستوى ===== */
+  /* ===== صوت مسجّل (مفيش TTS) ===== */
+  var LKEY={'ا':'alef','أ':'alef','ب':'ba','ت':'ta','ث':'tha','ج':'jeem','ح':'hha','خ':'kha','د':'dal','ذ':'thal',
+    'ر':'ra','ز':'zay','س':'seen','ش':'sheen','ص':'sad','ض':'dad','ط':'taa','ظ':'zaa','ع':'ain','غ':'ghain',
+    'ف':'fa','ق':'qaf','ك':'kaf','ل':'lam','م':'meem','ن':'noon','ه':'ha','و':'waw','ي':'ya'};
+  function clipKey(t){
+    if(/^[0-9٠-٩]+$/.test(t)){ var n=parseInt(t.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}),10);
+      return n===0?'num-0':(n<=10?'pre-num-'+n:(n<=20?'num-'+n:null)); }
+    var k=LKEY[t]; return k?('letter-'+k):null;
+  }
+  var player=null;
+  function playClip(t){ var key=clipKey(t); if(!key) return; try{ if(player){player.pause();}
+    player=new Audio('assets/sounds/'+key+'.mp3'); player.volume=1; player.play().catch(function(){}); }catch(e){} }
+  function playSfx(name){ try{ var a=new Audio('assets/sounds/'+name+'.mp3'); a.play().catch(function(){}); }catch(e){} }
+
+  /* ===== المستوى (من محتوى المنهج) ===== */
+  var LV={ target:'أ', name:'حرف أ', lesson:'pre-let-0' };
   var LEVEL=2600;
-  var TILES=[ {x:320,y:0,t:'١'},{x:620,y:0,t:'٢'},{x:980,y:-150,t:'أ'},{x:1340,y:0,t:'ب'},{x:1700,y:-150,t:'٣'},{x:2060,y:0,t:'ت'} ];
+  var TILES=[ {x:330,y:0,t:'أ'},{x:620,y:0,t:'ب'},{x:940,y:-150,t:'أ'},{x:1280,y:0,t:'م'},{x:1640,y:-150,t:'أ'},{x:2020,y:0,t:'ت'} ];
+  var NEED=TILES.filter(function(t){return t.t===LV.target;}).length;
   var PLAT=[ {x:900,y:-170,w:150},{x:1620,y:-170,w:150} ];
   var GROUND=0.72; /* نسبة من الشاشة */
 
@@ -230,7 +248,11 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     TILES.forEach(function(t){
       if(t.got) return;
       var ty=-t.y+70;
-      if(Math.abs(t.x-st.x)<42 && Math.abs((-st.y+70)-ty)<90){ t.got=true; st.got++; SFX.star(); fill(); }
+      if(Math.abs(t.x-st.x)<44 && Math.abs((-st.y+70)-ty)<92){
+        t.got=true;
+        if(t.t===LV.target){ st.got++; SFX.star(); playClip(t.t); fill(); }
+        else { SFX.bad(); playSfx('g-try-again'); }
+      }
     });
     if(st.x>=LEVEL-30 && !st.over) win();
 
@@ -244,12 +266,12 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     drawHamza(px, groundY()+st.y, Math.min(1.15, W/360), legP, st.run+1.6, st.sq);
 
     ctx.fillStyle='#2E7D6B'; ctx.font='900 17px Tajawal,system-ui'; ctx.textAlign='right'; ctx.textBaseline='middle';
-    ctx.fillText('⭐ '+AR(st.got)+' / '+AR(6), W-18, H*0.135);
+    ctx.fillText('⭐ '+AR(st.got)+' / '+AR(NEED), W-18, H*0.135);
     requestAnimationFrame(loop);
   }
   function win(){ st.over=true; SFX.win();
-    document.getElementById('wp').textContent='جمعت '+AR(st.got)+' من ٦ بلاطات ووصلت لآخر الطريق';
-    document.getElementById('ws').textContent = st.got>=5?'⭐⭐⭐':st.got>=3?'⭐⭐':'⭐';
+    document.getElementById('wp').textContent='جمعت '+AR(st.got)+' من '+AR(NEED)+' حروف «'+LV.target+'» ووصلت لآخر الطريق';
+    document.getElementById('ws').textContent = st.got>=NEED?'⭐⭐⭐':st.got>=2?'⭐⭐':'⭐';
     document.getElementById('win').classList.add('on'); }
 
   size(); reset(); requestAnimationFrame(loop);
