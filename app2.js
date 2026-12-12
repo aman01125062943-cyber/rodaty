@@ -368,10 +368,11 @@
 
     setTimeout(function () {
       var note = document.getElementById('voice-note');
-      if (note) {
-        var d = Sound.debug();
-        note.textContent = d.ar ? ('صوت عربي: ' + d.ar) : 'مفيش صوت عربي على الجهاز — التطبيق هيشتغل بالكتابة';
-      }
+      if (!note || !window.Voice) return;
+      Voice.loadIndex().then(function (ix) {
+        var n = Object.keys(ix).filter(function (k) { return /^letter-/.test(k); }).length;
+        note.textContent = n ? ('فيه ' + App.arNum(n) + ' كليب حروف مسجّل جوّه التطبيق') : 'مفيش كليبات صوت في النسخة دي';
+      }).catch(function () { note.textContent = 'مش قادر يفتح ملفات الصوت'; });
     }, 700);
     return s;
   };
