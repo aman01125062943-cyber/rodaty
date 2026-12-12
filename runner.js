@@ -68,7 +68,9 @@
       var top = host.getBoundingClientRect().top;
       var tabs = document.getElementById('tabs');
       var pad = 10;
-      var tabsH = tabs ? (tabs.getBoundingClientRect().height + pad) : 74;
+      /* التابات بتختفي في وضع اللعب — نحسبها بس لو ظاهرة */
+      var tabsShown = tabs && tabs.offsetParent !== null && getComputedStyle(tabs).display !== 'none';
+      var tabsH = tabsShown ? (tabs.getBoundingClientRect().height + pad) : 8;
       var h = Math.max(320, window.innerHeight - top - tabsH);
       host.style.height = h + 'px';
       frame.style.height = h + 'px';
