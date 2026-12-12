@@ -396,16 +396,16 @@ body.browse-mode #mascot-host{ display:none }
 .dars-head .btn{ margin-top:8px; background:#fff; color:#2B2118; box-shadow:0 4px 0 rgba(0,0,0,.16) }
 
 .blk{
-  position:relative; background:#fff; border-radius:20px; padding:14px 16px 14px 46px;
+  position:relative; background:#fff; border-radius:20px; padding:14px 16px 14px 58px;
   box-shadow:0 4px 0 var(--line); margin-bottom:12px;
 }
 .blk p{ margin:0; font-size:16px; font-weight:700; line-height:1.85; color:#3B2F26 }
 .blk .say-btn{
-  position:absolute; left:8px; top:10px; width:32px; height:32px; border:0; border-radius:12px;
-  background:#F6F1E6; font-size:15px; cursor:pointer; line-height:1;
+  position:absolute; left:6px; top:8px; width:44px; height:44px; border:0; border-radius:14px;
+  background:#F6F1E6; font-size:20px; cursor:pointer; line-height:1;
 }
 .blk .say-btn:active{ transform:scale(.94) }
-.blk-ref{ font-size:12px; font-weight:900; color:#8A7461; margin-bottom:6px }
+.blk-ref{ font-size:16px; font-weight:900; color:#8A7461; margin-bottom:6px }
 .blk-txt{ font-size:19px; font-weight:700; line-height:2.05; direction:rtl; color:#2B2118 }
 .blk-verse{ background:#F1FAF6; box-shadow:0 4px 0 #CDE9DA }
 .blk-verse .blk-txt{ font-family:'Amiri','Scheherazade New',serif; font-size:21px }
@@ -420,13 +420,13 @@ body.browse-mode #mascot-host{ display:none }
 .adab-grid{ display:grid; grid-template-columns:1fr; gap:10px; margin-bottom:12px }
 .adab-card{
   position:relative; display:flex; align-items:center; gap:12px; background:#fff;
-  border-radius:20px; padding:14px 44px 14px 14px; box-shadow:0 4px 0 var(--line);
+  border-radius:20px; padding:14px 14px 14px 58px; box-shadow:0 4px 0 var(--line);
 }
 .adab-card .ad-e{ font-size:28px; flex:0 0 auto }
-.adab-card .ad-x{ font-size:17px; font-weight:900; line-height:1.5; color:#2B2118 }
+.adab-card .ad-x{ flex:1 1 auto; min-width:0; font-size:17px; font-weight:900; line-height:1.5; color:#2B2118 }
 .adab-card .say-btn{
-  position:absolute; left:8px; top:50%; transform:translateY(-50%); width:32px; height:32px;
-  border:0; border-radius:12px; background:#F6F1E6; font-size:15px; cursor:pointer;
+  position:absolute; left:6px; top:50%; transform:translateY(-50%); width:44px; height:44px;
+  border:0; border-radius:14px; background:#F6F1E6; font-size:20px; cursor:pointer;
 }
 .blk-words h3{ margin:0 0 10px; font-size:16px; font-weight:900 }
 .word-chips{ display:flex; flex-wrap:wrap; gap:8px }
@@ -541,7 +541,7 @@ body.browse-mode #mascot-host{ display:none }
   box-shadow:0 5px 0 var(--line); text-align:center;
 }
 .lhero .lhero-letter{ font-size:86px; font-weight:900; line-height:1; color:var(--coral-d) }
-.lhero .lhero-name{ font-size:15px; font-weight:900; color:#8A7461; margin-top:4px }
+.lhero .lhero-name{ font-size:17px; font-weight:900; color:#8A7461; margin-top:4px }
 
 .listen-big{
   width:100%; border:0; cursor:pointer; font-family:inherit; font-weight:900; font-size:20px;
@@ -560,18 +560,18 @@ body.browse-mode #mascot-host{ display:none }
 .mic-round:active{ transform:translateY(2px) }
 .mic-round.is-listening{ background:var(--coral); box-shadow:0 6px 0 var(--coral-d); animation:pulse 1s infinite }
 .mic-round.is-ok{ background:var(--teal); box-shadow:0 6px 0 var(--teal-d) }
-.mic-hint{ font-size:13px; font-weight:800; color:#8A7461 }
+.mic-hint{ font-size:16px; font-weight:800; color:#8A7461 }
 @keyframes pulse{ 0%,100%{ transform:scale(1) } 50%{ transform:scale(1.06) } }
 
 .train-card{ background:#fff; border-radius:24px; padding:12px 14px; box-shadow:0 5px 0 var(--line) }
-.train-card .tr-title{ font-size:13px; font-weight:900; color:#B9AFA4; margin-bottom:6px }
+.train-card .tr-title{ font-size:16px; font-weight:900; color:#B9AFA4; margin-bottom:6px }
 .train-card .tr-row{ display:flex; align-items:center; gap:12px }
 .train-card .tr-pic{ width:58px; height:58px; display:flex; align-items:center; justify-content:center;
   font-size:38px; background:#FFF3DC; border-radius:16px; flex:0 0 auto }
 .train-card .tr-pic svg{ width:46px; height:46px }
 .train-card .tr-word{ font-size:30px; font-weight:900; color:var(--ink) }
 .train-card .tr-word .hl{ color:var(--coral-d) }
-.train-card .tr-note{ font-size:12px; font-weight:800; color:#8A7461; margin-top:6px }
+.train-card .tr-note{ font-size:16px; font-weight:800; color:#8A7461; margin-top:6px }
 
 /* ================= Responsive: موبايل + تابلت + أي شاشة ================= */
 html{ -webkit-text-size-adjust:100% }
@@ -703,7 +703,7 @@ body.game-mode #app{ min-height:calc(100vh - 78px) }
 /* ---- لوحة الكتابة والرسم ---- */
 .tp-card{ background:#fff; border-radius:22px; padding:12px; margin:10px 0 14px; box-shadow:0 4px 0 rgba(0,0,0,.05) }
 .tp-head{ font:800 16px/1.3 Tajawal,system-ui,sans-serif; color:#5B4636; text-align:center; margin-bottom:4px }
-.tp-note{ font:700 12px/1.4 Tajawal,system-ui,sans-serif; color:#A08A76; text-align:center; margin-bottom:8px }
+.tp-note{ font:700 16px/1.4 Tajawal,system-ui,sans-serif; color:#A08A76; text-align:center; margin-bottom:8px }
 .tp-box{ position:relative; border-radius:18px; background:#FFFDF7; border:2px dashed #EFE0CA; overflow:hidden }
 .tp-canvas{ display:block; width:100%; height:230px; touch-action:none; -ms-touch-action:none; cursor:crosshair }
 .tp-bar{ display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap }
@@ -711,12 +711,12 @@ body.game-mode #app{ min-height:calc(100vh - 78px) }
 
 /* ---- خطوات الدرس ---- */
 .steps-dots{ display:flex; gap:8px; justify-content:center; margin:6px 0 10px }
-.step-dot{ width:12px; height:12px; border-radius:50%; background:#E7D8C2 }
+.step-dot{ width:14px; height:14px; border-radius:50%; background:#E7D8C2 }
 .step-dot.is-on{ background:#FF6B5A; transform:scale(1.25) }
 .step-dot.is-done{ background:#2AA198 }
 .step-card{ margin:0 0 10px }
 .step-h{ font:800 17px/1.3 Tajawal,system-ui,sans-serif; color:#5B4636; margin:2px 0 10px; text-align:center }
-.step-note{ font:700 13px/1.5 Tajawal,system-ui,sans-serif; color:#A08A76; text-align:center; padding:8px 0 }
+.step-note{ font:700 16px/1.5 Tajawal,system-ui,sans-serif; color:#A08A76; text-align:center; padding:8px 0 }
 .steps-next{ margin-top:6px }
 
 /* لمس مريح لأزرار الآيات + لمعة على زرار السماع */

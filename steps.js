@@ -57,6 +57,16 @@
     wrap.appendChild(next);
     show(0);
     wrap.__show = show;
+    /* لو خطوة اتشالت (مفيش مقطع صوت للدرس) نعيد ترقيم الباقي */
+    wrap.__drop = function (i) {
+      if (steps.length <= 1 || !steps[i]) return;
+      if (steps[i].node.parentNode) steps[i].node.parentNode.removeChild(steps[i].node);
+      if (dots[i] && dots[i].parentNode) dots[i].parentNode.removeChild(dots[i]);
+      steps.splice(i, 1);
+      dots.splice(i, 1);
+      if (steps.length < 2) bar.style.display = 'none';
+      show(0);
+    };
     return wrap;
   };
 })();

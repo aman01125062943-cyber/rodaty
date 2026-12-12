@@ -747,7 +747,14 @@ const CURRICULUM = [
       Voice.loadIndex().then(function (ix) {
         var hit = null;
         for (var i = 0; i < keys.length; i++) { if (keys[i] && ix[keys[i]]) { hit = keys[i]; break; } }
-        if (!hit) { listenNote.style.display = ''; return; }
+        if (!hit) {
+          listenNote.textContent = 'اسمع من الكبير اللي جنبك الأول';
+          if (stepsWrap && stepsWrap.__drop) {
+            step2.insertBefore(listenNote, step2.children[0] || null);
+            stepsWrap.__drop(0);
+          } else { listenNote.style.display = ''; }
+          return;
+        }
         listen.style.display = '';
         listen.onclick = function (e) {
           e.preventDefault();
@@ -868,7 +875,16 @@ const CURRICULUM = [
       Voice.bind(all, [ls.id, 'dars-' + ls.id], function () { setTimeout(function () { goStep(1); }, 400); });
       Voice.loadIndex().then(function (ix) {
         var has = ix[ls.id] || ix['dars-' + ls.id];
-        if (!has) { all.style.display = 'none'; listenNote.style.display = ''; }
+        if (!has) {
+          /* مفيش مقطع مسجّل: مش بنحط صوت بديل، وبنشيل خطوة السماع نفسها
+             عشان الطفل ما يقفش قدام خطوة فاضية */
+          all.style.display = 'none';
+          listenNote.textContent = 'اسمع من الكبير اللي جنبك الأول';
+          if (stepsWrap && stepsWrap.__drop) {
+            step2.insertBefore(listenNote, step2.children[1] || null);
+            stepsWrap.__drop(0);
+          } else { listenNote.style.display = ''; }
+        }
       }).catch(function () {});
     } else { all.style.display = 'none'; listenNote.style.display = ''; }
 
