@@ -730,7 +730,8 @@ body.game-mode #app{ min-height:calc(100vh - 78px) }
 .kid-emoji{ font-size:52px; line-height:1; flex:0 0 auto }
 .kid-text{ font-size:26px; font-weight:900; line-height:1.5; color:#2B2118; flex:1 1 auto }
 .kid-next{ margin-top:10px }
-.kid-full{ display:block; margin:10px auto 0; border:0; background:transparent; color:#8A7461;
+.kid-full{ display:block; margin:10px 0 0 auto; border:0; background:transparent; color:#8A7461;
   font:800 14px/1 Tajawal,system-ui,sans-serif; text-decoration:underline; cursor:pointer; min-height:44px }
+.kid-full{ text-align:left }
 .kid-full-txt{ margin:8px 0 0; font-size:17px; font-weight:700; line-height:1.9; color:#3B2F26;
   background:#FAF5EC; border-radius:14px; padding:10px 12px }

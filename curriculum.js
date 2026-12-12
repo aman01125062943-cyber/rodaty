@@ -517,6 +517,7 @@ const CURRICULUM = [
      والنص الأصلي الكامل مستخبي ورا زرار صغير للكبير */
   function kidLines(b) {
     var w = el('div', 'blk blk-kid');
+    w.setAttribute('dir', 'rtl');
     var lines = b.lines || [];
     var i = 0;
     var row = el('div', 'kid-row');
@@ -536,7 +537,7 @@ const CURRICULUM = [
       if (i < lines.length - 1) { i++; paint(); }
     };
     if (lines.length > 1) w.appendChild(next);
-    var full = el('button', 'kid-full', '📖 النص الكامل');
+    var full = el('button', 'kid-full', '📖 النص للكبير');
     full.type = 'button';
     var box = el('p', 'kid-full-txt', b.x);
     box.style.display = 'none';
@@ -544,11 +545,11 @@ const CURRICULUM = [
       e.preventDefault();
       var on = box.style.display === 'none';
       box.style.display = on ? '' : 'none';
-      full.textContent = on ? '✖ اقفل النص' : '📖 النص الكامل';
+      full.textContent = on ? '✖ اقفل النص' : '📖 النص للكبير';
     };
     w.appendChild(full);
     w.appendChild(box);
-    w.appendChild(sayBtn(b.x));
+    w.appendChild(sayBtn(b.x, window.__lsKeys || null));
     return w;
   }
 
@@ -613,6 +614,11 @@ const CURRICULUM = [
       return g;
     }
     var tip = el('div', 'blk blk-tip');
+    if (b.lines && b.lines.length) {
+      var kl = kidLines(b);
+      kl.classList.add('blk-tip');
+      return kl;
+    }
     tip.appendChild(el('p', null, b.x));
     tip.appendChild(sayBtn(b.x));
     return tip;
@@ -769,6 +775,7 @@ const CURRICULUM = [
 
     /* ---------- خطوة ١: الحرف + اسمع ---------- */
     var step1 = el('div', 'step-card');
+    step1.appendChild(el('div', 'step-h', '١) اسمع'));
     var hero = el('div', 'lhero');
     hero.appendChild(el('div', 'lhero-letter', ch));
     var nm = (ls.title || '').replace(/^حرف\s+/, '').replace(/^Letter\s+([A-Za-z]).*/, '$1');
@@ -817,12 +824,14 @@ const CURRICULUM = [
 
     /* ---------- خطوة ٢: اكتب بإيدك ---------- */
     var step2 = el('div', 'step-card');
+    step2.appendChild(el('div', 'step-h', '٢) اكتب'));
     if (window.TracePad) {
       step2.appendChild(TracePad({ guide: ch, title: '✍️ اكتب ' + ch + ' بإيدك', note: 'اتبع الشكل الرمادي بإصبعك', onDone: function () { goStep(2); } }));
     }
 
     /* ---------- خطوة ٣: تدرّب + قول ---------- */
     var step3 = el('div', 'step-card');
+    step3.appendChild(el('div', 'step-h', '٣) العب واتكلم'));
     if (W) {
       var train = el('div', 'train-card');
       train.appendChild(el('div', 'tr-title', 'تدرّب'));
@@ -878,6 +887,7 @@ const CURRICULUM = [
     if (!ls) return S.book(bookId);
     state.lastBook = bookId;
     state.lastLesson = { book: bookId, idx: +idx };
+    window.__lsKeys = [ls.id, 'dars-' + ls.id];
     App.save();
 
     s.appendChild(crumbs([
@@ -902,92 +912,100 @@ const CURRICULUM = [
     head.appendChild(el('div', 'dh-k', ls.kind));
     s.appendChild(head);
 
-    /* ---------- خطوات الدرس: ١ اسمع → ٢ اكتب → ٣ العب/كرّر ---------- */
-    var step1 = el('div', 'step-card');
-    step1.appendChild(el('div', 'step-h', '١) اسمع'));
+    /* ---------- خطوات الدرس: ١ اسمع · ٢ افهم · ٣ اكتب · ٤ العب واتكلم ---------- */
+    var stepsWrap = null;
+    function goStep(i) { if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i); }
+    var KEY_AR = ['\u0661', '\u0662', '\u0663', '\u0664', '\u0665'];
+
+    /* ١) اسمع — بس لو فيه مقطع مسجّل للدرس */
+    var stepListen = el('div', 'step-card');
     var all = el('button', 'btn teal wide', '🔊 دوس واسمع');
     all.type = 'button';
-    step1.appendChild(all);
-    var listenNote = el('div', 'step-note', 'اسمع من الكبير اللي جنبك، وبعدين دوس «التالي»');
+    stepListen.appendChild(all);
+    var listenNote = el('div', 'step-note', 'اسمع من الكبير اللي جنبك');
     listenNote.style.display = 'none';
-    step1.appendChild(listenNote);
+    stepListen.appendChild(listenNote);
+    var hasAudio = !!window.Voice;
     if (window.Voice) {
       Voice.bind(all, [ls.id, 'dars-' + ls.id], function () { setTimeout(function () { goStep(1); }, 400); });
       Voice.loadIndex().then(function (ix) {
-        var has = ix[ls.id] || ix['dars-' + ls.id];
-        if (!has) {
-          /* مفيش مقطع مسجّل: مش بنحط صوت بديل، وبنشيل خطوة السماع نفسها
-             عشان الطفل ما يقفش قدام خطوة فاضية */
+        if (!(ix[ls.id] || ix['dars-' + ls.id])) {
           all.style.display = 'none';
-          listenNote.textContent = 'اسمع من الكبير اللي جنبك الأول';
-          if (stepsWrap && stepsWrap.__drop) {
-            step2.insertBefore(listenNote, step2.children[1] || null);
-            stepsWrap.__drop(0);
-          } else { listenNote.style.display = ''; }
+          if (stepsWrap && stepsWrap.__drop) stepsWrap.__drop(0);
         }
       }).catch(function () {});
-    } else { all.style.display = 'none'; listenNote.style.display = ''; }
+    } else { all.style.display = 'none'; }
 
-    var stepsWrap = null;
-    function goStep(i) { if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i); }
+    /* ٢) افهم — الأسطر القصيرة (سطر واحد في المرة) */
+    var stepUnderstand = null;
+    if ((ls.blocks || []).length) {
+      stepUnderstand = el('div', 'step-card');
+      var vIdx = {};
+      ls.blocks.forEach(function (b) {
+        var aud = null;
+        if (b.t === 'verse' && window.SURAHS) {
+          var nm = String(b.ref || '').replace(/^سورة\s+/, '').trim();
+          var sd = window.SURAHS[nm];
+          if (sd && sd.n) {
+            vIdx[sd.n] = (vIdx[sd.n] || 0) + 1;
+            aud = { sura: sd.n, ayah: vIdx[sd.n] };
+          }
+        }
+        stepUnderstand.appendChild(blockEl(b, aud));
+      });
+    }
 
-    var step2 = el('div', 'step-card');
-    step2.appendChild(el('div', 'step-h', '٢) اكتب'));
-    /* اللوحة الأول — الطفل يكتب قبل ما يقرا الشرح */
-    if (f.level.id === 'pre' && ls.kind === 'رقم' && window.TracePad) {
+    /* ٣) اكتب — اللوحة */
+    var stepWrite = null;
+    if (window.TracePad && f.level.id === 'pre' && ls.kind === 'رقم') {
       var nm2 = /^رقم\s+(\S+)/.exec(ls.title || '');
       var dig = nm2 ? arNum(parseInt(nm2[1], 10) || nm2[1]) : '';
-      step2.appendChild(TracePad({ guide: dig, title: '✍️ اكتب الرقم ' + dig + ' بإيدك', note: 'اتبع الشكل الرمادي بإصبعك', onDone: function () { goStep(2); } }));
-    }
-    if (f.level.id === 'pre' && ls.kind === 'مهارة يد' && window.TracePad) {
+      stepWrite = el('div', 'step-card');
+      stepWrite.appendChild(TracePad({ guide: dig, title: '✍️ اكتب الرقم ' + dig + ' بإيدك', note: 'اتبع الشكل الرمادي بإصبعك', onDone: function () { goStep(3); } }));
+    } else if (window.TracePad && f.level.id === 'pre' && ls.kind === 'مهارة يد') {
       var g = 'free';
       if (/المستقيم/.test(ls.title)) g = 'line-v';
       else if (/المايل/.test(ls.title)) g = 'line-d';
       else if (/الدواير|دواير/.test(ls.title)) g = 'circle';
-      step2.appendChild(TracePad({ guide: g, title: '✍️ جرّبها بإيدك', note: 'ارسم على الشاشة بإصبعك', onDone: function () { goStep(2); } }));
+      stepWrite = el('div', 'step-card');
+      stepWrite.appendChild(TracePad({ guide: g, title: '✍️ جرّبها بإيدك', note: 'ارسم على الشاشة بإصبعك', onDone: function () { goStep(3); } }));
     }
 
-    var vIdx = {};
-    ls.blocks.forEach(function (b) {
-      var aud = null;
-      if (b.t === 'verse' && window.SURAHS) {
-        var nm = String(b.ref || '').replace(/^سورة\s+/, '').trim();
-        var sd = window.SURAHS[nm];
-        if (sd && sd.n) {
-          vIdx[sd.n] = (vIdx[sd.n] || 0) + 1;
-          aud = { sura: sd.n, ayah: vIdx[sd.n] };
-        }
-      }
-      step2.appendChild(blockEl(b, aud));
-    });
-
-    var step3 = el('div', 'step-card');
-    step3.appendChild(el('div', 'step-h', '٣) العب وكرّر'));
+    /* ٤) العب واتكلم — المايك والنجمة */
+    var stepPlay = el('div', 'step-card');
     var rt = repeatTarget(ls);
-    if (rt) step3.appendChild(micCard(rt.targets, rt.label, rt.aria, function () { setTimeout(function () { if (doneBtn) doneBtn.click(); }, 700); }));
+    if (rt) stepPlay.appendChild(micCard(rt.targets, rt.label, rt.aria, function () { setTimeout(function () { if (doneBtn) doneBtn.click(); }, 700); }));
 
     var key = 'dars_' + ls.id;
     var doneBtn = el('button', 'btn ' + (state.learned[key] ? 'ghost' : 'coral') + ' wide', '');
-    var done = doneBtn;
-    done.type = 'button';
-    done.textContent = state.learned[key] ? '✅ خلّصت الدرس' : '⭐ خلّصت الدرس — خد نجمة';
-    done.onclick = function () {
+    doneBtn.type = 'button';
+    doneBtn.textContent = state.learned[key] ? '✅ خلّصت الدرس' : '⭐ خلّصت الدرس — خد نجمة';
+    doneBtn.onclick = function () {
       if (!state.learned[key]) {
         App.markLearned(key);
         App.addStars(1);
         if (window.Sound) Sound.sfx.pop();
         if (window.Praise) Praise.show();
-        done.textContent = '✅ خلّصت الدرس';
-        done.className = 'btn ghost wide';
+        doneBtn.textContent = '✅ خلّصت الدرس';
+        doneBtn.className = 'btn ghost wide';
       }
     };
-    step3.appendChild(done);
+    stepPlay.appendChild(doneBtn);
 
+    /* تركيب الخطوات وترقيمها بالترتيب الحقيقي */
+    var plan = [];
+    if (hasAudio) plan.push(['اسمع', stepListen]);
+    if (stepUnderstand) plan.push(['افهم', stepUnderstand]);
+    if (stepWrite) plan.push(['اكتب', stepWrite]);
+    plan.push(['العب واتكلم', stepPlay]);
+    plan.forEach(function (pp, i) {
+      pp[1].insertBefore(el('div', 'step-h', KEY_AR[i] + ') ' + pp[0]), pp[1].firstChild);
+    });
     if (window.LessonSteps) {
-      stepsWrap = LessonSteps({ steps: [{ node: step1 }, { node: step2 }, { node: step3 }] });
+      stepsWrap = LessonSteps({ steps: plan.map(function (pp) { return { node: pp[1] }; }) });
       s.appendChild(stepsWrap);
     } else {
-      s.appendChild(step1); s.appendChild(step2); s.appendChild(step3);
+      plan.forEach(function (pp) { s.appendChild(pp[1]); });
     }
     return s;
   };
