@@ -764,9 +764,8 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 @keyframes starPulse{ 0%,100%{ transform:scale(1) } 50%{ transform:scale(1.18) } }
 
 /* ===== شريط «الدرس اللي بعده» + عدّاد + استنى ===== */
-.next-bar{ position:fixed; left:10px; right:10px; bottom:calc(80px + env(safe-area-inset-bottom));
-  z-index:60; margin:0; background:#FFF3E2; border:2px solid #F5D8B4; border-radius:20px;
-  padding:10px 14px; text-align:center; box-shadow:0 8px 20px rgba(120,86,50,.20) }
+.next-bar{ position:static; margin:16px 0 6px; background:#FFF3E2; border:2px solid #F5D8B4;
+  border-radius:20px; padding:12px 14px; text-align:center }
 .next-bar .nb-t{ font-size:17px; font-weight:900; color:#2B2118 }
 .next-bar .nb-s{ font-size:15px; font-weight:800; color:#8A7461; margin-top:2px }
 .next-bar .nb-n{ color:#FF4A2E; font-size:18px }
@@ -803,6 +802,4 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
   animation:pop .2s ease-out }
 .praise-inline.is-out{ opacity:0; transition:opacity .22s ease }
 
-/* لما شريط «اللي بعده» يظهر: نوسّع تحت عشان مفيش كارت يروح تحته */
-body.nextbar-on{ padding-bottom:150px !important }
-body.nextbar-on #app{ padding-bottom:calc(150px + env(safe-area-inset-bottom)) !important }
+

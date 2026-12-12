@@ -816,10 +816,9 @@ const CURRICULUM = [
     var stay = el('button', 'btn ghost nb-stay', 'استنى');
     stay.type = 'button';
     bar.appendChild(t); bar.appendChild(s2); bar.appendChild(stay);
-    /* بنحطه في body عشان position:fixed يشتغل صح (مفيش أب فيه transform) */
-    document.body.appendChild(bar);
-    document.body.classList.add('nextbar-on');
-    setTimeout(function () { try { window.scrollTo(0, document.body.scrollHeight); } catch (e) {} }, 60);
+    /* جوه التدفق تحت المحتوى مباشرة: مفيش أي تغطية، والصفحة بتعمل سكرول ليه */
+    host.appendChild(bar);
+    setTimeout(function () { try { bar.scrollIntoView({ block: 'end', behavior: 'smooth' }); } catch (e) {} }, 60);
     function stop() {
       if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
       bar.classList.add('is-stopped');
