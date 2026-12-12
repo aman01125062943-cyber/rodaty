@@ -122,7 +122,7 @@ var App = (function () {
       a.href = '#/unit/' + u.id;
       unitsWrap.appendChild(a);
     });
-    var kg2 = el('a', 'tile', '<span class="t-emoji">🎒</span><span class="t-title">KG2</span><span class="t-sub">قريبًا</span>');
+    var kg2 = el('a', 'tile soon', '<span class="t-emoji">🎒</span><span class="t-title">KG2</span><span class="badge-soon">قريبًا</span>');
     kg2.href = '#/unit/kg2';
     unitsWrap.appendChild(kg2);
     s.appendChild(unitsWrap);
@@ -385,9 +385,20 @@ var App = (function () {
     var s = el('section', 'screen');
     if (id === 'kg2') {
       s.appendChild(el('h1', 'page-title', '🎒 KG2'));
-      var c = el('div', 'list-card');
-      c.appendChild(el('div', 'row', '<div class="r-emoji">📸</div><div class="r-main"><div class="r-title">محتوى KG2 في الطريق</div><div class="r-sub">التطبيق جاهز يستقبل صور منهج KG2، وأول ما توصل هنضيفها هنا فورًا.</div></div>'));
-      s.appendChild(c);
+      var card = el('div', 'soon-card');
+      card.appendChild(el('div', 'big', '🎒'));
+      card.appendChild(el('h3', null, 'محتوى KG2 قريبًا'));
+      card.appendChild(el('p', null, 'KG1 جاهز بالكامل وتقدر تلعب فيه دلوقتي.<br>محتوى KG2 بيتجهز من صور المنهج، وأول ما يخلص هتلاقي هنا الحروف والأرقام وألعاب KG2.'));
+      var badge = el('div');
+      badge.style.marginTop = '14px';
+      badge.innerHTML = '<span class="badge-soon">قريبًا</span>';
+      card.appendChild(badge);
+      s.appendChild(card);
+      var backBtn = el('button', 'btn teal wide', '🎮 العب KG1 دلوقتي');
+      backBtn.type = 'button';
+      backBtn.style.marginTop = '16px';
+      backBtn.onclick = function () { go('#/games'); };
+      s.appendChild(backBtn);
       return s;
     }
     var u = UNITS_AR.filter(function (x) { return x.id === id; })[0];
