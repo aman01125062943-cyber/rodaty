@@ -699,3 +699,12 @@ body.game-mode #app{ min-height:calc(100vh - 78px) }
 .ayah.is-now{ background:#FFF6E4; border-radius:16px; box-shadow:0 0 0 2px #F2C14E inset }
 .rep-hint{ font:800 14px/1.4 Tajawal,system-ui,sans-serif; color:#8A7461; margin-top:8px; text-align:center }
 .sh-reciter{ font:700 12px/1.4 Tajawal,system-ui,sans-serif; color:#A08A76; margin-top:6px; text-align:center }
+
+/* ---- لوحة الكتابة والرسم ---- */
+.tp-card{ background:#fff; border-radius:22px; padding:12px; margin:10px 0 14px; box-shadow:0 4px 0 rgba(0,0,0,.05) }
+.tp-head{ font:800 16px/1.3 Tajawal,system-ui,sans-serif; color:#5B4636; text-align:center; margin-bottom:4px }
+.tp-note{ font:700 12px/1.4 Tajawal,system-ui,sans-serif; color:#A08A76; text-align:center; margin-bottom:8px }
+.tp-box{ position:relative; border-radius:18px; background:#FFFDF7; border:2px dashed #EFE0CA; overflow:hidden }
+.tp-canvas{ display:block; width:100%; height:230px; touch-action:none; -ms-touch-action:none; cursor:crosshair }
+.tp-bar{ display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap }
+.tp-sm{ font-size:14px; padding:10px 14px; min-height:44px }

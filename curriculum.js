@@ -723,6 +723,11 @@ const CURRICULUM = [
     hero.appendChild(el('div', 'lhero-name', /^[A-Za-z]$/.test(ch) ? ('Letter ' + ch) : ('حرف ' + nm)));
     s.appendChild(hero);
 
+    /* ٠) لوحة الكتابة — الطفل يكتب الحرف بإيده فوق الدليل */
+    if (window.TracePad) {
+      s.appendChild(TracePad({ guide: ch, title: '✍️ اكتب ' + ch + ' بإيدك', note: 'اتبع الشكل الرمادي بإصبعك' }));
+    }
+
     /* ١) اسمع */
     var listen = el('button', 'listen-big', '🔊 اسمع الحرف');
     listen.type = 'button';
@@ -830,6 +835,15 @@ const CURRICULUM = [
       }
       s.appendChild(blockEl(b, aud));
     });
+
+    /* لوحة رسم/كتابة لمهارات اليد في تمهيدي */
+    if (f.level.id === 'pre' && ls.kind === 'مهارة يد' && window.TracePad) {
+      var g = 'free';
+      if (/المستقيم/.test(ls.title)) g = 'line-v';
+      else if (/المايل/.test(ls.title)) g = 'line-d';
+      else if (/الدواير|دواير/.test(ls.title)) g = 'circle';
+      s.appendChild(TracePad({ guide: g, title: '✍️ جرّبها بإيدك', note: 'ارسم على الشاشة بإصبعك' }));
+    }
 
     /* كارت «كرّر ورايا» — لكل دروس تمهيدي */
     if (f.level.id === 'pre') {
