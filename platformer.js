@@ -279,22 +279,26 @@ function startPlatform(host, onDone) {
       var w = 12 + (i % 2) * 4;
       var f = Math.sin(st.t * 5 + i * 1.3) * 5;
       var tone = tones[i % 3];
-      /* الجناحين: شكل ممتلئ */
+      /* الجناحين في شكل V ممتلئ */
       ctx.fillStyle = tone;
       ctx.beginPath();
-      ctx.moveTo(bx, by);
-      ctx.quadraticCurveTo(bx - w * 0.55, by - 6 - f, bx - w, by - 2 - f * 0.4);
-      ctx.quadraticCurveTo(bx - w * 0.5, by + 2, bx, by + 2);
-      ctx.quadraticCurveTo(bx + w * 0.5, by + 2, bx + w, by - 2 - f * 0.4);
-      ctx.quadraticCurveTo(bx + w * 0.55, by - 6 - f, bx, by);
+      ctx.moveTo(bx, by + 3);
+      ctx.quadraticCurveTo(bx - w * 0.45, by - 9 - f, bx - w, by - 1 - f * 0.3);
+      ctx.quadraticCurveTo(bx - w * 0.45, by + 2, bx, by + 3);
+      ctx.quadraticCurveTo(bx + w * 0.45, by + 2, bx + w, by - 1 - f * 0.3);
+      ctx.quadraticCurveTo(bx + w * 0.45, by - 9 - f, bx, by + 3);
       ctx.fill();
       /* الجسم + المنقار */
       ctx.beginPath();
-      ctx.ellipse(bx, by + 1, 3.4, 2.6, 0, 0, Math.PI * 2);
-      ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      ctx.ellipse(bx, by + 2.5, 4.4, 3.4, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.beginPath();
-      ctx.ellipse(bx, by + 1, 2.2, 1.7, 0, 0, Math.PI * 2);
-      ctx.fillStyle = tone; ctx.fill();
+      ctx.moveTo(bx + 4, by + 1.6);
+      ctx.lineTo(bx + 8, by + 2.8);
+      ctx.lineTo(bx + 4, by + 4.2);
+      ctx.closePath();
+      ctx.fillStyle = '#F2A03D';
+      ctx.fill();
     }
   }
 
