@@ -8,13 +8,23 @@ const SERIES = { name: 'تعلم معنا', publisher: 'دار روان' };
 const CURRICULUM = [
   {
     id: 'pre', name: 'تمهيدي', short: 'تمهيدي', en: 'PRE', emoji: '🍼', color: 'green',
-    tagline: 'أول خطوة — الكتب جاية قريب',
+    tagline: 'أول خطوة — حروف وأرقام وألوان ومهارات وسور قصار',
     subjects: [
-      { id: 'ar-letters', name: 'عربي — حروف', emoji: '🔤', color: 'coral', books: [] },
-      { id: 'ar-numbers', name: 'عربي — أرقام', emoji: '🔢', color: 'sun', books: [] },
-      { id: 'en-letters', name: 'إنجليزي — حروف', emoji: '🔠', color: 'purple', books: [] },
-      { id: 'en-numbers', name: 'إنجليزي — أرقام', emoji: '🔟', color: 'blue', books: [] },
-      { id: 'manners', name: 'آداب وفضائل', emoji: '🌟', color: 'green', books: [] }
+      { id: 'ar-letters', name: 'حروفي الأولى', emoji: '🔤', color: 'coral',
+        books: [{ id: 'pre-letters', name: 'أتعرف على الحروف وأرسمها', author: 'روضتي',
+          term: '٨ حروف · سن ٣–٤', emoji: '🔤', color: 'coral', games: [], lessons: PRE_LESSONS_LETTERS }] },
+      { id: 'ar-numbers', name: 'أرقامي الأولى', emoji: '🔢', color: 'sun',
+        books: [{ id: 'pre-numbers', name: 'الأرقام من ١ لـ ١٠', author: 'روضتي',
+          term: '١٠ دروس', emoji: '🔢', color: 'sun', games: [], lessons: PRE_LESSONS_NUMS }] },
+      { id: 'colors', name: 'ألوان وأشكال', emoji: '🎨', color: 'purple',
+        books: [{ id: 'pre-colors', name: 'ألوان وأشكال حواليا', author: 'روضتي',
+          term: '٦ ألوان · ٤ أشكال', emoji: '🎨', color: 'purple', games: [], lessons: PRE_LESSONS_COLORS }] },
+      { id: 'skills', name: 'مهارات يدي', emoji: '✏️', color: 'blue',
+        books: [{ id: 'pre-skills', name: 'إمساك القلم والخط والقص', author: 'روضتي',
+          term: '٦ مهارات', emoji: '✏️', color: 'blue', games: [], lessons: PRE_LESSONS_SKILLS }] },
+      { id: 'quran', name: 'سور قصار', emoji: '📖', color: 'teal',
+        books: [{ id: 'pre-quran', name: 'سور قصار أحفظها', author: 'روضتي',
+          term: '٦ سور', emoji: '📖', color: 'teal', games: [], lessons: PRE_LESSONS_SURAHS }] }
     ]
   },
   {
