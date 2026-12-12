@@ -158,6 +158,8 @@ function startAddendGame(host, onDone) {
         var txt = target.querySelector('text');
         txt.textContent = num(answer);
         txt.classList.remove('petal-q');
+        var capQ = document.querySelector('.flower-eq .fe-q');
+        if (capQ) { capQ.textContent = num(answer); capQ.className = ''; }
         target.classList.add('pop');
         setTimeout(function () {
           Array.prototype.forEach.call(petals, function (p, idx) {
