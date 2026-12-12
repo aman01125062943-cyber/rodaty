@@ -423,6 +423,8 @@ body.browse-mode #mascot-host{ display:none }
   border-radius:20px; padding:14px 14px 14px 58px; box-shadow:0 4px 0 var(--line);
 }
 .adab-card .ad-e{ font-size:28px; flex:0 0 auto }
+.adab-card.adab-deco .ad-x{ font-size:22px; font-weight:900; line-height:1.6 }
+.adab-card .ad-e-deco{ color:#B9AFA4; display:flex; align-items:center; justify-content:center }
 .adab-card .ad-x{ flex:1 1 auto; min-width:0; font-size:17px; font-weight:900; line-height:1.5; color:#2B2118 }
 .adab-card .say-btn{
   position:absolute; left:6px; top:50%; transform:translateY(-50%); width:44px; height:44px;

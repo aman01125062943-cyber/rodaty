@@ -605,8 +605,10 @@ const CURRICULUM = [
     if (b.t === 'cards') {
       var g = el('div', 'adab-grid');
       b.items.forEach(function (it) {
-        var c = el('div', 'adab-card');
-        c.appendChild(el('span', 'ad-e', it.e));
+        var c = el('div', 'adab-card' + (it.e ? '' : ' adab-deco'));
+        /* أسماء الله وصفاته: مفيش إيموجي رمزي — زخرفة هندسية محايدة بس */
+        if (it.e) { c.appendChild(el('span', 'ad-e', it.e)); }
+        else { c.appendChild(el('span', 'ad-e ad-e-deco', ORNAMENT)); }
         c.appendChild(el('span', 'ad-x', it.x));
         c.appendChild(sayBtn(it.x));
         g.appendChild(c);
@@ -623,6 +625,13 @@ const CURRICULUM = [
     tip.appendChild(sayBtn(b.x));
     return tip;
   }
+
+
+  /* زخرفة هندسية بسيطة (نجمة ثمانية) — ملهاش أي معنى رمزي */
+  var ORNAMENT = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">' +
+    '<path d="M12 2l2.4 5.1 5.1 2.4-5.1 2.4L12 17l-2.4-5.1L4.5 9.5l5.1-2.4z" fill="none" stroke="currentColor" stroke-width="1.5"/>' +
+    '<path d="M12 22l-2.4-5.1L4.5 14.5l5.1-2.4L12 7l2.4 5.1 5.1 2.4-5.1 2.4z" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55"/>' +
+    '</svg>';
 
   /* ---------- زرار «قول الحرف» (مايك) ---------- */
   function micBtn(ch) {
