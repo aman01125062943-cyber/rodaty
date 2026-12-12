@@ -8,7 +8,7 @@ var App = (function () {
 
   var state = {
     stars: 0, name: '', avatar: '\uD83E\uDD81', color: 'coral', sound: true, level: 2,
-    learned: {}, plays: 0, games: {}, created: null, curLevel: 'kg2', lastBook: null
+    learned: {}, plays: 0, games: {}, created: null, curLevel: 'kg2', lastBook: null, lastLesson: null
   };
 
   var AVATARS = ['\uD83E\uDD81', '\uD83D\uDC30', '\uD83D\uDC3C', '\uD83E\uDD8A', '\uD83D\uDC2F',
@@ -32,6 +32,7 @@ var App = (function () {
       level: src.level || 2,
       curLevel: src.curLevel || 'kg2',
       lastBook: src.lastBook || null,
+      lastLesson: src.lastLesson || null,
       created: src.created || new Date().toISOString().slice(0, 10)
     };
   }
@@ -52,6 +53,7 @@ var App = (function () {
     state.level = p.level;
     state.curLevel = p.curLevel;
     state.lastBook = p.lastBook;
+    state.lastLesson = p.lastLesson || null;
     state.created = p.created;
   }
 
@@ -88,6 +90,7 @@ var App = (function () {
       p.stars = state.stars; p.learned = state.learned; p.plays = state.plays;
       p.games = state.games; p.level = state.level; p.curLevel = state.curLevel;
       p.lastBook = state.lastBook;
+      p.lastLesson = state.lastLesson || null;
     }
     store.sound = state.sound !== false;
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
