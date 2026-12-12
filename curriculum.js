@@ -525,6 +525,7 @@ const CURRICULUM = [
         App.markLearned(key);
         App.addStars(1);
         if (window.Sound) Sound.sfx.pop();
+        if (window.Praise) Praise.show();
         done.textContent = '✅ خلّصت الدرس';
         done.className = 'btn ghost wide';
       }

@@ -1,0 +1,66 @@
+/* روضتي — تشجيع باسم الطفل
+   النص دايمًا فيه اسم الطفل من البروفايل. الصوت: كليب باسم الطفل لو موجود،
+   وإلا الكليب العام، وإلا مفيش صوت (والنص بيفضل ظاهر بالاسم). */
+const PRAISE_PHRASES = [
+  'شاطر يا {name}!',
+  'برافو يا {name}!',
+  'جامد يا {name}!',
+  'إيه الحلاوة دي يا {name}!',
+  'تسلم إيدك يا {name}!',
+  'عاش يا {name}!',
+  'أنت بطل يا {name}!',
+  'كده يا {name}، كمّل!'
+];
+
+const Praise = (function () {
+  var NAMES = { 'يوسف': 'youssef', 'حمزة': 'hamza', 'تسنيم': 'tasneem', 'سجدة': 'sagda' };
+  var last = -1;
+  var host = null;
+
+  function childName() {
+    try {
+      var st = (window.App && App.state) || {};
+      return (st.name || '').trim();
+    } catch (e) { return ''; }
+  }
+
+  function pick() {
+    var i = Math.floor(Math.random() * PRAISE_PHRASES.length);
+    if (i === last) { i = (i + 1) % PRAISE_PHRASES.length; }
+    last = i;
+    return i;
+  }
+
+  function clipKey(i, name) {
+    var slug = NAMES[name];
+    return slug ? ('praise-' + (i + 1) + '-' + slug) : null;
+  }
+
+  function toast(text) {
+    if (!host) {
+      host = document.createElement('div');
+      host.className = 'praise-toast';
+      document.body.appendChild(host);
+    }
+    host.textContent = text;
+    host.classList.remove('is-on');
+    void host.offsetWidth;
+    host.classList.add('is-on');
+    clearTimeout(host._t);
+    host._t = setTimeout(function () { host.classList.remove('is-on'); }, 1800);
+  }
+
+  function show() {
+    var name = childName();
+    var i = pick();
+    var text = PRAISE_PHRASES[i].replace('{name}', name || 'بَطَل');
+    toast(text);
+    if (window.Voice) {
+      var key = clipKey(i, name);
+      Voice.play(key && Voice.has(key) ? key : ('praise-generic-' + (i + 1)));
+    }
+  }
+
+  return { show: show, phrases: PRAISE_PHRASES, NAMES: NAMES };
+})();
+window.Praise = Praise;

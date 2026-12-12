@@ -1,0 +1,123 @@
+# تشجيع باسم الطفل — صوت نرمين
+# mp3 · كل ملف لوحده · الاسم في الآخر
+
+# praise-generic-1.mp3
+شاطر يا بطل!
+
+# praise-1-youssef.mp3
+شاطر يا يوسف!
+
+# praise-1-hamza.mp3
+شاطر يا حمزة!
+
+# praise-1-tasneem.mp3
+شاطر يا تسنيم!
+
+# praise-1-sagda.mp3
+شاطر يا سجدة!
+
+# praise-generic-2.mp3
+برافو يا بطل!
+
+# praise-2-youssef.mp3
+برافو يا يوسف!
+
+# praise-2-hamza.mp3
+برافو يا حمزة!
+
+# praise-2-tasneem.mp3
+برافو يا تسنيم!
+
+# praise-2-sagda.mp3
+برافو يا سجدة!
+
+# praise-generic-3.mp3
+جامد يا بطل!
+
+# praise-3-youssef.mp3
+جامد يا يوسف!
+
+# praise-3-hamza.mp3
+جامد يا حمزة!
+
+# praise-3-tasneem.mp3
+جامد يا تسنيم!
+
+# praise-3-sagda.mp3
+جامد يا سجدة!
+
+# praise-generic-4.mp3
+إيه الحلاوة دي يا بطل!
+
+# praise-4-youssef.mp3
+إيه الحلاوة دي يا يوسف!
+
+# praise-4-hamza.mp3
+إيه الحلاوة دي يا حمزة!
+
+# praise-4-tasneem.mp3
+إيه الحلاوة دي يا تسنيم!
+
+# praise-4-sagda.mp3
+إيه الحلاوة دي يا سجدة!
+
+# praise-generic-5.mp3
+تسلم إيدك يا بطل!
+
+# praise-5-youssef.mp3
+تسلم إيدك يا يوسف!
+
+# praise-5-hamza.mp3
+تسلم إيدك يا حمزة!
+
+# praise-5-tasneem.mp3
+تسلم إيدك يا تسنيم!
+
+# praise-5-sagda.mp3
+تسلم إيدك يا سجدة!
+
+# praise-generic-6.mp3
+عاش يا بطل!
+
+# praise-6-youssef.mp3
+عاش يا يوسف!
+
+# praise-6-hamza.mp3
+عاش يا حمزة!
+
+# praise-6-tasneem.mp3
+عاش يا تسنيم!
+
+# praise-6-sagda.mp3
+عاش يا سجدة!
+
+# praise-generic-7.mp3
+أنت بطل يا بطل!
+
+# praise-7-youssef.mp3
+أنت بطل يا يوسف!
+
+# praise-7-hamza.mp3
+أنت بطل يا حمزة!
+
+# praise-7-tasneem.mp3
+أنت بطل يا تسنيم!
+
+# praise-7-sagda.mp3
+أنت بطل يا سجدة!
+
+# praise-generic-8.mp3
+كده يا بطل، كمّل!
+
+# praise-8-youssef.mp3
+كده يا يوسف، كمّل!
+
+# praise-8-hamza.mp3
+كده يا حمزة، كمّل!
+
+# praise-8-tasneem.mp3
+كده يا تسنيم، كمّل!
+
+# praise-8-sagda.mp3
+كده يا سجدة، كمّل!
+

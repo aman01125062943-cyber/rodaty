@@ -63,7 +63,7 @@ var Game = (function () {
 
   function mark(btn, ok) {
     btn.classList.add(ok ? 'correct' : 'wrong');
-    if (ok) { Sound.sfx.good(); } else { Sound.sfx.bad(); }
+    if (ok) { Sound.sfx.good(); if (window.Praise) Praise.show(); } else { Sound.sfx.bad(); }
   }
 
   /* ---------- 1) اسمع واختار ---------- */

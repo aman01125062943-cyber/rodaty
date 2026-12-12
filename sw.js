@@ -1,5 +1,5 @@
 /* روضتي — Service Worker: أوفلاين كامل */
-const CACHE = 'rodaty-v30';
+const CACHE = 'rodaty-v31';
 const ASSETS = [
   './',
   'index.html',
@@ -12,6 +12,7 @@ const ASSETS = [
   'voice.js',
   'letterwords.js',
   'quran.js',
+  'praise.js',
   'games.js',
   'games2.js',
   'arqami.js',

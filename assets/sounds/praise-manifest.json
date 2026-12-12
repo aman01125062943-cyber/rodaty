@@ -1,0 +1,246 @@
+{
+ "voice": "Achernar",
+ "format": "mp3",
+ "clips": [
+  {
+   "key": "praise-generic-1",
+   "kind": "praise",
+   "file": "praise-generic-1.mp3",
+   "text": "شاطر يا بطل!"
+  },
+  {
+   "key": "praise-1-youssef",
+   "kind": "praise",
+   "file": "praise-1-youssef.mp3",
+   "text": "شاطر يا يوسف!"
+  },
+  {
+   "key": "praise-1-hamza",
+   "kind": "praise",
+   "file": "praise-1-hamza.mp3",
+   "text": "شاطر يا حمزة!"
+  },
+  {
+   "key": "praise-1-tasneem",
+   "kind": "praise",
+   "file": "praise-1-tasneem.mp3",
+   "text": "شاطر يا تسنيم!"
+  },
+  {
+   "key": "praise-1-sagda",
+   "kind": "praise",
+   "file": "praise-1-sagda.mp3",
+   "text": "شاطر يا سجدة!"
+  },
+  {
+   "key": "praise-generic-2",
+   "kind": "praise",
+   "file": "praise-generic-2.mp3",
+   "text": "برافو يا بطل!"
+  },
+  {
+   "key": "praise-2-youssef",
+   "kind": "praise",
+   "file": "praise-2-youssef.mp3",
+   "text": "برافو يا يوسف!"
+  },
+  {
+   "key": "praise-2-hamza",
+   "kind": "praise",
+   "file": "praise-2-hamza.mp3",
+   "text": "برافو يا حمزة!"
+  },
+  {
+   "key": "praise-2-tasneem",
+   "kind": "praise",
+   "file": "praise-2-tasneem.mp3",
+   "text": "برافو يا تسنيم!"
+  },
+  {
+   "key": "praise-2-sagda",
+   "kind": "praise",
+   "file": "praise-2-sagda.mp3",
+   "text": "برافو يا سجدة!"
+  },
+  {
+   "key": "praise-generic-3",
+   "kind": "praise",
+   "file": "praise-generic-3.mp3",
+   "text": "جامد يا بطل!"
+  },
+  {
+   "key": "praise-3-youssef",
+   "kind": "praise",
+   "file": "praise-3-youssef.mp3",
+   "text": "جامد يا يوسف!"
+  },
+  {
+   "key": "praise-3-hamza",
+   "kind": "praise",
+   "file": "praise-3-hamza.mp3",
+   "text": "جامد يا حمزة!"
+  },
+  {
+   "key": "praise-3-tasneem",
+   "kind": "praise",
+   "file": "praise-3-tasneem.mp3",
+   "text": "جامد يا تسنيم!"
+  },
+  {
+   "key": "praise-3-sagda",
+   "kind": "praise",
+   "file": "praise-3-sagda.mp3",
+   "text": "جامد يا سجدة!"
+  },
+  {
+   "key": "praise-generic-4",
+   "kind": "praise",
+   "file": "praise-generic-4.mp3",
+   "text": "إيه الحلاوة دي يا بطل!"
+  },
+  {
+   "key": "praise-4-youssef",
+   "kind": "praise",
+   "file": "praise-4-youssef.mp3",
+   "text": "إيه الحلاوة دي يا يوسف!"
+  },
+  {
+   "key": "praise-4-hamza",
+   "kind": "praise",
+   "file": "praise-4-hamza.mp3",
+   "text": "إيه الحلاوة دي يا حمزة!"
+  },
+  {
+   "key": "praise-4-tasneem",
+   "kind": "praise",
+   "file": "praise-4-tasneem.mp3",
+   "text": "إيه الحلاوة دي يا تسنيم!"
+  },
+  {
+   "key": "praise-4-sagda",
+   "kind": "praise",
+   "file": "praise-4-sagda.mp3",
+   "text": "إيه الحلاوة دي يا سجدة!"
+  },
+  {
+   "key": "praise-generic-5",
+   "kind": "praise",
+   "file": "praise-generic-5.mp3",
+   "text": "تسلم إيدك يا بطل!"
+  },
+  {
+   "key": "praise-5-youssef",
+   "kind": "praise",
+   "file": "praise-5-youssef.mp3",
+   "text": "تسلم إيدك يا يوسف!"
+  },
+  {
+   "key": "praise-5-hamza",
+   "kind": "praise",
+   "file": "praise-5-hamza.mp3",
+   "text": "تسلم إيدك يا حمزة!"
+  },
+  {
+   "key": "praise-5-tasneem",
+   "kind": "praise",
+   "file": "praise-5-tasneem.mp3",
+   "text": "تسلم إيدك يا تسنيم!"
+  },
+  {
+   "key": "praise-5-sagda",
+   "kind": "praise",
+   "file": "praise-5-sagda.mp3",
+   "text": "تسلم إيدك يا سجدة!"
+  },
+  {
+   "key": "praise-generic-6",
+   "kind": "praise",
+   "file": "praise-generic-6.mp3",
+   "text": "عاش يا بطل!"
+  },
+  {
+   "key": "praise-6-youssef",
+   "kind": "praise",
+   "file": "praise-6-youssef.mp3",
+   "text": "عاش يا يوسف!"
+  },
+  {
+   "key": "praise-6-hamza",
+   "kind": "praise",
+   "file": "praise-6-hamza.mp3",
+   "text": "عاش يا حمزة!"
+  },
+  {
+   "key": "praise-6-tasneem",
+   "kind": "praise",
+   "file": "praise-6-tasneem.mp3",
+   "text": "عاش يا تسنيم!"
+  },
+  {
+   "key": "praise-6-sagda",
+   "kind": "praise",
+   "file": "praise-6-sagda.mp3",
+   "text": "عاش يا سجدة!"
+  },
+  {
+   "key": "praise-generic-7",
+   "kind": "praise",
+   "file": "praise-generic-7.mp3",
+   "text": "أنت بطل يا بطل!"
+  },
+  {
+   "key": "praise-7-youssef",
+   "kind": "praise",
+   "file": "praise-7-youssef.mp3",
+   "text": "أنت بطل يا يوسف!"
+  },
+  {
+   "key": "praise-7-hamza",
+   "kind": "praise",
+   "file": "praise-7-hamza.mp3",
+   "text": "أنت بطل يا حمزة!"
+  },
+  {
+   "key": "praise-7-tasneem",
+   "kind": "praise",
+   "file": "praise-7-tasneem.mp3",
+   "text": "أنت بطل يا تسنيم!"
+  },
+  {
+   "key": "praise-7-sagda",
+   "kind": "praise",
+   "file": "praise-7-sagda.mp3",
+   "text": "أنت بطل يا سجدة!"
+  },
+  {
+   "key": "praise-generic-8",
+   "kind": "praise",
+   "file": "praise-generic-8.mp3",
+   "text": "كده يا بطل، كمّل!"
+  },
+  {
+   "key": "praise-8-youssef",
+   "kind": "praise",
+   "file": "praise-8-youssef.mp3",
+   "text": "كده يا يوسف، كمّل!"
+  },
+  {
+   "key": "praise-8-hamza",
+   "kind": "praise",
+   "file": "praise-8-hamza.mp3",
+   "text": "كده يا حمزة، كمّل!"
+  },
+  {
+   "key": "praise-8-tasneem",
+   "kind": "praise",
+   "file": "praise-8-tasneem.mp3",
+   "text": "كده يا تسنيم، كمّل!"
+  },
+  {
+   "key": "praise-8-sagda",
+   "kind": "praise",
+   "file": "praise-8-sagda.mp3",
+   "text": "كده يا سجدة، كمّل!"
+  }
+ ]
+}

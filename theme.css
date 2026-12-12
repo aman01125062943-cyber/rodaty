@@ -517,3 +517,13 @@ body.browse-mode #mascot-host{ display:none }
 .surah-row .sr-go{ margin-inline-start:auto; font-size:12px; font-weight:800; color:var(--teal-d) }
 .surah-row.is-soon .sr-go{ color:#B9AFA4 }
 .ay-src{ text-align:center; font-size:11px; margin-top:14px }
+
+/* ---------- تشجيع باسم الطفل ---------- */
+.praise-toast{
+  position:fixed; left:50%; top:14%; transform:translate(-50%,-10px) scale(.9);
+  background:var(--coral); color:#fff; font-family:inherit; font-weight:900; font-size:20px;
+  padding:12px 22px; border-radius:999px; box-shadow:0 6px 0 var(--coral-d);
+  opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; z-index:60;
+  white-space:nowrap; max-width:92vw; overflow:hidden; text-overflow:ellipsis;
+}
+.praise-toast.is-on{ opacity:1; transform:translate(-50%,0) scale(1) }
