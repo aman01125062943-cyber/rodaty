@@ -29,7 +29,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8FD3E8;font-family:Ta
   R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
   var scene=new THREE.Scene(); scene.background=new THREE.Color(0x9BD8EA); scene.fog=new THREE.Fog(0x9BD8EA,26,52);
   var cam=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,0.1,120);
-  cam.position.set(7.2,3.2,9.6); cam.lookAt(0,1.4,0);
+  cam.position.set(6.4,2.9,8.4); cam.lookAt(0,1.4,0);
 
   scene.add(new THREE.HemisphereLight(0xFFFFFF,0x8FA36B,0.75));
   var sun=new THREE.DirectionalLight(0xFFF1D6,1.05); sun.position.set(8,14,8); sun.castShadow=true;
@@ -62,7 +62,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8FD3E8;font-family:Ta
   for(var j=0;j<7;j++) hill(-45+j*15, -18-Math.random()*6, 3+Math.random()*2, 0x6FB86B);
 
   var hero=window.buildHamza(THREE,{}); scene.add(hero);
-  hero.position.set(0,0,0); hero.rotation.y=-0.55;   /* تلات أرباع من الجنب */
+  hero.position.set(0,0,0); hero.rotation.y=0.06;   /* تلات أرباع من الجنب */
 
   /* نجوم */
   var coins=[];
