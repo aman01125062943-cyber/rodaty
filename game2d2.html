@@ -67,6 +67,7 @@ html,body{height:100%;overflow:hidden;background:#8FD3F4;font-family:Tajawal,-ap
 <div class="cardwrap" id="dead"><div class="card">
   <h2 id="dt">آه!</h2><p id="dp"></p>
   <button class="btn" id="retry">من الأول</button>
+  <button class="btn alt" id="helpBtn" style="display:none">ساعدني 🚀</button>
 </div></div>
 
 <div class="cardwrap" id="grid"><div class="card">
@@ -182,7 +183,7 @@ if (Q.num){ var QN=parseInt(Q.num,10); if (QN>0){ for (var qj=0; qj<LEVELS.lengt
 
 /* ================= الحالة ================= */
 var SAVE_KEY='rodaty_progress';
-var prog={level:1, stars:{}};
+var prog={level:1, stars:{}, fails:{}, help:{}};
 try{ var raw=localStorage.getItem(SAVE_KEY); if(raw) prog=JSON.parse(raw)||prog; }catch(e){}
 function saveProg(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(prog)); }catch(e){} }
 
@@ -197,6 +198,7 @@ function buildLevel(n){
   var easy = (n>=3 && n<=7);
   JV = easy ? 1000 : JUMP_V;
   GV = easy ? 1750 : GRAV;
+  if(prog.help[n]){ JV*=1.25; GV*=0.85; }   /* «ساعدني»: نطة أطول شوية */
   items=[]; spikes=[]; gaps=[]; particles=[]; plat=null; enemy=null;
   collected=0; lettersGot=0; numsGot=0; over=false; dead=false; deadT=0; halfShown=false; gateShown=0;
   P.x=60; P.y=0; P.vx=0; P.vy=0; P.onG=true; P.coyote=0; P.sq=1; P.sqv=1; P.hair=0; P.hairV=0; P.walk=0; P.dir=1;
@@ -263,6 +265,7 @@ if (EMBED) document.getElementById('back').style.display='none';
 document.getElementById('back').onclick=function(){ SFX.click(); location.href='./index.html'; };
 document.getElementById('again').onclick=function(){ SFX.click(); buildLevel(lvl); };
 document.getElementById('retry').onclick=function(){ SFX.click(); buildLevel(lvl); };
+document.getElementById('helpBtn').onclick=function(){ SFX.click(); prog.help[lvl]=true; saveProg(); buildLevel(lvl); };
 document.getElementById('next').onclick=function(){ SFX.click(); if(lvl<12) buildLevel(lvl+1); else showGrid(); };
 document.getElementById('lvlBtn').onclick=function(){ SFX.click(); showGrid(); };
 document.getElementById('gclose').onclick=function(){ SFX.click(); document.getElementById('grid').classList.remove('on'); };
@@ -413,13 +416,23 @@ function shrink(){
 function die(reason){
   if(dead||over) return;
   dead=true; deadT=0; SFX.spike(); P.alive=false;
+  prog.fails[lvl]=(prog.fails[lvl]||0)+1; saveProg();
   document.getElementById('dp').textContent=reason;
 }
-function showDead(){ document.getElementById('dead').classList.add('on'); }
+function showDead(){
+  /* بعد ٣ محاولات فاشلة على نفس المستوى: زرار «ساعدني» — الطفل اللي يدوسه بس */
+  var btn=document.getElementById('helpBtn');
+  if(btn){
+    var need=(prog.fails[lvl]||0)>=3 && !prog.help[lvl];
+    btn.style.display = need ? 'block' : 'none';
+  }
+  document.getElementById('dead').classList.add('on');
+}
 function win(){
   over=true; SFX.win();
   var stars = collected>=total?3:(collected>=Math.ceil(total*2/3)?2:1);
   prog.stars[lvl]=Math.max(prog.stars[lvl]||0,stars);
+  prog.fails[lvl]=0;
   if(lvl+1>prog.level && lvl<12) prog.level=lvl+1;
   saveProg();
   document.getElementById('wp').textContent='جمعت '+AR(collected)+' من '+AR(total)+' حاجة';
@@ -717,7 +730,7 @@ buildLevel(1);
 requestAnimationFrame(function(t0){ last=t0; requestAnimationFrame(frame); });
 
 /* هوك للاختبار */
-window.__g={P:P,get camX(){return camX;},get lvl(){return lvl;},get collected(){return collected;},get total(){return total;},
+window.__g={P:P,get jv(){return JV;},get gv(){return GV;},get fails(){return prog.fails[lvl]||0;},get helped(){return !!prog.help[lvl];},get camX(){return camX;},get lvl(){return lvl;},get collected(){return collected;},get total(){return total;},
   set:function(k,v){ if(k in P) P[k]=v; }, items:function(){return items;}, spikes:function(){return spikes;}, held:held,
   build:buildLevel, VIEW:function(){return {W:VIEW_W,H:VIEW_H,S:SCALE}}};
 })();
