@@ -1,6 +1,16 @@
 /* روضتي — موديل حمزة low-poly (من صور المرجع الرسمية للحلقة الأولى)
    ألوان مأخوذة من الفريمات: بشرة #B87349 · شعر #1E1712 · بلوفر خردلي #D89A3C · بنطلون كحلي #2A2D3F
    النِسب: رأس كبير (ستايل كرتوني ٣D) ~ ٣٨% من الطول، حافي. */
+/* r128 ما فيهاش CapsuleGeometry — بنعملها shim بـLatheGeometry */
+if (window.THREE && !window.THREE.CapsuleGeometry) {
+  window.THREE.CapsuleGeometry = function (radius, length, capSeg, radialSeg) {
+    radius = radius || 1; length = length == null ? 1 : length;
+    var cap = Math.max(3, Math.round(capSeg || 4)), rad = Math.max(6, Math.round(radialSeg || 12)), pts = [], i, a;
+    for (i = 0; i <= cap; i++) { a = -Math.PI / 2 + (Math.PI / 2) * (i / cap); pts.push(new window.THREE.Vector2(Math.cos(a) * radius, -length / 2 + Math.sin(a) * radius)); }
+    for (i = 0; i <= cap; i++) { a = (Math.PI / 2) * (i / cap); pts.push(new window.THREE.Vector2(Math.cos(a) * radius, length / 2 + Math.sin(a) * radius)); }
+    return new window.THREE.LatheGeometry(pts, rad);
+  };
+}
 (function () {
   window.buildHamza = function (THREE, opt) {
     opt = opt || {};
