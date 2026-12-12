@@ -872,12 +872,6 @@ const CURRICULUM = [
     var rt = repeatTarget(ls);
     if (rt) step3.appendChild(micCard(rt.targets, rt.label, rt.aria));
 
-    if (window.LessonSteps) {
-      s.appendChild(LessonSteps({ steps: [{ node: step1 }, { node: step2 }, { node: step3 }] }));
-    } else {
-      s.appendChild(step1); s.appendChild(step2); s.appendChild(step3);
-    }
-
     var key = 'dars_' + ls.id;
     var done = el('button', 'btn ' + (state.learned[key] ? 'ghost' : 'coral') + ' wide', '');
     done.type = 'button';
@@ -892,7 +886,13 @@ const CURRICULUM = [
         done.className = 'btn ghost wide';
       }
     };
-    s.appendChild(done);
+    step3.appendChild(done);
+
+    if (window.LessonSteps) {
+      s.appendChild(LessonSteps({ steps: [{ node: step1 }, { node: step2 }, { node: step3 }] }));
+    } else {
+      s.appendChild(step1); s.appendChild(step2); s.appendChild(step3);
+    }
     return s;
   };
 
