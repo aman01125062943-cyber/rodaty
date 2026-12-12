@@ -43,14 +43,14 @@
   scene.background = new THREE.Color(S.sky);
   scene.fog = new THREE.Fog(S.fog, S.fogNear, S.fogFar);
 
-  var camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 120);
-  camera.position.set(-1.2, 3.1, 9.4);
-  camera.lookAt(0.6, 2.2, 0);
+  var camera = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, 0.1, 120);
+  camera.position.set(0.2, 3.4, 14.5);
+  camera.lookAt(0.2, 2.0, 0);
 
   /* نجوم/شمس */
   var sunMat = new THREE.MeshBasicMaterial({ color: S.sun });
-  var sun = new THREE.Mesh(new THREE.CircleGeometry(1.5, 24), sunMat);
-  sun.position.set(4.2, 6.4, -12); scene.add(sun);
+  var sun = new THREE.Mesh(new THREE.CircleGeometry(1.25, 28), sunMat);
+  sun.position.set(5.4, 7.0, -14); scene.add(sun);
 
   /* أرض */
   var gmat = new THREE.MeshLambertMaterial({ color: S.ground });
@@ -78,7 +78,7 @@
     h2.position.set(x, h, z); h2.scale.y = 0.55; scene.add(h2);
     return h2;
   }
-  hill(-9, -6, 4.2, S.leaf, 0.2); hill(3, -8, 5.4, S.leaf, 0.1); hill(11, -5, 3.4, S.grass, 0.3);
+  hill(-10, -7, 4.6, S.leaf, 0.1); hill(2, -9, 6.2, S.leaf, 0.0); hill(11, -6, 3.8, S.grass, 0.2); hill(-2, -12, 8, S.grass, -0.6);
 
   /* نخلة */
   function palm(x, z, s) {
@@ -100,7 +100,7 @@
     g.position.set(x, 0, z); scene.add(g);
     return g;
   }
-  palm(-5.4, -1.6, 1.05); palm(6.2, -2.4, 0.9); palm(9.5, 1.2, 0.75);
+  palm(-5.6, -1.4, 1.15); palm(4.6, -2.2, 1.0); palm(7.8, 0.9, 0.8); palm(-8.2, -3.2, 0.9);
 
   /* سحاب */
   var clouds = [];
@@ -114,7 +114,7 @@
     }
     g.position.set(x, y, z); scene.add(g); clouds.push(g);
   }
-  cloud(-6, 5.2, -9, 1.1); cloud(2.5, 6.1, -10, 0.9); cloud(8, 4.6, -8, 0.8);
+  cloud(-6.5, 5.6, -10, 1.0); cloud(-1.5, 6.4, -11, 0.85); cloud(8.6, 5.0, -9, 0.9);
 
   /* عملات */
   var coins = [];
@@ -125,7 +125,7 @@
     if (S.outline) outlineOf(c, 1.12);
     scene.add(c); coins.push(c);
   }
-  coin(-1.6, 2.5, 1.2); coin(0.4, 3.1, 1.0); coin(2.4, 2.4, 1.4);
+  coin(-1.2, 2.3, 1.0); coin(0.9, 2.9, 0.9); coin(3.0, 2.4, 1.1); coin(-3.4, 2.6, 1.2);
 
   /* البطل (بديل مؤقت — مكان موديل حمزة) */
   var hero = new THREE.Group();
@@ -146,7 +146,7 @@
   var armL = new THREE.Mesh((THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.11, 0.3, 4, 8) : new THREE.CylinderGeometry(0.11, 0.11, 0.44, 8)), skin);
   armL.position.set(-0.52, 1.4, 0); armL.rotation.z = 0.5; hero.add(armL);
   var armR = armL.clone(); armR.position.x = 0.52; armR.rotation.z = -0.5; hero.add(armR);
-  hero.position.set(-0.4, 0, 1.5); scene.add(hero);
+  hero.position.set(-2.6, 0, 1.1); scene.add(hero);
 
   /* إضاءة */
   var amb = new THREE.AmbientLight(S.amb, S.ambI); scene.add(amb);
