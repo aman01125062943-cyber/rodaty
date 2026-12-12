@@ -32,7 +32,11 @@ const CURRICULUM = [
         id: 'ar-numbers', name: 'عربي — أرقام', emoji: '🔢', color: 'sun',
         books: [
           { id: 'kg1-ar-numbers', name: 'أرقامي الجميلة — المستوى الأول',
-            author: 'دار روان', term: 'سلسلة تعلم معنا', emoji: '📒', color: 'sun', games: [] }
+            author: 'دار روان', term: 'سلسلة تعلم معنا', emoji: '📒', color: 'sun', games: [] },
+          { id: 'arqami2-kg1', name: 'أرقامي ٢ — أنشطة الأعداد', author: 'دار حفص', term: 'المستوى الأول',
+            emoji: '📕', color: 'coral',
+            games: ['arq-order', 'arq-before', 'arq-missing', 'arq-compare',
+                    'arq-addend', 'arq-tens', 'arq-bigger'] }
         ]
       },
       {
@@ -81,7 +85,10 @@ const CURRICULUM = [
         id: 'ar-letters', name: 'عربي — حروف', emoji: '🔤', color: 'coral',
         books: [
           { id: 'kg2-ar-letters', name: 'حروفي الجميلة — المستوى الثاني',
-            author: 'دار روان', term: 'سلسلة تعلم معنا', emoji: '📗', color: 'coral', games: [] }
+            author: 'دار روان', term: 'سلسلة تعلم معنا', emoji: '📗', color: 'coral', games: [] },
+          { id: 'tanween', name: 'روضة التنوينات', author: 'مؤسسة دار حفص',
+            term: 'التنوين بالفتح · الكسر · الضم', emoji: '📓', color: 'teal',
+            games: [], lessons: TANWEEN_LESSONS }
         ]
       },
       {
@@ -132,10 +139,7 @@ const CURRICULUM = [
       }
     ],
     /* كتب برة المنهج — مش جزء من التسلسل الأساسي */
-    extras: [
-      { id: 'tanween', name: 'روضة التنوينات', author: 'مؤسسة دار حفص', term: 'التنوين بالفتح · الكسر · الضم',
-        emoji: '📓', color: 'teal', games: [], lessons: TANWEEN_LESSONS }
-    ]
+    extras: []
   }
 ];
 
