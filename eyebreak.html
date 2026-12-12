@@ -200,7 +200,7 @@ function eyePatch(dst, srcCanvas, cx, cy, rx, ry, m){
   mg.save(); mg.translate(cx, cy); mg.scale(rx, ry);
   const g = mg.createRadialGradient(0,0,0,0,0,1);
   g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(0.55, 'rgba(255,255,255,1)');
+  g.addColorStop(0.72, 'rgba(255,255,255,1)');
   g.addColorStop(1, 'rgba(255,255,255,0)');
   mg.fillStyle = g; mg.beginPath(); mg.arc(0,0,1,0,Math.PI*2); mg.fill(); mg.restore();
 
@@ -231,10 +231,10 @@ function buildShot(imgOrVideo, w, h, lm, mirror){
 
   const step1 = document.createElement('canvas'); step1.width=w; step1.height=h;
   step1.getContext('2d').drawImage(c, 0, 0);
-  eyePatch(g, step1, rC.x, rC.y, rrx, rry, 1.58);      // عين كبيرة
+  eyePatch(g, step1, rC.x, rC.y, rrx, rry, 2.05);      // عين كبيرة
   const step2 = document.createElement('canvas'); step2.width=w; step2.height=h;
   step2.getContext('2d').drawImage(c, 0, 0);
-  eyePatch(g, step2, lC.x, lC.y, lrx, lry, 0.72);      // عين صغيرة
+  eyePatch(g, step2, lC.x, lC.y, lrx, lry, 0.58);      // عين صغيرة
   return { canvas:c, eyes:{ big:rC, small:lC, rW, lW } };
 }
 
@@ -243,6 +243,7 @@ async function runOnImage(imgOrVideo, w, h, mirror){
   const res = lmk.detect(imgOrVideo);
   if (!res || !res.faceLandmarks || !res.faceLandmarks.length) return { ok:false };
   const shot = buildShot(imgOrVideo, w, h, res.faceLandmarks[0], mirror);
+  window.__lastEyes = { big:[Math.round(shot.eyes.big.x),Math.round(shot.eyes.big.y)], small:[Math.round(shot.eyes.small.x),Math.round(shot.eyes.small.y)], rW:Math.round(shot.eyes.rW), lW:Math.round(shot.eyes.lW) };
   lastShot = shot.canvas.toDataURL('image/png');
   $('#shot').src = lastShot;
   return { ok:true, w, h };
@@ -335,5 +336,6 @@ window.__runOnImage = async (src) => {
   return r;
 };
 window.__state = () => ({ landmarker: !!landmarker, shot: !!lastShot });
+window.__eyes = () => window.__lastEyes || null;
 </script>
 </body></html>
