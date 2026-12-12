@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;height:100%;background:#20232b;overflow:hidden}
+#f{position:absolute;left:470px;top:0;width:390px;height:844px;border:0;transform:scale(.85);transform-origin:top left}
+</style></head><body><iframe id="f"></iframe>
+<script>
+document.getElementById('f').src='game2d2.html?v='+Date.now();
+function fw(){return document.getElementById('f').contentWindow;}
+function fd(){return document.getElementById('f').contentDocument;}
+window.__key=function(type,code){
+  var ev=new KeyboardEvent(type,{code:code,key:code,bubbles:true});
+  fd().dispatchEvent(ev); fw().dispatchEvent(ev);
+};
+window.__tap=function(id,type){
+  var el=fd().getElementById(id);
+  var r=el.getBoundingClientRect();
+  var ev=new PointerEvent(type,{pointerId:1,bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2});
+  el.dispatchEvent(ev);
+};
+window.__play=function(ms){
+  window.__key('keydown','ArrowRight');
+  var iv=setInterval(function(){ window.__key('keydown','Space'); setTimeout(function(){window.__key('keyup','Space');},120); },1900);
+  setTimeout(function(){ clearInterval(iv); window.__key('keyup','ArrowRight'); },ms);
+};
+window.__recStart=function(ms){
+  var cv=fd().querySelector('canvas');
+  var s=cv.captureStream(30), ch=[];
+  var mr=new MediaRecorder(s,{mimeType:'video/webm',videoBitsPerSecond:6000000});
+  mr.ondataavailable=function(e){ if(e.data&&e.data.size) ch.push(e.data); };
+  mr.start(200); window.__mr=mr; window.__ch=ch; window.__b64='';
+  if(ms) setTimeout(function(){ window.__recStop(); },ms);
+};
+window.__recStop=function(){ try{ window.__mr.stop(); }catch(e){} };
+window.__recB64=function(){
+  return new Promise(function(res){
+    setTimeout(function(){
+      var b=new Blob(window.__ch,{type:'video/webm'}), fr=new FileReader();
+      fr.onload=function(){ window.__b64=fr.result.split(',')[1]; res(window.__b64.length); };
+      fr.readAsDataURL(b);
+    },700);
+  });
+};
+window.__recChunk=function(i,n){ return window.__b64.slice(i*n,(i+1)*n); };
+window.__ready=function(){ return !!(fw() && fw().__g); };
+</script>
+</body></html>
