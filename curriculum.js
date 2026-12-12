@@ -119,7 +119,7 @@ const CURRICULUM = [
     if (NUMS[n]) return NUMS[n] + ' ' + few;
     return arNum(n) + ' ' + few;
   }
-  function books(n) { return countWords(n, 'كتاب واحد', 'كتابان', 'كتب'); }
+  function books(n) { return n ? countWords(n, 'كتاب واحد', 'كتابان', 'كتب') : 'قريبًا'; }
   function plays(n) { return countWords(n, 'لعبة واحدة', 'لعبتان', 'ألعاب'); }
 
   function levelById(id) {
