@@ -53,6 +53,15 @@ self.addEventListener('activate', function (e) {
 
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
+  /* فهرس الأصوات لازم ييجي من الشبكة الأول عشان أي كليب جديد يظهر على طول */
+  if (e.request.url.indexOf('assets/sounds/index.json') >= 0) {
+    e.respondWith(fetch(e.request).then(function (res) {
+      var copy = res.clone();
+      caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+      return res;
+    }).catch(function () { return caches.match(e.request, { ignoreSearch: true }); }));
+    return;
+  }
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
       if (hit) return hit;

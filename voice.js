@@ -3,7 +3,7 @@
    لو الكليب مش موجود، الزرار 🔊 بيختفي بدل ما يشغّل صوت تاني. */
 const Voice = (function () {
   var BASE = 'assets/sounds/';
-  var LS = 'rodaty_voice_idx_v1';
+  var LS = 'rodaty_voice_idx_v2';
   var index = null;
   var loading = null;
   var current = null;
@@ -21,7 +21,7 @@ const Voice = (function () {
   function loadIndex() {
     if (index) return Promise.resolve(index);
     if (loading) return loading;
-    loading = fetch(BASE + 'index.json', { cache: 'force-cache' })
+    loading = fetch(BASE + 'index.json?v=' + (window.ASSET_V || '1'), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (list) {
         index = {};

@@ -561,6 +561,124 @@ const CURRICULUM = [
     return b.x;
   }
 
+
+  /* ---------- صفحة درس الحرف: الحرف → اسمع → قول → تدرّب ---------- */
+  var MIC_SVG = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/><path d="M8.5 22h7"/></svg>';
+
+  function letterLessonPage(ls, ch) {
+    var s = el('section', 'screen letter-page');
+    var W = (window.LETTER_WORDS || {})[ch] || null;
+
+    var hero = el('div', 'lhero');
+    hero.appendChild(el('div', 'lhero-letter', ch));
+    var nm = (ls.title || '').replace(/^حرف\s+/, '').replace(/^Letter\s+([A-Za-z]).*/, '$1');
+    hero.appendChild(el('div', 'lhero-name', /^[A-Za-z]$/.test(ch) ? ('Letter ' + ch) : ('حرف ' + nm)));
+    s.appendChild(hero);
+
+    /* ١) اسمع */
+    var listen = el('button', 'listen-big', '🔊 اسمع الحرف');
+    listen.type = 'button';
+    var keys = [ls.id, 'dars-' + ls.id];
+    if (window.Voice) {
+      var lk = Voice.letterKey(ch);
+      if (lk) keys.push(lk);
+      listen.style.display = 'none';
+      Voice.loadIndex().then(function (ix) {
+        var hit = null;
+        for (var i = 0; i < keys.length; i++) { if (keys[i] && ix[keys[i]]) { hit = keys[i]; break; } }
+        if (!hit) return;
+        listen.style.display = '';
+        listen.onclick = function (e) {
+          e.preventDefault();
+          if (listen.disabled) return;
+          listen.disabled = true;
+          listen.classList.add('is-playing');
+          listen.textContent = '🔊 بيقول الحرف…';
+          if (window.Sound) Sound.unlock();
+          Voice.play(hit, { onEnd: function () {
+            listen.disabled = false;
+            listen.classList.remove('is-playing');
+            listen.textContent = '🔊 اسمع الحرف';
+          } });
+        };
+      });
+    } else { listen.style.display = 'none'; }
+    s.appendChild(listen);
+
+    /* ٢) قول */
+    var micWrap = el('div', 'mic-wrap');
+    var mic = el('button', 'mic-round', MIC_SVG);
+    mic.type = 'button';
+    mic.setAttribute('aria-label', 'قول الحرف');
+    var micHint = el('div', 'mic-hint', 'دوس وقول الحرف');
+    if (!window.Mic || !Mic.supported()) {
+      micWrap.style.display = 'none';
+    } else {
+      var tries = 0;
+      mic.onclick = function (e) {
+        e.preventDefault();
+        if (mic.disabled) return;
+        mic.disabled = true;
+        mic.classList.add('is-listening');
+        micHint.textContent = 'بيسمعك… قول الحرف';
+        if (window.Sound) Sound.unlock();
+        Mic.listen(ch).then(function (res) {
+          mic.disabled = false;
+          mic.classList.remove('is-listening');
+          if (res.ok) {
+            mic.classList.add('is-ok');
+            micHint.textContent = 'برافو! سمعتك';
+            App.addStars(1);
+            if (window.Praise) Praise.show();
+            setTimeout(function () { mic.classList.remove('is-ok'); micHint.textContent = 'دوس وقول الحرف'; }, 2200);
+            return;
+          }
+          if (res.error === 'not-allowed' || res.error === 'service-not-allowed') {
+            micHint.textContent = 'المايك مقفول — اسمح له من المتصفح';
+            setTimeout(function () { micHint.textContent = 'دوس وقول الحرف'; }, 2600);
+            return;
+          }
+          tries++;
+          if (tries >= 2) {
+            mic.classList.add('is-ok');
+            micHint.textContent = 'تمام يا بطل، كمّل';
+            App.addStars(1);
+            if (window.Praise) Praise.show();
+            setTimeout(function () { mic.classList.remove('is-ok'); micHint.textContent = 'دوس وقول الحرف'; }, 2200);
+            return;
+          }
+          micHint.textContent = 'قولها تاني يا بطل';
+          setTimeout(function () { micHint.textContent = 'دوس وقول الحرف'; }, 2400);
+        });
+      };
+    }
+    micWrap.appendChild(mic);
+    micWrap.appendChild(micHint);
+    s.appendChild(micWrap);
+
+    /* ٣) تدرّب */
+    if (W) {
+      var train = el('div', 'train-card');
+      train.appendChild(el('div', 'tr-title', 'تدرّب'));
+      var row = el('div', 'tr-row');
+      var pic = el('div', 'tr-pic');
+      if (W.svg) { pic.innerHTML = W.svg; } else { pic.textContent = W.e || ''; }
+      row.appendChild(pic);
+      var w = W.w || '';
+      var hl = el('div', 'tr-word');
+      hl.innerHTML = '<span class="hl">' + w.charAt(0) + '</span>' + w.slice(1);
+      row.appendChild(hl);
+      train.appendChild(row);
+      train.appendChild(el('div', 'tr-note', 'الحرف في أول الكلمة'));
+      s.appendChild(train);
+    }
+
+    ls.blocks.forEach(function (b) {
+      if (b.t === 'tip') { s.appendChild(blockEl(b)); }
+    });
+    return s;
+  }
+
   S.micBtn = micBtn;
 
   S.dars = function (bookId, idx) {
@@ -591,7 +709,11 @@ const CURRICULUM = [
     s.appendChild(head);
 
     var _ch = lessonLetter(ls);
-    if (_ch) { s.appendChild(micBtn(_ch)); }
+    if (_ch) {
+      var lp = letterLessonPage(ls, _ch);
+      Array.prototype.slice.call(lp.childNodes).forEach(function (n) { s.appendChild(n); });
+      return s;
+    }
     ls.blocks.forEach(function (b) { s.appendChild(blockEl(b)); });
 
     var key = 'dars_' + ls.id;
