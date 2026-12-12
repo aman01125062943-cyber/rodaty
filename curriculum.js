@@ -564,6 +564,78 @@ const CURRICULUM = [
   }
 
 
+  /* ---------- كارت «كرّر ورايا» الموحّد ---------- */
+  function micCard(targets, labelText, ariaLabel) {
+    var wrap = el('div', 'mic-wrap');
+    var mic = el('button', 'mic-round', MIC_SVG);
+    mic.type = 'button';
+    mic.setAttribute('aria-label', ariaLabel || ('قول ' + labelText));
+    var base = 'دوس وقول ' + labelText;
+    var hint = el('div', 'mic-hint', base);
+    if (!window.Mic || !Mic.supported()) { wrap.style.display = 'none'; return wrap; }
+    var tries = 0;
+    mic.onclick = function (e) {
+      e.preventDefault();
+      if (mic.disabled) return;
+      mic.disabled = true;
+      mic.classList.add('is-listening');
+      hint.textContent = 'بيسمعك… قول ' + labelText;
+      if (window.Sound) Sound.unlock();
+      Mic.listen(targets).then(function (res) {
+        mic.disabled = false;
+        mic.classList.remove('is-listening');
+        if (res.ok) {
+          mic.classList.add('is-ok');
+          hint.textContent = 'برافو! سمعتك';
+          App.addStars(1);
+          if (window.Praise) Praise.show();
+          setTimeout(function () { mic.classList.remove('is-ok'); hint.textContent = base; }, 2200);
+          return;
+        }
+        if (res.error === 'not-allowed' || res.error === 'service-not-allowed') {
+          hint.textContent = 'المايك مقفول — اسمح له من المتصفح';
+          setTimeout(function () { hint.textContent = base; }, 2600);
+          return;
+        }
+        tries++;
+        if (tries >= 2) {
+          mic.classList.add('is-ok');
+          hint.textContent = 'تمام يا بطل، كمّل';
+          App.addStars(1);
+          if (window.Praise) Praise.show();
+          setTimeout(function () { mic.classList.remove('is-ok'); hint.textContent = base; }, 2200);
+          return;
+        }
+        hint.textContent = 'قولها تاني يا بطل';
+        setTimeout(function () { hint.textContent = base; }, 2400);
+      });
+    };
+    wrap.appendChild(mic);
+    wrap.appendChild(hint);
+    return wrap;
+  }
+
+  /* ---------- إيه اللي الطفل يكرّره في درس تمهيدي ---------- */
+  function repeatTarget(ls) {
+    var t = ls.title || '';
+    var m = /^حرف\s+(.)/.exec(t);
+    if (m) return { targets: m[1], label: 'الحرف', aria: 'قول الحرف' };
+    m = /^رقم\s+\S+\s*·\s*(.+)$/.exec(t);
+    if (m) return { targets: [m[1].trim(), m[1].trim().replace(/^ال/, '')], label: 'الرقم', aria: 'قول الرقم' };
+    m = /^لون\s+(.+)$/.exec(t);
+    if (m) return { targets: [m[1].trim(), m[1].trim().replace(/^ال/, '')], label: 'اللون', aria: 'قول اللون' };
+    m = /^شكل\s+(.+)$/.exec(t);
+    if (m) return { targets: [m[1].trim(), m[1].trim().replace(/^ال/, '')], label: 'الشكل', aria: 'قول الشكل' };
+    m = /^سورة\s+(.+)$/.exec(t);
+    if (m) return { targets: ['سورة ' + m[1], m[1], m[1].replace(/^ال/, '')], label: 'اسم السورة', aria: 'قول اسم السورة' };
+    if (ls.kind === 'مهارة يد') {
+      var words = t.split(/\s+/).filter(function (w) { return w.length >= 3; })
+        .map(function (w) { return w.replace(/^ال/, ''); });
+      return { targets: [t].concat(words), label: 'الكلمة', aria: 'قول اسم المهارة' };
+    }
+    return null;
+  }
+
   /* ---------- صفحة درس الحرف: الحرف → اسمع → قول → تدرّب ---------- */
   var MIC_SVG = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/><path d="M8.5 22h7"/></svg>';
 
@@ -608,55 +680,7 @@ const CURRICULUM = [
     s.appendChild(listen);
 
     /* ٢) قول */
-    var micWrap = el('div', 'mic-wrap');
-    var mic = el('button', 'mic-round', MIC_SVG);
-    mic.type = 'button';
-    mic.setAttribute('aria-label', 'قول الحرف');
-    var micHint = el('div', 'mic-hint', 'دوس وقول الحرف');
-    if (!window.Mic || !Mic.supported()) {
-      micWrap.style.display = 'none';
-    } else {
-      var tries = 0;
-      mic.onclick = function (e) {
-        e.preventDefault();
-        if (mic.disabled) return;
-        mic.disabled = true;
-        mic.classList.add('is-listening');
-        micHint.textContent = 'بيسمعك… قول الحرف';
-        if (window.Sound) Sound.unlock();
-        Mic.listen(ch).then(function (res) {
-          mic.disabled = false;
-          mic.classList.remove('is-listening');
-          if (res.ok) {
-            mic.classList.add('is-ok');
-            micHint.textContent = 'برافو! سمعتك';
-            App.addStars(1);
-            if (window.Praise) Praise.show();
-            setTimeout(function () { mic.classList.remove('is-ok'); micHint.textContent = 'دوس وقول الحرف'; }, 2200);
-            return;
-          }
-          if (res.error === 'not-allowed' || res.error === 'service-not-allowed') {
-            micHint.textContent = 'المايك مقفول — اسمح له من المتصفح';
-            setTimeout(function () { micHint.textContent = 'دوس وقول الحرف'; }, 2600);
-            return;
-          }
-          tries++;
-          if (tries >= 2) {
-            mic.classList.add('is-ok');
-            micHint.textContent = 'تمام يا بطل، كمّل';
-            App.addStars(1);
-            if (window.Praise) Praise.show();
-            setTimeout(function () { mic.classList.remove('is-ok'); micHint.textContent = 'دوس وقول الحرف'; }, 2200);
-            return;
-          }
-          micHint.textContent = 'قولها تاني يا بطل';
-          setTimeout(function () { micHint.textContent = 'دوس وقول الحرف'; }, 2400);
-        });
-      };
-    }
-    micWrap.appendChild(mic);
-    micWrap.appendChild(micHint);
-    s.appendChild(micWrap);
+    s.appendChild(micCard(ch, 'الحرف'));
 
     /* ٣) تدرّب */
     if (W) {
@@ -720,6 +744,12 @@ const CURRICULUM = [
     s.appendChild(head);
 
     ls.blocks.forEach(function (b) { s.appendChild(blockEl(b)); });
+
+    /* كارت «كرّر ورايا» — لكل دروس تمهيدي */
+    if (f.level.id === 'pre') {
+      var rt = repeatTarget(ls);
+      if (rt) s.appendChild(micCard(rt.targets, rt.label, rt.aria));
+    }
 
     var key = 'dars_' + ls.id;
     var done = el('button', 'btn ' + (state.learned[key] ? 'ghost' : 'coral') + ' wide', '');

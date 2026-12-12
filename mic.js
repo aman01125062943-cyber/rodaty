@@ -51,6 +51,11 @@ const Mic = (function () {
   };
 
   function variantsFor(ch) {
+    if (Object.prototype.toString.call(ch) === '[object Array]') {
+      var out = [];
+      for (var k = 0; k < ch.length; k++) out = out.concat(variantsFor(ch[k]));
+      return out;
+    }
     var up = String(ch || '').toUpperCase();
     if (/^[A-Z]$/.test(up)) {
       return [up.toLowerCase(), up, up.toLowerCase() + 'h', up.toLowerCase() + 'ay', up.toLowerCase() + 'y'];
@@ -73,7 +78,10 @@ const Mic = (function () {
     return false;
   }
 
-  function langFor(ch) { return /^[A-Za-z]$/.test(String(ch || '')) ? 'en-US' : 'ar-EG'; }
+  function langFor(ch) {
+    var c = Object.prototype.toString.call(ch) === '[object Array]' ? ch[0] : ch;
+    return /^[A-Za-z]$/.test(String(c || '')) ? 'en-US' : 'ar-EG';
+  }
 
   /* يستمع مرة واحدة ويرجّع {ok, heard, error} */
   function listen(ch, opts) {
