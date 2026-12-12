@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>روضتي 3D — تجربة اتجاهات</title>
+<style>
+  html,body{margin:0;height:100%;background:#111;overflow:hidden}
+  #c{display:block;width:100vw;height:100vh}
+  .hud{position:fixed;inset-inline-start:10px;top:10px;font:700 14px system-ui;color:#fff;
+    background:#0008;padding:6px 10px;border-radius:10px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud" id="hud"></div>
+<script src="vendor/three.min.js"></script>
+<script>
+(function(){
+  var style = (location.search.match(/s=([abc])/)||[])[1] || 'a';
+  var STYLES = {
+    a: { name:'low-poly دافي', sky:0xF7D9A8, skyTop:0xF2B77E, fog:0xF7D9A8, fogNear:14, fogFar:34,
+         grass:0x8FCB6B, ground:0xC9A46A, trunk:0x9A6B43, leaf:0x5FA85A, sun:0xFFD98A,
+         light:0xFFF3DA, lightI:1.0, amb:0xBFD9C8, ambI:0.75, flat:true, outline:false, shadow:true },
+    b: { name:'toon كرتوني', sky:0x8ED8F8, skyTop:0x3FB6EE, fog:0xBFE9FF, fogNear:18, fogFar:42,
+         grass:0x4FC44F, ground:0xB07B4A, trunk:0x7A4A26, leaf:0x2FA02F, sun:0xFFE45C,
+         light:0xFFFFFF, lightI:1.15, amb:0xFFFFFF, ambI:0.55, flat:false, outline:true, shadow:true },
+    c: { name:'سينمائي غروب', sky:0xFFB37A, skyTop:0x3B2B63, fog:0xFFA469, fogNear:10, fogFar:30,
+         grass:0x4E7A4B, ground:0x7A5A3A, trunk:0x4A3324, leaf:0x35613A, sun:0xFFD08A,
+         light:0xFFB073, lightI:1.35, amb:0x5A6EA8, ambI:0.55, flat:false, outline:false, shadow:true }
+  };
+  var S = STYLES[style] || STYLES.a;
+  document.getElementById('hud').textContent = 'الاتجاه ' + style.toUpperCase() + ' — ' + S.name;
+
+  var canvas = document.getElementById('c');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setSize(innerWidth, innerHeight, false);
+  if (S.shadow) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(S.sky);
+  scene.fog = new THREE.Fog(S.fog, S.fogNear, S.fogFar);
+
+  var camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 120);
+  camera.position.set(-1.2, 3.1, 9.4);
+  camera.lookAt(0.6, 2.2, 0);
+
+  /* نجوم/شمس */
+  var sunMat = new THREE.MeshBasicMaterial({ color: S.sun });
+  var sun = new THREE.Mesh(new THREE.CircleGeometry(1.5, 24), sunMat);
+  sun.position.set(4.2, 6.4, -12); scene.add(sun);
+
+  /* أرض */
+  var gmat = new THREE.MeshLambertMaterial({ color: S.ground });
+  if (S.flat) gmat.flatShading = true;
+  var ground = new THREE.Mesh(new THREE.BoxGeometry(60, 1, 14), gmat);
+  ground.position.set(0, -0.5, 0); ground.receiveShadow = S.shadow; scene.add(ground);
+
+  var gmat2 = new THREE.MeshLambertMaterial({ color: S.grass });
+  if (S.flat) gmat2.flatShading = true;
+  var grass = new THREE.Mesh(new THREE.BoxGeometry(60, 0.35, 14), gmat2);
+  grass.position.set(0, 0.02, 0); grass.receiveShadow = S.shadow; scene.add(grass);
+
+  function outlineOf(mesh, k) {
+    if (!S.outline) return;
+    var o = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ color: 0x201810, side: THREE.BackSide }));
+    o.scale.multiplyScalar(k || 1.06);
+    mesh.add(o);
+  }
+
+  /* تلال parallax */
+  function hill(x, z, r, col, h) {
+    var m = new THREE.MeshLambertMaterial({ color: col });
+    if (S.flat) m.flatShading = true;
+    var h2 = new THREE.Mesh(new THREE.SphereGeometry(r, S.flat ? 7 : 18, S.flat ? 5 : 12), m);
+    h2.position.set(x, h, z); h2.scale.y = 0.55; scene.add(h2);
+    return h2;
+  }
+  hill(-9, -6, 4.2, S.leaf, 0.2); hill(3, -8, 5.4, S.leaf, 0.1); hill(11, -5, 3.4, S.grass, 0.3);
+
+  /* نخلة */
+  function palm(x, z, s) {
+    var g = new THREE.Group();
+    var tm = new THREE.MeshLambertMaterial({ color: S.trunk });
+    var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * s, 0.24 * s, 2.6 * s, S.flat ? 6 : 10), tm);
+    trunk.position.y = 1.3 * s; trunk.castShadow = S.shadow; g.add(trunk); outlineOf(trunk, 1.08);
+    var lm = new THREE.MeshLambertMaterial({ color: S.leaf });
+    if (S.flat) lm.flatShading = true;
+    for (var i = 0; i < 6; i++) {
+      var leaf = new THREE.Mesh(new THREE.ConeGeometry(0.42 * s, 1.5 * s, S.flat ? 4 : 8), lm);
+      leaf.position.y = 2.7 * s;
+      leaf.rotation.z = Math.PI / 2.6;
+      leaf.rotation.y = i * Math.PI / 3;
+      leaf.position.x = Math.cos(i * Math.PI / 3) * 0.5 * s;
+      leaf.position.z = Math.sin(i * Math.PI / 3) * 0.5 * s;
+      leaf.castShadow = S.shadow; g.add(leaf); outlineOf(leaf, 1.09);
+    }
+    g.position.set(x, 0, z); scene.add(g);
+    return g;
+  }
+  palm(-5.4, -1.6, 1.05); palm(6.2, -2.4, 0.9); palm(9.5, 1.2, 0.75);
+
+  /* سحاب */
+  var clouds = [];
+  function cloud(x, y, z, s) {
+    var g = new THREE.Group();
+    var m = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: S.outline ? 1 : 0.92 });
+    for (var i = 0; i < 3; i++) {
+      var b = new THREE.Mesh(new THREE.SphereGeometry((0.6 + i * 0.18) * s, S.flat ? 6 : 12, S.flat ? 5 : 10), m);
+      b.position.set(i * 0.62 * s, (i === 1 ? 0.18 : 0) * s, 0);
+      g.add(b);
+    }
+    g.position.set(x, y, z); scene.add(g); clouds.push(g);
+  }
+  cloud(-6, 5.2, -9, 1.1); cloud(2.5, 6.1, -10, 0.9); cloud(8, 4.6, -8, 0.8);
+
+  /* عملات */
+  var coins = [];
+  function coin(x, y, z) {
+    var m = new THREE.MeshLambertMaterial({ color: 0xFFC93C, emissive: 0x6B4A00 });
+    var c = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.1, S.flat ? 6 : 12, S.flat ? 8 : 18), m);
+    c.position.set(x, y, z); c.castShadow = S.shadow;
+    if (S.outline) outlineOf(c, 1.12);
+    scene.add(c); coins.push(c);
+  }
+  coin(-1.6, 2.5, 1.2); coin(0.4, 3.1, 1.0); coin(2.4, 2.4, 1.4);
+
+  /* البطل (بديل مؤقت — مكان موديل حمزة) */
+  var hero = new THREE.Group();
+  var skin = new THREE.MeshLambertMaterial({ color: 0xF2C79B });
+  var shirt = new THREE.MeshLambertMaterial({ color: 0x3AAE6B });
+  var pants = new THREE.MeshLambertMaterial({ color: 0x2E5FA8 });
+  if (S.flat) { skin.flatShading = true; shirt.flatShading = true; pants.flatShading = true; }
+  var torso = new THREE.Mesh(new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.42, 0.5, 6, 12) : new THREE.CylinderGeometry(0.42, 0.42, 1.0, 12), shirt);
+  torso.position.y = 1.35; torso.castShadow = S.shadow; hero.add(torso); outlineOf(torso, 1.07);
+  var head = new THREE.Mesh(new THREE.SphereGeometry(0.42, S.flat ? 8 : 20, S.flat ? 6 : 14), skin);
+  head.position.y = 2.08; head.castShadow = S.shadow; hero.add(head); outlineOf(head, 1.07);
+  var hair = new THREE.Mesh(new THREE.SphereGeometry(0.44, S.flat ? 8 : 20, S.flat ? 6 : 14, 0, Math.PI * 2, 0, Math.PI * 0.55),
+    new THREE.MeshLambertMaterial({ color: 0x2A1B12 }));
+  hair.position.y = 2.14; hero.add(hair); 
+  var legL = new THREE.Mesh(new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.14, 0.34, 4, 8) : new THREE.CylinderGeometry(0.14, 0.14, 0.5, 8), pants);
+  legL.position.set(-0.17, 0.62, 0); legL.castShadow = S.shadow; hero.add(legL);
+  var legR = legL.clone(); legR.position.x = 0.17; hero.add(legR);
+  var armL = new THREE.Mesh(new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.11, 0.3, 4, 8) : new THREE.CylinderGeometry(0.11, 0.11, 0.44, 8), skin);
+  armL.position.set(-0.52, 1.4, 0); armL.rotation.z = 0.5; hero.add(armL);
+  var armR = armL.clone(); armR.position.x = 0.52; armR.rotation.z = -0.5; hero.add(armR);
+  hero.position.set(-0.4, 0, 1.5); scene.add(hero);
+
+  /* إضاءة */
+  var amb = new THREE.AmbientLight(S.amb, S.ambI); scene.add(amb);
+  var dir = new THREE.DirectionalLight(S.light, S.lightI);
+  dir.position.set(4, 9, 6);
+  if (S.shadow) {
+    dir.castShadow = true;
+    dir.shadow.mapSize.set(1024, 1024);
+    dir.shadow.camera.left = -12; dir.shadow.camera.right = 12;
+    dir.shadow.camera.top = 10; dir.shadow.camera.bottom = -4;
+  }
+  scene.add(dir);
+  if (style === 'c') {
+    var rim = new THREE.DirectionalLight(0x8FB6FF, 0.7); rim.position.set(-6, 4, -4); scene.add(rim);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+  }
+
+  window.addEventListener('resize', function () {
+    renderer.setSize(innerWidth, innerHeight, false);
+    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  });
+
+  var t = 0;
+  function frame() {
+    t += 0.016;
+    var run = Math.sin(t * 7);
+    hero.position.y = Math.abs(Math.sin(t * 7)) * 0.08;
+    legL.rotation.x = run * 0.7; legR.rotation.x = -run * 0.7;
+    armL.rotation.x = -run * 0.5; armR.rotation.x = run * 0.5;
+    coins.forEach(function (c, i) { c.rotation.y = t * 2 + i; c.position.y += Math.sin(t * 2 + i) * 0.002; });
+    clouds.forEach(function (c, i) { c.position.x += 0.006 + i * 0.001; if (c.position.x > 12) c.position.x = -12; });
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  frame();
+  window.__ready = true;
+})();
+</script>
+</body>
+</html>
