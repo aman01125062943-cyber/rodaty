@@ -493,12 +493,22 @@ const CURRICULUM = [
     var wrap = el('div', 'dars-list');
     bk.lessons.forEach(function (ls, i) {
       var done = !!state.learned['dars_' + ls.id];
-      var a = el('a', 'dars-card ' + ls.color + (done ? ' done' : ''));
-      a.href = '#/dars/' + bk.id + '/' + i;
+      var prev = i > 0 ? bk.lessons[i - 1] : null;
+      var prevDone = !prev || !!state.learned['dars_' + prev.id];
+      var locked = !done && !prevDone;
+      var a = el('a', 'dars-card ' + ls.color + (done ? ' done' : '') + (locked ? ' locked' : ''));
+      a.href = locked ? '#/book/' + bk.id : '#/dars/' + bk.id + '/' + i;
       a.innerHTML = '<span class="dc-e">' + ls.emoji + '</span>' +
         '<span class="dc-main"><span class="dc-t">' + ls.title + '</span>' +
-        '<span class="dc-k">' + ls.kind + '</span></span>' +
-        '<span class="dc-n">' + (done ? '✅' : arNum(i + 1)) + '</span>';
+        '<span class="dc-k">' + (locked ? 'بعد «' + prev.title + '»' : ls.kind) + '</span></span>' +
+        '<span class="dc-n">' + (locked ? '🔒' : done ? '✅' : arNum(i + 1)) + '</span>';
+      if (locked) {
+        a.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          if (window.App && App.toast) App.toast('كمّل «' + prev.title + '» الأول 💪');
+          if (window.Sound) Sound.sfx.tap();
+        });
+      }
       wrap.appendChild(a);
     });
     return wrap;
