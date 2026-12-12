@@ -9,7 +9,7 @@ const PRE_LETTERS = [
   ['س', 'سِين زي «سَمَكَة»', '🐟'],
   ['ن', 'نُون زي «نَجْم»', '⭐'],
   ['د', 'دَال زي «دَجَاجَة»', '🐔'],
-  ['ر', 'رَاء زي «رُمَّان»', '🍎']
+  ['ر', 'رَاء زي «رُمَّان»', "<svg viewBox='0 0 64 64' width='40' height='40' aria-hidden='true' style='vertical-align:middle'><circle cx='32' cy='37' r='20' fill='#D8362A'/><circle cx='32' cy='37' r='20' fill='none' stroke='#A8241B' stroke-width='3'/><path d='M26 15h12l-3 8h-6z' fill='#5E8C31'/><path d='M32 15c2-5 7-6 9-4-2 4-5 5-9 4z' fill='#6FA93C'/><g fill='#FFD9D3'><circle cx='25' cy='32' r='2.6'/><circle cx='33' cy='29' r='2.6'/><circle cx='40' cy='34' r='2.6'/><circle cx='29' cy='41' r='2.6'/><circle cx='37' cy='44' r='2.6'/><circle cx='23' cy='45' r='2.6'/></g></svg>"]
 ];
 
 const PRE_LESSONS_LETTERS = PRE_LETTERS.map(function (L, i) {
