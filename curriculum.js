@@ -7,6 +7,17 @@ const SERIES = { name: 'تعلم معنا', publisher: 'دار روان' };
 
 const CURRICULUM = [
   {
+    id: 'pre', name: 'تمهيدي', short: 'تمهيدي', en: 'PRE', emoji: '🍼', color: 'green',
+    tagline: 'أول خطوة — الكتب جاية قريب',
+    subjects: [
+      { id: 'ar-letters', name: 'عربي — حروف', emoji: '🔤', color: 'coral', books: [] },
+      { id: 'ar-numbers', name: 'عربي — أرقام', emoji: '🔢', color: 'sun', books: [] },
+      { id: 'en-letters', name: 'إنجليزي — حروف', emoji: '🔠', color: 'purple', books: [] },
+      { id: 'en-numbers', name: 'إنجليزي — أرقام', emoji: '🔟', color: 'blue', books: [] },
+      { id: 'manners', name: 'آداب وفضائل', emoji: '🌟', color: 'green', books: [] }
+    ]
+  },
+  {
     id: 'kg1', name: 'المستوى الأول', short: 'المستوى ١', en: 'KG1', emoji: '🎒', color: 'teal',
     tagline: 'خمس كتب — حروفي وأرقامي وآدابي',
     subjects: [
@@ -49,7 +60,7 @@ const CURRICULUM = [
   },
   {
     id: 'kg2', name: 'المستوى الثاني', short: 'المستوى ٢', en: 'KG2', emoji: '🎒', color: 'coral',
-    tagline: 'خمس كتب — وأرقامي ٢ جاهز بألعابه',
+    tagline: 'سبعة كتب — وأرقامي ٢ جاهز بألعابه',
     subjects: [
       {
         id: 'ar-letters', name: 'عربي — حروف', emoji: '🔤', color: 'coral',
@@ -61,10 +72,14 @@ const CURRICULUM = [
       {
         id: 'ar-numbers', name: 'عربي — أرقام', emoji: '🔢', color: 'sun',
         books: [
-          { id: 'arqami2', name: 'أرقامي ٢', author: 'منة الرحمن', term: 'المستوى الثاني',
+          { id: 'kg2-ar-numbers', name: 'أرقامي الجميلة — المستوى الثاني',
+            author: 'دار روان', term: 'سلسلة تعلم معنا', emoji: '📒', color: 'sun', games: [] },
+          { id: 'arqami2', name: 'أرقامي ٢', author: 'دار حفص', term: 'المستوى الثاني',
             emoji: '📕', color: 'coral',
             games: ['arq-order', 'arq-before', 'arq-missing', 'arq-compare',
-                    'arq-addend', 'arq-tens', 'arq-bigger'] }
+                    'arq-addend', 'arq-tens', 'arq-bigger'] },
+          { id: 'tanween', name: 'روضة التنوينات', author: 'دار حفص', term: 'التنوين بالفتح والضم والكسر',
+            emoji: '📓', color: 'teal', games: [] }
         ]
       },
       {
@@ -325,6 +340,86 @@ const CURRICULUM = [
     return s;
   };
 
+
+  /* ---------------- اسم الطالب ---------------- */
+  function nameModal(force) {
+    if (document.getElementById('name-modal')) return;
+    var wrap = el('div', 'name-modal');
+    wrap.id = 'name-modal';
+    var card = el('div', 'nm-card');
+    card.appendChild(el('div', 'nm-mascot', App.mascotSVG(96)));
+    card.appendChild(el('h2', null, 'إسمك إيه؟'));
+    card.appendChild(el('p', null, 'عشان نناديك باسمك في كل حاجة'));
+    var inp = document.createElement('input');
+    inp.id = 'nm-input';
+    inp.className = 'nm-input';
+    inp.type = 'text';
+    inp.maxLength = 20;
+    inp.placeholder = 'اكتب اسمك هنا';
+    inp.value = state.name || '';
+    card.appendChild(inp);
+
+    var ok = el('button', 'btn coral wide', 'يلا نبدأ');
+    ok.type = 'button';
+    var skip = el('button', 'btn ghost', force ? 'إلغاء' : 'بعدين');
+    skip.type = 'button';
+    card.appendChild(ok);
+    card.appendChild(skip);
+    wrap.appendChild(card);
+
+    function close() {
+      wrap.classList.remove('show');
+      setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 220);
+    }
+    ok.onclick = function () {
+      var v = (inp.value || '').trim();
+      if (v) state.name = v;
+      state.nameAsked = true;
+      App.save();
+      if (window.Sound) Sound.sfx.pop();
+      close();
+      App.render();
+    };
+    skip.onclick = function () {
+      state.nameAsked = true;
+      App.save();
+      close();
+      App.render();
+    };
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') ok.click(); });
+
+    document.body.appendChild(wrap);
+    requestAnimationFrame(function () { wrap.classList.add('show'); });
+    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 260);
+  }
+
+  /* صف اسم الطالب في لوحة الأبوان */
+  var origParents = S.parents;
+  S.parents = function () {
+    var s = origParents ? origParents() : el('section', 'screen');
+    var card = el('div', 'list-card');
+    var row = el('div', 'row');
+    row.appendChild(el('div', 'r-emoji', '👦'));
+    var main = el('div', 'r-main');
+    main.appendChild(el('div', 'r-title', 'اسم الطالب'));
+    var sub = el('div', 'r-sub', state.name || 'لسه مش متسجل');
+    main.appendChild(sub);
+    row.appendChild(main);
+    var btn = el('button', 'btn sm teal', state.name ? 'تغيير' : 'اكتب الاسم');
+    btn.type = 'button';
+    btn.onclick = function () { nameModal(true); };
+    row.appendChild(btn);
+    card.appendChild(row);
+    s.insertBefore(card, s.children[1] || null);
+    return s;
+  };
+
+  /* أول فتح: اسأل الاسم مرة واحدة */
+  function maybeAskName() {
+    if (state.name || state.nameAsked) return;
+    nameModal(false);
+  }
+
   /* النجمة تنبض لما تكسب نجمة */
   function watchStars() {
     var pill = document.getElementById('star-counter');
@@ -337,6 +432,6 @@ const CURRICULUM = [
     }).observe(num, { childList: true, characterData: true, subtree: true });
   }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', watchStars);
-  } else { watchStars(); }
+    document.addEventListener('DOMContentLoaded', function () { watchStars(); maybeAskName(); });
+  } else { watchStars(); maybeAskName(); }
 })();
