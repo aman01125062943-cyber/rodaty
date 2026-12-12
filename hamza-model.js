@@ -92,13 +92,13 @@ if (window.THREE && !window.THREE.CapsuleGeometry) {
       eye.position.copy(dir.clone().multiplyScalar(R + 0.004));
       eye.lookAt(eye.position.clone().multiplyScalar(2));
       head.add(eye);
-      var sc = new THREE.Mesh(new THREE.CircleGeometry(0.105, 22), WHITE); eye.add(sc);
-      var ir = new THREE.Mesh(new THREE.CircleGeometry(0.072, 20), IRIS); ir.position.z = 0.004; eye.add(ir);
-      var pu = new THREE.Mesh(new THREE.CircleGeometry(0.036, 16), PUPIL); pu.position.z = 0.007; eye.add(pu);
+      var sc = new THREE.Mesh(new THREE.SphereGeometry(0.105, 20, 14, 0, Math.PI*2, 0, 0.62), WHITE); sc.rotation.x = Math.PI/2; sc.position.z = -0.012; eye.add(sc);
+      var ir = new THREE.Mesh(new THREE.SphereGeometry(0.072, 18, 12, 0, Math.PI*2, 0, 0.62), IRIS); ir.rotation.x = Math.PI/2; ir.position.z = -0.006; eye.add(ir);
+      var pu = new THREE.Mesh(new THREE.CircleGeometry(0.036, 16), PUPIL); pu.position.z = 0.003; eye.add(pu);
       var hl = new THREE.Mesh(new THREE.CircleGeometry(0.020, 12), WHITE);
       hl.position.set(-0.026 * s2, 0.028, 0.010); eye.add(hl);
       var lash = new THREE.Mesh(new THREE.TorusGeometry(0.104, 0.014, 6, 18, Math.PI), HAIR);
-      lash.position.set(0, 0.008, 0.006); lash.rotation.z = Math.PI; eye.add(lash);
+      lash.position.set(0, 0.006, 0.006); eye.add(lash);
       var shade = new THREE.Mesh(new THREE.CircleGeometry(0.085, 14), SKIN_D);
       shade.position.set(0, 0.155, 0.004); shade.scale.set(1.1, 0.42, 1); eye.add(shade);
       var brow = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.034, 0.035), HAIR);
