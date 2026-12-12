@@ -234,6 +234,7 @@
       case 'memory': return gameMemory(host, onDone);
       case 'order': return gameOrder(host, onDone);
       case 'read': return gameRead(host, onDone);
+      case 'platform': return window.startPlatform(host, onDone);
     }
   };
 })();

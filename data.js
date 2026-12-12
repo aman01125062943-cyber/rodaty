@@ -207,6 +207,7 @@ const GAME_LIST = [
   { key: 'arq-addend',  group: 'num', name: 'كام ناقص؟', desc: 'جمع ناقص ووردة البتلات', emoji: '🌸', color: 'coral' },
   { key: 'arq-tens',    group: 'num', name: 'عشرات وآحاد', desc: 'فكّك الأعداد لعشرات وآحاد', emoji: '🔟', color: 'teal' },
   { key: 'arq-bigger',  group: 'num', name: 'الأكبر من', desc: 'دوّر على الأرقام الأكبر أو الأصغر', emoji: '🔍', color: 'sun' },
+  { key: 'platform', group: 'num', name: 'اجري واقفز', desc: 'اجمع النجوم والحروف وانت بتجري', emoji: '🏃', color: 'green' },
   /* ---- ألعاب الحروف ---- */
   { key: 'find',   group: 'letters', name: 'اسمع واختار',  desc: 'اسمع الحرف واختار شكله', emoji: '👂', color: 'coral' },
   { key: 'first',  group: 'letters', name: 'أول حرف',      desc: 'إيه أول حرف في الكلمة؟', emoji: '🔤', color: 'teal' },
