@@ -1063,6 +1063,23 @@ const CURRICULUM = [
     var rt = repeatTarget(ls);
     if (rt) stepPlay.appendChild(micCard(rt.targets, rt.label, rt.aria, function () { setTimeout(function () { if (doneBtn) doneBtn.click(); }, 700); }));
 
+    /* بطاقة تلوين لكل دروس «ألوان وأشكال حوالينا» (١٠ دروس) */
+    if (window.ColorPad && (ls.kind === 'لون' || ls.kind === 'شكل')) {
+      var tgt = null, shp = 'star';
+      var mc = /^لون\s+(.+)$/.exec(ls.title || '');
+      if (mc) {
+        tgt = mc[1].trim();
+        var order = ['apple', 'drop', 'star', 'leaf', 'heart', 'fish'];
+        shp = order[(+idx) % order.length] || 'apple';
+      }
+      var ms = /^شكل\s+(.+)$/.exec(ls.title || '');
+      if (ms) {
+        var nmS = ms[1].trim();
+        shp = /دَايْرَة/.test(nmS) ? 'circle' : /مُرَبَّع/.test(nmS) ? 'square' : /مُثَلَّث/.test(nmS) ? 'triangle' : 'star';
+      }
+      stepPlay.appendChild(ColorPad({ target: tgt, shape: shp }));
+    }
+
     var key = 'dars_' + ls.id;
     var doneBtn = el('button', 'btn ' + (state.learned[key] ? 'ghost' : 'coral') + ' wide', '');
     doneBtn.type = 'button';

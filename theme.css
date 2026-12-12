@@ -804,5 +804,19 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
   padding:10px 14px; border-radius:18px; box-shadow:0 4px 0 var(--coral-d); margin:0 0 12px;
   animation:pop .2s ease-out }
 .praise-inline.is-out{ opacity:0; transition:opacity .22s ease }
-
-
+/* ===== بطاقة التلوين (ألوان وأشكال) ===== */
+.colorpad{ background:#fff; border-radius:24px; padding:12px; box-shadow:0 5px 0 var(--line); margin-bottom:12px }
+.colorpad .cp-stage{ background:#FFFDF8; border:2px dashed #E6D9C7; border-radius:18px;
+  display:flex; align-items:center; justify-content:center; padding:8px }
+.colorpad .cp-stage svg{ width:min(46vw,190px); height:min(46vw,190px); display:block }
+.colorpad .cp-stage.is-wrong{ animation: cp-shake .42s }
+@keyframes cp-shake{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)} 40%{transform:translateX(7px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+.colorpad .cp-tiles{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:12px }
+.colorpad .cp-tile{ height:52px; border-radius:16px; border:3px solid #FFFFFF; cursor:pointer;
+  box-shadow:0 3px 0 #00000022, 0 0 0 2px #E6D9C7 inset }
+.colorpad .cp-tile:active{ transform:translateY(2px) }
+.colorpad .cp-tile.is-white{ box-shadow:0 3px 0 #00000011, 0 0 0 2px #C9BCA9 inset }
+.colorpad .cp-row{ margin-top:12px }
+.colorpad .cp-clear{ width:100%; min-height:46px; font-size:16px }
+.colorpad .cp-msg{ text-align:center; font-size:16px; font-weight:900; color:#8A7461; margin-top:8px; min-height:22px }
+.colorpad .cp-msg.is-ok{ color:#2E9E5B }
