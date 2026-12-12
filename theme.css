@@ -467,3 +467,17 @@ body.browse-mode #mascot-host{ display:none }
   background:var(--coral); color:#fff; box-shadow:0 3px 0 var(--coral-d);
 }
 #tabs a.active .t-emoji{ transform:translateY(-1px) scale(1.06) }
+
+/* ---------- الرئيسية: التلات مستويات في شاشة واحدة ---------- */
+.screen.home .hero{ padding:12px 14px; min-height:0; border-radius:22px }
+.screen.home .hero h2{ font-size:18px }
+.screen.home .hero p{ font-size:12px }
+.screen.home .hero .mascot{ width:62px; height:62px }
+.screen.home .section-title{ font-size:15px; margin:10px 0 8px }
+.screen.home .lv-tree{ gap:9px }
+.screen.home .lv-card{ padding:9px 12px; border-radius:20px; box-shadow:0 4px 0 var(--line) }
+.screen.home .lv-card .lvc-e{ width:42px; height:42px; font-size:24px; border-radius:14px }
+.screen.home .lv-card .lvc-t{ font-size:17px }
+.screen.home .lv-card .lvc-s{ font-size:11.5px }
+.screen.home .who-chip{ padding:7px 10px }
+.screen.home .who-chip .wc-av{ width:40px; height:40px; font-size:22px }

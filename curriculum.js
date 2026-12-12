@@ -483,7 +483,7 @@ const CURRICULUM = [
 
   /* ---------- الرئيسية: المستوى ← المادة ← الكتاب ---------- */
   S.home = function () {
-    var s = el('section', 'screen');
+    var s = el('section', 'screen home');
     /* لسه مفيش طفل: شاشة ترحيب نضيفة من غير أي محتوى */
     if (!App.profiles().length) {
       var w = el('div', 'welcome');
@@ -518,7 +518,6 @@ const CURRICULUM = [
       tree.appendChild(a);
     });
     s.appendChild(tree);
-    s.appendChild(el('p', 'sub', 'كل مستوى فيه كتبه هو — ادخل المستوى وشوف الكتب والألعاب بتاعته.'));
     return s;
   };
 
