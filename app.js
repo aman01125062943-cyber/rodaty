@@ -385,7 +385,7 @@ var App = (function () {
     play.onclick = function () { Sound.sfx.tap(); go('#/games'); };
     actions.appendChild(listen); actions.appendChild(trace); actions.appendChild(play);
     s.appendChild(actions);
-    if (window.Screens && Screens.micBtn) { s.appendChild(Screens.micBtn(L.ch)); }
+    if (Screens.micBtn) { s.appendChild(Screens.micBtn(L.ch)); }
 
     s.appendChild(el('h2', 'section-title', '🖼️ كلمة بحرف ' + L.ch));
     s.appendChild(wordCard(L.ch));
@@ -410,7 +410,7 @@ var App = (function () {
     trace.onclick = function () { go('#/trace/ch/' + encodeURIComponent(ch)); };
     actions.appendChild(listen); actions.appendChild(trace);
     s.appendChild(actions);
-    if (window.Screens && Screens.micBtn) { s.appendChild(Screens.micBtn(ch)); }
+    if (Screens.micBtn) { s.appendChild(Screens.micBtn(ch)); }
     s.appendChild(el('h2', 'section-title', '🖼️ كلمة بحرف ' + ch));
     s.appendChild(wordCard(ch));
     return s;
