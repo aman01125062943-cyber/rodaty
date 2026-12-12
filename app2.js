@@ -157,7 +157,7 @@
     var card = el('div', 'list-card');
 
     // الصوت
-    var r1 = el('div', 'row', '<div class="r-emoji">🔊</div><div class="r-main"><div class="r-title">صوت التطبيق</div><div class="r-sub">كلام عربي وإنجليزي لأصوات الجهاز</div></div>');
+    var r1 = el('div', 'row', '<div class="r-emoji">🔊</div><div class="r-main"><div class="r-title">صوت التطبيق</div><div class="r-sub">أصوات مسجّلة جوّه التطبيق</div></div>');
     var sw = el('button', 'switch' + (st.sound !== false ? ' on' : ''));
     sw.type = 'button';
     sw.onclick = function () {
@@ -165,17 +165,25 @@
       Sound.setEnabled(st.sound);
       sw.classList.toggle('on', st.sound);
       App.save();
-      if (st.sound) Sound.say([{ t: 'الصَّوْت شَغَّال', lang: 'ar' }]);
+      if (st.sound) Sound.sfx.pop();
     };
     r1.appendChild(sw);
     card.appendChild(r1);
 
     // اختبار الصوت
-    var r2 = el('div', 'row', '<div class="r-emoji">🎙️</div><div class="r-main"><div class="r-title">اختبار الصوت</div><div class="r-sub" id="voice-note">دوس تسمع نموذج</div></div>');
+    var r2 = el('div', 'row', '<div class="r-emoji">🎙️</div><div class="r-main"><div class="r-title">اختبار الصوت</div><div class="r-sub" id="voice-note">بيشغّل كليب صوت مسجّل من ملفات التطبيق</div></div>');
     var testBtn = el('button', 'btn sm teal', 'اسمّعني');
     testBtn.type = 'button';
     testBtn.onclick = function () {
-      Sound.say([{ t: 'أَهْلًا يَا بَطَل، أَنَا صَاحِبَك فِي رَوْضَتِي', lang: 'ar' }, { t: 'Hello! Let us learn together.', lang: 'en' }]);
+      var note = document.getElementById('voice-note');
+      if (!window.Voice) { if (note) note.textContent = 'مفيش ملفات صوت في النسخة دي'; return; }
+      Voice.loadIndex().then(function (ix) {
+        var k = 'letter-alef';
+        if (!ix[k]) { k = Object.keys(ix).filter(function (x) { return /^letter-/.test(x); })[0]; }
+        if (!k) { if (note) note.textContent = 'مفيش كليبات صوت'; return; }
+        Voice.play(k);
+        if (note) note.textContent = 'شغّال كليب مسجّل: ' + k;
+      }).catch(function () { if (note) note.textContent = 'مش قادر يفتح ملفات الصوت'; });
     };
     r2.appendChild(testBtn);
     card.appendChild(r2);
