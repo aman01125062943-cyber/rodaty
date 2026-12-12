@@ -480,40 +480,21 @@ const CURRICULUM = [
     hero.appendChild(el('div', 'mascot', App.mascotSVG(104)));
     s.appendChild(hero);
 
-    var cur = levelById(state.curLevel || 'kg2');
-
-    s.appendChild(el('h2', 'section-title', '🎒 المستوى'));
-    var row = el('div', 'level-row');
+    s.appendChild(el('h2', 'section-title', '🎒 اختار مستواك'));
+    var tree = el('div', 'lv-tree');
     CURRICULUM.forEach(function (lv) {
-      var b = el('button', 'level-pill ' + lv.color + (lv.id === cur.id ? ' is-on' : ''),
-        '<span class="lp-e">' + lv.emoji + '</span>' +
-        '<span class="lp-t">' + lv.short + '</span>' +
-        '<span class="lp-s">' + lv.en + ' · ' + books(bookCount(lv)) + '</span>');
-      b.type = 'button';
-      b.onclick = function () {
-        state.curLevel = lv.id;
-        App.save();
-        if (window.Sound) Sound.sfx.tap();
-        App.render();
-      };
-      row.appendChild(b);
+      var a = el('a', 'lv-card ' + lv.color);
+      a.href = '#/level/' + lv.id;
+      a.innerHTML =
+        '<span class="lvc-e">' + lv.emoji + '</span>' +
+        '<span class="lvc-main"><span class="lvc-t">' + lv.name + '</span>' +
+        '<span class="lvc-s">' + lv.en + ' · ' + books(bookCount(lv)) + '</span></span>' +
+        '<span class="lvc-go">➜</span>';
+      a.onclick = function () { state.curLevel = lv.id; App.save(); if (window.Sound) Sound.sfx.tap(); };
+      tree.appendChild(a);
     });
-    s.appendChild(row);
-
-    s.appendChild(el('h2', 'section-title', '📚 المادة'));
-    s.appendChild(subjectGrid(cur));
-
-    s.appendChild(el('h2', 'section-title', '📖 كتب ' + cur.name));
-    s.appendChild(el('p', 'sub', 'كل كتاب وحدة لوحده — ألعابه جوه صفحته.'));
-    s.appendChild(bookList(cur));
-    s.appendChild(extrasBlock(cur));
-
-    var foot = el('a', 'btn teal wide', '🎮 ألعاب حرة (خارج المنهج)');
-    foot.href = '#/games';
-    foot.style.marginTop = '18px';
-    foot.style.display = 'block';
-    foot.style.textAlign = 'center';
-    s.appendChild(foot);
+    s.appendChild(tree);
+    s.appendChild(el('p', 'sub', 'كل مستوى فيه كتبه هو — ادخل المستوى وشوف الكتب والألعاب بتاعته.'));
     return s;
   };
 
@@ -529,8 +510,29 @@ const CURRICULUM = [
     s.appendChild(el('h2', 'section-title', '📖 الكتب'));
     s.appendChild(bookList(lv));
     s.appendChild(extrasBlock(lv));
+    var lg = levelGames(lv);
+    if (lg.length) {
+      s.appendChild(el('h2', 'section-title', '🎮 ألعاب ' + lv.short));
+      var gg = el('div', 'game-grid');
+      lg.forEach(function (gm) {
+        var a = el('a', 'game-card ' + gm.color,
+          '<span class="g-emoji">' + gm.emoji + '</span><span class="g-name">' + gm.name +
+          '</span><span class="g-desc">' + gm.desc + '</span>');
+        a.href = '#/game/' + gm.key;
+        gg.appendChild(a);
+      });
+      s.appendChild(gg);
+    }
     return s;
   };
+
+  /* ألعاب كل مستوى لوحده */
+  function levelGames(lv) {
+    var all = (typeof GAME_LIST !== 'undefined' && GAME_LIST) ? GAME_LIST : [];
+    if (lv.id === 'kg1') return all.filter(function (g) { return g.group === 'letters'; });
+    if (lv.id === 'kg2') return all.slice();
+    return [];
+  }
 
   /* ---------- المادة ---------- */
   S.subject = function (levelId, subjectId) {
@@ -546,6 +548,16 @@ const CURRICULUM = [
     s.appendChild(el('h1', 'page-title', su.emoji + ' ' + su.name));
     s.appendChild(el('p', 'sub', lv.name + ' · اختار الكتاب'));
     s.appendChild(bookList(lv, su));
+    var legacy = { 'ar-letters': ['#/ar', '🔤 افتح كل الحروف'], 'ar-numbers': ['#/num', '🔢 افتح الأرقام'],
+                   'en-letters': ['#/en', '🔠 Open the letters'], 'en-numbers': ['#/en', '🔠 Open the letters'] }[su.id];
+    if (legacy) {
+      var lb = el('a', 'btn teal wide', legacy[1]);
+      lb.href = legacy[0];
+      lb.style.marginTop = '14px';
+      lb.style.display = 'block';
+      lb.style.textAlign = 'center';
+      s.appendChild(lb);
+    }
     var extra = (su.extraGames || []).map(function (k) {
       var all = (typeof GAME_LIST !== 'undefined' && GAME_LIST) ? GAME_LIST : [];
       return all.filter(function (g) { return g.key === k; })[0];

@@ -604,10 +604,24 @@ var App = (function () {
 
   Screens.games = function () {
     var s = el('section', 'screen');
+    var lvName = (window.CURRICULUM && state.curLevel)
+      ? (CURRICULUM.filter(function (x) { return x.id === state.curLevel; })[0] || {}).short || ''
+      : '';
     s.appendChild(el('h1', 'page-title', '🎮 ألعاب حرة'));
-    s.appendChild(el('p', 'sub', 'ألعاب مستقلة للعب الحر — مش جزء من خريطة المنهج.'));
-    s.appendChild(el('h2', 'section-title', '🔢 ألعاب أرقامي ٢'));
-    s.appendChild(gameCards('num'));
+    s.appendChild(el('p', 'sub', 'ألعاب مستقلة للعب الحر' + (lvName ? ' — ' + lvName : '') + ' — مش جزء من خريطة المنهج.'));
+    var lvl = state.curLevel || 'kg2';
+    if (lvl === 'pre') {
+      var soon = el('div', 'soon-card');
+      soon.appendChild(el('div', 'big', '🎮'));
+      soon.appendChild(el('h3', null, 'ألعاب تمهيدي جاية'));
+      soon.appendChild(el('p', null, 'اختار المستوى الأول أو التاني وابدأ اللعب.'));
+      s.appendChild(soon);
+      return s;
+    }
+    if (lvl !== 'kg1') {
+      s.appendChild(el('h2', 'section-title', '🔢 ألعاب أرقامي ٢'));
+      s.appendChild(gameCards('num'));
+    }
     s.appendChild(el('h2', 'section-title', '🔤 ألعاب الحروف'));
     s.appendChild(gameCards('letters'));
     return s;
@@ -660,8 +674,8 @@ var App = (function () {
       case 'dars': view = Screens.dars ? Screens.dars(p[1], p[2]) : Screens.home(); currentTab = 'home'; break;
       case 'game': view = Screens.game(p[1]); currentTab = 'games'; break;
       case 'trace': view = Screens.trace(p[1], p[2]); currentTab = 'ar'; break;
-      case 'parents': view = Screens.parents(); currentTab = 'home'; break;
-      case 'cert': view = Screens.cert(); currentTab = 'home'; break;
+      case 'parents': view = Screens.parents(); currentTab = 'parents'; break;
+      case 'cert': view = Screens.cert(); currentTab = 'cert'; break;
       default: view = Screens.home(); currentTab = 'home';
     }
     var app = document.getElementById('app');
