@@ -9,7 +9,7 @@
 </head>
 <body><canvas id="c"></canvas><div class="hud" id="hud"></div>
 <script src="vendor/three.min.js"></script>
-<script src="hamza-model.js?v=4"></script>
+<script src="hamza-model.js?v=5"></script>
 <script>
 (function(){
   var view = (location.search.match(/v=(\w+)/)||[])[1] || 'front';
@@ -28,12 +28,12 @@
     cam.lookAt(0,1.55,0); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix();
   }
   fit();
-  scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xD9C7AE, 0.85));
-  var key=new THREE.DirectionalLight(0xFFF3E2,1.5); key.position.set(4,7,6); key.castShadow=true;
-  key.shadow.mapSize.set(1024,1024); key.shadow.camera.left=-5;key.shadow.camera.right=5;key.shadow.camera.top=6;key.shadow.camera.bottom=-2;
+  scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xD9C7AE, 0.55));
+  var key=new THREE.DirectionalLight(0xFFF3E2,0.95); key.position.set(4,7,6); key.castShadow=true;
+  key.shadow.mapSize.set(512,512); key.shadow.camera.left=-5;key.shadow.camera.right=5;key.shadow.camera.top=6;key.shadow.camera.bottom=-2;
   scene.add(key);
-  var fill=new THREE.DirectionalLight(0xBFD4FF,0.55); fill.position.set(-5,3,3); scene.add(fill);
-  var rim=new THREE.DirectionalLight(0xFFD9A8,0.6); rim.position.set(-2,4,-6); scene.add(rim);
+  var fill=new THREE.DirectionalLight(0xBFD4FF,0.35); fill.position.set(-5,3,3); scene.add(fill);
+  var rim=new THREE.DirectionalLight(0xFFD9A8,0.35); rim.position.set(-2,4,-6); scene.add(rim);
   var floor=new THREE.Mesh(new THREE.CircleGeometry(6,40), new THREE.MeshStandardMaterial({color:0xE8DECD, roughness:0.95}));
   floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
   var hero=window.buildHamza(THREE,{});
@@ -43,11 +43,16 @@
   window.addEventListener('resize',function(){renderer.setSize(innerWidth,innerHeight,false);fit();});
   var t=0, frames=0, last=performance.now();
   window.__fps=0;
+  var msAcc=0, msN=0; window.__ms=0;
   (function loop(){ t+=0.016; frames++;
-    var now=performance.now();
+    var t0=performance.now();
+    var now=t0;
     if(now-last>=1000){ window.__fps=Math.round(frames*1000/(now-last)); document.getElementById('hud').textContent='حمزة — '+view+' · '+window.__fps+' fps'; frames=0; last=now; } hero.rotation.y = (view==='front'?Math.sin(t*0.6)*0.12:0);
     hero.parts.head.rotation.y = Math.sin(t*0.5)*0.05;
-    renderer.render(scene,cam); requestAnimationFrame(loop); })();
+    renderer.render(scene,cam);
+    msAcc+=performance.now()-t0; msN++;
+    if(msN>=30){ window.__ms=+(msAcc/msN).toFixed(2); msAcc=0; msN=0; }
+    requestAnimationFrame(loop); })();
   window.__ready=true;
 })();
 </script></body></html>
