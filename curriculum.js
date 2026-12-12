@@ -722,7 +722,8 @@ const CURRICULUM = [
 
   function letterLessonPage(ls, ch) {
     var s = el('section', 'screen letter-page');
-    var W = (window.LETTER_WORDS || {})[ch] || null;
+    var LW = window.LETTER_WORDS || {};
+    var W = LW[ch] || LW[String(ch).replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')] || null;
     var stepsWrap = null;
     function goStep(i) { if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i); }
 

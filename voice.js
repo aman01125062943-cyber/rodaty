@@ -104,7 +104,13 @@ const Voice = (function () {
     });
   }
 
-  function letterKey(ch) { return KEY[ch] ? 'letter-' + KEY[ch] : null; }
+  function bareChar(ch) {
+    return String(ch || '').replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627');
+  }
+  function letterKey(ch) {
+    var k = KEY[ch] || KEY[bareChar(ch)];
+    return k ? 'letter-' + k : null;
+  }
 
   /* مفتاح كلمة: من غير تشكيل */
   function wordKey(w) { return 'word-' + String(w || '').replace(/[\u064B-\u0652\u0670]/g, ''); }
