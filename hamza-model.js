@@ -22,11 +22,11 @@ if (window.THREE && !window.THREE.CapsuleGeometry) {
     var g = new THREE.Group(), parts = {};
 
     /* جسم: بلوفر خردلي */
-    var torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.475, 0.44, 6, 16), SWEAT);
-    torso.position.y = 1.60; torso.castShadow = true; g.add(torso); parts.torso = torso;
+    var torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.45, 0.38, 6, 16), SWEAT);
+    torso.position.y = 1.63; torso.castShadow = true; g.add(torso); parts.torso = torso;
     /* حزام البنطلون */
-    var waist = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.42, 0.16, 14), PANTS);
-    waist.position.y = 0.94; g.add(waist);
+    var waist = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.40, 0.15, 14), PANTS);
+    waist.position.y = 0.95; g.add(waist);
     /* ياقة */
     var collar = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.055, 8, 16), SWEAT_D);
     collar.position.y = 1.99; collar.rotation.x = Math.PI / 2; g.add(collar);
