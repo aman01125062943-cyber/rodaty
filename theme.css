@@ -566,3 +566,77 @@ body.browse-mode #mascot-host{ display:none }
 .train-card .tr-word{ font-size:30px; font-weight:900; color:var(--ink) }
 .train-card .tr-word .hl{ color:var(--coral-d) }
 .train-card .tr-note{ font-size:12px; font-weight:800; color:#8A7461; margin-top:6px }
+
+/* ================= Responsive: موبايل + تابلت + أي شاشة ================= */
+html{ -webkit-text-size-adjust:100% }
+body{ overflow-x:hidden }
+#app{ max-width:900px; margin:0 auto; padding:clamp(6px,1.4vw,14px) clamp(10px,2.6vw,26px) 30px }
+.screen{ max-width:100%; overflow-x:hidden }
+.screen img, .screen svg{ max-width:100%; height:auto }
+#tabs{ max-width:900px; margin:0 auto; left:0; right:0 }
+
+/* بطاقات مضغوطة على كل المقاسات */
+.subj-grid{ gap:clamp(8px,1.6vw,14px) }
+.subj-card{ padding:clamp(9px,1.8vw,15px); border-radius:clamp(18px,2.4vw,24px) }
+.subj-card .sc-e{ font-size:clamp(22px,4vw,30px) }
+.subj-card .sc-t{ font-size:clamp(13.5px,2.1vw,17px) }
+.subj-card .sc-s{ font-size:clamp(10.5px,1.6vw,12.5px) }
+.subj-grid > .subj-card:last-child:nth-child(odd){ min-height:0 }
+
+.lv-tree{ gap:clamp(8px,1.6vw,14px) }
+.lv-card{ padding:clamp(8px,1.6vw,14px) 12px }
+.lv-card .lvc-e{ width:clamp(36px,5.5vw,48px); height:clamp(36px,5.5vw,48px); font-size:clamp(20px,3.4vw,26px) }
+.lv-card .lvc-t{ font-size:clamp(15px,2.2vw,19px) }
+
+.book-list{ gap:clamp(8px,1.4vw,12px) }
+.book-card{ padding:clamp(8px,1.5vw,13px) }
+.book-card .bc-name{ font-size:clamp(13.5px,2vw,16px) }
+.dars-list{ gap:clamp(7px,1.2vw,10px) }
+.dars-card{ padding:clamp(7px,1.4vw,12px) 12px }
+.dars-card .dc-t{ font-size:clamp(14px,2vw,17px) }
+.game-grid{ gap:clamp(8px,1.6vw,14px) }
+.game-card{ padding:clamp(9px,1.8vw,14px) }
+
+/* الأزرار: مساحة لمس مريحة */
+.btn, .listen-big, .cell, .opt, .tile, .spk, .say-btn{ min-height:44px }
+.btn.wide{ min-height:48px }
+
+/* الهيرو على الموبايل يبقى أقصر */
+.screen.home .hero{ padding:clamp(8px,1.6vw,14px) }
+.screen.home .hero h2{ font-size:clamp(16px,2.6vw,19px) }
+.screen.home .hero p{ font-size:clamp(11px,1.7vw,13px) }
+
+/* تابلت */
+@media (min-width:700px){
+  #app{ max-width:900px }
+  .subj-grid{ grid-template-columns:repeat(3,1fr) }
+  .lv-tree{ grid-template-columns:repeat(3,1fr) }
+  .book-list{ display:grid; grid-template-columns:repeat(2,1fr) }
+  .dars-list{ display:grid; grid-template-columns:repeat(2,1fr) }
+  .game-grid{ grid-template-columns:repeat(3,1fr) }
+  .ayahs{ display:grid; grid-template-columns:repeat(2,1fr); align-items:start }
+  .tile-grid{ grid-template-columns:repeat(3,1fr) }
+  .grid{ grid-template-columns:repeat(8,1fr) }
+  .grid.num, .grid.en{ grid-template-columns:repeat(6,1fr) }
+  .screen.letter-page{ display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start }
+  .screen.letter-page .lhero{ grid-column:1 / -1; margin-bottom:0 }
+  .screen.letter-page .listen-big, .screen.letter-page .mic-wrap{ grid-column:1 / -1 }
+  .certs, .panel{ max-width:640px; margin:0 auto }
+}
+
+/* شاشات كبيرة */
+@media (min-width:1024px){
+  #app{ max-width:1040px }
+  .dars-list{ grid-template-columns:repeat(3,1fr) }
+  .game-grid{ grid-template-columns:repeat(4,1fr) }
+  .subj-grid{ grid-template-columns:repeat(3,1fr) }
+  .ayahs{ grid-template-columns:repeat(3,1fr) }
+}
+
+/* موبايل صغير */
+@media (max-width:380px){
+  body{ font-size:16px }
+  .subj-card .sc-t{ font-size:13px }
+  .lhero .lhero-letter{ font-size:64px }
+  .listen-big{ font-size:17px; padding:13px 12px }
+}
