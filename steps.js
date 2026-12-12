@@ -35,7 +35,7 @@
         d.classList.toggle('is-on', k === i);
         d.classList.toggle('is-done', k < i);
       });
-      next.style.display = (i >= steps.length - 1) ? 'none' : '';
+      next.style.display = '';   /* «التالي» بيفضل ظاهر: تخطي يدوي في آخر خطوة */
       if (steps.length > 1) next.textContent = 'التالي ←';
       if (opts.onStep) opts.onStep(i);
       /* اللوحة بتترسم وهي مخفية بعرض صفر — نعيد الرسم بعد ما تظهر */
@@ -47,7 +47,8 @@
 
     next.onclick = function (e) {
       e.preventDefault();
-      if (cur < steps.length - 1) show(cur + 1);
+      if (cur < steps.length - 1) { show(cur + 1); return; }
+      if (opts.onLast) opts.onLast();     /* آخر خطوة: الطفل هو اللي بيخلّص بنفسه */
     };
 
     if (steps.length > 1) {

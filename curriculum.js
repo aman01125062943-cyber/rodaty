@@ -647,6 +647,7 @@ const CURRICULUM = [
           return;
         }
         if (res.error === 'not-allowed' || res.error === 'service-not-allowed') {
+          window.__micBlocked = true;
           b.textContent = '🎤 المايك مقفول — اسمح له من المتصفح';
           setTimeout(function () { b.textContent = old; }, 2600);
           return;
@@ -690,7 +691,7 @@ const CURRICULUM = [
     var mic = el('button', 'mic-round', MIC_SVG);
     mic.type = 'button';
     mic.setAttribute('aria-label', ariaLabel || ('قول ' + labelText));
-    var base = 'دوس وقول ' + labelText;
+    var base = 'دوس على المايك وقول ' + labelText;
     var hint = el('div', 'mic-hint', base);
     if (!window.Mic || !Mic.supported()) { wrap.style.display = 'none'; return wrap; }
     var tries = 0;
@@ -714,6 +715,7 @@ const CURRICULUM = [
           return;
         }
         if (res.error === 'not-allowed' || res.error === 'service-not-allowed') {
+          window.__micBlocked = true;
           hint.textContent = 'المايك مقفول — اسمح له من المتصفح';
           setTimeout(function () { hint.textContent = base; }, 2600);
           return;
@@ -765,6 +767,8 @@ const CURRICULUM = [
 
   /* النجمة بتطلع لوحدها أول ما الطفل يخلص الدرس، مرة واحدة بس */
   function awardLesson(ls, levelId, btn, host, bookId, idx) {
+    if (btn && btn.__done) return;      /* مرة واحدة بس لكل فتحة درس */
+    if (btn) btn.__done = true;
     var key = 'dars_' + ls.id;
     if (!state.learned[key]) {
       App.markLearned(key);
@@ -773,7 +777,8 @@ const CURRICULUM = [
     }
     /* النجمة طلعت خلاص: الزرار مش محتاج يفضل واخد مساحة */
     if (btn) { btn.style.display = 'none'; }
-    if (host && bookId != null) { try { autoNext(host, levelId, bookId, +idx); } catch (e) {} }
+    /* المايك مقفول؟ مفيش انتقال تلقائي — «التالي» بس */
+    if (!window.__micBlocked && host && bookId != null) { try { autoNext(host, levelId, bookId, +idx); } catch (e) {} }
     if (App.checkLevelUp) { try { App.checkLevelUp(levelId); } catch (e) {} }
   }
 
@@ -933,6 +938,7 @@ const CURRICULUM = [
       awardLesson(ls, 'pre', doneBtn, hostSection || s, bookId, idx);
     };
     step3.appendChild(micCard(ch, 'الحرف', 'قول الحرف', function () { setTimeout(function () { doneBtn.click(); }, 700); }));
+    doneBtn.style.display = 'none';    /* النجمة والانتقال بيبدأوا بعد النطق أو «التالي» */
     step3.appendChild(doneBtn);
 
     ls.blocks.forEach(function (b) {
@@ -941,7 +947,7 @@ const CURRICULUM = [
 
     if (window.LessonSteps) {
       stepsWrap = LessonSteps({ steps: [{ node: step1 }, { node: step2 }, { node: step3 }],
-        onStep: function (i) { if (stepsWrap && i === stepsWrap.__count() - 1) awardLesson(ls, 'pre', doneBtn, hostSection || s, bookId, idx); } });
+        onLast: function () { doneBtn.click(); } });
       s.appendChild(stepsWrap);
     } else {
       s.appendChild(step1); s.appendChild(step2); s.appendChild(step3);
@@ -1056,6 +1062,7 @@ const CURRICULUM = [
       if (e && e.preventDefault) e.preventDefault();
       awardLesson(ls, f.level.id, doneBtn, s, bookId, idx);
     };
+    doneBtn.style.display = 'none';    /* النجمة والانتقال بيبدأوا بعد النطق أو «التالي» */
     stepPlay.appendChild(doneBtn);
 
     /* تركيب الخطوات وترقيمها بالترتيب الحقيقي */
@@ -1069,7 +1076,7 @@ const CURRICULUM = [
     });
     if (window.LessonSteps) {
       stepsWrap = LessonSteps({ steps: plan.map(function (pp) { return { node: pp[1] }; }),
-        onStep: function (i) { if (stepsWrap && i === stepsWrap.__count() - 1) awardLesson(ls, f.level.id, doneBtn, s, bookId, idx); } });
+        onLast: function () { doneBtn.click(); } });
       s.appendChild(stepsWrap);
     } else {
       plan.forEach(function (pp) { s.appendChild(pp[1]); });
