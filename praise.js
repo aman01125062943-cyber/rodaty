@@ -47,7 +47,7 @@ const Praise = (function () {
       var inl = document.createElement('div');
       inl.className = 'praise-inline';
       inl.textContent = text;
-      step.insertBefore(inl, step.firstChild);
+      step.appendChild(inl);
       setTimeout(function () {
         inl.classList.add('is-out');
         setTimeout(function () { inl.remove(); }, 240);
