@@ -84,25 +84,27 @@ if (window.THREE && !window.THREE.CapsuleGeometry) {
       ear.position.set(0.445 * s, -0.03, 0.0); ear.scale.set(0.5, 1, 0.78); head.add(ear);
     });
 
-    /* ===== عيون: قزحية كبيرة + بياض قليل + جفن علوي ===== */
-    [-1, 1].forEach(function (s) {
-      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.113, 18, 14), WHITE);
-      eye.position.set(0.145 * s, 0.010, 0.345); eye.scale.set(1, 1.06, 0.34); head.add(eye);
-      var iris = new THREE.Mesh(new THREE.SphereGeometry(0.093, 16, 14), IRIS);
-      iris.position.set(0.145 * s, -0.005, 0.378); iris.scale.set(1, 1, 0.24); head.add(iris);
-      var pup = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), PUPIL);
-      pup.position.set(0.145 * s, -0.005, 0.396); pup.scale.set(1, 1, 0.16); head.add(pup);
-      var hi = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 6), WHITE);
-      hi.position.set(0.168 * s, 0.042, 0.404); head.add(hi);
-      /* جفن علوي بلون البشرة يغطي حدقة البياض من فوق */
-      var lash = new THREE.Mesh(new THREE.TorusGeometry(0.108, 0.015, 8, 18, Math.PI * 0.95), HAIR);
-      lash.position.set(0.145 * s, 0.010, 0.342); lash.rotation.z = Math.PI * 0.02; lash.scale.set(1, 1.08, 1); head.add(lash);
-      /* ظل خفيف تحت الحاجب */
-      var shade = new THREE.Mesh(new THREE.SphereGeometry(0.10, 12, 8), SKIN);
-      shade.position.set(0.145 * s, 0.125, 0.322); shade.scale.set(0.95, 0.20, 0.18); head.add(shade);
-      var brow = new THREE.Mesh(new THREE.BoxGeometry(0.150, 0.036, 0.045), HAIR);
-      brow.position.set(0.145 * s, 0.170, 0.362); brow.rotation.z = -0.10 * s; head.add(brow);
+    /* ===== عيون: أقراص على سطح الوجه (مش كورة بارزة) — مستحيل تخرج عن الصورة الظلية ===== */
+    var R = 0.45;
+    [-1, 1].forEach(function (s2) {
+      var dir = new THREE.Vector3(0.40 * s2, 0.06, 0.915).normalize();
+      var eye = new THREE.Group();
+      eye.position.copy(dir.clone().multiplyScalar(R + 0.004));
+      eye.lookAt(eye.position.clone().multiplyScalar(2));
+      head.add(eye);
+      var sc = new THREE.Mesh(new THREE.CircleGeometry(0.105, 22), WHITE); eye.add(sc);
+      var ir = new THREE.Mesh(new THREE.CircleGeometry(0.072, 20), IRIS); ir.position.z = 0.004; eye.add(ir);
+      var pu = new THREE.Mesh(new THREE.CircleGeometry(0.036, 16), PUPIL); pu.position.z = 0.007; eye.add(pu);
+      var hl = new THREE.Mesh(new THREE.CircleGeometry(0.020, 12), WHITE);
+      hl.position.set(-0.026 * s2, 0.028, 0.010); eye.add(hl);
+      var lash = new THREE.Mesh(new THREE.TorusGeometry(0.104, 0.014, 6, 18, Math.PI), HAIR);
+      lash.position.set(0, 0.008, 0.006); lash.rotation.z = Math.PI; eye.add(lash);
+      var shade = new THREE.Mesh(new THREE.CircleGeometry(0.085, 14), SKIN_D);
+      shade.position.set(0, 0.155, 0.004); shade.scale.set(1.1, 0.42, 1); eye.add(shade);
+      var brow = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.034, 0.035), HAIR);
+      brow.position.set(0, 0.185, 0.012); brow.rotation.z = -0.10 * s2; eye.add(brow);
     });
+
     /* مناخير + بق */
     var nose = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), SKIN);
     nose.position.set(0, -0.088, 0.408); nose.scale.set(1, 0.85, 0.8); head.add(nose);

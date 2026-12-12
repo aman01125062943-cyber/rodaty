@@ -9,7 +9,7 @@
 </head>
 <body><canvas id="c"></canvas><div class="hud" id="hud"></div>
 <script src="vendor/three.min.js"></script>
-<script src="hamza-model.js?v=13"></script>
+<script src="hamza-model.js?v=14"></script>
 <script>
 (function(){
   var view = (location.search.match(/v=(\w+)/)||[])[1] || 'front';
@@ -22,7 +22,7 @@
     var scene=new THREE.Scene(); scene.background=new THREE.Color(0xF3ECE2);
   var cam=new THREE.PerspectiveCamera(32, innerWidth/innerHeight, 0.1, 60);
   function fit(){
-    var d=(view==='face'?2.05:6.6);
+    var d=(view==='face'?2.55:6.6);
     var ang=view==='side'?Math.PI/2:(view==='three'?0.62:(view==='face'?0.62:0));
     cam.position.set(Math.sin(ang)*d, view==='face'?2.55:1.95, Math.cos(ang)*d);
     cam.lookAt(0,view==='face'?2.42:1.55,0); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix();
