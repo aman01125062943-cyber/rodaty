@@ -182,3 +182,5 @@ const Sound = (function () {
     }
   };
 })();
+/* الملف بيعرّف const Sound — من غير السطر ده كل الحمايات window.Sound كانت ميتة */
+window.Sound = Sound;
