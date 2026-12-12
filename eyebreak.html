@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2E9E7E">
+<title>كفاية كده — بريك العين</title>
+<style>
+:root{--teal:#2E9E7E;--teal-d:#23785F;--sun:#F5B731;--sun-d:#C98F00;--ink:#3B2A20}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#FBF3E4;color:var(--ink);font-family:Tajawal,-apple-system,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center}
+.screen.on{display:flex}
+h1{margin:0 0 8px;font-size:26px}
+p.sub{margin:0 0 18px;font-size:16px;font-weight:700;color:#6B5B4B;line-height:1.6}
+.btn{border:0;border-radius:18px;padding:16px 26px;font:900 19px inherit;color:#fff;background:var(--teal);box-shadow:0 5px 0 var(--teal-d);margin:7px 0;min-width:220px}
+.btn.alt{background:var(--sun);color:#7A4A00;box-shadow:0 5px 0 var(--sun-d)}
+.btn.ghost{background:#fff;color:var(--teal);box-shadow:0 5px 0 #E3D6BF}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--teal-d)}
+.btn.alt:active{box-shadow:0 2px 0 var(--sun-d)}
+#live{background:#000;padding:0;justify-content:flex-start}
+#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#hud{position:absolute;top:0;right:0;left:0;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(#0007,#0000);color:#fff;z-index:3}
+#timer{font-size:20px;font-weight:900;background:#0006;border-radius:999px;padding:6px 16px}
+#ring{width:54px;height:54px;transform:rotate(-90deg)}
+#ring circle{fill:none;stroke-width:6;stroke-linecap:round}
+#ring .bg{stroke:#ffffff44}
+#ring .fg{stroke:var(--sun);transition:stroke-dashoffset .25s linear}
+#cd{position:absolute;inset:0;display:none;place-items:center;z-index:5;background:#0006}
+#cd.on{display:grid}
+#cd span{font-size:132px;font-weight:900;color:#fff;text-shadow:0 8px 26px #0008;animation:pop .9s ease-out}
+@keyframes pop{0%{transform:scale(.4);opacity:0}30%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+#result{background:#FBF3E4;justify-content:flex-start;padding-top:calc(18px + env(safe-area-inset-top));overflow-y:auto}
+#shot{max-width:100%;max-height:52vh;border-radius:22px;box-shadow:0 10px 26px #0003;background:#fff}
+#rtitle{margin:14px 0 4px;font-size:23px}
+#rmsg{margin:0 0 10px;font-size:15px;font-weight:700;color:#6B5B4B}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.row .btn{min-width:150px;flex:1 1 150px}
+#err .btn{margin-top:14px}
+#spinner{width:46px;height:46px;border-radius:50%;border:6px solid #E3D6BF;border-top-color:var(--teal);animation:spin .9s linear infinite;margin:14px 0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tiny{font-size:13px;color:#8B7B6B;margin-top:12px;line-height:1.6}
+</style>
+</head>
+<body><div id="app">
+
+  <section class="screen on" id="intro">
+    <div style="font-size:64px;margin-bottom:6px">👀</div>
+    <h1>كفاية كده</h1>
+    <p class="sub">هصوّرك وأقولك لما عينك تكون تعبت.<br>التجربة هنا ٢٠ ثانية بس — في التطبيق ١٥ دقيقة.</p>
+    <button class="btn" id="start">ابدأ</button>
+    <div class="tiny">الكاميرا بتشتغل على جهازك بس. مفيش أي صورة بتترفع لأي سيرفر.</div>
+  </section>
+
+  <section class="screen" id="live">
+    <video id="vid" playsinline autoplay muted></video>
+    <div id="hud">
+      <div id="timer">٢٠</div>
+      <svg id="ring" viewBox="0 0 54 54"><circle class="bg" cx="27" cy="27" r="24"/><circle class="fg" id="fg" cx="27" cy="27" r="24" stroke-dasharray="150.8" stroke-dashoffset="0"/></svg>
+    </div>
+    <div id="cd"><span id="cdn">٣</span></div>
+  </section>
+
+  <section class="screen" id="busy">
+    <div id="spinner"></div>
+    <p class="sub" id="busytxt">بجهّز الصورة…</p>
+  </section>
+
+  <section class="screen" id="result">
+    <img id="shot" alt="صورتك">
+    <h2 id="rtitle">كفاية كده يا بطل! عينك وجعتك 👀</h2>
+    <p id="rmsg">قوم اتحرك شوية وبصّ بعيد عن الشاشة.</p>
+    <div class="row">
+      <button class="btn" id="again2">جرّب تاني</button>
+      <button class="btn alt" id="save">احفظ الصورة</button>
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="cont">كمّل لعب</button>
+      <button class="btn ghost" id="rest">أرتاح شوية</button>
+    </div>
+  </section>
+
+  <section class="screen" id="err">
+    <div style="font-size:56px">🙈</div>
+    <h1 id="etitle">مش شايف الكاميرا</h1>
+    <p class="sub" id="emsg">لازم تسمح للكاميرا من إعدادات المتصفح، وبعدين جرّب تاني.</p>
+    <button class="btn" id="again3">جرّب تاني</button>
+  </section>
+
+</div>
+<script type="module">
+const $ = s => document.querySelector(s);
+const show = id => { document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on')); $('#'+id).classList.add('on'); };
+const AR = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+
+/* ---------- صوت: نغمات بس، مفيش أي كلام مولّد ---------- */
+let AC = null;
+const ac = () => { if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return AC; };
+function tone(f, dur, type, vol){
+  const a = ac(); if(!a) return;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type||'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(vol||0.12, a.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + dur);
+  o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + dur);
+}
+const SFX = {
+  tick: () => tone(660, 0.16, 'triangle', 0.16),
+  go:   () => tone(1046, 0.22, 'triangle', 0.16),
+  shot: () => { tone(1200, 0.06, 'square', 0.1); setTimeout(()=>tone(700,0.1,'square',0.08), 70); }
+};
+
+/* ---------- الحالة ---------- */
+const DURATION = 20;              // ثواني التجربة
+let stream = null, raf = 0, timerId = 0, deadline = 0, landmarker = null, lastShot = '';
+
+/* ---------- تحميل موديل الوش ---------- */
+async function getLandmarker(){
+  if (landmarker) return landmarker;
+  const mod = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+  const fileset = await mod.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+  const model = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+  try {
+    landmarker = await mod.FaceLandmarker.createFromOptions(fileset, {
+      baseOptions:{ modelAssetPath: model, delegate:'GPU' },
+      runningMode:'IMAGE', numFaces:1, outputFaceBlendshapes:false, outputFacialTransformationMatrixes:false
+    });
+  } catch(e){
+    landmarker = await mod.FaceLandmarker.createFromOptions(fileset, {
+      baseOptions:{ modelAssetPath: model, delegate:'CPU' },
+      runningMode:'IMAGE', numFaces:1
+    });
+  }
+  return landmarker;
+}
+
+/* ---------- الكاميرا ---------- */
+async function startCamera(){
+  const v = $('#vid');
+  const tries = [ {video:{facingMode:'user', width:{ideal:960}, height:{ideal:720}}, audio:false},
+                  {video:{facingMode:'user'}, audio:false},
+                  {video:true, audio:false} ];
+  for (const c of tries){
+    try { stream = await navigator.mediaDevices.getUserMedia(c); break; } catch(e){ stream = null; }
+  }
+  if (!stream){
+    $('#etitle').textContent = 'مش قادر أفتح الكاميرا';
+    $('#emsg').textContent = 'من إعدادات المتصفح، اسمح بالكاميرا للموقع ده، وبعدين اضغط «جرّب تاني».';
+    show('err'); return false;
+  }
+  v.srcObject = stream;
+  await v.play().catch(()=>{});
+  return true;
+}
+function stopCamera(){
+  if (stream){ stream.getTracks().forEach(t=>t.stop()); stream = null; }
+}
+
+/* ---------- الفلتر: عين كبيرة + عين صغيرة بسحب المنطقة حواليها ---------- */
+const IDX = { rOut:33, rIn:133, lOut:362, lIn:263, top:10, chin:152, rTop:159, rBot:145, lTop:386, lBot:374 };
+
+function lensSample(src, sw, sh, cx, cy, R, m){
+  // مخرَج: بكسل لكل نقطة جوه دايرة نص قطرها R حوالين مركز العين
+  const out = new Uint8ClampedArray(src.data);
+  const x0 = Math.max(0, Math.floor(cx-R)), x1 = Math.min(sw, Math.ceil(cx+R));
+  const y0 = Math.max(0, Math.floor(cy-R)), y1 = Math.min(sh, Math.ceil(cy+R));
+  const inv = 1/m;
+  for (let y=y0; y<y1; y++){
+    for (let x=x0; x<x1; x++){
+      const dx = x-cx, dy = y-cy;
+      const d = Math.hypot(dx,dy);
+      if (d >= R) continue;
+      const k = 1 - Math.pow(1 - d/R, 2);        // ١ عند المركز → ٠ عند الحافة
+      const f = 1 + (inv - 1) * k;               // مقياس السحب
+      const sx = cx + dx*f, sy = cy + dy*f;
+      if (sx < 0 || sy < 0 || sx > sw-1 || sy > sh-1) continue;
+      // bilinear
+      const ix = sx|0, iy = sy|0, fx = sx-ix, fy = sy-iy;
+      const i00 = (iy*sw+ix)*4, i10 = i00+4, i01 = i00+sw*4, i11 = i01+4;
+      const o = (y*sw+x)*4;
+      for (let c=0;c<3;c++){
+        out[o+c] = src.data[i00+c]*(1-fx)*(1-fy) + src.data[i10+c]*fx*(1-fy)
+                 + src.data[i01+c]*(1-fx)*fy     + src.data[i11+c]*fx*fy;
+      }
+    }
+  }
+  return out;
+}
+
+function buildShot(imgOrVideo, w, h, lm, mirror){
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  if (mirror){ g.translate(w,0); g.scale(-1,1); }
+  g.drawImage(imgOrVideo, 0, 0, w, h);
+  g.setTransform(1,0,0,1,0,0);
+  const px = lm.map(p => ({ x: (mirror ? 1-p.x : p.x) * w, y: p.y * h }));
+  const P = i => px[i];
+  const rC = { x:(P(IDX.rOut).x+P(IDX.rIn).x)/2, y:(P(IDX.rOut).y+P(IDX.rIn).y)/2 };
+  const lC = { x:(P(IDX.lOut).x+P(IDX.lIn).x)/2, y:(P(IDX.lOut).y+P(IDX.lIn).y)/2 };
+  const rW = Math.hypot(P(IDX.rOut).x-P(IDX.rIn).x, P(IDX.rOut).y-P(IDX.rIn).y);
+  const lW = Math.hypot(P(IDX.lOut).x-P(IDX.lIn).x, P(IDX.lOut).y-P(IDX.lIn).y);
+  const rR = Math.max(18, rW*2.05), lR = Math.max(18, lW*2.05);
+
+  const base = g.getImageData(0,0,w,h);
+  // عين كبيرة (يمين الطفل) + عين صغيرة (شماله)
+  let d1 = lensSample(base, w, h, rC.x, rC.y, rR, 1.62);
+  const img2 = new ImageData(d1, w, h);
+  const c2 = document.createElement('canvas'); c2.width=w; c2.height=h;
+  c2.getContext('2d').putImageData(img2, 0, 0);
+  const base2 = c2.getContext('2d').getImageData(0,0,w,h);
+  let d2 = lensSample(base2, w, h, lC.x, lC.y, lR, 0.70);
+  g.putImageData(new ImageData(d2, w, h), 0, 0);
+  return { canvas:c, eyes:{ big:rC, small:lC, rW, lW } };
+}
+
+async function runOnImage(imgOrVideo, w, h, mirror){
+  const lmk = await getLandmarker();
+  const res = lmk.detect(imgOrVideo);
+  if (!res || !res.faceLandmarks || !res.faceLandmarks.length) return { ok:false };
+  const shot = buildShot(imgOrVideo, w, h, res.faceLandmarks[0], mirror);
+  lastShot = shot.canvas.toDataURL('image/png');
+  $('#shot').src = lastShot;
+  return { ok:true, w, h };
+}
+
+/* ---------- تشغيل الجلسة ---------- */
+function beginSession(){
+  deadline = Date.now() + DURATION*1000;
+  const fg = $('#fg'), C = 150.8;
+  const tick = () => {
+    const left = Math.max(0, deadline - Date.now());
+    $('#timer').textContent = AR(Math.ceil(left/1000));
+    fg.setAttribute('stroke-dashoffset', String(C * (1 - left/(DURATION*1000))));
+    if (left <= 0){ clearInterval(timerId); countdown(); }
+  };
+  tick(); timerId = setInterval(tick, 200);
+}
+
+async function countdown(){
+  const cd = $('#cd'), n = $('#cdn');
+  cd.classList.add('on');
+  for (const v of [3,2,1]){
+    n.textContent = AR(v);
+    n.style.animation = 'none'; void n.offsetWidth; n.style.animation = '';
+    SFX.tick();
+    await new Promise(r=>setTimeout(r, 900));
+  }
+  n.textContent = '😊'; SFX.go();
+  await new Promise(r=>setTimeout(r, 250));
+  cd.classList.remove('on');
+  await capture();
+}
+
+async function capture(){
+  show('busy');
+  const v = $('#vid');
+  const w = Math.min(1280, v.videoWidth||960), h = Math.round(w * ((v.videoHeight||720)/(v.videoWidth||960)));
+  try {
+    await getLandmarker();
+  } catch(e){
+    $('#busytxt').textContent = 'محتاج نت…';
+  }
+  let r = { ok:false };
+  try { r = await runOnImage(v, w, h, true); } catch(e){ r = { ok:false, err:String(e) }; }
+  if (!r.ok){
+    stopCamera();
+    $('#etitle').textContent = 'مش لاقي وش في الصورة';
+    $('#emsg').textContent = 'قرّب شوية من الكاميرا وخلي وشك في النور، وبعدين جرّب تاني.';
+    show('err');
+    return;
+  }
+  SFX.shot();
+  stopCamera();
+  show('result');
+}
+
+/* ---------- الأزرار ---------- */
+async function newTry(){
+  ac(); // فتح الصوت بلمسة المستخدم
+  show('busy');
+  $('#busytxt').textContent = 'بفتح الكاميرا…';
+  const ok = await startCamera();
+  if (!ok) return;
+  show('live');
+  beginSession();
+}
+$('#start').onclick = newTry;
+$('#again2').onclick = newTry;
+$('#again3').onclick = newTry;
+$('#cont').onclick = () => { location.href = './index.html'; };
+$('#rest').onclick = () => { show('intro'); };
+$('#save').onclick = () => {
+  if (!lastShot) return;
+  const a = document.createElement('a');
+  a.href = lastShot; a.download = 'kefaya-' + Date.now() + '.png';
+  document.body.appendChild(a); a.click(); a.remove();
+};
+
+/* ---------- هوك للاختبار الآلي (بدون كاميرا) ---------- */
+window.__runOnImage = async (src) => {
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.src = src;
+  await img.decode();
+  const w = Math.min(900, img.naturalWidth), h = Math.round(w * img.naturalHeight / img.naturalWidth);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  c.getContext('2d').drawImage(img, 0, 0, w, h);
+  const r = await runOnImage(c, w, h, false);
+  if (r.ok) show('result');
+  return r;
+};
+window.__state = () => ({ landmarker: !!landmarker, shot: !!lastShot });
+</script>
+</body></html>
