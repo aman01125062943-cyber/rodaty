@@ -698,6 +698,14 @@ const CURRICULUM = [
       { label: ls.title }
     ]));
 
+    /* درس حرف؟ صفحة الحرف ليها تخطيطها الخاص: الحرف → اسمع → قول → تدرّب */
+    var _lch = lessonLetter(ls);
+    if (_lch) {
+      var lp = letterLessonPage(ls, _lch);
+      Array.prototype.slice.call(lp.childNodes).forEach(function (n) { s.appendChild(n); });
+      return s;
+    }
+
     var head = el('div', 'dars-head ' + ls.color);
     head.appendChild(el('div', 'dh-e', ls.emoji));
     head.appendChild(el('div', 'dh-t', ls.title));
@@ -708,12 +716,6 @@ const CURRICULUM = [
     head.appendChild(all);
     s.appendChild(head);
 
-    var _ch = lessonLetter(ls);
-    if (_ch) {
-      var lp = letterLessonPage(ls, _ch);
-      Array.prototype.slice.call(lp.childNodes).forEach(function (n) { s.appendChild(n); });
-      return s;
-    }
     ls.blocks.forEach(function (b) { s.appendChild(blockEl(b)); });
 
     var key = 'dars_' + ls.id;
