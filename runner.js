@@ -66,7 +66,10 @@
     host.appendChild(frame);
     function fit(){
       var top = host.getBoundingClientRect().top;
-      var h = Math.max(320, window.innerHeight - top - 62);
+      var tabs = document.getElementById('tabs');
+      var pad = 10;
+      var tabsH = tabs ? (tabs.getBoundingClientRect().height + pad) : 74;
+      var h = Math.max(320, window.innerHeight - top - tabsH);
       host.style.height = h + 'px';
       frame.style.height = h + 'px';
     }
