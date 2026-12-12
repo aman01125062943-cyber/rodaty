@@ -17,7 +17,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .back{width:44px;height:44px;border-radius:50%;border:3px solid #F6E7CF;background:#F0663F;color:#fff;font-size:20px;font-weight:900;box-shadow:0 3px 0 #00000018;z-index:6}
 .bar{position:absolute;top:calc(64px + env(safe-area-inset-top));right:14px;left:66px;height:14px;border-radius:9px;background:#ffffffcc;overflow:hidden;z-index:5;box-shadow:0 2px 6px #0000001a}
 .bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#8FD46B,#F5B731,#F0663F);transition:width .12s}
-.pad{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:0 22px;z-index:6}
+.pad{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:0 22px;z-index:6;direction:ltr}
 .mv{width:84px;height:84px;border-radius:50%;border:0;background:#FFFDF7;box-shadow:0 5px 0 #E3D6BF,0 8px 18px #0002;font-size:26px;color:#3B2A20;display:grid;place-items:center}
 .mv:active{transform:translateY(4px);box-shadow:0 1px 0 #E3D6BF}
 .jmp{width:108px;height:108px;border-radius:50%;border:0;background:#F5B731;box-shadow:0 6px 0 #C98F00,0 10px 22px #0003;color:#7A4A00;font-weight:900;font-size:15px;display:grid;place-items:center;line-height:1.1}
@@ -181,7 +181,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   }
   function drawTile(t){
     if(t.got) return;
-    var x=t.x-st.cam+W*0.5, y=groundY()+t.y-70;
+    var x=t.x-st.cam+W*0.42, y=groundY()+t.y-70;
     if(x<-80||x>W+80) return;
     var bob=Math.sin(st.t*2.4+t.x)*4;
     ctx.save(); ctx.translate(x,y+bob);
@@ -191,13 +191,13 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     ctx.fillText(t.t,0,0); ctx.restore();
   }
   function drawPlatform(p){
-    var x=p.x-st.cam+W*0.5, y=groundY()+p.y;
+    var x=p.x-st.cam+W*0.42, y=groundY()+p.y;
     if(x<-160||x>W+160) return;
     ctx.fillStyle='#E9F5DC'; rr(x-p.w/2,y,p.w,14,7); ctx.fill();
     ctx.fillStyle='#8FCF6B'; rr(x-p.w/2,y,p.w,8,4); ctx.fill();
   }
   function drawFlag(){
-    var x=LEVEL-st.cam+W*0.5, base=groundY();
+    var x=LEVEL-st.cam+W*0.42, base=groundY();
     if(x<-60||x>W+120) return;
     ctx.fillStyle='#FFFDF7'; rr(x-2,base-150,5,150,3); ctx.fill();
     ctx.fillStyle='#2E9E7E'; ctx.beginPath(); ctx.moveTo(x+3,base-150); ctx.lineTo(x+63,base-132); ctx.lineTo(x+3,base-112); ctx.closePath(); ctx.fill();
@@ -239,12 +239,12 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     drawFlag();
     TILES.forEach(drawTile);
     drawGround();
-    var px=st.x-st.cam+W*0.5;
+    var px=st.x-st.cam+W*0.42;
     var legP=st.onG? st.run : 0.9;
     drawHamza(px, groundY()+st.y, Math.min(1.15, W/360), legP, st.run+1.6, st.sq);
 
-    ctx.fillStyle='#2E9E7E'; ctx.font='900 16px Tajawal,system-ui'; ctx.textAlign='right';
-    ctx.fillText('⭐ '+AR(st.got)+' / ٦', W-16, H*GROUND-170);
+    ctx.fillStyle='#2E7D6B'; ctx.font='900 17px Tajawal,system-ui'; ctx.textAlign='right'; ctx.textBaseline='middle';
+    ctx.fillText('⭐ '+AR(st.got)+' / '+AR(6), W-18, H*0.135);
     requestAnimationFrame(loop);
   }
   function win(){ st.over=true; SFX.win();
