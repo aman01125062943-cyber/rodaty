@@ -280,14 +280,14 @@ function startPlatform(host, onDone) {
     var pulse = 1 + Math.sin(st.t * 4 + it.x) * 0.06;
     if (it.label) {
       ctx.beginPath();
-      ctx.arc(x, y, 22 * pulse, 0, Math.PI * 2);
+      ctx.arc(x, y, 26 * pulse, 0, Math.PI * 2);
       ctx.fillStyle = '#FFFDF6';
       ctx.fill();
       ctx.lineWidth = 3;
       ctx.strokeStyle = '#F0A93B';
       ctx.stroke();
       ctx.fillStyle = '#B36A00';
-      ctx.font = '900 28px Tajawal, Cairo, sans-serif';
+      ctx.font = '900 34px "Tajawal", "Cairo", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(it.label, x, y + 1);
