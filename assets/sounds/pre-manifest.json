@@ -1,0 +1,525 @@
+{
+ "voice": "Achernar",
+ "format": "mp3",
+ "scope": "تمهيدي فقط + جمل الألعاب",
+ "clips": [
+  {
+   "key": "pre-let-0",
+   "kind": "pre",
+   "file": "pre-let-0.mp3",
+   "text": "أَلِف. ا. أَسَد",
+   "priority": 1
+  },
+  {
+   "key": "pre-let-1",
+   "kind": "pre",
+   "file": "pre-let-1.mp3",
+   "text": "بَاء. ب. بَطَّة",
+   "priority": 1
+  },
+  {
+   "key": "pre-let-2",
+   "kind": "pre",
+   "file": "pre-let-2.mp3",
+   "text": "مِيم. م. مَوْز",
+   "priority": 1
+  },
+  {
+   "key": "pre-let-3",
+   "kind": "pre",
+   "file": "pre-let-3.mp3",
+   "text": "تَاء. ت. تُفَّاح",
+   "priority": 1
+  },
+  {
+   "key": "pre-let-4",
+   "kind": "pre",
+   "file": "pre-let-4.mp3",
+   "text": "سِين. س. سَمَكَة",
+   "priority": 1
+  },
+  {
+   "key": "pre-let-5",
+   "kind": "pre",
+   "file": "pre-let-5.mp3",
+   "text": "نُون. ن. نَجْم",
+   "priority": 1
+  },
+  {
+   "key": "pre-let-6",
+   "kind": "pre",
+   "file": "pre-let-6.mp3",
+   "text": "دَال. د. دَجَاجَة",
+   "priority": 1
+  },
+  {
+   "key": "pre-let-7",
+   "kind": "pre",
+   "file": "pre-let-7.mp3",
+   "text": "رَاء. ر. رُمَّان",
+   "priority": 1
+  },
+  {
+   "key": "pre-num-1",
+   "kind": "pre",
+   "file": "pre-num-1.mp3",
+   "text": "الرقم وَاحِد",
+   "priority": 1
+  },
+  {
+   "key": "pre-num-10",
+   "kind": "pre",
+   "file": "pre-num-10.mp3",
+   "text": "الرقم عَشَرَة",
+   "priority": 1
+  },
+  {
+   "key": "pre-num-2",
+   "kind": "pre",
+   "file": "pre-num-2.mp3",
+   "text": "الرقم اِتْنَيْن",
+   "priority": 1
+  },
+  {
+   "key": "pre-num-3",
+   "kind": "pre",
+   "file": "pre-num-3.mp3",
+   "text": "الرقم تَلَاتَة",
+   "priority": 1
+  },
+  {
+   "key": "pre-num-4",
+   "kind": "pre",
+   "file": "pre-num-4.mp3",
+   "text": "الرقم أَرْبَعَة",
+   "priority": 1
+  },
+  {
+   "key": "pre-num-5",
+   "kind": "pre",
+   "file": "pre-num-5.mp3",
+   "text": "الرقم خَمْسَة",
+   "priority": 1
+  },
+  {
+   "key": "pre-num-6",
+   "kind": "pre",
+   "file": "pre-num-6.mp3",
+   "text": "الرقم سِتَّة",
+   "priority": 1
+  },
+  {
+   "key": "pre-num-7",
+   "kind": "pre",
+   "file": "pre-num-7.mp3",
+   "text": "الرقم سَبْعَة",
+   "priority": 1
+  },
+  {
+   "key": "pre-num-8",
+   "kind": "pre",
+   "file": "pre-num-8.mp3",
+   "text": "الرقم تَمَانْيَة",
+   "priority": 1
+  },
+  {
+   "key": "pre-num-9",
+   "kind": "pre",
+   "file": "pre-num-9.mp3",
+   "text": "الرقم تِسْعَة",
+   "priority": 1
+  },
+  {
+   "key": "pre-col-0",
+   "kind": "pre",
+   "file": "pre-col-0.mp3",
+   "text": "اللون أَحْمَر",
+   "priority": 1
+  },
+  {
+   "key": "pre-col-1",
+   "kind": "pre",
+   "file": "pre-col-1.mp3",
+   "text": "اللون أَزْرَق",
+   "priority": 1
+  },
+  {
+   "key": "pre-col-2",
+   "kind": "pre",
+   "file": "pre-col-2.mp3",
+   "text": "اللون أَصْفَر",
+   "priority": 1
+  },
+  {
+   "key": "pre-col-3",
+   "kind": "pre",
+   "file": "pre-col-3.mp3",
+   "text": "اللون أَخْضَر",
+   "priority": 1
+  },
+  {
+   "key": "pre-col-4",
+   "kind": "pre",
+   "file": "pre-col-4.mp3",
+   "text": "اللون أَبْيَض",
+   "priority": 1
+  },
+  {
+   "key": "pre-col-5",
+   "kind": "pre",
+   "file": "pre-col-5.mp3",
+   "text": "اللون أَسْوَد",
+   "priority": 1
+  },
+  {
+   "key": "pre-shp-0",
+   "kind": "pre",
+   "file": "pre-shp-0.mp3",
+   "text": "شكل دَايْرَة",
+   "priority": 1
+  },
+  {
+   "key": "pre-shp-1",
+   "kind": "pre",
+   "file": "pre-shp-1.mp3",
+   "text": "شكل مُرَبَّع",
+   "priority": 1
+  },
+  {
+   "key": "pre-shp-2",
+   "kind": "pre",
+   "file": "pre-shp-2.mp3",
+   "text": "شكل مُثَلَّث",
+   "priority": 1
+  },
+  {
+   "key": "pre-shp-3",
+   "kind": "pre",
+   "file": "pre-shp-3.mp3",
+   "text": "شكل نَجْمَة",
+   "priority": 1
+  },
+  {
+   "key": "pre-skl-0",
+   "kind": "pre",
+   "file": "pre-skl-0.mp3",
+   "text": "مهارة إمساك القلم",
+   "priority": 1
+  },
+  {
+   "key": "pre-skl-1",
+   "kind": "pre",
+   "file": "pre-skl-1.mp3",
+   "text": "مهارة الخط المستقيم",
+   "priority": 1
+  },
+  {
+   "key": "pre-skl-2",
+   "kind": "pre",
+   "file": "pre-skl-2.mp3",
+   "text": "مهارة الخط المايل",
+   "priority": 1
+  },
+  {
+   "key": "pre-skl-3",
+   "kind": "pre",
+   "file": "pre-skl-3.mp3",
+   "text": "مهارة الدواير",
+   "priority": 1
+  },
+  {
+   "key": "pre-skl-4",
+   "kind": "pre",
+   "file": "pre-skl-4.mp3",
+   "text": "مهارة القص بالمقص",
+   "priority": 1
+  },
+  {
+   "key": "pre-skl-5",
+   "kind": "pre",
+   "file": "pre-skl-5.mp3",
+   "text": "مهارة اللزق والتلوين",
+   "priority": 1
+  },
+  {
+   "key": "pre-sur-0",
+   "kind": "pre",
+   "file": "pre-sur-0.mp3",
+   "text": "سورة الفاتحة",
+   "priority": 1
+  },
+  {
+   "key": "pre-sur-1",
+   "kind": "pre",
+   "file": "pre-sur-1.mp3",
+   "text": "سورة الإخلاص",
+   "priority": 1
+  },
+  {
+   "key": "pre-sur-2",
+   "kind": "pre",
+   "file": "pre-sur-2.mp3",
+   "text": "سورة الفلق",
+   "priority": 1
+  },
+  {
+   "key": "pre-sur-3",
+   "kind": "pre",
+   "file": "pre-sur-3.mp3",
+   "text": "سورة الناس",
+   "priority": 1
+  },
+  {
+   "key": "pre-sur-4",
+   "kind": "pre",
+   "file": "pre-sur-4.mp3",
+   "text": "سورة الكوثر",
+   "priority": 1
+  },
+  {
+   "key": "pre-sur-5",
+   "kind": "pre",
+   "file": "pre-sur-5.mp3",
+   "text": "سورة العصر",
+   "priority": 1
+  },
+  {
+   "key": "game-find",
+   "kind": "phrases",
+   "file": "game-find.mp3",
+   "text": "اسمع الحرف واختار شكله",
+   "priority": 4
+  },
+  {
+   "key": "game-first",
+   "kind": "phrases",
+   "file": "game-first.mp3",
+   "text": "إيه أول حرف في الكلمة؟",
+   "priority": 4
+  },
+  {
+   "key": "game-build",
+   "kind": "phrases",
+   "file": "game-build.mp3",
+   "text": "رتّب الحروف وابني الكلمة",
+   "priority": 4
+  },
+  {
+   "key": "game-read",
+   "kind": "phrases",
+   "file": "game-read.mp3",
+   "text": "اقرأ الكلمة واختار صورتها",
+   "priority": 4
+  },
+  {
+   "key": "game-memory",
+   "kind": "phrases",
+   "file": "game-memory.mp3",
+   "text": "لاقي الأزواج المتشابهة",
+   "priority": 4
+  },
+  {
+   "key": "game-order",
+   "kind": "phrases",
+   "file": "game-order.mp3",
+   "text": "رتّب من الأصغر للأكبر",
+   "priority": 4
+  },
+  {
+   "key": "game-before",
+   "kind": "phrases",
+   "file": "game-before.mp3",
+   "text": "إيه اللي قبله وإيه اللي بعده؟",
+   "priority": 4
+  },
+  {
+   "key": "game-missing",
+   "kind": "phrases",
+   "file": "game-missing.mp3",
+   "text": "كمّل الأعداد الناقصة",
+   "priority": 4
+  },
+  {
+   "key": "game-compare",
+   "kind": "phrases",
+   "file": "game-compare.mp3",
+   "text": "إيه الإشارة الصح؟",
+   "priority": 4
+  },
+  {
+   "key": "game-addend",
+   "kind": "phrases",
+   "file": "game-addend.mp3",
+   "text": "المجموع كام؟ كام في البتلة الفاضية؟",
+   "priority": 4
+  },
+  {
+   "key": "game-tens",
+   "kind": "phrases",
+   "file": "game-tens.mp3",
+   "text": "كام عشرة وكام آحاد؟",
+   "priority": 4
+  },
+  {
+   "key": "game-bigger",
+   "kind": "phrases",
+   "file": "game-bigger.mp3",
+   "text": "دوس على كل الأرقام الأكبر",
+   "priority": 4
+  },
+  {
+   "key": "game-count",
+   "kind": "phrases",
+   "file": "game-count.mp3",
+   "text": "عُدّ واختار الرقم الصح",
+   "priority": 4
+  },
+  {
+   "key": "game-add",
+   "kind": "phrases",
+   "file": "game-add.mp3",
+   "text": "كام واحد مع بعض؟",
+   "priority": 4
+  },
+  {
+   "key": "game-try-again",
+   "kind": "phrases",
+   "file": "game-try-again.mp3",
+   "text": "جرّب تاني",
+   "priority": 4
+  },
+  {
+   "key": "game-well-done",
+   "kind": "phrases",
+   "file": "game-well-done.mp3",
+   "text": "برافو عليك",
+   "priority": 4
+  },
+  {
+   "key": "game-your-turn",
+   "kind": "phrases",
+   "file": "game-your-turn.mp3",
+   "text": "دورك",
+   "priority": 4
+  },
+  {
+   "key": "ui-listen",
+   "kind": "phrases",
+   "file": "ui-listen.mp3",
+   "text": "اسمع",
+   "priority": 4
+  },
+  {
+   "key": "ui-listen-again",
+   "kind": "phrases",
+   "file": "ui-listen-again.mp3",
+   "text": "اسمع تاني",
+   "priority": 4
+  },
+  {
+   "key": "ui-write",
+   "kind": "phrases",
+   "file": "ui-write.mp3",
+   "text": "اكتب",
+   "priority": 4
+  },
+  {
+   "key": "ui-done",
+   "kind": "phrases",
+   "file": "ui-done.mp3",
+   "text": "خلصت",
+   "priority": 4
+  },
+  {
+   "key": "ui-next",
+   "kind": "phrases",
+   "file": "ui-next.mp3",
+   "text": "اللي بعده",
+   "priority": 4
+  },
+  {
+   "key": "ui-back",
+   "kind": "phrases",
+   "file": "ui-back.mp3",
+   "text": "رجوع",
+   "priority": 4
+  },
+  {
+   "key": "ui-choose",
+   "kind": "phrases",
+   "file": "ui-choose.mp3",
+   "text": "اختار",
+   "priority": 4
+  },
+  {
+   "key": "ui-correct",
+   "kind": "phrases",
+   "file": "ui-correct.mp3",
+   "text": "صح",
+   "priority": 4
+  },
+  {
+   "key": "ui-wrong",
+   "kind": "phrases",
+   "file": "ui-wrong.mp3",
+   "text": "مش صح، جرّب تاني",
+   "priority": 4
+  },
+  {
+   "key": "ui-star",
+   "kind": "phrases",
+   "file": "ui-star.mp3",
+   "text": "خد نجمة",
+   "priority": 4
+  },
+  {
+   "key": "ui-lesson-done",
+   "kind": "phrases",
+   "file": "ui-lesson-done.mp3",
+   "text": "خلّصت الدرس",
+   "priority": 4
+  },
+  {
+   "key": "ui-listen-lesson",
+   "kind": "phrases",
+   "file": "ui-listen-lesson.mp3",
+   "text": "اسمع الدرس كله",
+   "priority": 4
+  },
+  {
+   "key": "ui-listen-letter",
+   "kind": "phrases",
+   "file": "ui-listen-letter.mp3",
+   "text": "اسمع الحرف",
+   "priority": 4
+  },
+  {
+   "key": "ui-listen-number",
+   "kind": "phrases",
+   "file": "ui-listen-number.mp3",
+   "text": "اسمع الرقم",
+   "priority": 4
+  },
+  {
+   "key": "ui-listen-surah",
+   "kind": "phrases",
+   "file": "ui-listen-surah.mp3",
+   "text": "اسمع السورة",
+   "priority": 4
+  },
+  {
+   "key": "ui-test-memory",
+   "kind": "phrases",
+   "file": "ui-test-memory.mp3",
+   "text": "اختبر حفظك",
+   "priority": 4
+  },
+  {
+   "key": "ui-spell",
+   "kind": "phrases",
+   "file": "ui-spell.mp3",
+   "text": "رتّب الحروف",
+   "priority": 4
+  }
+ ]
+}
