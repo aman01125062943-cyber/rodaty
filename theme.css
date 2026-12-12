@@ -677,7 +677,6 @@ body{ overflow-x:hidden }
 /* أي شاشة أقصر من الشاشة: تتوسّط رأسيًا بدل ما تسيب أرضية فاضية (موبايل وتابلت) */
 #app{ min-height:calc(100vh - 148px); display:flex; flex-direction:column }
 #app > .screen{ margin:auto 0; width:100% }
-#app > .screen.home{ margin:0 0 auto }
 @media (min-width:700px){
   #app{ min-height:calc(100vh - 140px) }
 }
