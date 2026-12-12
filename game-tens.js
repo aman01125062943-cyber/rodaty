@@ -99,14 +99,14 @@ function startTensGame(host, onDone) {
           Mascot.react('correct', 'آحاد تمام!');
         } else if (v === tens || v === units) {
           // الرقم ده اتحسب خلاص
-          b.classList.add('soft-shake');
-          setTimeout(function () { b.classList.remove('soft-shake'); }, 450);
+          b.classList.add('soft-shake', 'wrong');
+          setTimeout(function () { b.classList.remove('soft-shake', 'wrong'); }, 950);
           return;
         } else {
-          b.classList.add('soft-shake');
+          b.classList.add('soft-shake', 'wrong');
           Sound.sfx.softWrong();
           Mascot.react('wrong', 'شوف العدد كويس وجرّب تاني');
-          setTimeout(function () { b.classList.remove('soft-shake'); }, 450);
+          setTimeout(function () { b.classList.remove('soft-shake', 'wrong'); }, 950);
           return;
         }
         if (gotTens && gotUnits && !finished) {

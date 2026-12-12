@@ -196,11 +196,11 @@ function startAddendGame(host, onDone) {
           st.round++;
           setTimeout(round, 1150);
         } else {
-          b.classList.add('soft-shake');
+          b.classList.add('soft-shake', 'wrong');
           Sound.sfx.softWrong();
           Mascot.react('wrong', 'قربت! جرّب تاني');
           Sound.say([{ t: 'قَرَّبْت، جَرِّب تَانِي', lang: 'ar' }]);
-          setTimeout(function () { b.classList.remove('soft-shake'); }, 480);
+          setTimeout(function () { b.classList.remove('soft-shake', 'wrong'); }, 950);
         }
       };
       grid.appendChild(b);

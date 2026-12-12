@@ -26,8 +26,8 @@ html,body{margin:0;padding:0}
 body{
   font-family:"Tajawal","Cairo","Noto Naskh Arabic","Segoe UI",system-ui,-apple-system,sans-serif;
   background:var(--cream);
-  background-image:radial-gradient(circle at 12% 8%, #FFE9C9 0 22%, transparent 22%),
-                   radial-gradient(circle at 88% 92%, #E7F6F3 0 20%, transparent 20%);
+  background-image:radial-gradient(circle at 12% 6%, rgba(255,231,196,.75) 0%, rgba(255,231,196,0) 42%),
+                   radial-gradient(circle at 90% 94%, rgba(226,245,241,.8) 0%, rgba(226,245,241,0) 40%);
   background-attachment:fixed;
   color:var(--ink);
   font-size:17px;

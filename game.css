@@ -87,9 +87,8 @@
 /* شريط الماسكوت المحجوز — مش بيغطي أزرار الإجابة */
 .mascot-band{
   width:100%; display:flex; align-items:center; gap:10px;
-  min-height:66px; padding:4px 6px;
-  background:linear-gradient(90deg,#FFF7EC,rgba(255,247,236,0));
-  border-radius:20px;
+  min-height:66px; padding:2px 4px;
+  background:transparent; border-radius:20px;
 }
 .mascot-band .band-mascot{ flex:0 0 auto; display:flex; align-items:center }
 .mascot-band .mascot{ width:56px; height:56px; animation:mascot-bob 2.6s ease-in-out infinite; transform-origin:50% 80% }
