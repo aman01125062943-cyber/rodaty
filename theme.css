@@ -735,3 +735,17 @@ body.game-mode #app{ min-height:calc(100vh - 78px) }
 .kid-full{ text-align:left }
 .kid-full-txt{ margin:8px 0 0; font-size:17px; font-weight:700; line-height:1.9; color:#3B2F26;
   background:#FAF5EC; border-radius:14px; padding:10px 12px }
+
+/* ===== مساحة آمنة أسفل الشاشة: مفيش حاجة تتداخل مع شريط التنقل أو تتقطع ===== */
+body{ padding-bottom:0 !important; overscroll-behavior-y:auto }
+#app{ padding-bottom:calc(112px + env(safe-area-inset-bottom)) !important }
+html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
+.screen{ overflow:visible }
+/* مسافة ثابتة بين عناصر الخطوة عشان الكروت ما تدخلش في بعض */
+.steps-body .step-node > * + *{ margin-top:14px }
+.steps-body .step-node .blk{ margin-bottom:0 }
+.steps-body .step-node .btn.wide + .blk,
+.steps-body .step-node .btn.wide + .blk-tip{ margin-top:16px }
+@media (max-height:700px){
+  #app{ padding-bottom:calc(124px + env(safe-area-inset-bottom)) !important }
+}
