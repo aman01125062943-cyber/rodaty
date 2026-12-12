@@ -10,24 +10,24 @@ const EN_ALPHABET = [
   { ch: 'F', snd: '/f/', w: [['fish', '🐟'], ['frog', '🐸']] },
   { ch: 'G', snd: '/g/', w: [['goat', '🐐'], ['grapes', '🍇']] },
   { ch: 'H', snd: '/h/', w: [['hat', '👒'], ['horse', '🐴']] },
-  { ch: 'I', snd: '/ɪ/', w: [['insect', '🐞'], ['ice cream', '🍦']] },
-  { ch: 'J', snd: '/dʒ/', w: [['jam', '🍯'], ['juice', '🧃']] },
+  { ch: 'I', snd: '/ɪ/', w: [['insect', '🐝'], ['ice cream', '🍦']] },
+  { ch: 'J', snd: '/dʒ/', w: [['jam', "<svg viewBox='0 0 64 64' width='40' height='40' aria-hidden='true' style='vertical-align:middle'><rect x='16' y='20' width='32' height='34' rx='5' fill='#F2B705' stroke='#C98F00' stroke-width='2'/><rect x='20' y='26' width='24' height='16' rx='3' fill='#D8362A'/><text x='32' y='39' font-size='9' font-weight='700' text-anchor='middle' fill='#fff' font-family='sans-serif'>jam</text><rect x='13' y='12' width='38' height='10' rx='4' fill='#C0392B'/><rect x='13' y='12' width='38' height='4' rx='2' fill='#E74C3C'/></svg>"], ['juice', '🧃']] },
   { ch: 'K', snd: '/k/', w: [['kite', '🪁'], ['key', '🔑']] },
   { ch: 'L', snd: '/l/', w: [['lion', '🦁'], ['lemon', '🍋']] },
   { ch: 'M', snd: '/m/', w: [['moon', '🌙'], ['milk', '🥛']] },
-  { ch: 'N', snd: '/n/', w: [['nose', '👃'], ['nest', '🪹']] },
+  { ch: 'N', snd: '/n/', w: [['nose', '👃'], ['nest', '🪺']] },
   { ch: 'O', snd: '/ɒ/', w: [['orange', '🍊'], ['owl', '🦉']] },
   { ch: 'P', snd: '/p/', w: [['pencil', '✏️'], ['pizza', '🍕']] },
-  { ch: 'Q', snd: '/kw/', w: [['queen', '👑'], ['quilt', '🛏️']] },
+  { ch: 'Q', snd: '/kw/', w: [['queen', '👑'], ['quilt', "<svg viewBox='0 0 64 64' width='40' height='40' aria-hidden='true' style='vertical-align:middle'><rect x='8' y='12' width='48' height='42' rx='6' fill='#7A4DFF' stroke='#5A34C7' stroke-width='2'/><g stroke='#C9B6FF' stroke-width='1.6' stroke-dasharray='3 3'><path d='M8 26h48'/><path d='M8 40h48'/><path d='M24 12v42'/><path d='M40 12v42'/></g><rect x='8' y='12' width='48' height='6' rx='3' fill='#FFE066'/></svg>"]] },
   { ch: 'R', snd: '/r/', w: [['rabbit', '🐰'], ['robot', '🤖']] },
   { ch: 'S', snd: '/s/', w: [['sun', '☀️'], ['star', '⭐']] },
   { ch: 'T', snd: '/t/', w: [['train', '🚂'], ['tree', '🌳']] },
-  { ch: 'U', snd: '/ʌ/', w: [['umbrella', '☂️'], ['uniform', '👕']] },
+  { ch: 'U', snd: '/ʌ/', w: [['umbrella', '☂️'], ['uniform', "<svg viewBox='0 0 64 64' width='40' height='40' aria-hidden='true' style='vertical-align:middle'><path d='M20 12l12 6 12-6 12 10-6 8-4-3v27H18V27l-4 3-6-8z' fill='#5B8DEF' stroke='#3D6BC4' stroke-width='2'/><g stroke='#DDE8FF' stroke-width='1.4'><path d='M18 30h28'/><path d='M18 40h28'/><path d='M18 50h28'/><path d='M28 20v30'/><path d='M38 20v30'/></g></svg>"]] },
   { ch: 'V', snd: '/v/', w: [['van', '🚐'], ['violin', '🎻']] },
   { ch: 'W', snd: '/w/', w: [['watch', '⌚'], ['water', '💧']] },
   { ch: 'X', snd: '/ks/', w: [['box', '📦'], ['six', '6️⃣']] },
   { ch: 'Y', snd: '/j/', w: [['yo-yo', '🪀'], ['yogurt', '🥣']] },
-  { ch: 'Z', snd: '/z/', w: [['zebra', '🦓'], ['zipper', '🤐']] }
+  { ch: 'Z', snd: '/z/', w: [['zebra', '🦓'], ['zipper', "<svg viewBox='0 0 64 64' width='40' height='40' aria-hidden='true' style='vertical-align:middle'><rect x='26' y='10' width='12' height='40' rx='3' fill='#8A8FA3'/><g fill='#C8CCD8'><rect x='22' y='12' width='5' height='4'/><rect x='37' y='12' width='5' height='4'/><rect x='22' y='19' width='5' height='4'/><rect x='37' y='19' width='5' height='4'/><rect x='22' y='26' width='5' height='4'/><rect x='37' y='26' width='5' height='4'/><rect x='22' y='33' width='5' height='4'/><rect x='37' y='33' width='5' height='4'/><rect x='22' y='40' width='5' height='4'/><rect x='37' y='40' width='5' height='4'/></g><rect x='28' y='44' width='8' height='6' rx='2' fill='#5E6472'/><path d='M32 50v6' stroke='#5E6472' stroke-width='3'/><circle cx='32' cy='58' r='3.5' fill='#5E6472'/></svg>"]] }
 ];
 
 const EN_NUM_WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
@@ -43,7 +43,7 @@ function enLetterLesson(L, which, level) {
   var words = L.w[which];
   var blocks = [
     { t: 'p', x: 'حرف ' + L.ch + ' (' + L.ch.toLowerCase() + ') — صوته ' + L.snd },
-    { t: 'words', title: 'كلمات بحرف ' + L.ch, items: [words[0][1] + ' ' + words[0][0], words[1][1] + ' ' + words[1][0]] },
+    { t: 'words', title: 'كلمات بحرف ' + L.ch, items: [words[0][1] + ' ' + words[0][0], words[1][1] + ' ' + words[1][0]], say: words[0][0] + '. ' + words[1][0] },
     { t: 'tip', x: 'قول الصوت ' + L.snd + ' وقول الكلمتين بصوت عالي.' }
   ];
   return {

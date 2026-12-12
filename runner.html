@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>حمزة بيجري</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#8FD3E8;font-family:Tajawal,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#c{display:block;width:100vw;height:100vh}
+.hud{position:fixed;top:10px;right:12px;left:12px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.bar{flex:1;height:16px;background:#ffffffcc;border-radius:9px;overflow:hidden;box-shadow:0 2px 6px #0002}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FFC93C,#FF8A00);transition:width .18s}
+.st{background:#fff;border-radius:12px;padding:2px 10px;font-weight:900;color:#B36A00;font-size:15px}
+.jump{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:96px;height:96px;border-radius:50%;
+ border:0;background:#FF6B3D;color:#fff;font:900 30px system-ui;box-shadow:0 6px 0 #C64A22;pointer-events:auto}
+.jump:active{transform:translateX(-50%) translateY(4px);box-shadow:0 2px 0 #C64A22}
+</style></head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud"><div class="st" id="stars">⭐ ٠</div><div class="bar"><i id="fill"></i></div></div>
+<button class="jump" id="jb">⬆️</button>
+<script src="vendor/three.min.js"></script>
+<script src="hamza-model.js?v=12"></script>
+<script>
+(function(){
+  var canvas=document.getElementById('c');
+  var R=new THREE.WebGLRenderer({canvas:canvas,antialias:true,preserveDrawingBuffer:true});
+  R.setPixelRatio(Math.min(devicePixelRatio||1,2)); R.setSize(innerWidth,innerHeight,false);
+  R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
+  var scene=new THREE.Scene(); scene.background=new THREE.Color(0x9BD8EA); scene.fog=new THREE.Fog(0x9BD8EA,26,52);
+  var cam=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,0.1,120);
+  cam.position.set(7.2,3.2,9.6); cam.lookAt(0,1.4,0);
+
+  scene.add(new THREE.HemisphereLight(0xFFFFFF,0x8FA36B,0.75));
+  var sun=new THREE.DirectionalLight(0xFFF1D6,1.05); sun.position.set(8,14,8); sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024); sun.shadow.camera.left=-12; sun.shadow.camera.right=12; sun.shadow.camera.top=10; sun.shadow.camera.bottom=-4;
+  scene.add(sun);
+
+  var ground=new THREE.Mesh(new THREE.PlaneGeometry(160,26), new THREE.MeshStandardMaterial({color:0x7CC576,roughness:1}));
+  ground.rotation.x=-Math.PI/2; ground.position.set(0,0,-4); ground.receiveShadow=true; scene.add(ground);
+  var track=new THREE.Mesh(new THREE.PlaneGeometry(160,4.4), new THREE.MeshStandardMaterial({color:0xE8D9A8,roughness:1}));
+  track.rotation.x=-Math.PI/2; track.position.set(0,0.02,0); track.receiveShadow=true; scene.add(track);
+
+  /* ديكور متحرك */
+  var props=[];
+  function palm(x,z,s){
+    var g=new THREE.Group(); g.position.set(x,0,z);
+    var tr=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.19,2.6,7), new THREE.MeshStandardMaterial({color:0x8B5A2B,roughness:1}));
+    tr.position.y=1.3; tr.castShadow=true; g.add(tr);
+    for(var i=0;i<6;i++){
+      var lf=new THREE.Mesh(new THREE.ConeGeometry(0.34,1.5,5), new THREE.MeshStandardMaterial({color:0x3E9B4F,roughness:1}));
+      lf.position.y=2.65; lf.rotation.z=Math.PI/2.6; lf.rotation.y=i*Math.PI/3; lf.position.x=Math.cos(i*Math.PI/3)*0.5; lf.position.z=Math.sin(i*Math.PI/3)*0.5;
+      lf.castShadow=true; g.add(lf);
+    }
+    g.scale.setScalar(s); scene.add(g); props.push({o:g,sp:1});
+  }
+  function hill(x,z,s,col){
+    var h=new THREE.Mesh(new THREE.SphereGeometry(1,16,12), new THREE.MeshStandardMaterial({color:col,roughness:1}));
+    h.position.set(x,-0.2,z); h.scale.set(s*2.2,s*0.85,s*1.6); scene.add(h); props.push({o:h,sp:0.35});
+  }
+  for(var i=0;i<10;i++) palm(-40+i*9+Math.random()*4, -6-Math.random()*4, 0.85+Math.random()*0.4);
+  for(var j=0;j<7;j++) hill(-45+j*15, -18-Math.random()*6, 3+Math.random()*2, 0x6FB86B);
+
+  var hero=window.buildHamza(THREE,{}); scene.add(hero);
+  hero.position.set(0,0,0); hero.rotation.y=-0.55;   /* تلات أرباع من الجنب */
+
+  /* نجوم */
+  var coins=[];
+  for(var k=0;k<8;k++){
+    var cm=new THREE.Mesh(new THREE.TorusGeometry(0.22,0.08,8,14), new THREE.MeshStandardMaterial({color:0xFFC93C,emissive:0x6b4a00,roughness:0.4,metalness:0.3}));
+    cm.position.set(-2+k*1.9, 1.5+(k%3)*0.35, -0.6); cm.castShadow=true; scene.add(cm); coins.push({o:cm,taken:false});
+  }
+  /* جزيئات غبار */
+  var dust=[];
+  var dGeo=new THREE.SphereGeometry(0.07,6,5), dMat=new THREE.MeshStandardMaterial({color:0xD9C79A,transparent:true,opacity:0.85});
+  for(var d=0;d<26;d++){ var m=new THREE.Mesh(dGeo,dMat.clone()); m.visible=false; scene.add(m); dust.push({o:m,life:0,v:new THREE.Vector3()}); }
+  /* وميض نجمة */
+  var spark=[];
+  var sGeo=new THREE.SphereGeometry(0.055,6,5), sMat=new THREE.MeshBasicMaterial({color:0xFFE066});
+  for(var s=0;s<18;s++){ var sm=new THREE.Mesh(sGeo,sMat.clone()); sm.visible=false; scene.add(sm); spark.push({o:sm,life:0,v:new THREE.Vector3()}); }
+
+  function burst(pool,n,at,power,up){
+    var used=0;
+    for(var i=0;i<pool.length && used<n;i++){
+      var p=pool[i]; if(p.life>0) continue;
+      p.o.position.copy(at); p.o.visible=true; p.life=0.55+Math.random()*0.25;
+      p.v.set((Math.random()-0.5)*power, up*(0.4+Math.random()), (Math.random()-0.5)*power);
+      used++;
+    }
+  }
+
+  /* حالة اللعب */
+  var st={t:0,y:0,vy:0,onGround:true,stars:0,dustT:0,speed:4.2,demo:true,demoT:1.2};
+  function jump(){ if(!st.onGround) return; st.vy=6.4; st.onGround=false; }
+  document.getElementById('jb').addEventListener('click',jump);
+  addEventListener('keydown',function(e){ if(e.code==='Space') jump(); });
+  canvas.addEventListener('pointerdown',jump);
+
+  function setStars(n){ document.getElementById('stars').textContent='⭐ '+window.App&&App.arNum?App.arNum(n):n; }
+  var arNum=function(n){ return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];}); };
+  function refreshStars(){ document.getElementById('stars').textContent='⭐ '+arNum(st.stars); }
+
+  var clock=new THREE.Clock();
+  function step(dt){
+    st.t+=dt;
+    /* وضع تجريبي: يقفز كل ~٢ ثانية لوحده */
+    if(st.demo){ st.demoT-=dt; if(st.demoT<=0){ jump(); st.demoT=1.9+Math.random()*0.8; } }
+    /* طفر */
+    if(!st.onGround){ st.vy-=17*dt; st.y+=st.vy*dt; if(st.y<=0){ st.y=0; st.vy=0; st.onGround=true;
+        burst(dust,10,new THREE.Vector3(0,0.08,0.15),2.4,1.2); } }
+    hero.position.y=st.y;
+
+    /* دورة جري */
+    var run=st.onGround? 1:0.35;
+    var f=st.t*9.5;
+    var P=hero.parts;
+    P.legs[0].rotation.x=Math.sin(f)*0.85*run;
+    P.legs[1].rotation.x=-Math.sin(f)*0.85*run;
+    P.arms[0].rotation.x=-Math.sin(f)*0.75*run;
+    P.arms[1].rotation.x=Math.sin(f)*0.75*run;
+    P.torso.rotation.z=Math.sin(f)*0.04*run;
+    hero.position.y += st.onGround? Math.abs(Math.sin(f))*0.055 : 0;
+    if(!st.onGround){ P.legs[0].rotation.x=-0.6; P.legs[1].rotation.x=0.35; P.arms[0].rotation.x=-1.5; P.arms[1].rotation.x=-1.3; }
+    P.head.rotation.y=Math.sin(st.t*0.7)*0.05;
+
+    /* كاميرا تتبع ناعم */
+    var targetX=7.2+Math.sin(st.t*0.25)*0.35, targetY=3.2+st.y*0.28;
+    cam.position.x+=(targetX-cam.position.x)*Math.min(1,dt*2.2);
+    cam.position.y+=(targetY-cam.position.y)*Math.min(1,dt*3);
+    cam.lookAt(0,1.35+st.y*0.35,0);
+
+    /* ديكور بيتحرك */
+    props.forEach(function(p){ p.o.position.x-=st.speed*p.sp*dt; if(p.o.position.x<-48) p.o.position.x+=96; });
+    /* نجوم */
+    coins.forEach(function(c){
+      if(c.taken) return;
+      c.o.rotation.y+=dt*2.4; c.o.position.y+=Math.sin(st.t*3+c.o.position.x)*dt*0.25;
+      if(Math.abs(c.o.position.x-0)<0.85 && Math.abs(st.y+1.5-c.o.position.y)<0.95){
+        c.taken=true; c.o.visible=false; st.stars++; refreshStars();
+        burst(spark,12,c.o.position,3.2,1.6);
+        document.getElementById('fill').style.width=Math.round((st.stars/8)*100)+'%';
+      }
+    });
+    /* الجزيئات */
+    dust.concat(spark).forEach(function(p){
+      if(p.life<=0){ if(p.o.visible) p.o.visible=false; return; }
+      p.life-=dt; p.o.position.addScaledVector(p.v,dt); p.v.y-=6*dt;
+      p.o.material.opacity=Math.max(0,p.life); p.o.scale.setScalar(0.7+p.life);
+      if(p.life<=0) p.o.visible=false;
+    });
+  }
+  function loop(){ var dt=Math.min(clock.getDelta(),0.05); step(dt); R.render(scene,cam); requestAnimationFrame(loop); }
+  loop();
+
+  /* ===== تسجيل فيديو من الكانفس ===== */
+  window.__rec={rec:null,chunks:[]};
+  window.__recStart=function(ms){
+    var stream=canvas.captureStream(30);
+    var mr=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8',videoBitsPerSecond:1200000});
+    window.__rec.rec=mr; window.__rec.chunks=[];
+    mr.ondataavailable=function(e){ if(e.data&&e.data.size) window.__rec.chunks.push(e.data); };
+    mr.start(250);
+    if(ms) setTimeout(function(){ window.__recStop(); }, ms);
+    return 'started';
+  };
+  window.__recStop=function(){ if(window.__rec.rec&&window.__rec.rec.state!=='inactive') window.__rec.rec.stop(); return 'stopping'; };
+  window.__recB64=function(){
+    if(!window.__rec.chunks.length) return {ok:false,n:0};
+    var blob=new Blob(window.__rec.chunks,{type:'video/webm'});
+    return new Promise(function(res){
+      var fr=new FileReader();
+      fr.onload=function(){ res({ok:true,size:blob.size,b64:String(fr.result).split(',')[1]}); };
+      fr.readAsDataURL(blob);
+    });
+  };
+  window.addEventListener('resize',function(){ R.setSize(innerWidth,innerHeight,false); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); });
+})();
+</script></body></html>

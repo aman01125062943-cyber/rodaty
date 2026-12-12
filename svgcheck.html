@@ -1,0 +1,15 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>body{margin:0;background:#FDF6EC;font-family:Tajawal,system-ui,sans-serif;width:360px}
+h3{font-size:15px;margin:10px 12px 4px;color:#6B4B2A}
+.row{display:flex;gap:10px;padding:0 12px 8px;flex-wrap:wrap}
+.wchip{background:#fff;border:2px solid #EADFCB;border-radius:14px;padding:8px 12px;font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px}</style>
+</head><body>
+<h3>jam · quilt · zipper · uniform (SVG) + insect · nest (إيموجي)</h3>
+<div class="row" id="r"></div>
+<script src="english.js"></script>
+<script>
+var want={jam:1,quilt:1,zipper:1,uniform:1,insect:1,nest:1,watch:1};
+EN_ALPHABET.forEach(function(L){ L.w.forEach(function(W){
+  if(want[W[0]]){ var d=document.createElement('span'); d.className='wchip'; d.innerHTML=W[1]+' '+W[0]; document.getElementById('r').appendChild(d); }
+});});
+</script></body></html>

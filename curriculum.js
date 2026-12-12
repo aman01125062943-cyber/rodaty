@@ -599,7 +599,7 @@ const CURRICULUM = [
         chips.appendChild(ch);
       });
       ww.appendChild(chips);
-      ww.appendChild(sayBtn(b.items.join(' . ')));
+      ww.appendChild(sayBtn(b.say || b.items.join(' . ')));
       return ww;
     }
     if (b.t === 'cards') {
