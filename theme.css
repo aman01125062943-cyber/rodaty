@@ -551,7 +551,7 @@ body.browse-mode #mascot-host{ display:none }
 .listen-big:active{ transform:translateY(2px) }
 .listen-big.is-playing{ background:var(--teal); box-shadow:0 6px 0 var(--teal-d) }
 
-.mic-wrap{ display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:2px }
+.mic-wrap{ display:flex; flex-direction:column; align-items:center; gap:8px; margin:10px 0 16px; padding:12px 0 4px }
 .mic-round{
   width:76px; height:76px; border-radius:50%; border:0; cursor:pointer; color:#fff;
   background:var(--purple); box-shadow:0 6px 0 var(--purple-d);
@@ -689,3 +689,13 @@ body.game-mode #app{ min-height:calc(100vh - 78px) }
 .t-emoji .ic, .g-emoji .ic, .r-emoji .ic{ width:1em; height:1em; vertical-align:-0.12em }
 #tabs a .t-emoji .ic{ stroke-width:2.3 }
 .icon-btn .ic{ width:1.15em; height:1.15em; vertical-align:-0.2em }
+
+/* ---- صوت السور: زرار آية + جلسة التكرار ---- */
+.ay-play{ border:0; background:#E4F5EF; color:#177A63; font:800 14px/1 Tajawal,system-ui,sans-serif;
+  border-radius:999px; padding:7px 12px; margin:6px 0 0; cursor:pointer; display:inline-block }
+.ay-play:active{ transform:translateY(1px) }
+.ay-play.is-playing{ background:#FF6B5A; color:#fff }
+.ay-play-blk{ background:#FFF1D8; color:#8A5A00; margin-top:8px }
+.ayah.is-now{ background:#FFF6E4; border-radius:16px; box-shadow:0 0 0 2px #F2C14E inset }
+.rep-hint{ font:800 14px/1.4 Tajawal,system-ui,sans-serif; color:#8A7461; margin-top:8px; text-align:center }
+.sh-reciter{ font:700 12px/1.4 Tajawal,system-ui,sans-serif; color:#A08A76; margin-top:6px; text-align:center }

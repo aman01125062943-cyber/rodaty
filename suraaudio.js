@@ -1,18 +1,33 @@
 /* روضتي — صوت السور: بثّ من مصدره الموثّق + كاش أوفلاين
-   القارئ: محمود خليل الحصري (مرتل) — من كتالوج Quran.com / Quran Foundation
-   (chapter reciter id = 6)، والملفات مستضافة على download.quranicaudio.com.
+   القارئ: محمود خليل الحصري (مرتل).
+   - آية آية: everyayah.com/data/Husary_128kbps/<SSS><AAA>.mp3  (للتكرار ورا كل آية)
+   - السورة كاملة: download.quranicaudio.com/qdc/khalil_al_husary/murattal/<n>.mp3
    إحنا مش بنعيد توزيع أي ملف: بنشغّله من مصدره، وأول تشغيل بيتخزن في كاش المتصفح. */
 
 (function () {
-  var BASE = 'https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/';
+  var AYAH_BASE = 'https://everyayah.com/data/Husary_128kbps/';
+  var SURA_BASE = 'https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/';
   var RECITER = 'محمود خليل الحصري (مرتل)';
-  var audio = null;
-  var current = null;
 
-  function url(n) { return BASE + n + '.mp3'; }
+  function pad(n) { return ('00' + n).slice(-3); }
+  function ayahUrl(sura, ayah) { return AYAH_BASE + pad(sura) + pad(ayah) + '.mp3'; }
+  function url(n) { return SURA_BASE + n + '.mp3'; }
+
+  var audio = null;
+  var curSrc = null;
+
+  function get() {
+    if (!audio) {
+      audio = new Audio();
+      audio.preload = 'none';
+      audio.setAttribute('playsinline', '');
+    }
+    return audio;
+  }
 
   function stop() {
-    if (audio) { try { audio.pause(); audio.currentTime = 0; } catch (e) {} }
+    if (!audio) return;
+    try { audio.pause(); audio.currentTime = 0; } catch (e) {}
   }
 
   function toast(text) {
@@ -21,52 +36,61 @@
     t.textContent = text;
     t.classList.add('show');
     clearTimeout(t._t);
-    t._t = setTimeout(function () { t.classList.remove('show'); }, 2600);
+    t._t = setTimeout(function () { t.classList.remove('show'); }, 3000);
   }
 
-  function play(n, btn) {
-    if (!audio) {
-      audio = new Audio();
-      audio.preload = 'none';
-    }
-    if (current === n && !audio.paused) { stop(); if (btn) btn.classList.remove('playing'); return; }
+  /* يشغّل رابط ويستدعي onEnd لما يخلص. بيرجّع Promise<boolean> */
+  function playSrc(src, opts) {
+    opts = opts || {};
+    var a = get();
+    if (curSrc === src && !a.paused) { stop(); if (opts.btn) opts.btn.classList.remove('is-playing'); return Promise.resolve(false); }
     stop();
-    current = n;
-    audio.src = url(n);
-    if (btn) btn.classList.add('playing');
-    var p = audio.play();
+    curSrc = src;
+    a.src = src;
+    if (opts.btn) opts.btn.classList.add('is-playing');
+    a.onended = function () {
+      if (opts.btn) opts.btn.classList.remove('is-playing');
+      if (opts.onEnd) opts.onEnd();
+    };
+    a.onerror = function () {
+      if (opts.btn) opts.btn.classList.remove('is-playing');
+      toast('محتاج نت عشان تسمع السورة أول مرة');
+      if (opts.onEnd) opts.onEnd(true);
+    };
+    var p = a.play();
     if (p && p.catch) {
       p.catch(function () {
-        if (btn) btn.classList.remove('playing');
+        if (opts.btn) opts.btn.classList.remove('is-playing');
         toast('محتاج نت عشان تسمع السورة أول مرة');
+        if (opts.onEnd) opts.onEnd(true);
       });
     }
-    audio.onended = function () { if (btn) btn.classList.remove('playing'); };
-    audio.onerror = function () {
-      if (btn) btn.classList.remove('playing');
-      toast('محتاج نت عشان تسمع السورة أول مرة');
-    };
+    return Promise.resolve(true);
   }
 
-  /* يربط زرار «اسمع السورة»: الكليب المسجّل لو موجود، وإلا البثّ من المصدر */
+  function playAyah(sura, ayah, btn, onEnd) {
+    return playSrc(ayahUrl(sura, ayah), { btn: btn, onEnd: onEnd });
+  }
+
+  function playSurah(n, btn, onEnd) {
+    return playSrc(url(n), { btn: btn, onEnd: onEnd });
+  }
+
+  /* زرار «اسمع السورة» — مربوط فورًا (مفيش انتظار لأي تحميل) */
   function bind(btn, n) {
     if (!btn) return btn;
-    if (window.Voice) {
-      Voice.loadIndex().then(function (ix) {
-        if (ix['sura-' + n]) {
-          Voice.bind(btn, 'sura-' + n);
-        } else {
-          btn.style.display = '';
-          btn.onclick = function (e) { e.preventDefault(); play(n, btn); };
-        }
-      });
-    } else {
-      btn.onclick = function (e) { e.preventDefault(); play(n, btn); };
-    }
+    btn.onclick = function (e) { e.preventDefault(); playSurah(n, btn); };
     return btn;
   }
 
-  /* تحميل سور محددة للكاش (للأوفلاين) */
+  /* زرار آية واحدة */
+  function bindAyah(btn, sura, ayah) {
+    if (!btn) return btn;
+    btn.onclick = function (e) { e.preventDefault(); playAyah(sura, ayah, btn); };
+    return btn;
+  }
+
+  /* تحميل سور محددة للكاش (للأوفلاين) — السورة كاملة */
   function download(numbers, onProgress) {
     var list = (numbers || []).slice();
     var done = 0, failed = 0;
@@ -77,16 +101,18 @@
             if (hit) { done++; if (onProgress) onProgress(done, list.length, failed); return; }
             return fetch(url(n), { mode: 'no-cors' }).then(function (res) {
               if (res) return c.put(url(n), res);
-            }).then(function () {
-              done++;
-            }).catch(function () {
-              failed++;
-            }).then(function () { if (onProgress) onProgress(done, list.length, failed); });
+            }).then(function () { done++; })
+              .catch(function () { failed++; })
+              .then(function () { if (onProgress) onProgress(done, list.length, failed); });
           });
         });
       }, Promise.resolve()).then(function () { return { done: done, failed: failed, total: list.length }; });
     });
   }
 
-  window.SuraAudio = { url: url, bind: bind, play: play, stop: stop, download: download, reciter: RECITER };
+  window.SuraAudio = {
+    ayahUrl: ayahUrl, url: url, bind: bind, bindAyah: bindAyah,
+    playAyah: playAyah, playSurah: playSurah, stop: stop, download: download,
+    reciter: RECITER
+  };
 })();
