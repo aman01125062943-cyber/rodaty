@@ -1,4 +1,4 @@
-/* روضتي — هيكل المنهج: المستوى ← المادة ← الكتاب ← الألعاب
+/* عالم حمزة — هيكل المنهج: المستوى ← المادة ← الكتاب ← الألعاب
    الخريطة من غلاف سلسلة دار روان «تعلم معنا» (١٠ كتب، ٥ لكل مستوى).
    لإضافة كتاب: ضيف عنصر جوه books بتاعة المادة المناسبة، وحطّ مفاتيح ألعابه في games.
    مفيش حاجة تانية في التطبيق محتاجة تتغير. */
@@ -11,19 +11,19 @@ const CURRICULUM = [
     tagline: 'أول خطوة — حروف وأرقام وألوان ومهارات وسور قصار',
     subjects: [
       { id: 'ar-letters', name: 'حروفي الأولى', emoji: '🔤', color: 'coral',
-        books: [{ id: 'pre-letters', name: 'أتعرف على الحروف وأرسمها', author: 'روضتي',
+        books: [{ id: 'pre-letters', name: 'أتعرف على الحروف وأرسمها', author: 'عالم حمزة',
           term: '٨ حروف · سن ٣–٤', emoji: '🔤', color: 'coral', games: [], lessons: PRE_LESSONS_LETTERS }] },
       { id: 'ar-numbers', name: 'أرقامي الأولى', emoji: '🔢', color: 'sun',
-        books: [{ id: 'pre-numbers', name: 'الأرقام من ١ لـ ١٠', author: 'روضتي',
+        books: [{ id: 'pre-numbers', name: 'الأرقام من ١ لـ ١٠', author: 'عالم حمزة',
           term: '١٠ دروس', emoji: '🔢', color: 'sun', games: [], lessons: PRE_LESSONS_NUMS }] },
       { id: 'colors', name: 'ألوان وأشكال', emoji: '🎨', color: 'purple',
-        books: [{ id: 'pre-colors', name: 'ألوان وأشكال حواليا', author: 'روضتي',
+        books: [{ id: 'pre-colors', name: 'ألوان وأشكال حواليا', author: 'عالم حمزة',
           term: '٦ ألوان · ٤ أشكال', emoji: '🎨', color: 'purple', games: [], lessons: PRE_LESSONS_COLORS }] },
       { id: 'skills', name: 'مهارات يدي', emoji: '✏️', color: 'blue',
-        books: [{ id: 'pre-skills', name: 'إمساك القلم والخط والقص', author: 'روضتي',
+        books: [{ id: 'pre-skills', name: 'إمساك القلم والخط والقص', author: 'عالم حمزة',
           term: '٦ مهارات', emoji: '✏️', color: 'blue', games: [], lessons: PRE_LESSONS_SKILLS }] },
       { id: 'quran', name: 'سور قصار', emoji: '📖', color: 'teal',
-        books: [{ id: 'pre-quran', name: 'سور قصار أحفظها', author: 'روضتي',
+        books: [{ id: 'pre-quran', name: 'سور قصار أحفظها', author: 'عالم حمزة',
           term: '٦ سور', emoji: '📖', color: 'teal', games: [], lessons: PRE_LESSONS_SURAHS }] }
     ]
   },
@@ -53,7 +53,7 @@ const CURRICULUM = [
         id: 'en-letters', name: 'إنجليزي — حروف', emoji: '🔠', color: 'purple',
         books: [
           { id: 'kg1-en-letters', name: 'حروفي الإنجليزية A–Z',
-            author: 'روضتي', term: 'المستوى الأول · حرف وصوته وكلمتين', emoji: '📘', color: 'purple',
+            author: 'عالم حمزة', term: 'المستوى الأول · حرف وصوته وكلمتين', emoji: '📘', color: 'purple',
             games: [], lessons: EN_LESSONS_KG1 }
         ]
       },
@@ -61,7 +61,7 @@ const CURRICULUM = [
         id: 'en-numbers', name: 'إنجليزي — أرقام', emoji: '🔟', color: 'blue',
         books: [
           { id: 'kg1-en-numbers', name: 'أرقامي الإنجليزية ١–١٠',
-            author: 'روضتي', term: 'المستوى الأول', emoji: '📙', color: 'blue',
+            author: 'عالم حمزة', term: 'المستوى الأول', emoji: '📙', color: 'blue',
             games: [], lessons: EN_NUMS_KG1 }
         ]
       },
@@ -121,7 +121,7 @@ const CURRICULUM = [
         id: 'en-letters', name: 'إنجليزي — حروف', emoji: '🔠', color: 'purple',
         books: [
           { id: 'kg2-en-letters', name: 'حروفي الإنجليزية — المستوى الثاني',
-            author: 'روضتي', term: 'حرف وصوته وكلمتين جديدين', emoji: '📘', color: 'purple',
+            author: 'عالم حمزة', term: 'حرف وصوته وكلمتين جديدين', emoji: '📘', color: 'purple',
             games: [], lessons: EN_LESSONS_KG2 }
         ]
       },
@@ -129,7 +129,7 @@ const CURRICULUM = [
         id: 'en-numbers', name: 'إنجليزي — أرقام', emoji: '🔟', color: 'blue',
         books: [
           { id: 'kg2-en-numbers', name: 'أرقامي الإنجليزية ١١–٢٠ + كلمات شائعة',
-            author: 'روضتي', term: 'المستوى الثاني', emoji: '📙', color: 'blue',
+            author: 'عالم حمزة', term: 'المستوى الثاني', emoji: '📙', color: 'blue',
             games: [], lessons: EN_NUMS_KG2.concat(EN_WORDS_KG2) }
         ]
       },
@@ -341,7 +341,7 @@ const CURRICULUM = [
     Object.keys(all).forEach(function (k) { if (String(all[k].n) === String(n)) { found = all[k]; name = k; } });
     if (!found) return S.home();
     s.appendChild(crumbs([
-      { label: 'روضتي', href: '#/home' },
+      { label: 'عالم حمزة', href: '#/home' },
       { label: 'قرآن كريم' }
     ]));
     var head = el('div', 'sura-head');
@@ -988,7 +988,7 @@ const CURRICULUM = [
     App.save();
 
     s.appendChild(crumbs([
-      { label: 'روضتي', href: '#/home' },
+      { label: 'عالم حمزة', href: '#/home' },
       { label: f.level.short, href: '#/level/' + f.level.id },
       { label: f.subject.name, href: '#/subject/' + f.level.id + '/' + f.subject.id },
       { label: bk.name, href: '#/book/' + bk.id },
@@ -1222,7 +1222,7 @@ const CURRICULUM = [
   S.level = function (id) {
     var lv = levelById(id);
     var s = el('section', 'screen');
-    s.appendChild(crumbs([{ label: 'روضتي', href: '#/home' }, { label: lv.name }]));
+    s.appendChild(crumbs([{ label: 'عالم حمزة', href: '#/home' }, { label: lv.name }]));
     s.appendChild(el('h1', 'page-title', lv.emoji + ' ' + lv.name));
     s.appendChild(el('p', 'sub', lv.tagline));
     s.appendChild(progressCards(lv));
@@ -1259,7 +1259,7 @@ const CURRICULUM = [
     var s = el('section', 'screen');
     if (!su) return S.level(levelId);
     s.appendChild(crumbs([
-      { label: 'روضتي', href: '#/home' },
+      { label: 'عالم حمزة', href: '#/home' },
       { label: lv.name, href: '#/level/' + lv.id },
       { label: su.name }
     ]));
@@ -1309,7 +1309,7 @@ const CURRICULUM = [
     App.save();
     var bk = f.book, games = gamesOf(bk);
     s.appendChild(crumbs([
-      { label: 'روضتي', href: '#/home' },
+      { label: 'عالم حمزة', href: '#/home' },
       { label: f.level.short, href: '#/level/' + f.level.id },
       { label: f.subject.name, href: '#/subject/' + f.level.id + '/' + f.subject.id },
       { label: bk.name }
@@ -1577,7 +1577,7 @@ const CURRICULUM = [
       var s = origCert.apply(null, arguments);
       var lvl = levelById(state.curLevel || 'kg2');
       var h2 = s.querySelector('.cert h2');
-      if (h2) h2.textContent = 'روضتي — ' + lvl.name;
+      if (h2) h2.textContent = 'عالم حمزة — ' + lvl.name;
       var actions = s.querySelector('.actions');
       if (actions && actions.parentNode) {
         var pr = el('button', 'btn ghost wide', '\uD83D\uDDA8\uFE0F طباعة أو حفظ PDF');

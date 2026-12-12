@@ -1,4 +1,4 @@
-/* روضتي — شاشات إضافية: التتبع، لوحة الأبوان، الشهادة */
+/* عالم حمزة — شاشات إضافية: التتبع، لوحة الأبوان، الشهادة */
 (function () {
   var el = App.el;
 
@@ -380,7 +380,7 @@
 
     var cert = el('div', 'cert');
     cert.appendChild(el('div', null, '🌟 شهادة تقدير 🌟'));
-    cert.appendChild(el('h2', null, 'روضتي — KG1'));
+    cert.appendChild(el('h2', null, 'عالم حمزة — KG1'));
     cert.appendChild(el('div', 'name', name));
     cert.appendChild(el('div', null, 'أكمل تعلّم ' + App.lettersAr(known) + ' و' + App.starsAr(st.stars)));
     cert.appendChild(el('div', 'stars', '⭐⭐⭐'));
@@ -427,7 +427,7 @@
     x.fillText('شهادة تقدير', W / 2, 200);
     x.fillStyle = '#8A7461';
     x.font = '700 34px "Tajawal","Cairo",sans-serif';
-    x.fillText('روضتي — منهج KG1', W / 2, 262);
+    x.fillText('عالم حمزة — منهج KG1', W / 2, 262);
     // الاسم
     x.fillStyle = '#1E8C81';
     x.font = '900 76px "Tajawal","Cairo",sans-serif';
@@ -453,7 +453,7 @@
     x.font = '700 28px "Tajawal","Cairo",sans-serif';
     x.fillText(dateStr, W / 2, 1140);
     x.font = '700 24px "Tajawal","Cairo",sans-serif';
-    x.fillText('تطبيق روضتي — مجاني بدون إعلانات', W / 2, 1240);
+    x.fillText('تطبيق عالم حمزة — مجاني بدون إعلانات', W / 2, 1240);
     return c;
   }
 
@@ -477,7 +477,7 @@
       c.toBlob(function (blob) {
         var file = new File([blob], 'rodaty-certificate.png', { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          navigator.share({ files: [file], title: 'شهادة روضتي', text: 'شهادة ' + name + ' من تطبيق روضتي' });
+          navigator.share({ files: [file], title: 'شهادة عالم حمزة', text: 'شهادة ' + name + ' من تطبيق عالم حمزة' });
         } else {
           downloadCert(name, known, stars, dateStr);
         }

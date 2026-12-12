@@ -1,4 +1,4 @@
-/* روضتي — محتوى المنهج
+/* عالم حمزة — محتوى المنهج
    المصادر (كتب وزارة التربية والتعليم المصرية 2025/2026):
    - اللغة العربية رياض الأطفال مستوى أول ترم 1
      https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026/KG/KG1/Term1/StudentBook/Arabic_KG1_Tr1.pdf
@@ -9,8 +9,8 @@
 */
 
 const APP_INFO = {
-  name: 'روضتي',
-  tagline: 'العب واتعلم',
+  name: 'عالم حمزة',
+  tagline: 'تعلّم والعب',
   version: '1.0',
   stage: 'KG1'
 };

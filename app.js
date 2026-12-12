@@ -1,4 +1,4 @@
-/* روضتي — قلب التطبيق: الحالة، الراوتر، الشاشات */
+/* عالم حمزة — قلب التطبيق: الحالة، الراوتر، الشاشات */
 var App = (function () {
   var KEY = 'rodaty_v2';
   var OLDKEY = 'rodaty_v1';
@@ -136,7 +136,7 @@ var App = (function () {
     };
   }
   function importProfile(obj) {
-    if (!obj || obj.kind !== 'profile' || !obj.profile) throw new Error('الملف مش ملف طفل من روضتي');
+    if (!obj || obj.kind !== 'profile' || !obj.profile) throw new Error('الملف مش ملف طفل من عالم حمزة');
     var src = obj.profile;
     var p = mkProfile(String(src.name || 'بَطَل').slice(0, 20), src);
     store.profiles.push(p);
@@ -774,7 +774,7 @@ var App = (function () {
     var isRoot = ['home', 'ar', 'num', 'en', 'games'].indexOf(name) >= 0 && p[1] == null;
     back.classList.toggle('hidden', isRoot);
     // اللوجو
-    document.getElementById('logo').innerHTML = 'روضتي<span class="logo-star">⭐</span>';
+    document.getElementById('logo').innerHTML = '<span class="logo-wrap">عالم حمزة<span class="logo-sub">تعلّم والعب</span></span><span class="logo-star">⭐</span>';
     // النجمة
     document.getElementById('star-count').textContent = arNum(state.stars);
     Sound.stop();
