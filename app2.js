@@ -264,6 +264,65 @@
     dlCard.appendChild(dlRow);
     s.appendChild(dlCard);
 
+    /* تحميل أصوات الدروس للأوفلاين */
+    var vCard = el('div', 'list-card');
+    var vRow = el('div', 'row');
+    vRow.appendChild(el('div', 'r-emoji', '🎧'));
+    var vMain = el('div', 'r-main');
+    vMain.appendChild(el('div', 'r-title', 'نزّل أصوات الدروس'));
+    var vNote = el('div', 'r-sub', 'الأصوات بتتحمّل وقت ما الطفل يفتح الدرس. لو عايز تنزّلهم كلهم مرة واحدة (حوالي ١٦ ميجا):');
+    vMain.appendChild(vNote);
+    var vBtn = el('button', 'btn sun sm', 'نزّل');
+    vBtn.type = 'button';
+    vBtn.style.marginTop = '8px';
+    vMain.appendChild(vBtn);
+    vRow.appendChild(vMain);
+    vCard.appendChild(vRow);
+    s.appendChild(vCard);
+    (function () {
+      var KEY = 'rodaty_audio_dl';
+      function saved() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+      function setSaved(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+      function keys() {
+        return (window.Voice ? Voice.loadIndex() : Promise.resolve({})).then(function (ix) {
+          return Object.keys(ix || {});
+        });
+      }
+      if (saved() === 'done') { vNote.textContent = 'الأصوات كلها متخزنة — بتشتغل من غير نت.'; vBtn.textContent = 'تحديث'; }
+      vBtn.onclick = function () {
+        vBtn.disabled = true;
+        keys().then(function (list) {
+          if (!list.length) { vBtn.disabled = false; vNote.textContent = 'محتاج نت عشان تنزّل الأصوات'; return; }
+          var i = 0, done = 0, failed = 0, total = list.length;
+          vNote.textContent = 'بنزّل… ٠ من ' + App.arNum(total);
+          function one() {
+            if (i >= total) {
+              vBtn.disabled = false;
+              if (!failed) {
+                setSaved('done');
+                vNote.textContent = 'خلص: ' + App.arNum(done) + ' صوت متخزن — التطبيق بيشتغل من غير نت.';
+                vBtn.textContent = 'تحديث';
+                App.toast('تم تحميل الأصوات ✅');
+              } else {
+                vNote.textContent = 'نزّل ' + App.arNum(done - failed) + ' من ' + App.arNum(total) + ' — الباقي محتاج نت، دوس تاني.';
+              }
+              return;
+            }
+            var k = list[i++];
+            fetch('assets/sounds/' + k + '.mp3', { cache: 'default' }).then(function (r) {
+              if (r && r.ok) done++; else failed++;
+            }).catch(function () { failed++; }).then(function () {
+              if (done + failed === total || (i % 12 === 0)) {
+                vNote.textContent = 'بنزّل… ' + App.arNum(done) + ' من ' + App.arNum(total);
+              }
+              one();
+            });
+          }
+          one();
+        });
+      };
+    })();
+
     var reset = el('button', 'btn ghost wide', '🧹 مسح التقدم والبدء من جديد');
     reset.type = 'button';
     reset.style.marginBottom = '14px';
