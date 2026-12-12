@@ -145,6 +145,14 @@ async function startCamera(){
     try { stream = await navigator.mediaDevices.getUserMedia(c); break; } catch(e){ stream = null; }
   }
   if (!stream){
+    if (savedPhoto()){
+      $('#etitle').textContent = 'الكاميرا مش متاحة — هنستخدم صورتك';
+      $('#emsg').textContent = 'مفيش مشكلة، هنعمل الفلتر على الصورة اللي محفوظة على جهازك.';
+      show('err');
+      $('#again3').textContent = 'اعمل الفلتر على صورتي';
+      $('#again3').onclick = async () => { await runSavedPhoto(); };
+      return false;
+    }
     $('#etitle').textContent = 'مش قادر أفتح الكاميرا';
     $('#emsg').textContent = 'من إعدادات المتصفح، اسمح بالكاميرا للموقع ده، وبعدين اضغط «جرّب تاني».';
     show('err'); return false;
@@ -247,6 +255,25 @@ async function runOnImage(imgOrVideo, w, h, mirror){
   lastShot = shot.canvas.toDataURL('image/png');
   $('#shot').src = lastShot;
   return { ok:true, w, h };
+}
+
+/* ---------- صورة الطفل المحفوظة على الجهاز (مفيش رفع لأي سيرفر) ---------- */
+function savedPhoto(){
+  try {
+    var raw = localStorage.getItem('rodaty_kid');
+    if (!raw) return '';
+    var k = JSON.parse(raw);
+    return (k && k.photo) ? k.photo : '';
+  } catch(e){ return ''; }
+}
+async function runSavedPhoto(){
+  const src = savedPhoto();
+  if (!src){ $('#etitle').textContent='مفيش صورة محفوظة'; $('#emsg').textContent='سجّل صورة الطفل من التطبيق الأول، وبعدين جرّب تاني.'; show('err'); return; }
+  show('busy'); $('#busytxt').textContent = 'بجهّز الصورة…';
+  let r = { ok:false };
+  try { r = await window.__runOnImage(src); } catch(e){ r = { ok:false, err:String(e) }; }
+  if (!r.ok){ $('#etitle').textContent='مش لاقي وش في الصورة'; $('#emsg').textContent='الصورة المحفوظة مش باين فيها الوش. صوّر صورة تانية من التطبيق.'; show('err'); return; }
+  SFX.shot(); show('result');
 }
 
 /* ---------- تشغيل الجلسة ---------- */

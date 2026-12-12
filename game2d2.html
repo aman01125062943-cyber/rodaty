@@ -369,7 +369,7 @@ function step(dt){
   if(P.x>L.len-40 && !over){ win(); }
 
   /* الكاميرا */
-  var tx=clamp(0, Math.max(0,L.len-VIEW_W), P.x+16-VIEW_W*0.42);
+  var tx=clamp(P.x+16-VIEW_W*0.42, 0, Math.max(0,L.len-VIEW_W));
   camX+=(tx-camX)*Math.min(1,dt*7);
   var ty=GROUND_Y-VIEW_H*0.70;
   camY+=(ty-camY)*Math.min(1,dt*5);
