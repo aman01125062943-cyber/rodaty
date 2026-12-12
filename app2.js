@@ -387,7 +387,7 @@
       ? 'خلّص ' + App.lettersAr(known) + ' وجمع ' + App.starsAr(st.stars)
       : 'جمع ' + App.starsAr(st.stars) + ' في اللعب والتعلم';
     cert.appendChild(el('div', null, line));
-    cert.appendChild(el('div', 'stars', '⭐ ' + App.arNum(st.stars)));
+    cert.appendChild(el('div', 'stars', '★ ' + App.arNum(st.stars)));
     cert.appendChild(el('div', 'meta', 'التاريخ: ' + dateStr));
     s.appendChild(cert);
 
