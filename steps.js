@@ -38,6 +38,10 @@
       next.style.display = (i >= steps.length - 1) ? 'none' : '';
       if (steps.length > 1) next.textContent = 'التالي ←';
       if (opts.onStep) opts.onStep(i);
+      /* اللوحة بتترسم وهي مخفية بعرض صفر — نعيد الرسم بعد ما تظهر */
+      setTimeout(function () {
+        try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+      }, 60);
       try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
     }
 
