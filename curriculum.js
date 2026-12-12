@@ -252,7 +252,8 @@ const CURRICULUM = [
         '<span class="sc-e">' + su.emoji + '</span>' +
         '<span class="sc-t">' + su.name + '</span>' +
         '<span class="sc-s">' + label + '</span>');
-      a.href = '#/subject/' + lv.id + '/' + su.id;
+      var bks = su.books || [];
+      a.href = (bks.length === 1) ? ('#/book/' + bks[0].id) : ('#/subject/' + lv.id + '/' + su.id);
       g.appendChild(a);
     });
     return g;
@@ -603,11 +604,8 @@ const CURRICULUM = [
     s.appendChild(crumbs([{ label: 'روضتي', href: '#/home' }, { label: lv.name }]));
     s.appendChild(el('h1', 'page-title', lv.emoji + ' ' + lv.name));
     s.appendChild(el('p', 'sub', lv.tagline));
-    s.appendChild(el('h2', 'section-title', '📚 المادة'));
+    s.appendChild(el('h2', 'section-title', '📚 مواد ' + lv.short));
     s.appendChild(subjectGrid(lv));
-    s.appendChild(el('h2', 'section-title', '📖 الكتب'));
-    s.appendChild(bookList(lv));
-    s.appendChild(extrasBlock(lv));
     var lg = levelGames(lv);
     if (lg.length) {
       s.appendChild(el('h2', 'section-title', '🎮 ألعاب ' + lv.short));
