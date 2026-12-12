@@ -837,6 +837,20 @@ const CURRICULUM = [
 
     var step2 = el('div', 'step-card');
     step2.appendChild(el('div', 'step-h', '٢) اكتب'));
+    /* اللوحة الأول — الطفل يكتب قبل ما يقرا الشرح */
+    if (f.level.id === 'pre' && ls.kind === 'رقم' && window.TracePad) {
+      var nm2 = /^رقم\s+(\S+)/.exec(ls.title || '');
+      var dig = nm2 ? arNum(parseInt(nm2[1], 10) || nm2[1]) : '';
+      step2.appendChild(TracePad({ guide: dig, title: '✍️ اكتب الرقم ' + dig + ' بإيدك', note: 'اتبع الشكل الرمادي بإصبعك' }));
+    }
+    if (f.level.id === 'pre' && ls.kind === 'مهارة يد' && window.TracePad) {
+      var g = 'free';
+      if (/المستقيم/.test(ls.title)) g = 'line-v';
+      else if (/المايل/.test(ls.title)) g = 'line-d';
+      else if (/الدواير|دواير/.test(ls.title)) g = 'circle';
+      step2.appendChild(TracePad({ guide: g, title: '✍️ جرّبها بإيدك', note: 'ارسم على الشاشة بإصبعك' }));
+    }
+
     var vIdx = {};
     ls.blocks.forEach(function (b) {
       var aud = null;
@@ -850,22 +864,6 @@ const CURRICULUM = [
       }
       step2.appendChild(blockEl(b, aud));
     });
-
-    /* لوحة كتابة الرقم في دروس الأرقام (تمهيدي) */
-    if (f.level.id === 'pre' && ls.kind === 'رقم' && window.TracePad) {
-      var nm2 = /^رقم\s+(\S+)/.exec(ls.title || '');
-      var dig = nm2 ? arNum(parseInt(nm2[1], 10) || nm2[1]) : '';
-      step2.appendChild(TracePad({ guide: dig, title: '✍️ اكتب الرقم ' + dig + ' بإيدك', note: 'اتبع الشكل الرمادي بإصبعك' }));
-    }
-
-    /* لوحة رسم/كتابة لمهارات اليد في تمهيدي */
-    if (f.level.id === 'pre' && ls.kind === 'مهارة يد' && window.TracePad) {
-      var g = 'free';
-      if (/المستقيم/.test(ls.title)) g = 'line-v';
-      else if (/المايل/.test(ls.title)) g = 'line-d';
-      else if (/الدواير|دواير/.test(ls.title)) g = 'circle';
-      step2.appendChild(TracePad({ guide: g, title: '✍️ جرّبها بإيدك', note: 'ارسم على الشاشة بإصبعك' }));
-    }
 
     var step3 = el('div', 'step-card');
     step3.appendChild(el('div', 'step-h', '٣) العب وكرّر'));
