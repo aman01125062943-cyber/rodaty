@@ -163,3 +163,6 @@ body.game-mode{ padding-bottom:14px }
 .plat-done h2{ margin:0; font-size:20px; font-weight:900; color:#3B2A20 }
 .plat-done p{ margin:0; font-size:13px; font-weight:700; color:#8A7461 }
 .plat-done-row{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:6px }
+
+/* شريط التشجيع ما يغطّيش شريط التقدم في اللعبة */
+body.game-mode .praise-toast{ top:26% }
