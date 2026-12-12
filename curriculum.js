@@ -1077,7 +1077,7 @@ const CURRICULUM = [
         var nmS = ms[1].trim();
         shp = /دَايْرَة/.test(nmS) ? 'circle' : /مُرَبَّع/.test(nmS) ? 'square' : /مُثَلَّث/.test(nmS) ? 'triangle' : 'star';
       }
-      stepPlay.appendChild(ColorPad({ target: tgt, shape: shp }));
+      stepPlay.insertBefore(ColorPad({ target: tgt, shape: shp }), stepPlay.firstChild);
     }
 
     var key = 'dars_' + ls.id;
