@@ -573,6 +573,9 @@ const CURRICULUM = [
   if (origCert) {
     S.cert = function () {
       var s = origCert.apply(null, arguments);
+      var lvl = levelById(state.curLevel || 'kg2');
+      var h2 = s.querySelector('.cert h2');
+      if (h2) h2.textContent = 'روضتي — ' + lvl.name;
       var actions = s.querySelector('.actions');
       if (actions && actions.parentNode) {
         var pr = el('button', 'btn ghost wide', '\uD83D\uDDA8\uFE0F طباعة أو حفظ PDF');
