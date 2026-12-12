@@ -32,6 +32,7 @@
   var S = STYLES[style] || STYLES.a;
   document.getElementById('hud').textContent = 'الاتجاه ' + style.toUpperCase() + ' — ' + S.name;
 
+  window.addEventListener('error', function(e){ window.__err = String(e.message); var h=document.getElementById('hud'); if(h) h.textContent += ' | ERR: ' + e.message; });
   var canvas = document.getElementById('c');
   var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -132,17 +133,17 @@
   var shirt = new THREE.MeshLambertMaterial({ color: 0x3AAE6B });
   var pants = new THREE.MeshLambertMaterial({ color: 0x2E5FA8 });
   if (S.flat) { skin.flatShading = true; shirt.flatShading = true; pants.flatShading = true; }
-  var torso = new THREE.Mesh(new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.42, 0.5, 6, 12) : new THREE.CylinderGeometry(0.42, 0.42, 1.0, 12), shirt);
+  var torso = new THREE.Mesh((THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.42, 0.5, 6, 12) : new THREE.CylinderGeometry(0.42, 0.42, 1.0, 12)), shirt);
   torso.position.y = 1.35; torso.castShadow = S.shadow; hero.add(torso); outlineOf(torso, 1.07);
   var head = new THREE.Mesh(new THREE.SphereGeometry(0.42, S.flat ? 8 : 20, S.flat ? 6 : 14), skin);
   head.position.y = 2.08; head.castShadow = S.shadow; hero.add(head); outlineOf(head, 1.07);
   var hair = new THREE.Mesh(new THREE.SphereGeometry(0.44, S.flat ? 8 : 20, S.flat ? 6 : 14, 0, Math.PI * 2, 0, Math.PI * 0.55),
     new THREE.MeshLambertMaterial({ color: 0x2A1B12 }));
   hair.position.y = 2.14; hero.add(hair); 
-  var legL = new THREE.Mesh(new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.14, 0.34, 4, 8) : new THREE.CylinderGeometry(0.14, 0.14, 0.5, 8), pants);
+  var legL = new THREE.Mesh((THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.14, 0.34, 4, 8) : new THREE.CylinderGeometry(0.14, 0.14, 0.5, 8)), pants);
   legL.position.set(-0.17, 0.62, 0); legL.castShadow = S.shadow; hero.add(legL);
   var legR = legL.clone(); legR.position.x = 0.17; hero.add(legR);
-  var armL = new THREE.Mesh(new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.11, 0.3, 4, 8) : new THREE.CylinderGeometry(0.11, 0.11, 0.44, 8), skin);
+  var armL = new THREE.Mesh((THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.11, 0.3, 4, 8) : new THREE.CylinderGeometry(0.11, 0.11, 0.44, 8)), skin);
   armL.position.set(-0.52, 1.4, 0); armL.rotation.z = 0.5; hero.add(armL);
   var armR = armL.clone(); armR.position.x = 0.52; armR.rotation.z = -0.5; hero.add(armR);
   hero.position.set(-0.4, 0, 1.5); scene.add(hero);
