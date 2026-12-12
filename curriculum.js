@@ -133,8 +133,8 @@ const CURRICULUM = [
     ],
     /* كتب برة المنهج — مش جزء من التسلسل الأساسي */
     extras: [
-      { id: 'tanween', name: 'روضة التنوينات', author: 'دار حفص', term: 'إضافة — التنوين بالفتح والضم والكسر',
-        emoji: '📓', color: 'teal', games: [] }
+      { id: 'tanween', name: 'روضة التنوينات', author: 'مؤسسة دار حفص', term: 'التنوين بالفتح · الكسر · الضم',
+        emoji: '📓', color: 'teal', games: [], lessons: TANWEEN_LESSONS }
     ]
   }
 ];
@@ -264,15 +264,16 @@ const CURRICULUM = [
     wrap.appendChild(el('p', 'sub', 'كتب برة المنهج — مش جزء من تسلسل المستوى.'));
     var list = el('div', 'book-list');
     ex.forEach(function (bk) {
-      var n = (bk.games || []).length;
-      var a = el('a', 'book-card is-soon');
+      var n = (bk.games || []).length, les = (bk.lessons || []).length;
+      var a = el('a', 'book-card' + (n || les ? '' : ' is-soon'));
       a.href = '#/book/' + bk.id;
       a.appendChild(el('div', 'bc-cover ' + bk.color, bk.emoji));
       var main = el('div', 'bc-main');
       main.appendChild(el('div', 'bc-name', bk.name));
       main.appendChild(el('div', 'bc-meta', bk.author + ' · ' + bk.term));
       a.appendChild(main);
-      a.appendChild(el('div', 'bc-count' + (n ? '' : ' soon'), n ? plays(n) : 'قريبًا'));
+      a.appendChild(el('div', 'bc-count' + (n || les ? '' : ' soon'),
+        les ? arNum(les) + ' درس' : (n ? plays(n) : 'قريبًا')));
       list.appendChild(a);
     });
     wrap.appendChild(list);
@@ -369,6 +370,18 @@ const CURRICULUM = [
       w.appendChild(sayBtn(b.title + '. ' + b.items.join('. ')));
       return w;
     }
+    if (b.t === 'words') {
+      var ww = el('div', 'blk blk-words');
+      if (b.title) ww.appendChild(el('h3', null, b.title));
+      var chips = el('div', 'word-chips');
+      b.items.forEach(function (it) {
+        var ch = el('span', 'wchip', it);
+        chips.appendChild(ch);
+      });
+      ww.appendChild(chips);
+      ww.appendChild(sayBtn(b.items.join(' . ')));
+      return ww;
+    }
     if (b.t === 'cards') {
       var g = el('div', 'adab-grid');
       b.items.forEach(function (it) {
@@ -390,6 +403,7 @@ const CURRICULUM = [
     if (b.t === 'lines') return b.x.join(' . ');
     if (b.t === 'list') return (b.title ? b.title + '. ' : '') + b.items.join('. ');
     if (b.t === 'cards') return b.items.map(function (i) { return i.x; }).join('. ');
+    if (b.t === 'words') return (b.title ? b.title + '. ' : '') + b.items.join('. ');
     return b.x;
   }
 
