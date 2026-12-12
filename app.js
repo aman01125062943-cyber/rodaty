@@ -347,7 +347,8 @@ var App = (function () {
 
   /* كارت الكلمة: كلمة واحدة بس + صورتها، نفس اللي في كليب الصوت */
   function wordCard(ch) {
-    var W = (window.LETTER_WORDS || {})[ch];
+    var LW = window.LETTER_WORDS || {};
+    var W = LW[ch] || LW[String(ch).replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')];
     var card = el('div', 'word-card');
     if (!W) return card;
     var pic = el('div', 'wc-pic');
