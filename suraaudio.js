@@ -59,8 +59,9 @@
     };
     var p = a.play();
     if (p && p.catch) {
-      p.catch(function () {
+      p.catch(function (err) {
         if (opts.btn) opts.btn.classList.remove('is-playing');
+        if (err && err.name === 'NotAllowedError') { toast('دوس على الزرار تاني عشان يشتغل الصوت'); return; }
         toast('محتاج نت عشان تسمع السورة أول مرة');
         if (opts.onEnd) opts.onEnd(true);
       });

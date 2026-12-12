@@ -359,6 +359,10 @@ const CURRICULUM = [
     head.appendChild(repeat);
     var repHint = el('div', 'rep-hint', '');
     head.appendChild(repHint);
+    var nextBtn = el('button', 'btn coral wide', 'اللي بعدها ✅');
+    nextBtn.type = 'button';
+    nextBtn.style.display = 'none';
+    head.appendChild(nextBtn);
     head.appendChild(el('div', 'sh-reciter', 'القارئ: ' + (window.SuraAudio ? SuraAudio.reciter : '')));
     s.appendChild(head);
 
@@ -380,9 +384,6 @@ const CURRICULUM = [
 
     /* ---- جلسة التكرار: آية آية، والطفل يكرر ورا الشيخ ---- */
     var rep = { on: false, i: 0 };
-    var nextBtn = el('button', 'btn coral wide', 'اللي بعدها ✅');
-    nextBtn.type = 'button';
-    nextBtn.style.display = 'none';
 
     function clearNow() {
       Array.prototype.forEach.call(box.children, function (c) { c.classList.remove('is-now'); });
@@ -428,7 +429,6 @@ const CURRICULUM = [
       repHint.textContent = 'برافو! خلّصت سورة ' + name;
       clearNow();
     };
-    s.appendChild(nextBtn);
 
     var testBtn = el('button', 'btn ghost wide', '🧠 اختبر حفظك');
     testBtn.type = 'button';
