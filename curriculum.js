@@ -764,7 +764,7 @@ const CURRICULUM = [
   }
 
   /* النجمة بتطلع لوحدها أول ما الطفل يخلص الدرس، مرة واحدة بس */
-  function awardLesson(ls, levelId, btn) {
+  function awardLesson(ls, levelId, btn, host, bookId, idx) {
     var key = 'dars_' + ls.id;
     if (!state.learned[key]) {
       App.markLearned(key);
@@ -772,13 +772,70 @@ const CURRICULUM = [
       if (window.Praise) Praise.show();
     }
     if (btn) { btn.textContent = '✅ خلّصت الدرس'; btn.className = 'btn ghost wide'; }
+    if (host && bookId != null) { try { autoNext(host, levelId, bookId, +idx); } catch (e) {} }
     if (App.checkLevelUp) { try { App.checkLevelUp(levelId); } catch (e) {} }
+  }
+
+  /* الدرس اللي بعده في نفس المستوى (بترتيب المواد والكتب) */
+  function nextInLevel(levelId, bookId, idx) {
+    var lv = null;
+    for (var i = 0; i < CURRICULUM.length; i++) if (CURRICULUM[i].id === levelId) lv = CURRICULUM[i];
+    if (!lv) return null;
+    var flat = [];
+    (lv.subjects || []).forEach(function (su) {
+      (su.books || []).forEach(function (bk) {
+        (bk.lessons || []).forEach(function (ls, k) { flat.push({ book: bk.id, idx: k, title: ls.title }); });
+      });
+    });
+    for (var j = 0; j < flat.length; j++) {
+      if (flat[j].book === bookId && flat[j].idx === idx) return flat[j + 1] || null;
+    }
+    return null;
+  }
+
+  /* شريط الانتقال التلقائي: عدّاد + «استنى» — مفيش انتقال من غير مخرج */
+  var autoTimer = null;
+  window.__clearAutoNext = function () { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } };
+  function autoNext(host, levelId, bookId, idx) {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    var nx = nextInLevel(levelId, bookId, idx);
+    if (!nx) return;                      /* آخر درس في المستوى: شاشة المستوى بتتكفل */
+    var old = host.querySelector('.next-bar');
+    if (old) old.remove();
+    var bar = el('div', 'next-bar');
+    var t = el('div', 'nb-t', 'الدرس اللي بعده: ' + nx.title);
+    var s2 = el('div', 'nb-s');
+    var left = 3;
+    s2.innerHTML = 'هيبدأ بعد <b class="nb-n">' + arNum(left) + '</b> ثانية';
+    var stay = el('button', 'btn ghost nb-stay', 'استنى');
+    stay.type = 'button';
+    bar.appendChild(t); bar.appendChild(s2); bar.appendChild(stay);
+    host.appendChild(bar);
+    try { bar.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    function stop() {
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      bar.classList.add('is-stopped');
+      s2.innerHTML = 'تمام، خد وقتك. لما تخلص دوس «التالي».';
+      stay.textContent = 'يلا نكمّل';
+      stay.onclick = function (e) { e.preventDefault(); go('#/dars/' + nx.book + '/' + nx.idx); };
+    }
+    stay.onclick = function (e) { e.preventDefault(); stop(); };
+    autoTimer = setInterval(function () {
+      left--;
+      if (left <= 0) {
+        clearInterval(autoTimer); autoTimer = null;
+        go('#/dars/' + nx.book + '/' + nx.idx);
+        return;
+      }
+      var n = bar.querySelector('.nb-n');
+      if (n) n.textContent = arNum(left);
+    }, 1000);
   }
 
   /* ---------- صفحة درس الحرف: الحرف → اسمع → قول → تدرّب ---------- */
   var MIC_SVG = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/><path d="M8.5 22h7"/></svg>';
 
-  function letterLessonPage(ls, ch) {
+  function letterLessonPage(ls, ch, bookId, idx, hostSection) {
     var s = el('section', 'screen letter-page');
     var LW = window.LETTER_WORDS || {};
     var W = LW[ch] || LW[String(ch).replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')] || null;
@@ -864,7 +921,7 @@ const CURRICULUM = [
     doneBtn.type = 'button';
     doneBtn.onclick = function (e) {
       e.preventDefault();
-      awardLesson(ls, 'pre', doneBtn);
+      awardLesson(ls, 'pre', doneBtn, hostSection || s, bookId, idx);
     };
     step3.appendChild(micCard(ch, 'الحرف', 'قول الحرف', function () { setTimeout(function () { doneBtn.click(); }, 700); }));
     step3.appendChild(doneBtn);
@@ -875,7 +932,7 @@ const CURRICULUM = [
 
     if (window.LessonSteps) {
       stepsWrap = LessonSteps({ steps: [{ node: step1 }, { node: step2 }, { node: step3 }],
-        onStep: function (i) { if (stepsWrap && i === stepsWrap.__count() - 1) awardLesson(ls, 'pre', doneBtn); } });
+        onStep: function (i) { if (stepsWrap && i === stepsWrap.__count() - 1) awardLesson(ls, 'pre', doneBtn, hostSection || s, bookId, idx); } });
       s.appendChild(stepsWrap);
     } else {
       s.appendChild(step1); s.appendChild(step2); s.appendChild(step3);
@@ -907,7 +964,7 @@ const CURRICULUM = [
     /* درس حرف؟ صفحة الحرف ليها تخطيطها الخاص: الحرف → اسمع → قول → تدرّب */
     var _lch = lessonLetter(ls);
     if (_lch) {
-      var lp = letterLessonPage(ls, _lch);
+      var lp = letterLessonPage(ls, _lch, bookId, idx, s);
       Array.prototype.slice.call(lp.childNodes).forEach(function (n) { s.appendChild(n); });
       return s;
     }
@@ -988,7 +1045,7 @@ const CURRICULUM = [
     doneBtn.textContent = state.learned[key] ? '✅ خلّصت الدرس' : '⭐ خلّصت الدرس — خد نجمة';
     doneBtn.onclick = function (e) {
       if (e && e.preventDefault) e.preventDefault();
-      awardLesson(ls, f.level.id, doneBtn);
+      awardLesson(ls, f.level.id, doneBtn, s, bookId, idx);
     };
     stepPlay.appendChild(doneBtn);
 
@@ -1003,7 +1060,7 @@ const CURRICULUM = [
     });
     if (window.LessonSteps) {
       stepsWrap = LessonSteps({ steps: plan.map(function (pp) { return { node: pp[1] }; }),
-        onStep: function (i) { if (stepsWrap && i === stepsWrap.__count() - 1) awardLesson(ls, f.level.id, doneBtn); } });
+        onStep: function (i) { if (stepsWrap && i === stepsWrap.__count() - 1) awardLesson(ls, f.level.id, doneBtn, s, bookId, idx); } });
       s.appendChild(stepsWrap);
     } else {
       plan.forEach(function (pp) { s.appendChild(pp[1]); });

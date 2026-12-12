@@ -807,7 +807,11 @@ var App = (function () {
     load();
     registerSW();
     if (window.Mascot) Mascot.mountHeader();
-    window.addEventListener('hashchange', function () { if (window.Sound && Sound.ui) Sound.ui('nav'); render(); });
+    window.addEventListener('hashchange', function () {
+      if (window.__clearAutoNext) { try { window.__clearAutoNext(); } catch (e) {} }
+      if (window.Sound && Sound.ui) Sound.ui('nav');
+      render();
+    });
     document.addEventListener('click', function (e) {
       var t = e.target;
       if (t && t.closest && t.closest('button, a, .cell, .opt, .tile, .game-card, .lv-card')) {
