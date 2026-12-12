@@ -68,14 +68,15 @@
       var top = host.getBoundingClientRect().top;
       var tabs = document.getElementById('tabs');
       var pad = 10;
-      /* التابات بتختفي في وضع اللعب — نحسبها بس لو ظاهرة */
-      var tabsShown = tabs && tabs.offsetParent !== null && getComputedStyle(tabs).display !== 'none';
+      /* في وضع اللعب التابات بتختفي (game.css) — منحسبهاش */
+      var gameMode = document.body.classList.contains('game-mode');
+      var tabsShown = tabs && !gameMode && tabs.offsetParent !== null && getComputedStyle(tabs).display !== 'none';
       var tabsH = tabsShown ? (tabs.getBoundingClientRect().height + pad) : 8;
       var h = Math.max(320, window.innerHeight - top - tabsH);
       host.style.height = h + 'px';
       frame.style.height = h + 'px';
     }
-    fit(); window.addEventListener('resize', fit); setTimeout(fit, 60);
+    fit(); window.addEventListener('resize', fit); setTimeout(fit, 60); setTimeout(fit, 220);
 
     function onMsg(e) {
       var d = e && e.data;
