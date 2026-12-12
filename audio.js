@@ -64,6 +64,37 @@ const Sound = (function () {
     win: function () { tone(523, 0.12, 0); tone(659, 0.12, 0.1); tone(784, 0.12, 0.2); tone(1046, 0.3, 0.3); }
   };
 
+  /* ---- أصوات الواجهة (ملفات ogg مسجّلة، مفيش حقوق) ---- */
+  var UI = {};
+  var UI_VOL = 0.4;
+  var uiCur = null;
+  var UI_FILES = { click: 'ui-click', nav: 'ui-nav', star: 'ui-star', levelup: 'ui-levelup' };
+  function uiLoad() {
+    Object.keys(UI_FILES).forEach(function (k) {
+      if (UI[k]) return;
+      try {
+        var el2 = new Audio('assets/sfx/' + UI_FILES[k] + '.ogg?v=' + (window.ASSET_V || '1'));
+        el2.preload = 'auto';
+        el2.volume = UI_VOL;
+        UI[k] = el2;
+      } catch (e) {}
+    });
+  }
+  /* صوت واحد بس في نفس اللحظة: لو دوس مرتين بسرعة، الأول يتقطع */
+  function uiPlay(k) {
+    if (!enabled) return;
+    uiLoad();
+    var s2 = UI[k];
+    if (!s2) return;
+    try {
+      if (uiCur && uiCur !== s2 && !uiCur.paused) { uiCur.pause(); uiCur.currentTime = 0; }
+      if (uiCur === s2 && !s2.paused) { s2.pause(); }
+      s2.currentTime = 0;
+    } catch (e) {}
+    uiCur = s2;
+    try { var p = s2.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+
   function voiceFor(lang) {
     return /^en/i.test(lang || '') ? enVoice : arVoice;
   }
@@ -137,7 +168,9 @@ const Sound = (function () {
     stop: stop,
     sfx: sfx,
     unlock: unlock,
-    setEnabled: function (v) { enabled = !!v; if (!v) stop(); },
+    setEnabled: function (v) { enabled = !!v; if (!v) { stop(); if (uiCur) { try { uiCur.pause(); uiCur.currentTime = 0; } catch (e) {} } } },
+    ui: uiPlay,
+    uiLoad: uiLoad,
     isEnabled: function () { return enabled; },
     hasArabic: function () { return !!arVoice; },
     debug: function () {

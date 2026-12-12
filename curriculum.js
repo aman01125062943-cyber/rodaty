@@ -763,6 +763,18 @@ const CURRICULUM = [
     return null;
   }
 
+  /* النجمة بتطلع لوحدها أول ما الطفل يخلص الدرس، مرة واحدة بس */
+  function awardLesson(ls, levelId, btn) {
+    var key = 'dars_' + ls.id;
+    if (!state.learned[key]) {
+      App.markLearned(key);
+      App.addStars(1);
+      if (window.Praise) Praise.show();
+    }
+    if (btn) { btn.textContent = '✅ خلّصت الدرس'; btn.className = 'btn ghost wide'; }
+    if (App.checkLevelUp) { try { App.checkLevelUp(levelId); } catch (e) {} }
+  }
+
   /* ---------- صفحة درس الحرف: الحرف → اسمع → قول → تدرّب ---------- */
   var MIC_SVG = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/><path d="M8.5 22h7"/></svg>';
 
@@ -847,19 +859,12 @@ const CURRICULUM = [
       train.appendChild(el('div', 'tr-note', 'الحرف في أول الكلمة'));
       step3.appendChild(train);
     }
-    var doneBtn = el('button', 'btn coral wide', '⭐ خلّصت الحرف — خد نجمة');
+    var doneBtn = el('button', 'btn ' + (state.learned['dars_' + ls.id] ? 'ghost' : 'coral') + ' wide',
+      state.learned['dars_' + ls.id] ? '✅ خلّصت الحرف' : '⭐ خلّصت الحرف');
     doneBtn.type = 'button';
-    var doneKey = 'dars_' + ls.id;
     doneBtn.onclick = function (e) {
       e.preventDefault();
-      if (!state.learned[doneKey]) {
-        App.markLearned(doneKey);
-        App.addStars(1);
-        if (window.Sound) Sound.sfx.pop();
-        if (window.Praise) Praise.show();
-        doneBtn.textContent = '✅ خلّصت الحرف';
-        doneBtn.className = 'btn ghost wide';
-      }
+      awardLesson(ls, 'pre', doneBtn);
     };
     step3.appendChild(micCard(ch, 'الحرف', 'قول الحرف', function () { setTimeout(function () { doneBtn.click(); }, 700); }));
     step3.appendChild(doneBtn);
@@ -869,7 +874,8 @@ const CURRICULUM = [
     });
 
     if (window.LessonSteps) {
-      stepsWrap = LessonSteps({ steps: [{ node: step1 }, { node: step2 }, { node: step3 }] });
+      stepsWrap = LessonSteps({ steps: [{ node: step1 }, { node: step2 }, { node: step3 }],
+        onStep: function (i) { if (stepsWrap && i === stepsWrap.__count() - 1) awardLesson(ls, 'pre', doneBtn); } });
       s.appendChild(stepsWrap);
     } else {
       s.appendChild(step1); s.appendChild(step2); s.appendChild(step3);
@@ -980,15 +986,9 @@ const CURRICULUM = [
     var doneBtn = el('button', 'btn ' + (state.learned[key] ? 'ghost' : 'coral') + ' wide', '');
     doneBtn.type = 'button';
     doneBtn.textContent = state.learned[key] ? '✅ خلّصت الدرس' : '⭐ خلّصت الدرس — خد نجمة';
-    doneBtn.onclick = function () {
-      if (!state.learned[key]) {
-        App.markLearned(key);
-        App.addStars(1);
-        if (window.Sound) Sound.sfx.pop();
-        if (window.Praise) Praise.show();
-        doneBtn.textContent = '✅ خلّصت الدرس';
-        doneBtn.className = 'btn ghost wide';
-      }
+    doneBtn.onclick = function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      awardLesson(ls, f.level.id, doneBtn);
     };
     stepPlay.appendChild(doneBtn);
 
@@ -1002,7 +1002,8 @@ const CURRICULUM = [
       pp[1].insertBefore(el('div', 'step-h', KEY_AR[i] + ') ' + pp[0]), pp[1].firstChild);
     });
     if (window.LessonSteps) {
-      stepsWrap = LessonSteps({ steps: plan.map(function (pp) { return { node: pp[1] }; }) });
+      stepsWrap = LessonSteps({ steps: plan.map(function (pp) { return { node: pp[1] }; }),
+        onStep: function (i) { if (stepsWrap && i === stepsWrap.__count() - 1) awardLesson(ls, f.level.id, doneBtn); } });
       s.appendChild(stepsWrap);
     } else {
       plan.forEach(function (pp) { s.appendChild(pp[1]); });

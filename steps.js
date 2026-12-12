@@ -57,6 +57,7 @@
     wrap.appendChild(next);
     show(0);
     wrap.__show = show;
+    wrap.__count = function () { return steps.length; };
     /* لو خطوة اتشالت (مفيش مقطع صوت للدرس) نعيد ترقيم الباقي */
     wrap.__drop = function (i) {
       if (steps.length <= 1 || !steps[i]) return;

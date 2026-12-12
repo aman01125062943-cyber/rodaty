@@ -196,6 +196,7 @@ var App = (function () {
 
   function addStars(n) {
     state.stars += n;
+    if (window.Sound && Sound.ui) Sound.ui('star');
     save();
     var sc = document.getElementById('star-count');
     if (sc) sc.textContent = arNum(state.stars);
@@ -668,6 +669,60 @@ var App = (function () {
     return s;
   };
 
+  /* ---------- خلصت المستوى؟ ---------- */
+  function levelTotals(lv) {
+    var total = 0, done = 0;
+    (lv.subjects || []).forEach(function (su) {
+      (su.books || []).forEach(function (bk) {
+        (bk.lessons || []).forEach(function (ls) {
+          total++;
+          if (state.learned['dars_' + ls.id]) done++;
+        });
+      });
+    });
+    return { total: total, done: done };
+  }
+  function checkLevelUp(levelId) {
+    if (typeof CURRICULUM === 'undefined') return;
+    var lv = null;
+    for (var i = 0; i < CURRICULUM.length; i++) if (CURRICULUM[i].id === levelId) lv = CURRICULUM[i];
+    if (!lv) return;
+    var t = levelTotals(lv);
+    if (!t.total || t.done < t.total) return;
+    state.levelDone = state.levelDone || {};
+    if (state.levelDone[lv.id]) return;
+    state.levelDone[lv.id] = true;
+    save();
+    showLevelUp(lv);
+  }
+  function showLevelUp(lv) {
+    if (window.Sound && Sound.ui) Sound.ui('levelup');
+    if (window.Praise && Praise.show) { try { Praise.show(); } catch (e) {} }
+    var back = document.createElement('div');
+    back.className = 'lvlup-back';
+    var box = document.createElement('div');
+    box.className = 'lvlup';
+    box.innerHTML =
+      '<div class="lvlup-emoji">🎉</div>' +
+      '<div class="lvlup-t">خلصت ' + (lv.short || lv.name) + '!</div>' +
+      '<div class="lvlup-s">' + 'كل دروس المستوى خلصتها — خد نجمة كبيرة ⭐' + '</div>' +
+      '<div class="lvlup-star">⭐</div>';
+    var b = document.createElement('button');
+    b.className = 'btn coral wide';
+    b.type = 'button';
+    b.textContent = 'كمّل ←';
+    b.onclick = function (e) {
+      e.preventDefault();
+      back.remove();
+      go('#/level/' + lv.id);
+    };
+    box.appendChild(b);
+    back.appendChild(box);
+    back.onclick = function (e) { if (e.target === back) back.remove(); };
+    document.body.appendChild(back);
+  }
+  window.__checkLevelUp = checkLevelUp;
+
   /* ---------------- الراوتر ---------------- */
   var currentTab = 'home';
   function parse() {
@@ -749,7 +804,14 @@ var App = (function () {
     load();
     registerSW();
     if (window.Mascot) Mascot.mountHeader();
-    window.addEventListener('hashchange', render);
+    window.addEventListener('hashchange', function () { if (window.Sound && Sound.ui) Sound.ui('nav'); render(); });
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('button, a, .cell, .opt, .tile, .game-card, .lv-card')) {
+        if (window.Sound && Sound.ui) Sound.ui('click');
+      }
+    }, true);
+    if (window.Sound && Sound.uiLoad) { try { Sound.uiLoad(); } catch (e) {} }
     document.getElementById('btn-back').addEventListener('click', function () {
       Sound.sfx.tap();
       if (history.length > 1) history.back(); else go('#/home');
@@ -764,7 +826,7 @@ var App = (function () {
   }
 
   return {
-    init: init, go: go, render: render, addStars: addStars, arNum: arNum,
+    init: init, go: go, render: render, addStars: addStars, arNum: arNum, checkLevelUp: checkLevelUp,
     profiles: profiles, addProfile: addProfile, switchProfile: switchProfile,
     deleteProfile: deleteProfile, currentProfileId: currentProfileId,
     exportProfile: exportProfile, importProfile: importProfile,
