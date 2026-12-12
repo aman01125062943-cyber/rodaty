@@ -187,6 +187,31 @@ function lensSample(src, sw, sh, cx, cy, rx, ry, m){
   return out;
 }
 
+function eyePatch(dst, srcCanvas, cx, cy, rx, ry, m){
+  // منطقة العين تتكبّر/تتصغّر حوالين مركزها وتتلصق بماسك بيضاوي ناعم
+  const w = srcCanvas.width, h = srcCanvas.height;
+  const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h;
+  const tg = tmp.getContext('2d');
+  tg.translate(cx, cy); tg.scale(m, m); tg.translate(-cx, -cy);
+  tg.drawImage(srcCanvas, 0, 0);
+
+  const mask = document.createElement('canvas'); mask.width = w; mask.height = h;
+  const mg = mask.getContext('2d');
+  mg.save(); mg.translate(cx, cy); mg.scale(rx, ry);
+  const g = mg.createRadialGradient(0,0,0,0,0,1);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.55, 'rgba(255,255,255,1)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  mg.fillStyle = g; mg.beginPath(); mg.arc(0,0,1,0,Math.PI*2); mg.fill(); mg.restore();
+
+  tg.setTransform(1,0,0,1,0,0);
+  tg.globalCompositeOperation = 'destination-in';
+  tg.drawImage(mask, 0, 0);
+  tg.globalCompositeOperation = 'source-over';
+
+  dst.drawImage(tmp, 0, 0);
+}
+
 function buildShot(imgOrVideo, w, h, lm, mirror){
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
@@ -200,18 +225,16 @@ function buildShot(imgOrVideo, w, h, lm, mirror){
   const lC = { x:(P(IDX.lOut).x+P(IDX.lIn).x)/2, y:(P(IDX.lOut).y+P(IDX.lIn).y)/2 };
   const rW = Math.hypot(P(IDX.rOut).x-P(IDX.rIn).x, P(IDX.rOut).y-P(IDX.rIn).y);
   const lW = Math.hypot(P(IDX.lOut).x-P(IDX.lIn).x, P(IDX.lOut).y-P(IDX.lIn).y);
-  const rRx = Math.max(14, rW*1.45), rRy = Math.max(11, rW*1.02);
-  const lRx = Math.max(14, lW*1.45), lRy = Math.max(11, lW*1.02);
 
-  const base = g.getImageData(0,0,w,h);
-  // عين كبيرة (يمين الطفل) + عين صغيرة (شماله)
-  let d1 = lensSample(base, w, h, rC.x, rC.y, rRx, rRy, 1.62);
-  const img2 = new ImageData(d1, w, h);
-  const c2 = document.createElement('canvas'); c2.width=w; c2.height=h;
-  c2.getContext('2d').putImageData(img2, 0, 0);
-  const base2 = c2.getContext('2d').getImageData(0,0,w,h);
-  let d2 = lensSample(base2, w, h, lC.x, lC.y, lRx, lRy, 0.74);
-  g.putImageData(new ImageData(d2, w, h), 0, 0);
+  const rrx = Math.max(16, rW*1.30), rry = Math.max(13, rW*1.05);
+  const lrx = Math.max(16, lW*1.30), lry = Math.max(13, lW*1.05);
+
+  const step1 = document.createElement('canvas'); step1.width=w; step1.height=h;
+  step1.getContext('2d').drawImage(c, 0, 0);
+  eyePatch(g, step1, rC.x, rC.y, rrx, rry, 1.58);      // عين كبيرة
+  const step2 = document.createElement('canvas'); step2.width=w; step2.height=h;
+  step2.getContext('2d').drawImage(c, 0, 0);
+  eyePatch(g, step2, lC.x, lC.y, lrx, lry, 0.72);      // عين صغيرة
   return { canvas:c, eyes:{ big:rC, small:lC, rW, lW } };
 }
 
