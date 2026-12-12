@@ -1,0 +1,85 @@
+/* شاشات الألعاب المحرّكة */
+
+.stage{ position:relative; min-height:360px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+.stage .opts{ width:100% }
+.stage .game-q{ max-width:100% }
+
+.game-q{
+  font-size:19px; font-weight:900; text-align:center; color:var(--ink);
+  background:#fff; border-radius:20px; padding:12px 18px;
+  box-shadow:0 5px 0 var(--line); border:3px solid #fff;
+  animation:card-in .4s var(--ease-back) both;
+}
+
+/* الوردة */
+.flower-wrap{ width:min(320px,88vw); margin:0 auto; }
+.flower-svg{ display:block; width:100%; height:auto; overflow:visible }
+.flower-center{ animation:pop-in .5s var(--ease-back) both .05s }
+.petal-q{ animation:pulse-q 1.2s ease-in-out infinite }
+@keyframes pulse-q{
+  0%,100%{ opacity:1 }
+  50%{ opacity:.45 }
+}
+
+/* صيغة الجمع */
+.eq-row{
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  direction:rtl; flex-wrap:wrap;
+  background:#fff; border-radius:26px; padding:18px 14px;
+  box-shadow:0 6px 0 var(--line); border:3px solid #fff;
+}
+.eq-num{ font-size:46px; font-weight:900; color:var(--coral-d); min-width:56px; text-align:center }
+.eq-total{ color:var(--teal-d) }
+.eq-op{ font-size:34px; font-weight:900; color:var(--ink-soft) }
+.eq-slot{
+  font-size:38px; font-weight:900; color:#C9BDAE;
+  min-width:70px; height:70px; border-radius:18px;
+  border:4px dashed #EEDCC3; display:grid; place-items:center;
+  background:#FFF9EE; transition:all .25s var(--ease-back);
+}
+.eq-slot.filled{ color:var(--coral-d); border-style:solid; border-color:#F8CDBB; background:#FFE9DC }
+
+/* عشرات وآحاد */
+.tens-head{ text-align:center }
+.tens-q{ font-size:16px; font-weight:800; color:var(--ink-soft) }
+.tens-num{ font-size:58px; font-weight:900; color:var(--coral-d); line-height:1.1 }
+.tens-board{
+  display:flex; gap:14px; width:100%; justify-content:center;
+  background:#fff; border-radius:26px; padding:14px 10px;
+  box-shadow:0 6px 0 var(--line); border:3px solid #fff;
+}
+.tens-col{ flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; max-width:150px }
+.tens-col-title{ font-size:13px; font-weight:900; color:var(--ink-soft) }
+.tens-col-body{
+  min-height:150px; width:100%; border-radius:18px; background:#FBF6EC;
+  display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:center;
+  gap:6px; padding:10px;
+}
+.rods{ align-items:flex-end }
+.rod{
+  width:14px; height:110px; border-radius:7px;
+  background:linear-gradient(180deg,#4FD1C5,#2FB3A6);
+  box-shadow:0 3px 0 #1E8C81;
+}
+.dots{ align-items:center; align-content:center }
+.unit-dot{
+  width:26px; height:26px; border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#FF9E85,#F2704F);
+  box-shadow:0 3px 0 #D2502F;
+}
+.tens-count{
+  font-size:22px; font-weight:900; color:var(--ink);
+  background:#FFF3D6; border-radius:12px; padding:2px 14px; min-width:44px; text-align:center;
+}
+
+/* الاحتفال داخل الشاشة */
+.celebration{
+  text-align:center; padding:18px 10px; width:100%;
+  animation:celeb-in .5s var(--ease-back) both;
+}
+.celebration h2{ font-size:26px; margin:6px 0 2px; color:var(--coral-d) }
+.celebration p{ margin:0 0 10px; color:var(--ink-soft) }
+.celeb-btns{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px }
+
+/* أزرار الأرقام أكبر وأوضح */
+.opt-num{ font-size:36px; font-variant-numeric:tabular-nums }

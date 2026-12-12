@@ -230,8 +230,8 @@ function arqBigger(host, onDone) {
       case 'arq-before': return arqBefore(host, onDone);
       case 'arq-missing': return arqMissing(host, onDone);
       case 'arq-compare': return arqCompare(host, onDone);
-      case 'arq-addend': return arqAddend(host, onDone);
-      case 'arq-tens': return arqTens(host, onDone);
+      case 'arq-addend': return (window.startAddendGame ? startAddendGame(host, onDone) : arqAddend(host, onDone));
+      case 'arq-tens': return (window.startTensGame ? startTensGame(host, onDone) : arqTens(host, onDone));
       case 'arq-bigger': return arqBigger(host, onDone);
       default: return base(key, host, onDone);
     }

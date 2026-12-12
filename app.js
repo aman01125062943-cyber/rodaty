@@ -544,6 +544,7 @@ var App = (function () {
   function init() {
     load();
     registerSW();
+    if (window.Mascot) Mascot.mountHeader();
     window.addEventListener('hashchange', render);
     document.getElementById('btn-back').addEventListener('click', function () {
       Sound.sfx.tap();
