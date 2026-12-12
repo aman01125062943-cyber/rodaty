@@ -723,3 +723,14 @@ body.game-mode #app{ min-height:calc(100vh - 78px) }
 .ay-play{ min-height:44px; padding:10px 14px; display:inline-flex; align-items:center; justify-content:center }
 .step-card .btn.teal.wide{ animation:listenGlow 2.6s ease-in-out infinite }
 @keyframes listenGlow{ 0%,100%{ box-shadow:0 4px 0 rgba(0,0,0,.08) } 50%{ box-shadow:0 0 0 6px rgba(42,161,152,.18) } }
+
+/* كارت الشرح للطفل: سطر واحد في المرة */
+.blk-kid{ background:#fff; border-radius:22px; padding:16px 16px 12px; box-shadow:0 4px 0 var(--line) }
+.kid-row{ display:flex; align-items:center; gap:12px; min-height:96px }
+.kid-emoji{ font-size:52px; line-height:1; flex:0 0 auto }
+.kid-text{ font-size:26px; font-weight:900; line-height:1.5; color:#2B2118; flex:1 1 auto }
+.kid-next{ margin-top:10px }
+.kid-full{ display:block; margin:10px auto 0; border:0; background:transparent; color:#8A7461;
+  font:800 14px/1 Tajawal,system-ui,sans-serif; text-decoration:underline; cursor:pointer; min-height:44px }
+.kid-full-txt{ margin:8px 0 0; font-size:17px; font-weight:700; line-height:1.9; color:#3B2F26;
+  background:#FAF5EC; border-radius:14px; padding:10px 12px }

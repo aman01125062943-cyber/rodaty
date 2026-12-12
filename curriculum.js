@@ -513,8 +513,48 @@ const CURRICULUM = [
     return b;
   }
 
+  /* كارت الشرح للطفل: سطر واحد بس في المرة، إيموجي + كلام قصير،
+     والنص الأصلي الكامل مستخبي ورا زرار صغير للكبير */
+  function kidLines(b) {
+    var w = el('div', 'blk blk-kid');
+    var lines = b.lines || [];
+    var i = 0;
+    var row = el('div', 'kid-row');
+    var em = el('div', 'kid-emoji', lines.length ? lines[0][0] : '📖');
+    var tx = el('div', 'kid-text', lines.length ? lines[0][1] : '');
+    row.appendChild(em); row.appendChild(tx);
+    w.appendChild(row);
+    var next = el('button', 'btn coral wide kid-next', 'التالي ←');
+    next.type = 'button';
+    function paint() {
+      em.textContent = lines[i][0];
+      tx.textContent = lines[i][1];
+      next.style.display = (i >= lines.length - 1) ? 'none' : '';
+    }
+    next.onclick = function (e) {
+      e.preventDefault();
+      if (i < lines.length - 1) { i++; paint(); }
+    };
+    if (lines.length > 1) w.appendChild(next);
+    var full = el('button', 'kid-full', '📖 النص الكامل');
+    full.type = 'button';
+    var box = el('p', 'kid-full-txt', b.x);
+    box.style.display = 'none';
+    full.onclick = function (e) {
+      e.preventDefault();
+      var on = box.style.display === 'none';
+      box.style.display = on ? '' : 'none';
+      full.textContent = on ? '✖ اقفل النص' : '📖 النص الكامل';
+    };
+    w.appendChild(full);
+    w.appendChild(box);
+    w.appendChild(sayBtn(b.x));
+    return w;
+  }
+
   function blockEl(b, aud) {
     if (b.t === 'p') {
+      if (b.lines && b.lines.length) return kidLines(b);
       var p = el('div', 'blk blk-p');
       p.appendChild(el('p', null, b.x));
       p.appendChild(sayBtn(b.x));
