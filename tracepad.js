@@ -146,6 +146,7 @@
       if (window.App && App.addStars) App.addStars(1);
       if (window.Praise) Praise.show();
       head.textContent = '✅ برافو! كتبتها بإيدك';
+      if (opts.onDone) setTimeout(function () { opts.onDone(); }, 900);
     };
 
     setTimeout(setup, 30);

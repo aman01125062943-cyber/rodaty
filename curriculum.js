@@ -639,7 +639,7 @@ const CURRICULUM = [
 
 
   /* ---------- كارت «كرّر ورايا» الموحّد ---------- */
-  function micCard(targets, labelText, ariaLabel) {
+  function micCard(targets, labelText, ariaLabel, onCorrect) {
     var wrap = el('div', 'mic-wrap');
     var mic = el('button', 'mic-round', MIC_SVG);
     mic.type = 'button';
@@ -663,6 +663,7 @@ const CURRICULUM = [
           hint.textContent = 'برافو! سمعتك';
           App.addStars(1);
           if (window.Praise) Praise.show();
+          if (onCorrect) setTimeout(function () { onCorrect(); }, 1400);
           setTimeout(function () { mic.classList.remove('is-ok'); hint.textContent = base; }, 2200);
           return;
         }
@@ -677,6 +678,7 @@ const CURRICULUM = [
           hint.textContent = 'تمام يا بطل، كمّل';
           App.addStars(1);
           if (window.Praise) Praise.show();
+          if (onCorrect) setTimeout(function () { onCorrect(); }, 1400);
           setTimeout(function () { mic.classList.remove('is-ok'); hint.textContent = base; }, 2200);
           return;
         }
@@ -835,20 +837,23 @@ const CURRICULUM = [
       }).catch(function () {});
     } else { all.style.display = 'none'; listenNote.style.display = ''; }
 
+    var stepsWrap = null;
+    function goStep(i) { if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i); }
+
     var step2 = el('div', 'step-card');
     step2.appendChild(el('div', 'step-h', '٢) اكتب'));
     /* اللوحة الأول — الطفل يكتب قبل ما يقرا الشرح */
     if (f.level.id === 'pre' && ls.kind === 'رقم' && window.TracePad) {
       var nm2 = /^رقم\s+(\S+)/.exec(ls.title || '');
       var dig = nm2 ? arNum(parseInt(nm2[1], 10) || nm2[1]) : '';
-      step2.appendChild(TracePad({ guide: dig, title: '✍️ اكتب الرقم ' + dig + ' بإيدك', note: 'اتبع الشكل الرمادي بإصبعك' }));
+      step2.appendChild(TracePad({ guide: dig, title: '✍️ اكتب الرقم ' + dig + ' بإيدك', note: 'اتبع الشكل الرمادي بإصبعك', onDone: function () { goStep(2); } }));
     }
     if (f.level.id === 'pre' && ls.kind === 'مهارة يد' && window.TracePad) {
       var g = 'free';
       if (/المستقيم/.test(ls.title)) g = 'line-v';
       else if (/المايل/.test(ls.title)) g = 'line-d';
       else if (/الدواير|دواير/.test(ls.title)) g = 'circle';
-      step2.appendChild(TracePad({ guide: g, title: '✍️ جرّبها بإيدك', note: 'ارسم على الشاشة بإصبعك' }));
+      step2.appendChild(TracePad({ guide: g, title: '✍️ جرّبها بإيدك', note: 'ارسم على الشاشة بإصبعك', onDone: function () { goStep(2); } }));
     }
 
     var vIdx = {};
@@ -868,10 +873,11 @@ const CURRICULUM = [
     var step3 = el('div', 'step-card');
     step3.appendChild(el('div', 'step-h', '٣) العب وكرّر'));
     var rt = repeatTarget(ls);
-    if (rt) step3.appendChild(micCard(rt.targets, rt.label, rt.aria));
+    if (rt) step3.appendChild(micCard(rt.targets, rt.label, rt.aria, function () { setTimeout(function () { if (doneBtn) doneBtn.click(); }, 700); }));
 
     var key = 'dars_' + ls.id;
-    var done = el('button', 'btn ' + (state.learned[key] ? 'ghost' : 'coral') + ' wide', '');
+    var doneBtn = el('button', 'btn ' + (state.learned[key] ? 'ghost' : 'coral') + ' wide', '');
+    var done = doneBtn;
     done.type = 'button';
     done.textContent = state.learned[key] ? '✅ خلّصت الدرس' : '⭐ خلّصت الدرس — خد نجمة';
     done.onclick = function () {
@@ -887,7 +893,8 @@ const CURRICULUM = [
     step3.appendChild(done);
 
     if (window.LessonSteps) {
-      s.appendChild(LessonSteps({ steps: [{ node: step1 }, { node: step2 }, { node: step3 }] }));
+      stepsWrap = LessonSteps({ steps: [{ node: step1 }, { node: step2 }, { node: step3 }] });
+      s.appendChild(stepsWrap);
     } else {
       s.appendChild(step1); s.appendChild(step2); s.appendChild(step3);
     }
