@@ -4,7 +4,7 @@
    مفيش حاجة تانية في التطبيق محتاجة تتغير. */
 
 const SERIES = { name: 'تعلم معنا', publisher: 'دار روان' };
-function ayahWord(n){ return arNum(n) + ' ' + (n === 1 ? 'آية' : n === 2 ? 'آيتان' : (n >= 3 && n <= 10 ? 'آيات' : 'آية')); }
+function ayahWord(n){ return App.arNum(n) + ' ' + (n === 1 ? 'آية' : n === 2 ? 'آيتان' : (n >= 3 && n <= 10 ? 'آيات' : 'آية')); }
 
 
 const CURRICULUM = [
