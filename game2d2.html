@@ -91,6 +91,15 @@ function size(){
 }
 size(); addEventListener('resize',size);
 
+/* ================= باراميترات (دمج التطبيق) ================= */
+var Q={};
+(location.search||'').replace(/^\?/,'').split('&').forEach(function(kv){
+  if(!kv) return;
+  var i=kv.indexOf('='), k=i<0?kv:kv.slice(0,i), v=i<0?'':decodeURIComponent(kv.slice(i+1));
+  Q[k]=v;
+});
+var EMBED = Q.embed==='1';
+
 /* ================= ثوابت الفيزياء ================= */
 var STEP=0.0084, GRAV=2200, JUMP_V=832, MAX_FALL=1350, COYOTE=0.14, GROUND_Y=470;
 var STANCE=0.3137, LIFT=11, STRIDE=12, CYCLE_D=76.5;
@@ -162,6 +171,13 @@ for(var li=0; li<12; li++){
     theme:THEMES[li%THEMES.length]
   });
 }
+
+/* المحتوى جاي من الدرس اللي في التطبيق */
+if (Q.letters){
+  var LP=Q.letters.split(',');
+  if (LP[0]){ for (var qi=0; qi<LEVELS.length; qi++){ LEVELS[qi].letters=[LP[0], LP[1]||LP[0]]; } }
+}
+if (Q.num){ var QN=parseInt(Q.num,10); if (QN>0){ for (var qj=0; qj<LEVELS.length; qj++){ LEVELS[qj].num=QN; } } }
 
 /* ================= الحالة ================= */
 var SAVE_KEY='rodaty_progress';
@@ -237,6 +253,7 @@ addEventListener('keyup',function(e){
   if(e.code==='ArrowRight') held.r=false;
   if(e.code==='Space'||e.code==='ArrowUp') held.j=false;
 });
+if (EMBED) document.getElementById('back').style.display='none';
 document.getElementById('back').onclick=function(){ SFX.click(); location.href='./index.html'; };
 document.getElementById('again').onclick=function(){ SFX.click(); buildLevel(lvl); };
 document.getElementById('retry').onclick=function(){ SFX.click(); buildLevel(lvl); };
@@ -403,6 +420,9 @@ function win(){
   document.getElementById('ws').textContent='⭐'.repeat(stars);
   document.getElementById('next').style.display = lvl<12?'block':'none';
   document.getElementById('win').classList.add('on');
+  if (EMBED && window.parent && window.parent!==window){
+    try{ window.parent.postMessage({type:'rodaty-level', stars:stars, collected:collected, total:total, letter:(L.letters&&L.letters[0])||'', lesson:Q.lesson||''}, '*'); }catch(e){}
+  }
 }
 
 /* ================= الرسم ================= */
