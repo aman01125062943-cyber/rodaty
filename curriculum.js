@@ -796,13 +796,17 @@ const CURRICULUM = [
 
   /* شريط الانتقال التلقائي: عدّاد + «استنى» — مفيش انتقال من غير مخرج */
   var autoTimer = null;
-  window.__clearAutoNext = function () { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } };
+  window.__clearAutoNext = function () {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    var olds = document.querySelectorAll('.next-bar');
+    for (var i = 0; i < olds.length; i++) olds[i].remove();
+  };
   function autoNext(host, levelId, bookId, idx) {
     if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
     var nx = nextInLevel(levelId, bookId, idx);
     if (!nx) return;                      /* آخر درس في المستوى: شاشة المستوى بتتكفل */
-    var old = host.querySelector('.next-bar');
-    if (old) old.remove();
+    var olds = document.querySelectorAll('.next-bar');
+    for (var oi = 0; oi < olds.length; oi++) olds[oi].remove();
     var bar = el('div', 'next-bar');
     var t = el('div', 'nb-t', 'الدرس اللي بعده: ' + nx.title);
     var s2 = el('div', 'nb-s');
@@ -811,8 +815,8 @@ const CURRICULUM = [
     var stay = el('button', 'btn ghost nb-stay', 'استنى');
     stay.type = 'button';
     bar.appendChild(t); bar.appendChild(s2); bar.appendChild(stay);
-    host.appendChild(bar);
-    try { bar.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    /* بنحطه في body عشان position:fixed يشتغل صح (مفيش أب فيه transform) */
+    document.body.appendChild(bar);
     function stop() {
       if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
       bar.classList.add('is-stopped');
