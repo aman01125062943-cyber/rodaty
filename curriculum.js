@@ -702,6 +702,11 @@ const CURRICULUM = [
     if (m) return { targets: [m[1].trim(), m[1].trim().replace(/^ال/, '')], label: 'الشكل', aria: 'قول الشكل' };
     m = /^سورة\s+(.+)$/.exec(t);
     if (m) return { targets: ['سورة ' + m[1], m[1], m[1].replace(/^ال/, '')], label: 'اسم السورة', aria: 'قول اسم السورة' };
+    m = /^Number\s+(\d+)\s*·\s*(.+)$/.exec(t);
+    if (m) return { targets: [m[2].trim()], label: 'الرقم بالإنجليزي', aria: 'قول الرقم' };
+    m = /^([A-Za-z][A-Za-z' ]*)\s*·\s*(.+)$/.exec(t);
+    if (m) return { targets: [m[1].trim()], label: 'الكلمة بالإنجليزي', aria: 'قول الكلمة' };
+    if (ls.say) return { targets: ls.say, label: 'الكلمة', aria: 'قول الكلمة' };
     if (ls.kind === 'مهارة يد') {
       var words = t.split(/\s+/).filter(function (w) { return w.length >= 3; })
         .map(function (w) { return w.replace(/^ال/, ''); });
@@ -853,7 +858,7 @@ const CURRICULUM = [
     }
 
     /* كارت «كرّر ورايا» — لكل دروس تمهيدي */
-    if (f.level.id === 'pre') {
+    {
       var rt = repeatTarget(ls);
       if (rt) s.appendChild(micCard(rt.targets, rt.label, rt.aria));
     }
