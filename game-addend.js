@@ -79,6 +79,15 @@ function startAddendGame(host, onDone) {
     ct.setAttribute('fill', '#B36A00');
     ct.textContent = num(sum);
     svg.appendChild(ct);
+    var cl = document.createElementNS(SVGNS, 'text');
+    cl.setAttribute('x', cx); cl.setAttribute('y', cy + 34);
+    cl.setAttribute('text-anchor', 'middle');
+    cl.setAttribute('font-size', '13');
+    cl.setAttribute('font-weight', '800');
+    cl.setAttribute('font-family', 'Tajawal, Cairo, sans-serif');
+    cl.setAttribute('fill', '#B36A00');
+    cl.textContent = 'المجموع';
+    svg.appendChild(cl);
     wrap.appendChild(svg);
     return wrap;
   }
@@ -96,11 +105,17 @@ function startAddendGame(host, onDone) {
     if (useFlower) {
       var sum = randInt(4, maxSum);
       var k = 3, parts = [], remain = sum;
-      for (var i = 0; i < k - 1; i++) {
-        var v = randInt(1, Math.max(1, remain - (k - 1 - i)));
-        parts.push(v); remain -= v;
-      }
-      parts.push(remain);
+      var tries = 0;
+      do {
+        parts = []; remain = sum;
+        for (var i = 0; i < k - 1; i++) {
+          var v = randInt(1, Math.max(1, remain - (k - 1 - i)));
+          parts.push(v); remain -= v;
+        }
+        parts.push(remain);
+        tries++;
+      } while (tries < 40 && new Set(parts).size !== parts.length);
+
       var hideIdx = randInt(0, parts.length - 1);
       var answer = parts[hideIdx];
       var shown = parts.slice(); shown[hideIdx] = null;
@@ -119,7 +134,7 @@ function startAddendGame(host, onDone) {
         setTimeout(function () { Sound.sfx.pop(); }, 120 + idx * 80);
       });
 
-      options(answer, sum, function (btn) {
+      options(answer, sum, shown.filter(function (x) { return x != null; }), function (btn) {
         // نجاح: البتلة تتلون
         var petals = fw.querySelectorAll('.petal');
         var target = petals[hideIdx];
@@ -159,7 +174,7 @@ function startAddendGame(host, onDone) {
     Mascot.react('think', arWords(a) + ' وكام يساوي ' + arWords(total) + '؟');
     Sound.say([{ t: arWords(a) + ' وَكَام يُسَاوِي ' + arWords(total) + '؟', lang: 'ar' }]);
 
-    options(ans, total, function () {
+    options(ans, total, [a, total], function () {
       slot.textContent = num(ans);
       slot.classList.add('filled', 'pop');
     });
@@ -167,13 +182,17 @@ function startAddendGame(host, onDone) {
   }
 
   /* ---- أزرار الإجابة ---- */
-  function options(correct, total, onCorrectFx) {
+  function options(correct, total, forbidden, onCorrectFx) {
     var count = optCount();
+    var ban = (forbidden || []).concat([correct, total]);
     var cands = [correct];
-    while (cands.length < count) {
-      var c = randInt(1, Math.max(2, total));
-      if (cands.indexOf(c) < 0) cands.push(c);
+    var guard = 0;
+    while (cands.length < count && guard++ < 300) {
+      var c = randInt(1, Math.max(3, total + 2));
+      if (cands.indexOf(c) < 0 && ban.indexOf(c) < 0) cands.push(c);
     }
+    var fill = 1;
+    while (cands.length < count) { if (ban.indexOf(fill) < 0 && cands.indexOf(fill) < 0) cands.push(fill); fill++; }
     var grid = document.createElement('div');
     grid.className = 'opts ' + (count === 2 ? 'two' : count === 3 ? 'three' : 'four') + ' stagger';
     shuffle(cands).forEach(function (v) {
