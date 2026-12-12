@@ -1,0 +1,79 @@
+/* روضتي — المستوى الجاري (المحرك 2D) جوه التطبيق.
+   بيمسك مكان startPlatform القديم ويفتح game2d2.html في إطار جوه الشل،
+   وبياخد حروف/رقم الدرس الحالي، وبيحوّل الفوز لنجوم + تقدّم. */
+(function () {
+  var AR_LETTERS = 'أبتثجحخدذرزسشصضطظعغفقكلمنهوي'.split('');
+
+  function findLesson(id) {
+    if (!id || !window.CURRICULUM) return null;
+    var found = null;
+    CURRICULUM.forEach(function (lv) {
+      (lv.subjects || []).forEach(function (su) {
+        (su.books || []).forEach(function (bk) {
+          (bk.lessons || []).forEach(function (ls) { if (ls.id === id) found = ls; });
+        });
+      });
+    });
+    return found;
+  }
+
+  function lessonLetter(ls) {
+    if (!ls) return null;
+    var keys = ['ch', 'letter', 'harf'];
+    for (var i = 0; i < keys.length; i++) {
+      var v = ls[keys[i]];
+      if (typeof v === 'string' && v.length <= 2) return v;
+    }
+    var m = String(ls.title || ls.name || '').match(/[\u0621-\u064A]/);
+    return m ? m[0] : null;
+  }
+
+  function lessonNum(ls) {
+    if (!ls) return 0;
+    var keys = ['n', 'num', 'number'];
+    for (var i = 0; i < keys.length; i++) {
+      var v = ls[keys[i]];
+      if (typeof v === 'number' && v > 0) return v;
+    }
+    var m = String(ls.title || '').match(/[0-9]+/);
+    return m ? (+m[0]) : 0;
+  }
+
+  function pick() {
+    var st = (window.App && App.state) || {};
+    var ls = findLesson(st.lastLesson);
+    var l1 = lessonLetter(ls);
+    var idx = l1 ? AR_LETTERS.indexOf(l1) : -1;
+    if (idx < 0) idx = Object.keys(st.learned || {}).length % AR_LETTERS.length;
+    var pair = [l1 || AR_LETTERS[idx], AR_LETTERS[(idx + 1) % AR_LETTERS.length]];
+    var num = lessonNum(ls) || ((Object.keys(st.learned || {}).length % 20) + 1);
+    return { pair: pair, num: num, lesson: st.lastLesson || '' };
+  }
+
+  window.startPlatform = function (host, onDone) {
+    host.innerHTML = '';
+    var p = pick();
+    var frame = document.createElement('iframe');
+    frame.className = 'runner-frame';
+    frame.setAttribute('allow', 'autoplay');
+    frame.src = 'game2d2.html?v=' + Date.now()
+      + '&embed=1'
+      + '&letters=' + encodeURIComponent(p.pair.join(','))
+      + '&num=' + p.num
+      + '&lesson=' + encodeURIComponent(p.lesson);
+    host.appendChild(frame);
+
+    function onMsg(e) {
+      var d = e && e.data;
+      if (!d || d.type !== 'rodaty-level') return;
+      window.removeEventListener('message', onMsg);
+      var st = (window.App && App.state) || {};
+      if (st.games) st.games['platform'] = (st.games['platform'] || 0) + 1;
+      if (window.App && App.addStars) App.addStars(d.stars || 1);
+      if (window.App && App.save) App.save();
+      if (window.App && App.toast) App.toast('جمعت ' + (d.collected || 0) + ' حاجة — خدت ' + (d.stars || 1) + ' نجمة');
+      if (onDone) setTimeout(onDone, 900);
+    }
+    window.addEventListener('message', onMsg);
+  };
+})();
