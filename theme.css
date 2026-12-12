@@ -679,3 +679,9 @@ body{ overflow-x:hidden }
   #app > .screen{ margin:auto 0 }
   #app > .screen.home{ margin:0 }
 }
+
+/* أيقونات SVG مضمّنة بدل إيموجي النظام — تاخد حجم الخط ولون النص */
+.ic{ width:1em; height:1em; display:inline-block; vertical-align:-0.14em; flex:0 0 auto; overflow:visible }
+.t-emoji .ic, .g-emoji .ic, .r-emoji .ic{ width:1em; height:1em; vertical-align:-0.12em }
+#tabs a .t-emoji .ic{ stroke-width:2.3 }
+.icon-btn .ic{ width:1.15em; height:1.15em; vertical-align:-0.2em }
