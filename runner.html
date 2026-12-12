@@ -29,16 +29,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8FD3E8;font-family:Ta
   R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
   var scene=new THREE.Scene(); scene.background=new THREE.Color(0x9BD8EA); scene.fog=new THREE.Fog(0x9BD8EA,26,52);
   var cam=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,0.1,120);
-  cam.position.set(6.4,2.9,8.4); cam.lookAt(0,1.4,0);
+  cam.position.set(8.6,2.7,4.4); cam.lookAt(0,1.35,0);
 
   scene.add(new THREE.HemisphereLight(0xFFFFFF,0x8FA36B,0.75));
   var sun=new THREE.DirectionalLight(0xFFF1D6,1.05); sun.position.set(8,14,8); sun.castShadow=true;
   sun.shadow.mapSize.set(1024,1024); sun.shadow.camera.left=-12; sun.shadow.camera.right=12; sun.shadow.camera.top=10; sun.shadow.camera.bottom=-4;
   scene.add(sun);
 
-  var ground=new THREE.Mesh(new THREE.PlaneGeometry(160,26), new THREE.MeshStandardMaterial({color:0x7CC576,roughness:1}));
+  var ground=new THREE.Mesh(new THREE.PlaneGeometry(160,26), new THREE.MeshStandardMaterial({color:0x86C97A,roughness:1}));
   ground.rotation.x=-Math.PI/2; ground.position.set(0,0,-4); ground.receiveShadow=true; scene.add(ground);
-  var track=new THREE.Mesh(new THREE.PlaneGeometry(160,4.4), new THREE.MeshStandardMaterial({color:0xE8D9A8,roughness:1}));
+  var track=new THREE.Mesh(new THREE.PlaneGeometry(160,4.4), new THREE.MeshStandardMaterial({color:0xE3BE86,roughness:1}));
   track.rotation.x=-Math.PI/2; track.position.set(0,0.02,0); track.receiveShadow=true; scene.add(track);
 
   /* ديكور متحرك */
@@ -62,7 +62,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8FD3E8;font-family:Ta
   for(var j=0;j<7;j++) hill(-45+j*15, -18-Math.random()*6, 3+Math.random()*2, 0x6FB86B);
 
   var hero=window.buildHamza(THREE,{}); scene.add(hero);
-  hero.position.set(0,0,0); hero.rotation.y=0.06;   /* تلات أرباع من الجنب */
+  var blob=new THREE.Mesh(new THREE.CircleGeometry(0.55,24), new THREE.MeshBasicMaterial({color:0x2A2118,transparent:true,opacity:0.22}));
+  blob.rotation.x=-Math.PI/2; blob.position.y=0.03; scene.add(blob);
+  hero.position.set(0,0,0); hero.rotation.y=0.62;   /* تلات أرباع من الجنب */
 
   /* نجوم */
   var coins=[];
@@ -109,6 +111,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8FD3E8;font-family:Ta
     if(!st.onGround){ st.vy-=17*dt; st.y+=st.vy*dt; if(st.y<=0){ st.y=0; st.vy=0; st.onGround=true;
         burst(dust,10,new THREE.Vector3(0,0.08,0.15),2.4,1.2); } }
     hero.position.y=st.y;
+    blob.position.x=hero.position.x; blob.position.z=hero.position.z+0.05;
+    var k=Math.max(0.35,1-st.y*0.55); blob.scale.setScalar(k); blob.material.opacity=0.22*k;
 
     /* دورة جري */
     var run=st.onGround? 1:0.35;
@@ -116,15 +120,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8FD3E8;font-family:Ta
     var P=hero.parts;
     P.legs[0].rotation.x=Math.sin(f)*0.85*run;
     P.legs[1].rotation.x=-Math.sin(f)*0.85*run;
-    P.arms[0].rotation.x=-Math.sin(f)*0.75*run;
-    P.arms[1].rotation.x=Math.sin(f)*0.75*run;
+    P.arms[0].rotation.x=-Math.sin(f)*0.70*run;
+    P.arms[1].rotation.x=Math.sin(f)*0.70*run;
+    /* كوع مثني ~٩٠° في الجري */
+    P.elbows[0].rotation.x=-1.45+Math.sin(f)*0.18;
+    P.elbows[1].rotation.x=-1.45-Math.sin(f)*0.18;
     P.torso.rotation.z=Math.sin(f)*0.04*run;
     hero.position.y += st.onGround? Math.abs(Math.sin(f))*0.055 : 0;
-    if(!st.onGround){ P.legs[0].rotation.x=-0.6; P.legs[1].rotation.x=0.35; P.arms[0].rotation.x=-1.5; P.arms[1].rotation.x=-1.3; }
+    if(!st.onGround){
+      P.legs[0].rotation.x=-0.55; P.legs[1].rotation.x=0.35;
+      P.arms[0].rotation.x=-2.35; P.arms[1].rotation.x=-2.15;   /* الدراعين لفوق */
+      P.elbows[0].rotation.x=-0.35; P.elbows[1].rotation.x=-0.45;
+    }
     P.head.rotation.y=Math.sin(st.t*0.7)*0.05;
 
     /* كاميرا تتبع ناعم */
-    var targetX=7.2+Math.sin(st.t*0.25)*0.35, targetY=3.2+st.y*0.28;
+    var targetX=8.6+Math.sin(st.t*0.25)*0.30, targetY=2.7+st.y*0.25;
     cam.position.x+=(targetX-cam.position.x)*Math.min(1,dt*2.2);
     cam.position.y+=(targetY-cam.position.y)*Math.min(1,dt*3);
     cam.lookAt(0,1.35+st.y*0.35,0);
@@ -154,6 +165,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8FD3E8;font-family:Ta
 
   /* ===== تسجيل فيديو من الكانفس ===== */
   window.__rec={rec:null,chunks:[]};
+  window.__recStartAfter=function(delay,ms){ setTimeout(function(){ window.__recStart(ms); }, delay); return 'queued'; };
   window.__recStart=function(ms){
     var stream=canvas.captureStream(30);
     var mr=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8',videoBitsPerSecond:1200000});
