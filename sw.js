@@ -1,5 +1,5 @@
 /* روضتي — Service Worker: أوفلاين كامل */
-const CACHE = 'rodaty-v54';
+const CACHE = 'rodaty-v55';
 const ASSETS = [
   './',
   'index.html',
@@ -54,24 +54,31 @@ self.addEventListener('activate', function (e) {
 
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
-  /* التنقّل: الشبكة الأول (عشان أي تحديث يوصل من أول فتحة)، والكاش لو مفيش نت */
-  if (e.request.mode === 'navigate') {
-    e.respondWith(fetch(e.request).then(function (res) {
-      var copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
-      return res;
-    }).catch(function () { return caches.match('index.html'); }));
+
+  var url = new URL(e.request.url);
+  var sameOrigin = url.origin === self.location.origin;
+  /* كود التطبيق (html/css/js/json): الشبكة الأول دايمًا عشان أي تحديث يوصل من أول فتحة */
+  var isCode = /\.(html|css|js|json|webmanifest)$/.test(url.pathname);
+
+  if (e.request.mode === 'navigate' || (sameOrigin && isCode)) {
+    e.respondWith(
+      fetch(e.request).then(function (res) {
+        if (res && res.status === 200 && res.type === 'basic') {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
+          if (hit) return hit;
+          return caches.match('index.html');
+        });
+      })
+    );
     return;
   }
-  /* فهرس الأصوات لازم ييجي من الشبكة الأول عشان أي كليب جديد يظهر على طول */
-  if (e.request.url.indexOf('assets/sounds/index.json') >= 0) {
-    e.respondWith(fetch(e.request).then(function (res) {
-      var copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
-      return res;
-    }).catch(function () { return caches.match(e.request, { ignoreSearch: true }); }));
-    return;
-  }
+
+  /* الأصوات والصور: الكاش الأول (كبيرة ومابتتغيرش) */
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
       if (hit) return hit;
