@@ -728,11 +728,6 @@ const CURRICULUM = [
     hero.appendChild(el('div', 'lhero-name', /^[A-Za-z]$/.test(ch) ? ('Letter ' + ch) : ('حرف ' + nm)));
     s.appendChild(hero);
 
-    /* ٠) لوحة الكتابة — الطفل يكتب الحرف بإيده فوق الدليل */
-    if (window.TracePad) {
-      s.appendChild(TracePad({ guide: ch, title: '✍️ اكتب ' + ch + ' بإيدك', note: 'اتبع الشكل الرمادي بإصبعك' }));
-    }
-
     /* ١) اسمع */
     var listen = el('button', 'listen-big', '🔊 اسمع الحرف');
     listen.type = 'button';
@@ -821,12 +816,27 @@ const CURRICULUM = [
     head.appendChild(el('div', 'dh-e', ls.emoji));
     head.appendChild(el('div', 'dh-t', ls.title));
     head.appendChild(el('div', 'dh-k', ls.kind));
-    var all = el('button', 'btn teal wide', '🔊 اسمع الدرس كله');
-    all.type = 'button';
-    if (window.Voice) { Voice.bind(all, [ls.id, 'dars-' + ls.id]); } else { all.style.display = 'none'; }
-    head.appendChild(all);
     s.appendChild(head);
 
+    /* ---------- خطوات الدرس: ١ اسمع → ٢ اكتب → ٣ العب/كرّر ---------- */
+    var step1 = el('div', 'step-card');
+    step1.appendChild(el('div', 'step-h', '١) اسمع'));
+    var all = el('button', 'btn teal wide', '🔊 دوس واسمع');
+    all.type = 'button';
+    step1.appendChild(all);
+    var listenNote = el('div', 'step-note', 'اسمع من الكبير اللي جنبك، وبعدين دوس «التالي»');
+    listenNote.style.display = 'none';
+    step1.appendChild(listenNote);
+    if (window.Voice) {
+      Voice.bind(all, [ls.id, 'dars-' + ls.id]);
+      Voice.loadIndex().then(function (ix) {
+        var has = ix[ls.id] || ix['dars-' + ls.id];
+        if (!has) { all.style.display = 'none'; listenNote.style.display = ''; }
+      }).catch(function () {});
+    } else { all.style.display = 'none'; listenNote.style.display = ''; }
+
+    var step2 = el('div', 'step-card');
+    step2.appendChild(el('div', 'step-h', '٢) اكتب'));
     var vIdx = {};
     ls.blocks.forEach(function (b) {
       var aud = null;
@@ -838,14 +848,14 @@ const CURRICULUM = [
           aud = { sura: sd.n, ayah: vIdx[sd.n] };
         }
       }
-      s.appendChild(blockEl(b, aud));
+      step2.appendChild(blockEl(b, aud));
     });
 
     /* لوحة كتابة الرقم في دروس الأرقام (تمهيدي) */
     if (f.level.id === 'pre' && ls.kind === 'رقم' && window.TracePad) {
       var nm2 = /^رقم\s+(\S+)/.exec(ls.title || '');
       var dig = nm2 ? arNum(parseInt(nm2[1], 10) || nm2[1]) : '';
-      s.appendChild(TracePad({ guide: dig, title: '✍️ اكتب الرقم ' + dig + ' بإيدك', note: 'اتبع الشكل الرمادي بإصبعك' }));
+      step2.appendChild(TracePad({ guide: dig, title: '✍️ اكتب الرقم ' + dig + ' بإيدك', note: 'اتبع الشكل الرمادي بإصبعك' }));
     }
 
     /* لوحة رسم/كتابة لمهارات اليد في تمهيدي */
@@ -854,13 +864,18 @@ const CURRICULUM = [
       if (/المستقيم/.test(ls.title)) g = 'line-v';
       else if (/المايل/.test(ls.title)) g = 'line-d';
       else if (/الدواير|دواير/.test(ls.title)) g = 'circle';
-      s.appendChild(TracePad({ guide: g, title: '✍️ جرّبها بإيدك', note: 'ارسم على الشاشة بإصبعك' }));
+      step2.appendChild(TracePad({ guide: g, title: '✍️ جرّبها بإيدك', note: 'ارسم على الشاشة بإصبعك' }));
     }
 
-    /* كارت «كرّر ورايا» — لكل دروس تمهيدي */
-    {
-      var rt = repeatTarget(ls);
-      if (rt) s.appendChild(micCard(rt.targets, rt.label, rt.aria));
+    var step3 = el('div', 'step-card');
+    step3.appendChild(el('div', 'step-h', '٣) العب وكرّر'));
+    var rt = repeatTarget(ls);
+    if (rt) step3.appendChild(micCard(rt.targets, rt.label, rt.aria));
+
+    if (window.LessonSteps) {
+      s.appendChild(LessonSteps({ steps: [{ node: step1 }, { node: step2 }, { node: step3 }] }));
+    } else {
+      s.appendChild(step1); s.appendChild(step2); s.appendChild(step3);
     }
 
     var key = 'dars_' + ls.id;

@@ -1,0 +1,58 @@
+/* روضتي — مكوّن خطوات الدرس (١ اسمع → ٢ اكتب → ٣ العب/كرّر)
+   مكوّن واحد لكل الدروس: بيخفي كل خطوة لحد ما الطفل يخلص اللي قبلها. */
+(function () {
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+
+  window.LessonSteps = function (opts) {
+    opts = opts || {};
+    var steps = (opts.steps || []).filter(function (st) { return st && st.node; });
+    var wrap = el('div', 'steps');
+    var bar = el('div', 'steps-dots');
+    var body = el('div', 'steps-body');
+    var next = el('button', 'btn coral wide steps-next', 'التالي ←');
+    next.type = 'button';
+
+    var dots = [];
+    steps.forEach(function (st, i) {
+      var d = el('span', 'step-dot' + (i === 0 ? ' is-on' : ''));
+      d.setAttribute('data-step', String(i + 1));
+      dots.push(d);
+      bar.appendChild(d);
+      st.node.classList.add('step-node');
+      body.appendChild(st.node);
+    });
+
+    var cur = 0;
+    function show(i) {
+      cur = i;
+      steps.forEach(function (st, k) { st.node.style.display = (k === i) ? '' : 'none'; });
+      dots.forEach(function (d, k) {
+        d.classList.toggle('is-on', k === i);
+        d.classList.toggle('is-done', k < i);
+      });
+      next.style.display = (i >= steps.length - 1) ? 'none' : '';
+      if (steps.length > 1) next.textContent = 'التالي ←';
+      if (opts.onStep) opts.onStep(i);
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    }
+
+    next.onclick = function (e) {
+      e.preventDefault();
+      if (cur < steps.length - 1) show(cur + 1);
+    };
+
+    if (steps.length > 1) {
+      wrap.appendChild(bar);
+    }
+    wrap.appendChild(body);
+    wrap.appendChild(next);
+    show(0);
+    wrap.__show = show;
+    return wrap;
+  };
+})();
