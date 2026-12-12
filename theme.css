@@ -764,7 +764,7 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 @keyframes starPulse{ 0%,100%{ transform:scale(1) } 50%{ transform:scale(1.18) } }
 
 /* ===== شريط «الدرس اللي بعده» + عدّاد + استنى ===== */
-.next-bar{ position:static; margin:16px 0 6px; background:#FFF3E2; border:2px solid #F5D8B4;
+.next-bar{ position:static; scroll-margin-bottom:calc(92px + env(safe-area-inset-bottom)); margin:16px 0 6px; background:#FFF3E2; border:2px solid #F5D8B4;
   border-radius:20px; padding:12px 14px; text-align:center }
 .next-bar .nb-t{ font-size:17px; font-weight:900; color:#2B2118 }
 .next-bar .nb-s{ font-size:15px; font-weight:800; color:#8A7461; margin-top:2px }

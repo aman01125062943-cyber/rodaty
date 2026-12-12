@@ -818,7 +818,7 @@ const CURRICULUM = [
     bar.appendChild(t); bar.appendChild(s2); bar.appendChild(stay);
     /* جوه التدفق تحت المحتوى مباشرة: مفيش أي تغطية، والصفحة بتعمل سكرول ليه */
     host.appendChild(bar);
-    setTimeout(function () { try { bar.scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 60);
+    setTimeout(function () { try { bar.scrollIntoView({ block: 'end' }); } catch (e) {} }, 60);
     function stop() {
       if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
       bar.classList.add('is-stopped');
