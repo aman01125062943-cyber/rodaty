@@ -136,3 +136,10 @@ body:not(.game-mode){ padding-bottom:170px }
 /* داخل اللعبة: شاشة كاملة من غير شريط تابات */
 body.game-mode #tabs{ display:none }
 body.game-mode{ padding-bottom:14px }
+
+/* سطر الحساب تحت وردة «كام ناقص» */
+.flower-eq{ display:flex; align-items:center; justify-content:center; gap:8px;
+  margin-top:6px; font-family:Tajawal,Cairo,sans-serif; font-weight:900;
+  font-size:22px; color:#5B4636; }
+.flower-eq .fe-q{ color:#E0651F; }
+.flower-eq .fe-tot{ color:#B36A00; }

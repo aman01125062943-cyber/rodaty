@@ -54,7 +54,7 @@ function startAddendGame(host, onDone) {
       var t = document.createElementNS(SVGNS, 'text');
       t.setAttribute('x', px); t.setAttribute('y', py + 11);
       t.setAttribute('text-anchor', 'middle');
-      t.setAttribute('font-size', '30');
+      t.setAttribute('font-size', '34');
       t.setAttribute('font-weight', '900');
       t.setAttribute('font-family', 'Tajawal, Cairo, sans-serif');
       t.setAttribute('fill', '#fff');
@@ -73,7 +73,7 @@ function startAddendGame(host, onDone) {
     var ct = document.createElementNS(SVGNS, 'text');
     ct.setAttribute('x', cx); ct.setAttribute('y', cy + 14);
     ct.setAttribute('text-anchor', 'middle');
-    ct.setAttribute('font-size', '40');
+    ct.setAttribute('font-size', '46');
     ct.setAttribute('font-weight', '900');
     ct.setAttribute('font-family', 'Tajawal, Cairo, sans-serif');
     ct.setAttribute('fill', '#B36A00');
@@ -127,6 +127,23 @@ function startAddendGame(host, onDone) {
 
       var fw = buildFlower(sum, shown, hideIdx);
       stage.appendChild(fw);
+      /* سطر الحساب تحت الوردة — نفس أرقام البتلات */
+      var cap = document.createElement('div');
+      cap.className = 'flower-eq';
+      cap.setAttribute('dir', 'rtl');
+      shown.forEach(function (x, idx) {
+        if (idx) cap.appendChild(el2('+'));
+        cap.appendChild(el2(x == null ? '؟' : num(x), x == null ? 'q' : ''));
+      });
+      cap.appendChild(el2('='));
+      cap.appendChild(el2(num(sum), 'tot'));
+      stage.appendChild(cap);
+      function el2(txt, cls) {
+        var s2 = document.createElement('span');
+        if (cls) s2.className = 'fe-' + cls;
+        s2.textContent = txt;
+        return s2;
+      }
       Mascot.react('think', 'المجموع ' + arWords(sum) + '… كام ناقص؟');
       Sound.say([{ t: 'الْمَجْمُوع ' + arWords(sum) + '، كَام فِي الْبَتْلَة الْفَاضْيَة؟', lang: 'ar' }]);
       // صوت تفتح البتلات
