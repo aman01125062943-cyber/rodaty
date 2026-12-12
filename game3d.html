@@ -118,8 +118,11 @@ html,body{margin:0;padding:0;height:100%;height:100dvh;overflow:hidden;backgroun
             hit:function(){beep(220,120,0.18,'sawtooth',0.05);},
             win:function(){[523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,f,0.16,'triangle',0.07);},i*130);});} };
 
-  var st={x:0,y:0,vy:0,onGround:true,stars:0,over:false,speed:4.6,t:0,hitT:0,demo:false};
-  function jump(){ if(st.over) return; if(!st.onGround) return; st.vy=7.0; st.onGround=false; SFX.jump(); }
+  var st={x:0,y:0,vy:0,onGround:true,stars:0,over:false,speed:4.2,t:0,hitT:0,demo:false,
+    sq:1, sqT:1, ant:0, land:0, shake:0, runT:0, lean:0};
+  function launch(){ st.vy=7.3; st.onGround=false; st.sqT=1.14; SFX.jump(); }
+  function jump(){ if(st.over) return; if(!st.onGround) return; if(st.ant>0) return;
+    st.ant=0.09; st.sqT=0.80; setTimeout(function(){ if(st.ant>0){ st.ant=0; launch(); } },90); }
   document.getElementById('jb').addEventListener('pointerdown',function(e){e.preventDefault();jump();});
   canvas.addEventListener('pointerdown',function(e){e.preventDefault();jump();});
   addEventListener('keydown',function(e){ if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump();} });
@@ -147,29 +150,54 @@ html,body{margin:0;padding:0;height:100%;height:100dvh;overflow:hidden;backgroun
       st.x+=st.speed*dt;
       if(st.x>LEVEL_LEN){ win(); }
     }
-    if(!st.onGround){ st.vy-=18*dt; st.y+=st.vy*dt; if(st.y<=0){ st.y=0; st.vy=0; st.onGround=true; } }
+    if(!st.onGround){ st.vy-=18*dt; st.y+=st.vy*dt;
+      if(st.y<=0){ st.y=0; st.vy=0; st.onGround=true; st.sqT=0.76; st.land=0.16; st.shake=0.09;
+        SFX.land&&SFX.land(); } }
     hero.position.set(st.x,st.y,0);
+
+    /* squash & stretch بحجم ثابت */
+    if(st.onGround && st.ant<=0 && st.sqT>1) st.sqT=1;
+    if(!st.onGround) st.sqT = st.vy>1.5 ? 1.16 : (st.vy>-1.5 ? 1.0 : 0.94);
+    st.sq += (st.sqT-st.sq)*Math.min(1,dt*14);
+    var sy=st.sq, sxz=1/Math.sqrt(sy);
+    hero.scale.set(sxz, sy, sxz);
+
     blob.position.set(st.x,0.03,0.05);
     var k=Math.max(0.35,1-st.y*0.55); blob.scale.setScalar(k); blob.material.opacity=0.22*k;
 
-    var f=st.t*9.5, P=hero.parts, run=st.onGround?1:0.35;
-    P.legs[0].rotation.x=Math.sin(f)*0.85*run;
-    P.legs[1].rotation.x=-Math.sin(f)*0.85*run;
-    P.arms[0].rotation.x=-Math.sin(f)*0.70*run;
-    P.arms[1].rotation.x=Math.sin(f)*0.70*run;
-    P.elbows[0].rotation.x=-1.35+Math.sin(f)*0.18;
-    P.elbows[1].rotation.x=-1.35-Math.sin(f)*0.18;
-    P.torso.rotation.z=Math.sin(f)*0.04*run;
+    /* سرعة جري متغيرة + easing */
+    st.runT+=dt;
+    var ramp=Math.min(1,st.runT/1.1);
+    var spd = (4.2 + Math.sin(st.t*0.9)*0.35) * (0.55+0.45*ramp) * (st.hitT>0?0.5:1);
+    if(!st.over) st.x += spd*dt;
+    st.speed=spd;
+
+    var f=st.t*(8.4+spd*0.5), P=hero.parts, run=st.onGround?1:0.35;
+    P.legs[0].rotation.x=Math.sin(f)*0.90*run;
+    P.legs[1].rotation.x=-Math.sin(f)*0.90*run;
+    P.arms[0].rotation.x=-Math.sin(f)*0.72*run;
+    P.arms[1].rotation.x=Math.sin(f)*0.72*run;
+    P.elbows[0].rotation.x=-1.35+Math.sin(f)*0.20;
+    P.elbows[1].rotation.x=-1.35-Math.sin(f)*0.20;
+    P.torso.rotation.z=Math.sin(f)*0.05*run;
     if(!st.onGround){ P.legs[0].rotation.x=-0.55; P.legs[1].rotation.x=0.35;
       P.arms[0].rotation.x=-2.3; P.arms[1].rotation.x=-2.1; P.elbows[0].rotation.x=-0.35; P.elbows[1].rotation.x=-0.45; }
-    if(st.hitT>0){ hero.rotation.z=Math.sin(st.t*40)*0.08; } else hero.rotation.z=0;
+    if(st.ant>0){ P.legs[0].rotation.x=0.35; P.legs[1].rotation.x=-0.35; P.arms[0].rotation.x=0.5; P.arms[1].rotation.x=0.5; }
+    /* ميل للأمام */
+    st.lean += ((st.over?0:0.09) - st.lean)*Math.min(1,dt*6);
+    hero.rotation.z = st.hitT>0 ? Math.sin(st.t*40)*0.08 : 0;
+    hero.rotation.x = st.lean;
+
+    if(st.land>0){ st.land-=dt; }
+    if(st.shake>0) st.shake=Math.max(0,st.shake-dt);
 
     /* كاميرا */
     var cx=st.x+7.6, cy=3.4+st.y*0.28;
-    cam.position.x+=((cx)-cam.position.x)*Math.min(1,dt*4);
-    cam.position.y+=(cy-cam.position.y)*Math.min(1,dt*4);
+    cam.position.x+=((cx)-cam.position.x)*Math.min(1,dt*3.2);
+    cam.position.y+=(cy-cam.position.y)*Math.min(1,dt*3.2);
     cam.position.z=7.0;
-    cam.lookAt(st.x+2.4, 1.25+st.y*0.35, 0);
+    var sh = st.shake>0 ? Math.sin(st.t*90)*st.shake*0.6 : 0;
+    cam.lookAt(st.x+2.4, 1.25+st.y*0.35+sh, 0);
 
     palms.forEach(function(p){ if(p.position.x < st.x-16) p.position.x += 126; });
     stars.forEach(function(s){ if(!s.visible) return; s.rotation.y+=dt*2.6; s.position.y+=Math.sin(st.t*3+s.position.x)*dt*0.22;
