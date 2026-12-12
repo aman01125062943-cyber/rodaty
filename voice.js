@@ -43,16 +43,24 @@ const Voice = (function () {
     return loadIndex().then(function (ix) {
       if (!ix[key]) { if (opts.onEnd) opts.onEnd(); return false; }
       return new Promise(function (res) {
+        var done = false;
+        function finish(ok) {
+          if (done) return;
+          done = true;
+          if (opts.onEnd) opts.onEnd();
+          res(ok);
+        }
         try {
           stop();
           var a = new Audio(BASE + key + '.mp3');
           a.preload = 'auto';
           current = a;
-          a.onended = function () { if (opts.onEnd) opts.onEnd(); res(true); };
-          a.onerror = function () { if (opts.onEnd) opts.onEnd(); res(false); };
+          a.onended = function () { finish(true); };
+          a.onerror = function () { finish(false); };
           var pr = a.play();
-          if (pr && pr.catch) pr.catch(function () { res(false); });
-        } catch (e) { if (opts.onEnd) opts.onEnd(); res(false); }
+          /* لو التشغيل اتقطع (AbortError من stop() بتاع كليب تاني) السلسلة تكمّل مش تقف */
+          if (pr && pr.catch) pr.catch(function () { finish(false); });
+        } catch (e) { finish(false); }
       });
     });
   }
