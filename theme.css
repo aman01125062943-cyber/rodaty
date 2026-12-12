@@ -309,3 +309,32 @@ body.browse-mode #mascot-host{ display:none }
 
 @keyframes shake-x{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
 .shake{ animation:shake-x .4s ease }
+
+/* طباعة الشهادة فقط */
+@media print{
+  #topbar, #tabs, #mascot-host, .crumbs, .actions, .btn, #toast, #confetti, body::after{ display:none !important }
+  body{ background:#fff !important }
+  #app{ padding:0 !important; max-width:none !important }
+  .cert{ box-shadow:none !important; border:3px solid #E0A200; page-break-inside:avoid }
+  .screen > *{ animation:none !important }
+}
+
+/* ---------- ٧) شيت الحلقة ---------- */
+.ep-sheet{
+  position:fixed; inset:0; z-index:90; background:#0E0B08;
+  display:flex; flex-direction:column; opacity:0; transform:scale(.98);
+  transition:opacity .2s ease, transform .2s ease;
+}
+.ep-sheet.show{ opacity:1; transform:none }
+.ep-head{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:12px 14px calc(12px); color:#fff; font-weight:900; font-size:15px;
+}
+.ep-close{
+  width:38px; height:38px; border-radius:50%; border:0; background:#fff; color:#111;
+  font-size:17px; font-weight:900; cursor:pointer; flex:0 0 auto;
+}
+.ep-frame{ flex:1; min-height:0; background:#000 }
+.ep-frame iframe{ width:100%; height:100%; border:0; display:block }
+.ep-note{ color:#B9AFA4; font-size:12px; font-weight:700; text-align:center; padding:10px 14px calc(14px + env(safe-area-inset-bottom)) }
+.ep-btn{ margin-bottom:10px }

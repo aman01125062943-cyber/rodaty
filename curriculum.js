@@ -76,6 +76,8 @@ const CURRICULUM = [
             author: 'دار روان', term: 'سلسلة تعلم معنا', emoji: '📒', color: 'sun', games: [] },
           { id: 'arqami2', name: 'أرقامي ٢', author: 'دار حفص', term: 'المستوى الثاني',
             emoji: '📕', color: 'coral',
+            /* حلقات اليوتيوب: مفتاح اللعبة ← معرّف الفيديو. فاضي = مفيش زرار */
+            episodes: {},
             games: ['arq-order', 'arq-before', 'arq-missing', 'arq-compare',
                     'arq-addend', 'arq-tens', 'arq-bigger'] },
           { id: 'tanween', name: 'روضة التنوينات', author: 'دار حفص', term: 'التنوين بالفتح والضم والكسر',
@@ -464,6 +466,47 @@ const CURRICULUM = [
     return a;
   }
 
+  /* ---------------- تصدير واستيراد بروفايل (كله على الجهاز) ---------------- */
+  function downloadJSON(filename, obj) {
+    var blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+  }
+  function exportChild(pf) {
+    var data = App.exportProfile(pf.id);
+    if (!data) return;
+    downloadJSON('rodaty-' + (pf.name || 'child') + '.json', data);
+    App.toast('اتحفظ ملف ' + pf.name);
+  }
+  function importChild() {
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'application/json,.json';
+    inp.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        try {
+          var res = App.importProfile(JSON.parse(r.result));
+          App.toast('اتضاف ' + res.name);
+          App.render();
+        } catch (e) { App.toast('الملف مش مقروء'); }
+      };
+      r.readAsText(f);
+    };
+    document.body.appendChild(inp);
+    inp.click();
+    setTimeout(function () { inp.remove(); }, 60000);
+  }
+
   /* إدارة البروفايلات في لوحة الأبوان */
   var origParents = S.parents;
   S.parents = function () {
@@ -483,6 +526,10 @@ const CURRICULUM = [
         sw2.onclick = function () { App.switchProfile(pf.id); App.render(); };
         row.appendChild(sw2);
       }
+      var ex = el('button', 'btn sm sun', 'تصدير');
+      ex.type = 'button';
+      ex.onclick = function () { exportChild(pf); };
+      row.appendChild(ex);
       var del = el('button', 'btn sm ghost', 'حذف');
       del.type = 'button';
       del.onclick = function () {
@@ -504,9 +551,116 @@ const CURRICULUM = [
     addBtn.onclick = function () { addChild(); };
     addRow.appendChild(addBtn);
     card.appendChild(addRow);
+
+    var impRow = el('div', 'row');
+    impRow.appendChild(el('div', 'r-emoji', '\uD83D\uDCE5'));
+    var m3 = el('div', 'r-main');
+    m3.appendChild(el('div', 'r-title', 'استيراد ملف طفل'));
+    m3.appendChild(el('div', 'r-sub', 'ملف اتصدّر من جهاز تاني'));
+    impRow.appendChild(m3);
+    var impBtn = el('button', 'btn sm teal', 'استيراد');
+    impBtn.type = 'button';
+    impBtn.onclick = function () { importChild(); };
+    impRow.appendChild(impBtn);
+    card.appendChild(impRow);
     s.insertBefore(card, s.children[1] || null);
     return s;
   };
+
+
+  /* طباعة / حفظ PDF للشهادة */
+  var origCert = S.cert;
+  if (origCert) {
+    S.cert = function () {
+      var s = origCert.apply(null, arguments);
+      var actions = s.querySelector('.actions');
+      if (actions && actions.parentNode) {
+        var pr = el('button', 'btn ghost wide', '\uD83D\uDDA8\uFE0F طباعة أو حفظ PDF');
+        pr.type = 'button';
+        pr.style.marginTop = '10px';
+        pr.onclick = function () { window.print(); };
+        actions.parentNode.insertBefore(pr, actions.nextSibling);
+      }
+      return s;
+    };
+  }
+
+  /* ---------------- حلقة اليوتيوب جوه التطبيق ---------------- */
+  function episodeFor(bookId, key) {
+    var f = findBook(bookId);
+    if (!f) return null;
+    var eps = f.book.episodes || {};
+    return eps[key] || eps['*'] || null;
+  }
+  function openEpisode(videoId, title) {
+    if (!navigator.onLine) {
+      App.toast('محتاج نت عشان تشوف الحلقة');
+      return;
+    }
+    var wrap = el('div', 'ep-sheet');
+    var head = el('div', 'ep-head');
+    head.appendChild(el('span', 'ep-title', title || 'الحلقة'));
+    var close = el('button', 'ep-close', '\u2715');
+    close.type = 'button';
+    head.appendChild(close);
+    wrap.appendChild(head);
+    var frame = el('div', 'ep-frame');
+    var ifr = document.createElement('iframe');
+    ifr.src = 'https://www.youtube-nocookie.com/embed/' + videoId +
+      '?rel=0&modestbranding=1&playsinline=1&fs=1';
+    ifr.setAttribute('allow', 'encrypted-media; fullscreen; picture-in-picture');
+    ifr.setAttribute('allowfullscreen', '');
+    ifr.setAttribute('frameborder', '0');
+    frame.appendChild(ifr);
+    wrap.appendChild(frame);
+    var note = el('div', 'ep-note', 'الحلقة من عالم حمزة — اقفلها ترجع لنفس المكان');
+    wrap.appendChild(note);
+    close.onclick = function () {
+      wrap.classList.remove('show');
+      ifr.src = 'about:blank';
+      setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 200);
+    };
+    document.body.appendChild(wrap);
+    requestAnimationFrame(function () { wrap.classList.add('show'); });
+  }
+  function episodeAny(key) {
+    for (var i = 0; i < CURRICULUM.length; i++) {
+      var lv = CURRICULUM[i];
+      for (var j = 0; j < lv.subjects.length; j++) {
+        var bs = lv.subjects[j].books || [];
+        for (var k = 0; k < bs.length; k++) {
+          var eps = bs[k].episodes || {};
+          if (eps[key]) return { id: eps[key], book: bs[k] };
+        }
+      }
+    }
+    return null;
+  }
+  function episodeButton(bookId, key, title) {
+    var id = episodeFor(bookId, key);
+    if (!id) { var any = episodeAny(key); if (any) id = any.id; }
+    if (!id) return null;
+    var b = el('button', 'btn sun wide ep-btn', '\u25B6\uFE0F اتفرج على الحلقة');
+    b.type = 'button';
+    b.onclick = function () { openEpisode(id, title); };
+    return b;
+  }
+
+  /* زر الحلقة في شاشة اللعبة/الدرس */
+  var origGame = S.game;
+  if (origGame) {
+    S.game = function (key) {
+      var s = origGame.apply(null, arguments);
+      var btn = episodeButton(state.lastBook, key, null);
+      if (btn) {
+        btn.style.margin = '0 0 12px';
+        var host = s.querySelector('.play');
+        if (host && host.parentNode) host.parentNode.insertBefore(btn, host);
+        else s.appendChild(btn);
+      }
+      return s;
+    };
+  }
 
   function maybePickProfile() {
     if (!App.profiles().length) picker('first');

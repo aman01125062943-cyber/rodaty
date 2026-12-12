@@ -118,6 +118,31 @@ var App = (function () {
     save();
     return true;
   }
+  function exportProfile(id) {
+    if (id === store.currentId) save();
+    var p = profileById(id);
+    if (!p) return null;
+    return {
+      app: 'rodaty', kind: 'profile', version: 2,
+      exported: new Date().toISOString(),
+      profile: {
+        name: p.name, avatar: p.avatar, color: p.color, stars: p.stars,
+        learned: p.learned, plays: p.plays, games: p.games,
+        level: p.level, curLevel: p.curLevel, created: p.created
+      }
+    };
+  }
+  function importProfile(obj) {
+    if (!obj || obj.kind !== 'profile' || !obj.profile) throw new Error('الملف مش ملف طفل من روضتي');
+    var src = obj.profile;
+    var p = mkProfile(String(src.name || 'بَطَل').slice(0, 20), src);
+    store.profiles.push(p);
+    store.currentId = p.id;
+    loadProfile(p.id);
+    save();
+    return { id: p.id, name: p.name };
+  }
+
   function deleteProfile(id) {
     var wasCurrent = store.currentId === id;
     store.profiles = store.profiles.filter(function (p) { return p.id !== id; });
@@ -679,6 +704,7 @@ var App = (function () {
     init: init, go: go, render: render, addStars: addStars, arNum: arNum,
     profiles: profiles, addProfile: addProfile, switchProfile: switchProfile,
     deleteProfile: deleteProfile, currentProfileId: currentProfileId,
+    exportProfile: exportProfile, importProfile: importProfile,
     AVATARS: AVATARS, COLORS: COLORS,
     settings: settings, save: save, state: state, markLearned: markLearned,
     el: el, toast: toast, confetti: confetti, mascotSVG: mascotSVG, Screens: Screens,
