@@ -15,13 +15,13 @@ if (window.THREE && !window.THREE.CapsuleGeometry) {
     var c = document.createElement('canvas'); c.width = c.height = 128;
     var x = c.getContext('2d');
     x.fillStyle = '#808080'; x.fillRect(0, 0, 128, 128);
-    x.strokeStyle = '#a8a8a8'; x.lineWidth = 3; x.lineCap = 'round';
+    x.strokeStyle = '#9a9a9a'; x.lineWidth = 2; x.lineCap = 'round';
     for (var i = -128; i < 256; i += 32) {
       x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 128, 128); x.stroke();
       x.beginPath(); x.moveTo(i, 128); x.lineTo(i + 128, 0); x.stroke();
     }
     var t = new THREE.CanvasTexture(c);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5.0, 5.0);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(7.0, 7.0);
     return t;
   }
   window.buildHamza = function (THREE, opt) {
@@ -33,7 +33,7 @@ if (window.THREE && !window.THREE.CapsuleGeometry) {
         SWEAT = M(0xD89A3C), SWEAT_D = M(0xBE8228), PANTS = M(0x2A2D3F),
         WHITE = M(0xFBF6EE, 0.3), IRIS = M(0x4A2E17, 0.35), PUPIL = M(0x140D08, 0.3), MOUTH = M(0x7A3B2E);
     var qt = quiltTex(THREE);
-    SWEAT.bumpMap = qt; SWEAT.bumpScale = 0.0022;
+    SWEAT.bumpMap = qt; SWEAT.bumpScale = 0.0009;
 
     var g = new THREE.Group(), parts = {};
 
@@ -45,11 +45,13 @@ if (window.THREE && !window.THREE.CapsuleGeometry) {
 
     var waist = new THREE.Mesh(new THREE.CylinderGeometry(0.345, 0.335, 0.14, 20), PANTS);
     waist.position.y = 1.00; g.add(waist);
+    var hem = new THREE.Mesh(new THREE.TorusGeometry(0.332, 0.030, 8, 26), SWEAT_D);
+    hem.position.y = 1.045; hem.rotation.x = Math.PI / 2; g.add(hem);
     var collar = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.045, 8, 18), SWEAT_D);
-    collar.position.y = 2.02; collar.rotation.x = Math.PI / 2; g.add(collar);
+    collar.position.y = 2.055; collar.rotation.x = Math.PI / 2; g.add(collar);
 
     var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.15, 0.16, 14), SKIN_D);
-    neck.position.y = 2.06; g.add(neck);
+    neck.position.y = 2.09; g.add(neck);
 
     /* ===== الراس ===== */
     var head = new THREE.Group(); head.position.y = 2.50; g.add(head); parts.head = head;
@@ -102,8 +104,8 @@ if (window.THREE && !window.THREE.CapsuleGeometry) {
       brow.position.set(0.163 * s, 0.175, 0.372); brow.rotation.z = -0.10 * s; head.add(brow);
     });
     /* مناخير + بق */
-    var nose = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 10), SKIN_D);
-    nose.position.set(0, -0.090, 0.405); nose.scale.set(1, 0.85, 0.8); head.add(nose);
+    var nose = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), SKIN);
+    nose.position.set(0, -0.088, 0.408); nose.scale.set(1, 0.85, 0.8); head.add(nose);
     var mouth = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.020, 8, 16, Math.PI), MOUTH);
     mouth.position.set(0, -0.195, 0.375); mouth.rotation.x = Math.PI; head.add(mouth);
 
@@ -111,16 +113,16 @@ if (window.THREE && !window.THREE.CapsuleGeometry) {
     parts.arms = [];
     [-1, 1].forEach(function (s) {
       var arm = new THREE.Group();
-      arm.position.set(0.335 * s, 1.80, 0);
+      arm.position.set(0.375 * s, 1.82, 0);
       var sh = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 12), SWEAT);
       sh.position.y = 0.02; sh.scale.set(1, 1, 0.95); arm.add(sh);
-      var sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.128, 0.44, 6, 14), SWEAT);
-      sleeve.position.y = -0.26; sleeve.castShadow = true; arm.add(sleeve);
+      var sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.128, 0.52, 6, 14), SWEAT);
+      sleeve.position.y = -0.30; sleeve.castShadow = true; arm.add(sleeve);
       var cuff = new THREE.Mesh(new THREE.TorusGeometry(0.112, 0.028, 8, 14), SWEAT_D);
-      cuff.position.y = -0.50; cuff.rotation.x = Math.PI / 2; arm.add(cuff);
+      cuff.position.y = -0.575; cuff.rotation.x = Math.PI / 2; arm.add(cuff);
       var hand = new THREE.Mesh(new THREE.SphereGeometry(0.125, 14, 12), SKIN);
-      hand.position.y = -0.62; hand.scale.set(0.95, 1.0, 0.85); hand.castShadow = true; arm.add(hand);
-      arm.rotation.z = 0.11 * s;
+      hand.position.y = -0.70; hand.scale.set(0.95, 1.0, 0.85); hand.castShadow = true; arm.add(hand);
+      arm.rotation.z = 0.17 * s;
       g.add(arm); parts.arms.push(arm);
     });
 
