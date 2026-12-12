@@ -830,7 +830,7 @@ const CURRICULUM = [
     listenNote.style.display = 'none';
     step1.appendChild(listenNote);
     if (window.Voice) {
-      Voice.bind(all, [ls.id, 'dars-' + ls.id]);
+      Voice.bind(all, [ls.id, 'dars-' + ls.id], function () { setTimeout(function () { goStep(1); }, 400); });
       Voice.loadIndex().then(function (ix) {
         var has = ix[ls.id] || ix['dars-' + ls.id];
         if (!has) { all.style.display = 'none'; listenNote.style.display = ''; }
