@@ -1,5 +1,5 @@
 /* روضتي — Service Worker: أوفلاين كامل */
-const CACHE = 'rodaty-v61';
+const CACHE = 'rodaty-v62';
 const ASSETS = [
   './',
   'index.html',

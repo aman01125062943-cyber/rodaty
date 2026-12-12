@@ -50,7 +50,7 @@
             var built = filled.map(function (s) { return s.textContent; }).join('');
             var ok = built === W.bare;
             if (ok) { st.ok++; Sound.sfx.good(); Sound.say([{ t: praise('ar'), lang: 'ar' }, { t: W.w, lang: 'ar' }]); confetti(10); }
-            else { Sound.sfx.bad(); Sound.say([{ t: 'جَرِّب تَانِي', lang: 'ar' }]); }
+            else { Sound.sfx.bad(); Say(['g-try-again']); }
             st.i++;
             setTimeout(round, ok ? 1100 : 900);
           }
@@ -95,7 +95,7 @@
         if (st.lock || b.classList.contains('flipped') || b.classList.contains('done')) return;
         b.classList.add('flipped');
         Sound.sfx.tap();
-        if (c.kind === 'letter') Sound.say([{ t: 'حَرْف ' + c.face, lang: 'ar' }]);
+        if (c.kind === 'letter') Say(['g-harf', window.Voice ? Voice.letterKey(c.face) : null]);
         if (!st.first) { st.first = b; return; }
         st.moves++;
         movesEl.textContent = 'محاولات: ' + st.moves;
@@ -119,7 +119,7 @@
       };
       grid.appendChild(b);
     });
-    setTimeout(function () { Sound.say([{ t: 'لَاقِي الْأَزْوَاج', lang: 'ar' }]); }, 300);
+    setTimeout(function () { Say(['g-la2i']); }, 300);
   }
 
   /* ---------- 7) رتّب ---------- */

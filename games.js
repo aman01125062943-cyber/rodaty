@@ -189,7 +189,7 @@ var Game = (function () {
           var ok = v === n;
           mark(b, ok);
           if (ok) { st.ok++; Sound.say([{ t: praise('ar'), lang: 'ar' }, { t: NUMBERS[n].ar, lang: 'ar' }]); }
-          else { Sound.say([{ t: 'الْعَدَد ' + NUMBERS[n].ar, lang: 'ar' }]); }
+          else { Say(['g-aldad', n]); }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
           st.i++;
           setTimeout(round, ok ? 900 : 1500);
@@ -238,7 +238,7 @@ var Game = (function () {
           var ok = v === sum;
           mark(btn, ok);
           if (ok) { st.ok++; Sound.say([{ t: praise('ar'), lang: 'ar' }, { t: NUMBERS[sum].ar, lang: 'ar' }]); }
-          else { Sound.say([{ t: 'الْإِجَابَة ' + NUMBERS[sum].ar, lang: 'ar' }]); }
+          else { Say(['g-egaba', sum]); }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
           st.i++;
           setTimeout(round, ok ? 900 : 1500);

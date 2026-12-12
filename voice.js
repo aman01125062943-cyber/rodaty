@@ -80,13 +80,46 @@ const Voice = (function () {
     return btn;
   }
 
+  /* تشغيل كليب ورا كليب (جملة = كليبين/تلاتة مسجّلين) */
+  function seq(keys, opts) {
+    var list = (keys || []).filter(Boolean);
+    if (!list.length) { if (opts && opts.onEnd) opts.onEnd(); return; }
+    loadIndex().then(function (ix) {
+      var playable = list.filter(function (k) { return ix[k]; });
+      if (!playable.length) { if (opts && opts.onEnd) opts.onEnd(); return; }
+      var i = 0;
+      function next() {
+        if (i >= playable.length) { if (opts && opts.onEnd) opts.onEnd(); return; }
+        play(playable[i++], { onEnd: next });
+      }
+      next();
+    });
+  }
+
   function letterKey(ch) { return KEY[ch] ? 'letter-' + KEY[ch] : null; }
 
   /* مفتاح كلمة: من غير تشكيل */
   function wordKey(w) { return 'word-' + String(w || '').replace(/[\u064B-\u0652\u0670]/g, ''); }
 
-  return { loadIndex: loadIndex, play: play, stop: stop, bind: bind, has: has, letterKey: letterKey, wordKey: wordKey, KEY: KEY };
+  return { loadIndex: loadIndex, play: play, seq: seq, stop: stop, bind: bind, has: has, letterKey: letterKey, wordKey: wordKey, KEY: KEY };
 })();
 
 /* const at top level is not a window property — expose it for the app code */
 window.Voice = Voice;
+
+/* مساعدات الصوت المسجّل: مفتاح الرقم + نطق جملة من كليبات */
+window.numKey = function (n) {
+  n = Number(n);
+  if (n === 0) return 'num-0';
+  if (n >= 1 && n <= 10) return 'pre-num-' + n;
+  if (n >= 11 && n <= 20) return 'num-' + n;
+  return null;
+};
+window.Say = function (keys) {
+  if (!window.Voice) return;
+  var list = (Array.isArray(keys) ? keys : [keys]).map(function (k) {
+    if (typeof k === 'number') return window.numKey(k);
+    return k;
+  }).filter(Boolean);
+  Voice.seq(list);
+};

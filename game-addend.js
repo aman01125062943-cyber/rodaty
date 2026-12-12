@@ -145,7 +145,7 @@ function startAddendGame(host, onDone) {
         return s2;
       }
       Mascot.react('think', 'المجموع ' + arWords(sum) + '… كام ناقص؟');
-      Sound.say([{ t: 'الْمَجْمُوع ' + arWords(sum) + '، كَام فِي الْبَتْلَة الْفَاضْيَة؟', lang: 'ar' }]);
+      Say(['g-magmoo', sum, 'g-petal']);
       // صوت تفتح البتلات
       parts.forEach(function (_, idx) {
         setTimeout(function () { Sound.sfx.pop(); }, 120 + idx * 80);
@@ -191,7 +191,7 @@ function startAddendGame(host, onDone) {
     stage.appendChild(eq);
     var slot = eq.querySelector('.eq-slot');
     Mascot.react('think', arWords(a) + ' وكام يساوي ' + arWords(total) + '؟');
-    Sound.say([{ t: arWords(a) + ' وَكَام يُسَاوِي ' + arWords(total) + '؟', lang: 'ar' }]);
+    Say([a, 'g-equals', total]);
 
     options(ans, total, [a, total], function () {
       slot.textContent = num(ans);
@@ -237,7 +237,7 @@ function startAddendGame(host, onDone) {
           b.classList.add('soft-shake', 'wrong');
           Sound.sfx.softWrong();
           Mascot.react('wrong', 'قربت! جرّب تاني');
-          Sound.say([{ t: 'قَرَّبْت، جَرِّب تَانِي', lang: 'ar' }]);
+          Say(['g-qarebt']);
           setTimeout(function () { b.classList.remove('soft-shake', 'wrong'); }, 950);
         }
       };

@@ -216,7 +216,7 @@ function arqBefore(host, onDone) {
           b.classList.add('correct'); Sound.sfx.good(); Sound.say([{ t: arWords(v), lang: 'ar' }]);
         } else {
           Game.mark(b, false); b.disabled = true;
-          Sound.say([{ t: 'جَرِّب تَانِي', lang: 'ar' }]);
+          Say(['g-try-again']);
         }
         if (filledB && filledA && !finished) {
           finished = true;
@@ -294,7 +294,7 @@ function arqMissing(host, onDone) {
       pool.appendChild(b);
     });
     host.appendChild(pool);
-    setTimeout(function () { Sound.say([{ t: 'كَمِّل الْأَعْدَاد النَّاقِصَة', lang: 'ar' }]); }, 300);
+    setTimeout(function () { Say(['g-kammel']); }, 300);
   }
   round();
 }
@@ -342,7 +342,7 @@ function arqCompare(host, onDone) {
       grid.appendChild(btn);
     });
     host.appendChild(grid);
-    setTimeout(function () { Sound.say([{ t: 'أَيُّهُمَا أَكْبَر؟', lang: 'ar' }]); }, 300);
+    setTimeout(function () { Say(['g-akbar']); }, 300);
   }
   round();
 }

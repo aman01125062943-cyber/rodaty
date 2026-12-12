@@ -68,7 +68,7 @@ function startTensGame(host, onDone) {
     var gotTens = false, gotUnits = false, finished = false;
 
     Mascot.react('think', 'العدد ' + arWords(n) + '… كام عشرة وكام واحد؟');
-    Sound.say([{ t: 'الْعَدَد ' + arWords(n) + '، كَام عَشَرَات وَكَام آحَاد؟', lang: 'ar' }]);
+    Say(['g-aldad', n]);
 
     /* أزرار الأرقام */
     var count = optCount();

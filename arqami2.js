@@ -47,13 +47,13 @@ function arqAddend(host, onDone) {
           Game.mark(b, ok);
           Array.prototype.forEach.call(grid.children, function (x) { x.disabled = true; });
           if (ok) { st.ok++; Sound.say([{ t: praise('ar'), lang: 'ar' }, { t: arWords(v), lang: 'ar' }]); }
-          else { Sound.say([{ t: 'الْإِجَابَة ' + arWords(answer), lang: 'ar' }]); }
+          else { Say(['g-egaba', answer]); }
           st.i++; setTimeout(round, ok ? 900 : 1600);
         };
         grid.appendChild(b);
       });
       host.appendChild(grid);
-      setTimeout(function () { Sound.say([{ t: 'الْمَجْمُوع ' + arWords(sum) + '، كَام فِي الْبَتْلَة الْفَاضْيَة؟', lang: 'ar' }]); }, 320);
+      setTimeout(function () { Say(['g-magmoo', sum, 'g-petal']); }, 320);
       return;
     }
 
