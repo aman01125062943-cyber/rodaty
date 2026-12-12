@@ -675,10 +675,13 @@ body{ overflow-x:hidden }
 
 /* على الشاشات الواسعة: المحتوى يتوسّط رأسيًا بدل ما تسيب أرضية فاضية */
 /* أي شاشة أقصر من الشاشة: تتوسّط رأسيًا بدل ما تسيب أرضية فاضية (موبايل وتابلت) */
-#app{ min-height:calc(100vh - 148px); display:flex; flex-direction:column }
+/* الارتفاع المتاح = الشاشة − الهيدر (64) − مساحة الشريط السفلي (170) */
+#app{ min-height:calc(100vh - 234px); display:flex; flex-direction:column }
 #app > .screen{ margin:auto 0; width:100% }
-@media (min-width:700px){
-  #app{ min-height:calc(100vh - 140px) }
+body.game-mode #app{ min-height:calc(100vh - 78px) }
+@supports (min-height:100dvh){
+  #app{ min-height:calc(100dvh - 234px) }
+  body.game-mode #app{ min-height:calc(100dvh - 78px) }
 }
 
 /* أيقونات SVG مضمّنة بدل إيموجي النظام — تاخد حجم الخط ولون النص */
