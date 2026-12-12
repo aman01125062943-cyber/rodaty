@@ -130,7 +130,7 @@ function arqOrder(host, onDone) {
     if (!asc) seq.reverse();
     var shown = shuffle(seq);
     var p = Game.el('div', 'prompt');
-    p.appendChild(Game.el('div', 'q', asc ? 'رتّب من الأصغر للأكبر ⬆️' : 'رتّب من الأكبر للأصغر ⬇️'));
+    p.appendChild(Game.el('div', 'q', asc ? 'رتّب من الأصغر للأكبر ' : 'رتّب من الأكبر للأصغر '));
     p.appendChild(Game.el('div', 'sub', 'دوس على الأرقام بالترتيب'));
     host.appendChild(p);
     var grid = Game.el('div', 'opts four');

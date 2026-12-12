@@ -25,7 +25,7 @@ var Game = (function () {
   function head(host, key, round, ok) {
     var g = GAME_LIST.filter(function (x) { return x.key === key; })[0] || { name: '', emoji: '' };
     var top = el('div', 'play-top');
-    var left = el('div', 'round', g.emoji + ' ' + g.name + ' · ' + round + '/' + TOTAL);
+    var left = el('div', 'round', g.emoji + ' ' + g.name + ' · ' + App.arNum(round) + '/' + App.arNum(TOTAL));
     var dots = el('div', 'dots');
     for (var i = 0; i < TOTAL; i++) { var d = el('i'); if (i < ok) d.className = 'on'; dots.appendChild(d); }
     top.appendChild(left); top.appendChild(dots);
