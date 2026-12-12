@@ -1,4 +1,4 @@
-/* عالم حمزة — شاشات إضافية: التتبع، لوحة الأبوان، الشهادة */
+/* عالم حمزة — شاشات إضافية: التتبع، لوحة الأبوين، الشهادة */
 (function () {
   var el = App.el;
 
@@ -147,11 +147,11 @@
     return s;
   };
 
-  /* ---------------- لوحة الأبوان ---------------- */
+  /* ---------------- لوحة الأبوين ---------------- */
   App.Screens.parents = function () {
     var s = el('section', 'screen');
     var st = App.state;
-    s.appendChild(el('h1', 'page-title', '⚙️ لوحة الأبوان'));
+    s.appendChild(el('h1', 'page-title', '⚙️ لوحة الأبوين'));
     s.appendChild(el('p', 'sub', 'إعدادات بسيطة — من غير حساب ومن غير إعلانات.'));
 
     var card = el('div', 'list-card');
@@ -383,8 +383,11 @@
     cert.appendChild(el('div', null, '🌟 شهادة تقدير 🌟'));
     cert.appendChild(el('h2', null, 'عالم حمزة — KG1'));
     cert.appendChild(el('div', 'name', name));
-    cert.appendChild(el('div', null, 'أكمل تعلّم ' + App.lettersAr(known) + ' و' + App.starsAr(st.stars)));
-    cert.appendChild(el('div', 'stars', '⭐⭐⭐'));
+    var line = known > 0
+      ? 'خلّص ' + App.lettersAr(known) + ' وجمع ' + App.starsAr(st.stars)
+      : 'جمع ' + App.starsAr(st.stars) + ' في اللعب والتعلم';
+    cert.appendChild(el('div', null, line));
+    cert.appendChild(el('div', 'stars', '⭐ ' + App.arNum(st.stars)));
     cert.appendChild(el('div', 'meta', 'التاريخ: ' + dateStr));
     s.appendChild(cert);
 
@@ -436,8 +439,8 @@
     // نص
     x.fillStyle = '#4A3427';
     x.font = '700 34px "Tajawal","Cairo",sans-serif';
-    x.fillText('أكمل تعلّم ' + App.lettersAr(known), W / 2, 540);
-    x.fillText('وجمع ' + App.starsAr(stars) + ' ⭐', W / 2, 600);
+    x.fillText(known > 0 ? ('خلّص ' + App.lettersAr(known)) : 'تعلّم ولعب', W / 2, 540);
+    x.fillText('وجمع ' + App.starsAr(stars), W / 2, 600);
     // نجوم
     x.font = '90px sans-serif';
     x.fillText('⭐⭐⭐', W / 2, 760);

@@ -1,4 +1,4 @@
-/* روضتي — بوابة حساب على لوحة الأبوان (سؤال ضرب بسيط، مرة واحدة كل جلسة) */
+/* روضتي — بوابة حساب على لوحة الأبوين (سؤال ضرب بسيط، مرة واحدة كل جلسة) */
 (function () {
   if (!window.App || !App.Screens || !App.Screens.parents) return;
   var unlocked = false;
@@ -11,7 +11,7 @@
 
     var s = App.el('section', 'screen');
     s.appendChild(App.el('h1', 'page-title', '🔒 للأهل بس'));
-    s.appendChild(App.el('p', 'sub', 'جاوب السؤال ده عشان تفتح لوحة الأبوان.'));
+    s.appendChild(App.el('p', 'sub', 'جاوب السؤال ده عشان تفتح لوحة الأبوين.'));
 
     var a = ri(3, 9), b = ri(3, 9), ans = a * b;
     var box = App.el('div', 'gate-box');

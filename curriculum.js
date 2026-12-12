@@ -1509,7 +1509,7 @@ const CURRICULUM = [
     setTimeout(function () { inp.remove(); }, 60000);
   }
 
-  /* إدارة البروفايلات في لوحة الأبوان */
+  /* إدارة البروفايلات في لوحة الأبوين */
   var origParents = S.parents;
   S.parents = function () {
     var s = origParents ? origParents() : el('section', 'screen');
