@@ -47,7 +47,7 @@ function enLetterLesson(L, which, level) {
     { t: 'tip', x: 'قول الصوت ' + L.snd + ' وقول الكلمتين بصوت عالي.' }
   ];
   return {
-    id: 'en-' + level + '-' + L.ch.toLowerCase(),
+    id: 'en-' + (level === 'kg1' ? 'l1' : 'l2') + '-' + L.ch.toLowerCase(),
     kind: 'حرف إنجليزي',
     title: 'Letter ' + L.ch + ' · ' + L.ch.toLowerCase(),
     emoji: words[0][1],
@@ -63,7 +63,7 @@ const EN_LESSONS_KG2 = EN_ALPHABET.map(function (L) { return enLetterLesson(L, 1
 function enNumberLesson(n, level) {
   var w = EN_NUM_WORDS[n - 1];
   return {
-    id: 'en-num-' + level + '-' + n,
+    id: 'en-num-' + n,
     kind: 'رقم إنجليزي',
     title: 'Number ' + n + ' · ' + w,
     emoji: n <= 10 ? EN_NUM_EMOJI[n - 1] : '🔢',

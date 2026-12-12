@@ -64,14 +64,17 @@ const Voice = (function () {
   /* زرار 🔊: يختفي لو الكليب مش موجود */
   function bind(btn, key, after) {
     if (!btn) return btn;
+    var keys = Object.prototype.toString.call(key) === '[object Array]' ? key.filter(Boolean) : [key];
     btn.style.display = 'none';
     loadIndex().then(function (ix) {
-      if (!ix[key]) return;
+      var hit = null;
+      for (var i = 0; i < keys.length; i++) { if (keys[i] && ix[keys[i]]) { hit = keys[i]; break; } }
+      if (!hit) return;
       btn.style.display = '';
       btn.onclick = function (e) {
         e.preventDefault();
         if (window.Sound) Sound.unlock();
-        play(key, { onEnd: after });
+        play(hit, { onEnd: after });
       };
     });
     return btn;

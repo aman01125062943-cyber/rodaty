@@ -533,7 +533,7 @@ const CURRICULUM = [
     head.appendChild(el('div', 'dh-k', ls.kind));
     var all = el('button', 'btn teal wide', '🔊 اسمع الدرس كله');
     all.type = 'button';
-    if (window.Voice) { Voice.bind(all, 'dars-' + ls.id); } else { all.style.display = 'none'; }
+    if (window.Voice) { Voice.bind(all, [ls.id, 'dars-' + ls.id]); } else { all.style.display = 'none'; }
     head.appendChild(all);
     s.appendChild(head);
 
