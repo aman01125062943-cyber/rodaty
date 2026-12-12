@@ -92,8 +92,8 @@ if (window.THREE && !window.THREE.CapsuleGeometry) {
       eye.position.copy(dir.clone().multiplyScalar(R + 0.004));
       eye.lookAt(eye.position.clone().multiplyScalar(2));
       head.add(eye);
-      var sc = new THREE.Mesh(new THREE.SphereGeometry(0.105, 20, 14, 0, Math.PI*2, 0, 0.62), WHITE); sc.rotation.x = Math.PI/2; sc.position.z = -0.012; eye.add(sc);
-      var ir = new THREE.Mesh(new THREE.SphereGeometry(0.072, 18, 12, 0, Math.PI*2, 0, 0.62), IRIS); ir.rotation.x = Math.PI/2; ir.position.z = -0.006; eye.add(ir);
+      var sc = new THREE.Mesh(new THREE.CircleGeometry(0.105, 22), WHITE); eye.add(sc);
+      var ir = new THREE.Mesh(new THREE.CircleGeometry(0.072, 20), IRIS); ir.position.z = 0.004; eye.add(ir);
       var pu = new THREE.Mesh(new THREE.CircleGeometry(0.036, 16), PUPIL); pu.position.z = 0.003; eye.add(pu);
       var hl = new THREE.Mesh(new THREE.CircleGeometry(0.020, 12), WHITE);
       hl.position.set(-0.026 * s2, 0.028, 0.010); eye.add(hl);
