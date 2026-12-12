@@ -688,6 +688,7 @@ const CURRICULUM = [
     var bk = f.book, ls = bk.lessons[+idx];
     if (!ls) return S.book(bookId);
     state.lastBook = bookId;
+    state.lastLesson = { book: bookId, idx: +idx };
     App.save();
 
     s.appendChild(crumbs([
@@ -777,12 +778,71 @@ const CURRICULUM = [
   };
 
   /* ---------- المستوى ---------- */
+
+  /* كل دروس المستوى وعدد اللي خلصهم الطفل */
+  function levelProgress(lv) {
+    var total = 0, done = 0, first = null;
+    (lv.subjects || []).forEach(function (su) {
+      (su.books || []).forEach(function (bk) {
+        var les = bk.lessons || [];
+        total += les.length;
+        les.forEach(function (ls, i) {
+          if (!first) first = { book: bk.id, idx: i, title: ls.title };
+          if (state.learned['dars_' + ls.id]) done++;
+        });
+      });
+    });
+    return { total: total, done: done, first: first };
+  }
+
+  function progressCards(lv) {
+    var wrap = el('div', 'prog-wrap');
+    var pr = levelProgress(lv);
+
+    var card = el('div', 'prog-card');
+    var top = el('div', 'prog-top');
+    top.appendChild(el('div', 'prog-t', 'تقدّمك في ' + lv.short));
+    top.appendChild(el('div', 'prog-n', arNum(pr.done) + ' من ' + arNum(pr.total) + ' درس'));
+    card.appendChild(top);
+    var bar = el('div', 'prog-bar');
+    var fill = el('div', 'prog-fill');
+    fill.style.width = (pr.total ? Math.round((pr.done / pr.total) * 100) : 0) + '%';
+    bar.appendChild(fill);
+    card.appendChild(bar);
+    wrap.appendChild(card);
+
+    /* كمّل من حيث ما وقفت */
+    var last = state.lastLesson;
+    var go = null, label = '';
+    if (last && last.book) {
+      var f = findBook(last.book);
+      if (f && (f.book.lessons || [])[last.idx]) {
+        go = '#/dars/' + last.book + '/' + last.idx;
+        label = 'آخر درس فتحته: ' + f.book.lessons[last.idx].title;
+      }
+    }
+    if (!go && pr.first) { go = '#/dars/' + pr.first.book + '/' + pr.first.idx; label = 'أول درس: ' + pr.first.title; }
+    if (go) {
+      var a = el('a', 'cont-card');
+      a.href = go;
+      a.appendChild(el('div', 'cc-e', '▶️'));
+      var m = el('div', 'cc-main');
+      m.appendChild(el('div', 'cc-t', last ? 'كمّل من حيث ما وقفت' : 'ابدأ أول درس'));
+      m.appendChild(el('div', 'cc-s', label));
+      a.appendChild(m);
+      a.appendChild(el('div', 'cc-go', '➜'));
+      wrap.appendChild(a);
+    }
+    return wrap;
+  }
+
   S.level = function (id) {
     var lv = levelById(id);
     var s = el('section', 'screen');
     s.appendChild(crumbs([{ label: 'روضتي', href: '#/home' }, { label: lv.name }]));
     s.appendChild(el('h1', 'page-title', lv.emoji + ' ' + lv.name));
     s.appendChild(el('p', 'sub', lv.tagline));
+    s.appendChild(progressCards(lv));
     s.appendChild(el('h2', 'section-title', '📚 مواد ' + lv.short));
     s.appendChild(subjectGrid(lv));
     var lg = levelGames(lv);

@@ -640,3 +640,29 @@ body{ overflow-x:hidden }
   .lhero .lhero-letter{ font-size:64px }
   .listen-big{ font-size:17px; padding:13px 12px }
 }
+
+/* ---------- تقدّم المستوى + كمّل من حيث ما وقفت ---------- */
+.prog-wrap{ display:grid; grid-template-columns:1fr; gap:10px; margin-bottom:4px }
+.prog-card{ background:#fff; border-radius:20px; padding:12px 14px; box-shadow:0 4px 0 var(--line) }
+.prog-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px }
+.prog-t{ font-size:14px; font-weight:900; color:var(--ink) }
+.prog-n{ font-size:13px; font-weight:900; color:var(--teal-d) }
+.prog-bar{ height:12px; border-radius:999px; background:#F3E7D6; overflow:hidden }
+.prog-fill{ height:100%; border-radius:999px; background:linear-gradient(90deg,#2FB3A6,#12C9AE); transition:width .4s ease }
+.cont-card{
+  display:flex; align-items:center; gap:12px; text-decoration:none; color:inherit;
+  background:linear-gradient(160deg,#FFF3DC,#FFE9CF); border-radius:20px; padding:12px 14px;
+  box-shadow:0 4px 0 var(--line);
+}
+.cont-card .cc-e{ font-size:22px }
+.cont-card .cc-main{ flex:1 1 auto; min-width:0 }
+.cont-card .cc-t{ font-size:14px; font-weight:900 }
+.cont-card .cc-s{ font-size:12px; font-weight:800; color:#8A7461; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.cont-card .cc-go{ font-size:18px; font-weight:900; color:var(--coral-d) }
+
+@media (min-width:700px){
+  #app{ max-width:820px }
+  .prog-wrap{ grid-template-columns:1fr 1fr; align-items:stretch }
+  .cont-card, .prog-card{ min-height:78px }
+  .subj-grid > .subj-card{ min-height:clamp(96px,12vw,150px) }
+}
