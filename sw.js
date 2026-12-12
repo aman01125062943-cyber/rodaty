@@ -1,5 +1,5 @@
 /* روضتي — Service Worker: أوفلاين كامل */
-const CACHE = 'rodaty-v50';
+const CACHE = 'rodaty-v51';
 const ASSETS = [
   './',
   'index.html',
@@ -54,6 +54,15 @@ self.addEventListener('activate', function (e) {
 
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
+  /* التنقّل: الشبكة الأول (عشان أي تحديث يوصل من أول فتحة)، والكاش لو مفيش نت */
+  if (e.request.mode === 'navigate') {
+    e.respondWith(fetch(e.request).then(function (res) {
+      var copy = res.clone();
+      caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+      return res;
+    }).catch(function () { return caches.match('index.html'); }));
+    return;
+  }
   /* فهرس الأصوات لازم ييجي من الشبكة الأول عشان أي كليب جديد يظهر على طول */
   if (e.request.url.indexOf('assets/sounds/index.json') >= 0) {
     e.respondWith(fetch(e.request).then(function (res) {
