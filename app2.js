@@ -337,6 +337,7 @@
     // عن التطبيق
     s.appendChild(el('h2', 'section-title', 'ℹ️ عن التطبيق'));
     var about = el('div', 'list-card');
+    about.appendChild(el('div', 'row', '<div class="r-emoji">🌍</div><div class="r-main"><div class="r-title">عالم حمزة</div><div class="r-sub">تعلّم والعب — نسخة ١.٠ · منهج KG1</div></div>'));
     about.appendChild(el('div', 'row', '<div class="r-emoji">🆓</div><div class="r-main"><div class="r-title">مجاني بالكامل</div><div class="r-sub">من غير إعلانات، من غير تسجيل، من غير جمع بيانات.</div></div>'));
     about.appendChild(el('div', 'row', '<div class="r-emoji">📴</div><div class="r-main"><div class="r-title">يشتغل أوفلاين</div><div class="r-sub">ثبّته على الموبايل من زرار التثبيت.</div></div>'));
     about.appendChild(el('div', 'row', '<div class="r-emoji">📚</div><div class="r-main"><div class="r-title">المصادر</div><div class="r-sub">منهج KG1 من كتب وزارة التربية والتعليم المصرية (2025/2026):<br>' +
