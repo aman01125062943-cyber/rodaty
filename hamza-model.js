@@ -44,12 +44,12 @@ if (window.THREE && !window.THREE.CapsuleGeometry) {
       ch.position.set(0.27 * s, -0.18, 0.40); ch.scale.set(1, 0.7, 0.4); head.add(ch);
     });
     /* شعر: غطا منخفض + كور كيرلي */
-    var cap = new THREE.Mesh(new THREE.SphereGeometry(0.585, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.55), HAIR);
-    cap.position.y = 0.02; cap.scale.set(1.0, 1.02, 0.99); head.add(cap);
-    [[-0.36, 0.30, 0.34], [0.36, 0.30, 0.34], [0, 0.44, 0.36], [-0.20, 0.46, -0.30], [0.20, 0.46, -0.30],
-     [0, 0.30, -0.48], [-0.50, 0.10, 0.16], [0.50, 0.10, 0.16], [-0.34, 0.34, -0.06], [0.34, 0.34, -0.06],
-     [0, 0.50, 0.06]].forEach(function (c) {
-      var k = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), HAIR);
+    var cap = new THREE.Mesh(new THREE.SphereGeometry(0.575, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.46), HAIR);
+    cap.position.y = 0.06; cap.scale.set(1.0, 1.02, 0.99); head.add(cap);
+    [[-0.30, 0.36, 0.34], [0.30, 0.36, 0.34], [0, 0.50, 0.26], [-0.18, 0.50, -0.24], [0.18, 0.50, -0.24],
+     [0, 0.36, -0.44], [-0.46, 0.20, 0.18], [0.46, 0.20, 0.18], [-0.30, 0.42, -0.02], [0.30, 0.42, -0.02],
+     [0, 0.55, 0.02]].forEach(function (c) {
+      var k = new THREE.Mesh(new THREE.SphereGeometry(0.115, 10, 8), HAIR);
       k.position.set(c[0], c[1], c[2]); head.add(k);
     });
     /* ودان */
@@ -61,19 +61,19 @@ if (window.THREE && !window.THREE.CapsuleGeometry) {
     parts.eyes = [];
     [-1, 1].forEach(function (s) {
       var eye = new THREE.Mesh(new THREE.SphereGeometry(0.145, 16, 12), WHITE);
-      eye.position.set(0.205 * s, -0.02, 0.465); eye.scale.set(1, 1.1, 0.6); head.add(eye);
+      eye.position.set(0.200 * s, 0.02, 0.480); eye.scale.set(1, 1.12, 0.42); head.add(eye);
       var iris = new THREE.Mesh(new THREE.SphereGeometry(0.092, 14, 12), IRIS);
-      iris.position.set(0.205 * s, -0.03, 0.530); iris.scale.set(1, 1, 0.45); head.add(iris);
+      iris.position.set(0.200 * s, 0.01, 0.545); iris.scale.set(1, 1, 0.35); head.add(iris);
       var hi = new THREE.Mesh(new THREE.SphereGeometry(0.030, 8, 6), WHITE);
-      hi.position.set(0.232 * s, 0.035, 0.570); head.add(hi);
+      hi.position.set(0.228 * s, 0.075, 0.585); head.add(hi);
       var brow = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.048, 0.07), HAIR);
-      brow.position.set(0.205 * s, 0.205, 0.505); brow.rotation.z = -0.10 * s; head.add(brow);
+      brow.position.set(0.200 * s, 0.225, 0.500); brow.rotation.z = -0.10 * s; head.add(brow);
     });
     /* مناخير وبق */
-    var nose = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 8), SKIN_D);
-    nose.position.set(0, -0.165, 0.535); nose.scale.set(1, 0.85, 0.85); head.add(nose);
-    var mouth = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.022, 8, 14, Math.PI), MOUTH);
-    mouth.position.set(0, -0.285, 0.475); mouth.rotation.x = Math.PI; mouth.rotation.z = Math.PI; head.add(mouth);
+    var nose = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 8), SKIN_D);
+    nose.position.set(0, -0.125, 0.545); nose.scale.set(1, 0.85, 0.85); head.add(nose);
+    var mouth = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.020, 8, 14, Math.PI), MOUTH);
+    mouth.position.set(0, -0.235, 0.500); mouth.rotation.x = Math.PI; mouth.rotation.z = Math.PI; head.add(mouth);
 
     /* دراعات */
     parts.arms = [];
@@ -101,8 +101,8 @@ if (window.THREE && !window.THREE.CapsuleGeometry) {
       thigh.position.y = -0.26; thigh.castShadow = true; leg.add(thigh);
       var shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.175, 0.30, 4, 12), PANTS);
       shin.position.y = -0.66; leg.add(shin);
-      var foot = new THREE.Mesh(new THREE.SphereGeometry(0.185, 14, 10), SKIN);
-      foot.position.set(0, -0.90, 0.07); foot.scale.set(1, 0.60, 1.5); foot.castShadow = true; leg.add(foot);
+      var foot = new THREE.Mesh(new THREE.SphereGeometry(0.165, 14, 10), SKIN);
+      foot.position.set(0, -0.90, 0.055); foot.scale.set(1, 0.58, 1.38); foot.castShadow = true; leg.add(foot);
       g.add(leg); parts.legs.push(leg);
     });
 
