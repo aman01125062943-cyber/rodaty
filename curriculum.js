@@ -798,6 +798,7 @@ const CURRICULUM = [
   var autoTimer = null;
   window.__clearAutoNext = function () {
     if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    document.body.classList.remove('nextbar-on');
     var olds = document.querySelectorAll('.next-bar');
     for (var i = 0; i < olds.length; i++) olds[i].remove();
   };
@@ -817,6 +818,8 @@ const CURRICULUM = [
     bar.appendChild(t); bar.appendChild(s2); bar.appendChild(stay);
     /* بنحطه في body عشان position:fixed يشتغل صح (مفيش أب فيه transform) */
     document.body.appendChild(bar);
+    document.body.classList.add('nextbar-on');
+    setTimeout(function () { try { window.scrollTo(0, document.body.scrollHeight); } catch (e) {} }, 60);
     function stop() {
       if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
       bar.classList.add('is-stopped');
@@ -830,6 +833,7 @@ const CURRICULUM = [
       var left = Math.ceil((deadline - Date.now()) / 1000);
       if (left <= 0) {
         clearInterval(autoTimer); autoTimer = null;
+        document.body.classList.remove('nextbar-on');
         App.go('#/dars/' + nx.book + '/' + nx.idx);
         return;
       }

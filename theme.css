@@ -802,3 +802,7 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
   padding:10px 14px; border-radius:18px; box-shadow:0 4px 0 var(--coral-d); margin:0 0 12px;
   animation:pop .2s ease-out }
 .praise-inline.is-out{ opacity:0; transition:opacity .22s ease }
+
+/* لما شريط «اللي بعده» يظهر: نوسّع تحت عشان مفيش كارت يروح تحته */
+body.nextbar-on{ padding-bottom:150px !important }
+body.nextbar-on #app{ padding-bottom:calc(150px + env(safe-area-inset-bottom)) !important }
