@@ -723,17 +723,22 @@ const CURRICULUM = [
   function letterLessonPage(ls, ch) {
     var s = el('section', 'screen letter-page');
     var W = (window.LETTER_WORDS || {})[ch] || null;
+    var stepsWrap = null;
+    function goStep(i) { if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i); }
 
+    /* ---------- خطوة ١: الحرف + اسمع ---------- */
+    var step1 = el('div', 'step-card');
     var hero = el('div', 'lhero');
     hero.appendChild(el('div', 'lhero-letter', ch));
     var nm = (ls.title || '').replace(/^حرف\s+/, '').replace(/^Letter\s+([A-Za-z]).*/, '$1');
     hero.appendChild(el('div', 'lhero-name', /^[A-Za-z]$/.test(ch) ? ('Letter ' + ch) : ('حرف ' + nm)));
-    s.appendChild(hero);
+    step1.appendChild(hero);
 
-    /* ١) اسمع */
     var listen = el('button', 'listen-big', '🔊 اسمع الحرف');
     listen.type = 'button';
     var keys = [ls.id, 'dars-' + ls.id];
+    var listenNote = el('div', 'step-note', 'اسمع من الكبير اللي جنبك، وبعدين دوس «التالي»');
+    listenNote.style.display = 'none';
     if (window.Voice) {
       var lk = Voice.letterKey(ch);
       if (lk) keys.push(lk);
@@ -741,7 +746,7 @@ const CURRICULUM = [
       Voice.loadIndex().then(function (ix) {
         var hit = null;
         for (var i = 0; i < keys.length; i++) { if (keys[i] && ix[keys[i]]) { hit = keys[i]; break; } }
-        if (!hit) return;
+        if (!hit) { listenNote.style.display = ''; return; }
         listen.style.display = '';
         listen.onclick = function (e) {
           e.preventDefault();
@@ -754,16 +759,22 @@ const CURRICULUM = [
             listen.disabled = false;
             listen.classList.remove('is-playing');
             listen.textContent = '🔊 اسمع الحرف';
+            setTimeout(function () { goStep(1); }, 450);
           } });
         };
-      });
-    } else { listen.style.display = 'none'; }
-    s.appendChild(listen);
+      }).catch(function () { listenNote.style.display = ''; });
+    } else { listen.style.display = 'none'; listenNote.style.display = ''; }
+    step1.appendChild(listen);
+    step1.appendChild(listenNote);
 
-    /* ٢) قول */
-    s.appendChild(micCard(ch, 'الحرف'));
+    /* ---------- خطوة ٢: اكتب بإيدك ---------- */
+    var step2 = el('div', 'step-card');
+    if (window.TracePad) {
+      step2.appendChild(TracePad({ guide: ch, title: '✍️ اكتب ' + ch + ' بإيدك', note: 'اتبع الشكل الرمادي بإصبعك', onDone: function () { goStep(2); } }));
+    }
 
-    /* ٣) تدرّب */
+    /* ---------- خطوة ٣: تدرّب + قول ---------- */
+    var step3 = el('div', 'step-card');
     if (W) {
       var train = el('div', 'train-card');
       train.appendChild(el('div', 'tr-title', 'تدرّب'));
@@ -777,12 +788,35 @@ const CURRICULUM = [
       row.appendChild(hl);
       train.appendChild(row);
       train.appendChild(el('div', 'tr-note', 'الحرف في أول الكلمة'));
-      s.appendChild(train);
+      step3.appendChild(train);
     }
+    var doneBtn = el('button', 'btn coral wide', '⭐ خلّصت الحرف — خد نجمة');
+    doneBtn.type = 'button';
+    var doneKey = 'dars_' + ls.id;
+    doneBtn.onclick = function (e) {
+      e.preventDefault();
+      if (!state.learned[doneKey]) {
+        App.markLearned(doneKey);
+        App.addStars(1);
+        if (window.Sound) Sound.sfx.pop();
+        if (window.Praise) Praise.show();
+        doneBtn.textContent = '✅ خلّصت الحرف';
+        doneBtn.className = 'btn ghost wide';
+      }
+    };
+    step3.appendChild(micCard(ch, 'الحرف', 'قول الحرف', function () { setTimeout(function () { doneBtn.click(); }, 700); }));
+    step3.appendChild(doneBtn);
 
     ls.blocks.forEach(function (b) {
-      if (b.t === 'tip') { s.appendChild(blockEl(b)); }
+      if (b.t === 'tip') { step3.appendChild(blockEl(b)); }
     });
+
+    if (window.LessonSteps) {
+      stepsWrap = LessonSteps({ steps: [{ node: step1 }, { node: step2 }, { node: step3 }] });
+      s.appendChild(stepsWrap);
+    } else {
+      s.appendChild(step1); s.appendChild(step2); s.appendChild(step3);
+    }
     return s;
   }
 
