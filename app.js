@@ -706,7 +706,10 @@ var App = (function () {
       '<div class="lvlup-emoji">🎉</div>' +
       '<div class="lvlup-t">خلصت ' + (lv.short || lv.name) + '!</div>' +
       '<div class="lvlup-s">' + 'كل دروس المستوى خلصتها — خد نجمة كبيرة ⭐' + '</div>' +
-      '<div class="lvlup-star">⭐</div>';
+      '<div class="lvlup-star">' +
+        '<svg viewBox="0 0 24 24" width="64" height="64" aria-hidden="true">' +
+        '<path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4 6.2 20.4l1.1-6.4L2.6 9.4l6.5-.9z" fill="#FFC53D" stroke="#F2A93B" stroke-width="1.2" stroke-linejoin="round"/>' +
+        '</svg></div>';
     var b = document.createElement('button');
     b.className = 'btn coral wide';
     b.type = 'button';
