@@ -65,6 +65,12 @@
       steps.splice(i, 1);
       dots.splice(i, 1);
       if (steps.length < 2) bar.style.display = 'none';
+      /* نعيد ترقيم عناوين الخطوات (١) ٢) ٣)) بعد الحذف */
+      var ARN = ['\u0661', '\u0662', '\u0663', '\u0664', '\u0665'];
+      steps.forEach(function (st, k) {
+        var h = st.node.querySelector('.step-h');
+        if (h) h.textContent = h.textContent.replace(/^[\u0661-\u0669]\)\s*/, ARN[k] + ') ');
+      });
       show(0);
     };
     return wrap;
