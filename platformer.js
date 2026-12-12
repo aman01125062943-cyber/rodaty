@@ -272,18 +272,29 @@ function startPlatform(host, onDone) {
 
   function drawBirds() {
     var cam = camX();
-    ctx.strokeStyle = 'rgba(90,70,55,.35)';
-    ctx.lineWidth = 1.6;
+    var tones = ['#4E7A9B', '#C97A4E', '#5E8E63'];
     for (var i = 0; i < 3; i++) {
       var bx = ((i * 150 + 60) - cam * 0.12 + st.t * 6) % (W + 200) - 60;
-      var by = 118 + i * 26 + Math.sin(st.t * 0.8 + i) * 5;
-      var w = 7 + (i % 2) * 2;
-      var f = Math.sin(st.t * 5 + i * 1.3) * 3;
+      var by = 118 + i * 30 + Math.sin(st.t * 0.8 + i) * 6;
+      var w = 12 + (i % 2) * 4;
+      var f = Math.sin(st.t * 5 + i * 1.3) * 5;
+      var tone = tones[i % 3];
+      /* الجناحين: شكل ممتلئ */
+      ctx.fillStyle = tone;
       ctx.beginPath();
-      ctx.moveTo(bx - w, by);
-      ctx.quadraticCurveTo(bx - w / 2, by - 4 - f, bx, by);
-      ctx.quadraticCurveTo(bx + w / 2, by - 4 - f, bx + w, by);
-      ctx.stroke();
+      ctx.moveTo(bx, by);
+      ctx.quadraticCurveTo(bx - w * 0.55, by - 6 - f, bx - w, by - 2 - f * 0.4);
+      ctx.quadraticCurveTo(bx - w * 0.5, by + 2, bx, by + 2);
+      ctx.quadraticCurveTo(bx + w * 0.5, by + 2, bx + w, by - 2 - f * 0.4);
+      ctx.quadraticCurveTo(bx + w * 0.55, by - 6 - f, bx, by);
+      ctx.fill();
+      /* الجسم + المنقار */
+      ctx.beginPath();
+      ctx.ellipse(bx, by + 1, 3.4, 2.6, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(bx, by + 1, 2.2, 1.7, 0, 0, Math.PI * 2);
+      ctx.fillStyle = tone; ctx.fill();
     }
   }
 
@@ -332,16 +343,21 @@ function startPlatform(host, onDone) {
     g.addColorStop(1, '#5FBE87');
     ctx.fillStyle = g;
     ctx.fillRect(0, gy, W, H - gy);
-    /* خط العشب */
-    ctx.fillStyle = '#4FAF77';
-    ctx.fillRect(0, gy, W, 4);
-    /* نتوءات عشب متحركة */
+    /* حد العشب العلوي: ظل رفيع بدل الخط */
+    ctx.fillStyle = 'rgba(63,150,102,.35)';
+    ctx.fillRect(0, gy, W, 2);
+    /* شفرات عشب حقيقية بأطوال متغيرة */
     var cam = camX();
-    ctx.fillStyle = '#77CE9A';
-    for (var x = -((cam * 0.9) % 26); x < W; x += 26) {
+    var shades = ['#4FAF77', '#63C48C', '#3F9A68'];
+    for (var x = -((cam * 0.9) % 9); x < W + 12; x += 9) {
+      var hh = 6 + (Math.sin(x * 0.53) * 0.5 + 0.5) * 9 + (Math.sin(x * 1.7) * 0.5 + 0.5) * 4;
+      var lean = Math.sin(x * 0.31) * 3;
+      ctx.fillStyle = shades[Math.abs(Math.round(x / 9)) % 3];
       ctx.beginPath();
-      ctx.moveTo(x, gy + 4);
-      ctx.quadraticCurveTo(x + 5, gy - 8, x + 11, gy + 4);
+      ctx.moveTo(x - 2.6, gy + 3);
+      ctx.quadraticCurveTo(x - 1.6 + lean * 0.4, gy - hh * 0.6, x + lean, gy - hh);
+      ctx.quadraticCurveTo(x + 1.6 + lean * 0.4, gy - hh * 0.5, x + 2.6, gy + 3);
+      ctx.closePath();
       ctx.fill();
     }
     /* نقاط الأرض للسرعة */
