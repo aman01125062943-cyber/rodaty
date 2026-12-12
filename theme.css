@@ -454,13 +454,19 @@ body.browse-mode #mascot-host{ display:none }
 
 /* ---------- الشريط السفلي بهوية التطبيق ---------- */
 #tabs{
-  background:#FFFDF8; border-top:3px solid var(--line);
+  background:linear-gradient(180deg,#FFF3E2,#FFE9CF);
+  border-top:3px solid var(--line);
+  box-shadow:0 -6px 14px rgba(120,86,50,.10);
   padding:6px 8px calc(6px + env(safe-area-inset-bottom)); gap:4px;
 }
 #tabs a{
-  color:var(--ink-soft); font-family:inherit; border-radius:18px; padding:6px 10px;
+  color:#8A7461; font-family:inherit; border-radius:18px; padding:6px 10px;
   transition:background .18s, color .18s, transform .18s;
+  opacity:.85;
 }
+#tabs a .t-emoji{ filter:saturate(.65) }
+#tabs a.active{ opacity:1 }
+#tabs a.active .t-emoji{ filter:none }
 #tabs a .t-emoji{ font-size:21px }
 #tabs a .t-label{ font-size:11.5px; font-weight:900 }
 #tabs a.active{
