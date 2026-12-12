@@ -475,7 +475,7 @@ var App = (function () {
     Sound.stop();
     var done = function (action) {
       if (action === 'again') { Screens.render(Screens.game(key)); }
-      else { go('#/games'); }
+      else { go(state.lastBook ? '#/book/' + state.lastBook : '#/games'); }
     };
     setTimeout(function () { startGame(key, host, done); }, 0);
     var gm = GAME_LIST.filter(function (x) { return x.key === key; })[0];
@@ -509,6 +509,9 @@ var App = (function () {
       case 'unit': view = Screens.unit(p[1]); currentTab = 'home'; break;
       case 'lesson': view = Screens.lesson(p[1], p[2]); currentTab = 'home'; break;
       case 'games': view = Screens.games(); currentTab = 'games'; break;
+      case 'level': view = Screens.level ? Screens.level(p[1]) : Screens.home(); currentTab = 'home'; break;
+      case 'subject': view = Screens.subject ? Screens.subject(p[1], p[2]) : Screens.home(); currentTab = 'home'; break;
+      case 'book': view = Screens.book ? Screens.book(p[1]) : Screens.home(); currentTab = 'home'; break;
       case 'game': view = Screens.game(p[1]); currentTab = 'games'; break;
       case 'trace': view = Screens.trace(p[1], p[2]); currentTab = 'ar'; break;
       case 'parents': view = Screens.parents(); currentTab = 'home'; break;
@@ -519,6 +522,8 @@ var App = (function () {
     app.innerHTML = '';
     app.appendChild(view);
     document.body.classList.toggle('game-mode', name === 'game');
+    document.body.classList.toggle('browse-mode',
+      ['home', 'level', 'subject', 'book', 'games'].indexOf(name) >= 0);
     window.scrollTo(0, 0);
     // التابات
     Array.prototype.forEach.call(document.querySelectorAll('#tabs a'), function (a) {

@@ -1,11 +1,12 @@
 /* روضتي — Service Worker: أوفلاين كامل */
-const CACHE = 'rodaty-v6';
+const CACHE = 'rodaty-v7';
 const ASSETS = [
   './',
   'index.html',
   'style.css',
   'anim.css',
   'game.css',
+  'theme.css',
   'data.js',
   'audio.js',
   'games.js',
@@ -17,6 +18,7 @@ const ASSETS = [
   'game-tens.js',
   'app.js',
   'app2.js',
+  'curriculum.js',
   'manifest.webmanifest',
   'icon-192.png',
   'icon-512.png',

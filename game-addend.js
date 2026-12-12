@@ -38,7 +38,7 @@ function startAddendGame(host, onDone) {
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     svg.setAttribute('class', 'flower-svg');
     svg.setAttribute('width', '100%');
-    var colors = ['#F2704F', '#2FB3A6', '#8E7CC3', '#FF9FB2', '#6FBF73'];
+    var colors = ['#FF4A2E', '#00B39B', '#7A4DFF', '#FF4D8D', '#1FB84C'];
     var k = parts.length;
     for (var i = 0; i < k; i++) {
       var a = (Math.PI * 2 / k) * i - Math.PI / 2;

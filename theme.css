@@ -1,0 +1,226 @@
+/* روضتي — ألوان أقوى + مكونات المنهج + حركة إضافية */
+
+/* ---------- ١) باليت أقوى ---------- */
+:root{
+  --cream:#FFF4E2;
+  --cream-2:#FFEAC8;
+  --card:#FFFFFF;
+  --ink:#25150A;
+  --ink-soft:#6E5A4C;
+  --coral:#FF4A2E;
+  --coral-d:#D3331A;
+  --teal:#00B39B;
+  --teal-d:#007F6F;
+  --sun:#FFC300;
+  --sun-d:#D9A000;
+  --purple:#7A4DFF;
+  --purple-d:#5530D0;
+  --pink:#FF4D8D;
+  --blue:#1F7BFF;
+  --blue-d:#1259C7;
+  --green:#1FB84C;
+  --green-d:#12843A;
+  --line:#E8CFA9;
+  --shadow:0 6px 0 var(--line);
+  --shadow-lg:0 10px 0 var(--line);
+}
+
+body{
+  background:var(--cream);
+  background-image:
+    radial-gradient(circle at 6% 2%, rgba(255,195,0,.34) 0%, rgba(255,195,0,0) 34%),
+    radial-gradient(circle at 98% 8%, rgba(0,179,155,.26) 0%, rgba(0,179,155,0) 32%),
+    radial-gradient(circle at 50% 104%, rgba(122,77,255,.20) 0%, rgba(122,77,255,0) 44%);
+  color:var(--ink);
+}
+
+#topbar{
+  background:linear-gradient(#FFF4E2 72%, rgba(255,244,226,.84));
+}
+#logo{ color:var(--coral-d); }
+#star-counter{ background:var(--sun); color:#3D2A00; box-shadow:0 4px 0 var(--sun-d); }
+
+/* ---------- ٢) بطاقات المنهج ---------- */
+.level-row{ display:flex; gap:10px; margin:2px 0 4px; }
+.level-pill{
+  flex:1; border:0; border-radius:22px; padding:12px 8px 10px; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; gap:1px;
+  background:#FFFFFF; color:var(--ink);
+  box-shadow:0 5px 0 var(--line);
+  font-family:inherit; transition:transform .12s var(--ease-out), box-shadow .12s;
+}
+.level-pill .lp-e{ font-size:24px; line-height:1.1 }
+.level-pill .lp-t{ font-size:17px; font-weight:900 }
+.level-pill .lp-s{ font-size:11.5px; font-weight:700; color:var(--ink-soft); letter-spacing:.5px }
+.level-pill.is-on{ color:#fff; box-shadow:0 5px 0 rgba(0,0,0,.18) }
+.level-pill.is-on .lp-s{ color:rgba(255,255,255,.9) }
+.level-pill.is-on.coral{ background:linear-gradient(160deg,#FF6A3D,#FF3A1E) }
+.level-pill.is-on.teal{ background:linear-gradient(160deg,#12C9AE,#009684) }
+.level-pill.is-on.sun{ background:linear-gradient(160deg,#FFD23F,#F0A800) }
+.level-pill.is-on.purple{ background:linear-gradient(160deg,#9466FF,#6236E8) }
+
+.subj-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.subj-card{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  padding:16px 10px; border-radius:24px; text-decoration:none; color:#fff;
+  min-height:104px; position:relative; overflow:hidden;
+  transition:transform .14s var(--ease-back), box-shadow .14s;
+}
+.subj-card::after{
+  content:''; position:absolute; inset:auto -20% -60% -20%; height:80%;
+  background:radial-gradient(circle at 50% 0%, rgba(255,255,255,.34), transparent 70%);
+}
+.subj-card .sc-e{ font-size:30px; line-height:1.1; filter:drop-shadow(0 2px 0 rgba(0,0,0,.12)) }
+.subj-card .sc-t{ font-size:18px; font-weight:900 }
+.subj-card .sc-s{ font-size:12px; font-weight:800; opacity:.92 }
+.subj-card.coral{ background:linear-gradient(160deg,#FF6A3D,#F0331A); box-shadow:0 6px 0 #B92812 }
+.subj-card.teal{ background:linear-gradient(160deg,#12C9AE,#008C7B); box-shadow:0 6px 0 #00675A }
+.subj-card.sun{ background:linear-gradient(160deg,#FFD23F,#EFA400); box-shadow:0 6px 0 #B57D00; color:#3D2A00 }
+.subj-card.purple{ background:linear-gradient(160deg,#9466FF,#5B2FE0); box-shadow:0 6px 0 #42209F }
+.subj-card.blue{ background:linear-gradient(160deg,#3D93FF,#1259C7); box-shadow:0 6px 0 #0D3F8F }
+
+.book-list{ display:flex; flex-direction:column; gap:12px }
+.book-card{
+  display:flex; align-items:center; gap:12px; padding:12px;
+  background:#fff; border-radius:22px; box-shadow:0 6px 0 var(--line);
+  text-decoration:none; color:inherit;
+  transition:transform .14s var(--ease-back), box-shadow .14s;
+}
+.bc-cover{
+  width:52px; height:62px; border-radius:12px; flex:0 0 auto;
+  display:flex; align-items:center; justify-content:center; font-size:26px;
+  box-shadow:inset -6px 0 0 rgba(0,0,0,.12);
+}
+.bc-cover.coral{ background:linear-gradient(160deg,#FF7A52,#F0331A) }
+.bc-cover.teal{ background:linear-gradient(160deg,#12C9AE,#008C7B) }
+.bc-cover.sun{ background:linear-gradient(160deg,#FFD23F,#EFA400) }
+.bc-cover.purple{ background:linear-gradient(160deg,#9466FF,#5B2FE0) }
+.bc-cover.blue{ background:linear-gradient(160deg,#3D93FF,#1259C7) }
+.bc-main{ flex:1; min-width:0 }
+.bc-name{ font-weight:900; font-size:17px }
+.bc-meta{ font-size:12.5px; color:var(--ink-soft); font-weight:700 }
+.bc-count{
+  flex:0 0 auto; font-size:12px; font-weight:900; color:#3D2A00;
+  background:var(--sun); border-radius:999px; padding:5px 11px;
+  box-shadow:0 3px 0 var(--sun-d);
+}
+
+/* رأس صفحة الكتاب */
+.book-head{
+  display:flex; align-items:center; gap:12px; padding:14px;
+  border-radius:26px; color:#fff; margin-bottom:6px;
+}
+.book-head.coral{ background:linear-gradient(150deg,#FF6A3D,#E02E15); box-shadow:0 8px 0 #A82410 }
+.book-head.teal{ background:linear-gradient(150deg,#12C9AE,#008273); box-shadow:0 8px 0 #005F54 }
+.book-head.sun{ background:linear-gradient(150deg,#FFD23F,#E89C00); box-shadow:0 8px 0 #A96F00; color:#3D2A00 }
+.book-head.purple{ background:linear-gradient(150deg,#9466FF,#5426D6); box-shadow:0 8px 0 #3C1B9E }
+.book-head.blue{ background:linear-gradient(150deg,#3D93FF,#0F51B8); box-shadow:0 8px 0 #0B3B85 }
+.bh-cover{
+  width:58px; height:58px; border-radius:16px; background:rgba(255,255,255,.22);
+  display:flex; align-items:center; justify-content:center; font-size:30px; flex:0 0 auto;
+}
+.bh-main{ flex:1; min-width:0 }
+.bh-name{ font-size:20px; font-weight:900; line-height:1.25 }
+.bh-meta{ font-size:12.5px; font-weight:700; opacity:.94 }
+.bh-badge{
+  flex:0 0 auto; background:rgba(255,255,255,.94); color:#25150A;
+  font-size:12px; font-weight:900; border-radius:999px; padding:6px 11px;
+}
+
+/* مسار التنقل */
+.crumbs{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 8px; font-size:12.5px; font-weight:800 }
+.crumb{ color:var(--ink-soft); text-decoration:none; background:#fff; border-radius:999px; padding:4px 10px; box-shadow:0 3px 0 var(--line) }
+.crumb.is-current{ color:#fff; background:var(--ink); box-shadow:0 3px 0 #000 }
+.crumb-sep{ color:var(--ink-soft); font-weight:900 }
+
+/* ---------- ٣) حركة أكتر ---------- */
+@keyframes rise-in{ from{opacity:0; transform:translateY(16px) scale(.98)} to{opacity:1; transform:none} }
+.screen > *{ animation:rise-in .44s var(--ease-out) both }
+.screen > *:nth-child(1){ animation-delay:.02s }
+.screen > *:nth-child(2){ animation-delay:.06s }
+.screen > *:nth-child(3){ animation-delay:.1s }
+.screen > *:nth-child(4){ animation-delay:.14s }
+.screen > *:nth-child(5){ animation-delay:.18s }
+.screen > *:nth-child(6){ animation-delay:.22s }
+.screen > *:nth-child(n+7){ animation-delay:.26s }
+
+.subj-card, .book-card, .game-card, .tile, .level-pill{ will-change:transform }
+@media (hover:hover){
+  .subj-card:hover{ transform:translateY(-4px) rotate(-1deg) }
+  .book-card:hover{ transform:translateY(-3px) }
+  .game-card:hover{ transform:translateY(-4px) rotate(1deg) }
+  .tile:hover{ transform:translateY(-3px) }
+  .level-pill:hover{ transform:translateY(-2px) }
+}
+.subj-card:active, .book-card:active, .game-card:active, .tile:active,
+.level-pill:active, .opt:active, .btn:active, .icon-btn:active{
+  transform:translateY(3px) scale(.965) !important;
+  transition:transform .07s ease;
+}
+
+/* نبضة النجمة */
+@keyframes star-bump{ 0%{transform:scale(1)} 38%{transform:scale(1.3) rotate(-5deg)} 100%{transform:scale(1)} }
+#star-counter.bump{ animation:star-bump .55s var(--ease-back) }
+
+/* سؤال اللعبة يدخل بحركة */
+@keyframes q-in{ from{opacity:0; transform:translateY(-12px) scale(.9)} to{opacity:1; transform:none} }
+.game-q, .prompt .q{ animation:q-in .5s var(--ease-back) both }
+
+/* الماسكوت في الرئيسية يعوم */
+.hero .mascot{ animation:hero-float 3.4s ease-in-out infinite }
+@keyframes hero-float{ 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-9px) rotate(2deg)} }
+
+/* فقاعات خلفية بتتحرك بالراحة */
+body::after{
+  content:''; position:fixed; inset:-15% -15% -15% -15%; z-index:-1; pointer-events:none;
+  background-image:
+    radial-gradient(circle at 18% 26%, rgba(255,74,46,.13) 0 60px, transparent 61px),
+    radial-gradient(circle at 78% 18%, rgba(0,179,155,.13) 0 46px, transparent 47px),
+    radial-gradient(circle at 64% 76%, rgba(255,195,0,.16) 0 54px, transparent 55px),
+    radial-gradient(circle at 30% 86%, rgba(122,77,255,.12) 0 40px, transparent 41px);
+  animation:bg-drift 22s ease-in-out infinite alternate;
+}
+@keyframes bg-drift{ from{transform:translate3d(0,0,0) scale(1)} to{transform:translate3d(-14px,-18px,0) scale(1.04)} }
+
+@media (prefers-reduced-motion:reduce){
+  .screen > *, .hero .mascot, body::after{ animation:none !important }
+}
+
+/* ---------- ٤) بطاقات الألعاب والكروت بألوان قوية ---------- */
+.game-card{ border:0 !important; color:#fff }
+.game-card .g-emoji{ filter:drop-shadow(0 2px 0 rgba(0,0,0,.16)) }
+.game-card .g-desc{ color:rgba(255,255,255,.92) }
+.game-card.coral{ background:linear-gradient(160deg,#FF6A3D,#F0331A); box-shadow:0 6px 0 #B92812 }
+.game-card.teal{ background:linear-gradient(160deg,#12C9AE,#008C7B); box-shadow:0 6px 0 #00675A }
+.game-card.purple{ background:linear-gradient(160deg,#9466FF,#5B2FE0); box-shadow:0 6px 0 #42209F }
+.game-card.sun{ background:linear-gradient(160deg,#FFD23F,#EFA400); box-shadow:0 6px 0 #B57D00; color:#3D2A00 }
+.game-card.sun .g-desc{ color:rgba(61,42,0,.85) }
+.game-card.blue{ background:linear-gradient(160deg,#3D93FF,#1259C7); box-shadow:0 6px 0 #0D3F8F }
+
+.tile{ border:0 !important; color:#fff }
+.tile .t-sub{ color:rgba(255,255,255,.92) }
+.tile.coral{ background:linear-gradient(160deg,#FF6A3D,#F0331A); box-shadow:0 6px 0 #B92812 }
+.tile.teal{ background:linear-gradient(160deg,#12C9AE,#008C7B); box-shadow:0 6px 0 #00675A }
+.tile.purple{ background:linear-gradient(160deg,#9466FF,#5B2FE0); box-shadow:0 6px 0 #42209F }
+.tile.sun{ background:linear-gradient(160deg,#FFD23F,#EFA400); box-shadow:0 6px 0 #B57D00; color:#3D2A00 }
+.tile.sun .t-sub{ color:rgba(61,42,0,.85) }
+.tile.soon{ background:#fff; color:var(--ink) }
+.tile.soon .t-sub{ color:var(--ink-soft) }
+
+/* الماسكوت العائم بيختفي في شاشات التصفح عشان ما يغطيش الكروت */
+body.browse-mode #mascot-host{ display:none }
+
+/* كتاب لسه من غير ألعاب */
+.book-card.is-soon{ background:#FFFDF9 }
+.book-card.is-soon .bc-cover{ filter:grayscale(.35) opacity(.85) }
+.bc-count.soon{ background:#F1E4CF; color:#7A5A2E; box-shadow:0 3px 0 #DFC9A6 }
+
+/* أخضر — مادة الآداب */
+.subj-card.green{ background:linear-gradient(160deg,#3FD06B,#12A03E); box-shadow:0 6px 0 #0B7A2D }
+.bc-cover.green{ background:linear-gradient(160deg,#3FD06B,#12A03E) }
+.book-head.green{ background:linear-gradient(150deg,#3FD06B,#0F9A3A); box-shadow:0 8px 0 #0A7329 }
+.game-card.green{ background:linear-gradient(160deg,#3FD06B,#12A03E); box-shadow:0 6px 0 #0B7A2D }
+.level-pill.is-on.green{ background:linear-gradient(160deg,#3FD06B,#12A03E) }
+
+/* آخر مادة لوحدها تاخد الصف كله */
+.subj-grid > .subj-card:last-child:nth-child(odd){ grid-column:1 / -1; min-height:88px }
