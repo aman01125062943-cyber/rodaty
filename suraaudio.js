@@ -113,6 +113,6 @@
   window.SuraAudio = {
     ayahUrl: ayahUrl, url: url, bind: bind, bindAyah: bindAyah,
     playAyah: playAyah, playSurah: playSurah, stop: stop, download: download,
-    reciter: RECITER
+    reciter: RECITER, getEl: function () { return get(); }
   };
 })();
