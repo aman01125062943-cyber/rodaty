@@ -42,15 +42,17 @@ const CURRICULUM = [
       {
         id: 'en-letters', name: 'إنجليزي — حروف', emoji: '🔠', color: 'purple',
         books: [
-          { id: 'kg1-en-letters', name: 'ALPHABET Book 1',
-            author: 'Dar Rawan', term: 'Learn With Us', emoji: '📘', color: 'purple', games: [] }
+          { id: 'kg1-en-letters', name: 'حروفي الإنجليزية A–Z',
+            author: 'روضتي', term: 'المستوى الأول · حرف وصوته وكلمتين', emoji: '📘', color: 'purple',
+            games: [], lessons: EN_LESSONS_KG1 }
         ]
       },
       {
         id: 'en-numbers', name: 'إنجليزي — أرقام', emoji: '🔟', color: 'blue',
         books: [
-          { id: 'kg1-en-numbers', name: 'MY FIRST NUMBERS Book 1',
-            author: 'Dar Rawan', term: 'Learn With Us', emoji: '📙', color: 'blue', games: [] }
+          { id: 'kg1-en-numbers', name: 'أرقامي الإنجليزية ١–١٠',
+            author: 'روضتي', term: 'المستوى الأول', emoji: '📙', color: 'blue',
+            games: [], lessons: EN_NUMS_KG1 }
         ]
       },
       {
@@ -108,15 +110,17 @@ const CURRICULUM = [
       {
         id: 'en-letters', name: 'إنجليزي — حروف', emoji: '🔠', color: 'purple',
         books: [
-          { id: 'kg2-en-letters', name: 'ALPHABET Book 2',
-            author: 'Dar Rawan', term: 'Learn With Us', emoji: '📘', color: 'purple', games: [] }
+          { id: 'kg2-en-letters', name: 'حروفي الإنجليزية — المستوى الثاني',
+            author: 'روضتي', term: 'حرف وصوته وكلمتين جديدين', emoji: '📘', color: 'purple',
+            games: [], lessons: EN_LESSONS_KG2 }
         ]
       },
       {
         id: 'en-numbers', name: 'إنجليزي — أرقام', emoji: '🔟', color: 'blue',
         books: [
-          { id: 'kg2-en-numbers', name: 'MY FIRST NUMBERS Book 2',
-            author: 'Dar Rawan', term: 'Learn With Us', emoji: '📙', color: 'blue', games: [] }
+          { id: 'kg2-en-numbers', name: 'أرقامي الإنجليزية ١١–٢٠ + كلمات شائعة',
+            author: 'روضتي', term: 'المستوى الثاني', emoji: '📙', color: 'blue',
+            games: [], lessons: EN_NUMS_KG2.concat(EN_WORDS_KG2) }
         ]
       },
       {
