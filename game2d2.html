@@ -102,6 +102,7 @@ var EMBED = Q.embed==='1';
 
 /* ================= ثوابت الفيزياء ================= */
 var STEP=0.0084, GRAV=2200, JUMP_V=832, MAX_FALL=1350, COYOTE=0.14, GROUND_Y=470;
+var JV=JUMP_V, GV=GRAV;  /* نطة أسهل في المستويات ٣–٧ */
 var STANCE=0.3137, LIFT=11, STRIDE=12, CYCLE_D=76.5;
 
 function clamp(a,b,c){ return a<b?b:(a>c?c:a); }
@@ -192,6 +193,10 @@ var sqTarget=1;
 
 function buildLevel(n){
   lvl=n; L=LEVELS[n-1];
+  /* ٣–٧: نطة أطول وشوكة أسهل للصغيرين — ٨–١٢ زي ما هما */
+  var easy = (n>=3 && n<=7);
+  JV = easy ? 940 : JUMP_V;
+  GV = easy ? 1900 : GRAV;
   items=[]; spikes=[]; gaps=[]; particles=[]; plat=null; enemy=null;
   collected=0; lettersGot=0; numsGot=0; over=false; dead=false; deadT=0; halfShown=false; gateShown=0;
   P.x=60; P.y=0; P.vx=0; P.vy=0; P.onG=true; P.coyote=0; P.sq=1; P.sqv=1; P.hair=0; P.hairV=0; P.walk=0; P.dir=1;
@@ -301,12 +306,12 @@ function step(dt){
   else P.vx=0;
 
   if(held.j && !jumpLatch && (P.onG || P.coyote>0)){
-    P.vy=-JUMP_V; P.onG=false; P.coyote=0; jumpLatch=true;
+    P.vy=-JV; P.onG=false; P.coyote=0; jumpLatch=true;
     P.sqv+=6.4; P.hairV-=1.9; SFX.jump();
   }
   if(!held.j){ jumpLatch=false; if(P.vy<-320) P.vy*=0.46; }
 
-  P.vy=Math.min(MAX_FALL, P.vy+GRAV*dt);
+  P.vy=Math.min(MAX_FALL, P.vy+GV*dt);
   var prevY=P.y;
   P.x+=P.vx*dt; P.y+=P.vy*dt;
 
