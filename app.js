@@ -475,7 +475,7 @@ var App = (function () {
     var actions = el('div', 'actions');
     var listen = el('button', 'btn', '🔊 اسمع الرقم');
     listen.type = 'button';
-    bindAudio(listen, 'num-' + N.n);
+    bindAudio(listen, ['num-' + N.n, 'pre-num-' + N.n]);
     var trace = el('button', 'btn teal', '✍️ اكتب الرقم');
     trace.type = 'button';
     trace.onclick = function () { go('#/trace/num/' + i); };
