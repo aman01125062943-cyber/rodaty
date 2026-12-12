@@ -836,6 +836,13 @@ const CURRICULUM = [
       s.appendChild(blockEl(b, aud));
     });
 
+    /* لوحة كتابة الرقم في دروس الأرقام (تمهيدي) */
+    if (f.level.id === 'pre' && ls.kind === 'رقم' && window.TracePad) {
+      var nm2 = /^رقم\s+(\S+)/.exec(ls.title || '');
+      var dig = nm2 ? arNum(parseInt(nm2[1], 10) || nm2[1]) : '';
+      s.appendChild(TracePad({ guide: dig, title: '✍️ اكتب الرقم ' + dig + ' بإيدك', note: 'اتبع الشكل الرمادي بإصبعك' }));
+    }
+
     /* لوحة رسم/كتابة لمهارات اليد في تمهيدي */
     if (f.level.id === 'pre' && ls.kind === 'مهارة يد' && window.TracePad) {
       var g = 'free';
