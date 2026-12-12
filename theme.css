@@ -764,12 +764,13 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 @keyframes starPulse{ 0%,100%{ transform:scale(1) } 50%{ transform:scale(1.18) } }
 
 /* ===== شريط «الدرس اللي بعده» + عدّاد + استنى ===== */
-.next-bar{ position:static; scroll-margin-bottom:calc(92px + env(safe-area-inset-bottom)); margin:16px 0 6px; background:#FFF3E2; border:2px solid #F5D8B4;
-  border-radius:20px; padding:12px 14px; text-align:center }
-.next-bar .nb-t{ font-size:17px; font-weight:900; color:#2B2118 }
-.next-bar .nb-s{ font-size:15px; font-weight:800; color:#8A7461; margin-top:2px }
-.next-bar .nb-n{ color:#FF4A2E; font-size:18px }
-.next-bar .nb-stay{ margin-top:10px; min-height:44px; font-size:16px }
+.next-bar{ position:static; scroll-margin-bottom:calc(92px + env(safe-area-inset-bottom)); margin:14px 0 6px; background:#FFF3E2; border:2px solid #F5D8B4;
+  border-radius:20px; padding:8px 12px; display:grid; grid-template-columns:1fr auto; align-items:center;
+  column-gap:10px; text-align:right }
+.next-bar .nb-t{ grid-column:1; grid-row:1; font-size:16px; font-weight:900; color:#2B2118 }
+.next-bar .nb-s{ grid-column:1; grid-row:2; font-size:13px; font-weight:800; color:#8A7461; margin-top:1px }
+.next-bar .nb-n{ color:#FF4A2E; font-size:15px }
+.next-bar .nb-stay{ grid-column:2; grid-row:1 / span 2; margin-top:0; min-height:44px; min-width:96px; padding:0 14px; font-size:16px }
 .next-bar.is-stopped{ background:#F3F7F6; border-color:#CDE9DA }
 
 /* ===== شاشات قصيرة: كل خطوة تبان كاملة من غير سكرول ===== */
