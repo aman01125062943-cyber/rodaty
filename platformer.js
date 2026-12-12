@@ -13,11 +13,11 @@ function startPlatform(host, onDone) {
   var sfx = (window.Sound && Sound.sfx) || {};
 
   var LEVELS = [
-    { kind: 'stars', goal: 8, speed: 150, len: 2350, title: 'اجمع النجوم' },
-    { kind: 'rocks', goal: 6, speed: 160, len: 2400, title: 'عدّي الحجارة' },
-    { kind: 'letters', word: 'أَسَد', goal: 3, speed: 155, len: 1900, title: 'اجمع حروف «أَسَد»' },
-    { kind: 'numbers', seq: ['١', '٢', '٣', '٤', '٥'], goal: 5, speed: 165, len: 2050, title: 'الأرقام بالترتيب' },
-    { kind: 'mixed', goal: 8, speed: 172, len: 2500, title: 'الخلطة الكبيرة' }
+    { kind: 'stars', goal: 8, speed: 150, len: 1800, title: 'اجمع النجوم' },
+    { kind: 'rocks', goal: 6, speed: 160, len: 1400, title: 'عدّي الحجارة' },
+    { kind: 'letters', word: 'أَسَد', goal: 3, speed: 155, len: 700, title: 'اجمع حروف «أَسَد»' },
+    { kind: 'numbers', seq: ['١', '٢', '٣', '٤', '٥'], goal: 5, speed: 165, len: 1200, title: 'الأرقام بالترتيب' },
+    { kind: 'mixed', goal: 8, speed: 172, len: 1800, title: 'الخلطة الكبيرة' }
   ];
 
   host.innerHTML = '';
@@ -98,7 +98,7 @@ function startPlatform(host, onDone) {
     st.slow = 0;
     st.squash = 0;
     st.speed = L.speed;
-    world.len = L.len;
+    world.len = 235 + 195 * (L.goal - 1) + 240;
     world.goal = L.goal;
     world.items = [];
     world.rocks = [];
@@ -108,8 +108,8 @@ function startPlatform(host, onDone) {
     bar.firstChild.style.width = '0%';
 
     /* العناصر موزّعة من أول الشاشة وبمسافات قريبة: الطفل بيشوف ٢–٣ قدامه على طول */
-    var startX = 300;
-    var step = (L.len - startX - 220) / Math.max(1, L.goal - 1);
+    var startX = 235;
+    var step = 195;
     var letters = L.kind === 'letters' ? L.word.replace(/[\u064B-\u0652]/g, '').split('') : null;
     var mixed = ['star', 'letter', 'star', 'num', 'star', 'letter', 'num', 'star'];
     for (var k = 0; k < L.goal; k++) {
@@ -134,7 +134,7 @@ function startPlatform(host, onDone) {
     if (L.kind === 'rocks' || L.kind === 'mixed') {
       var n = L.kind === 'rocks' ? 4 : 3;
       for (var r = 0; r < n; r++) {
-        world.rocks.push({ x: 480 + r * ((L.len - 800) / n), w: 42, h: 32, hit: 0 });
+        world.rocks.push({ x: 430 + r * ((world.len - 700) / n), w: 42, h: 32, hit: 0 });
       }
     }
     makeBushes(L.len);
@@ -287,9 +287,9 @@ function startPlatform(host, onDone) {
 
   function drawHills() {
     var gy = groundY();
-    hillLayer(0.22, gy - 96, '#CFEEDB', 26, 0.006);
-    hillLayer(0.38, gy - 58, '#B2E3C6', 20, 0.009);
-    hillLayer(0.55, gy - 26, '#93D6AF', 14, 0.013);
+    hillLayer(0.22, gy - 108, '#BCE7D0', 30, 0.006);
+    hillLayer(0.38, gy - 64, '#98D9B4', 24, 0.009);
+    hillLayer(0.55, gy - 28, '#79C99B', 16, 0.013);
   }
 
   function drawBushes() {
@@ -419,29 +419,75 @@ function startPlatform(host, onDone) {
     }
   }
 
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
   function drawPlayer() {
     var px = st.x - camX() + 20;
     var feet = groundY() + st.y;
     /* ظل */
     ctx.beginPath();
-    ctx.ellipse(px, groundY() + 3, 17 - st.y * 0.02, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(px, groundY() + 3, 16 - st.y * 0.02, 5, 0, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(60,40,20,.16)';
     ctx.fill();
 
     var sq = st.squash;
     var sx = 1 - sq * 0.16;
     var sy = 1 + sq * 0.16;
-    var tilt = st.onGround ? Math.sin(st.t * 13) * 0.05 : Math.max(-0.16, Math.min(0.16, st.vy / 5200));
+    var air = !st.onGround;
+    var tilt = air ? Math.max(-0.14, Math.min(0.14, st.vy / 5600)) : Math.sin(st.t * 13) * 0.04;
+    var shirt = (window.App && App.state && App.state.color && App.state.color !== 'coral')
+      ? ({ teal: '#2FB3A6', sun: '#F5B31C', purple: '#9B6BD6', blue: '#3E8FE0', green: '#3FAE5E' }[App.state.color] || '#FF4A2E')
+      : '#FF4A2E';
+    var skin = '#F7C9A3', hair = '#3B2A20', ink = '#3B2A20';
 
     ctx.save();
     ctx.translate(px, feet);
     ctx.rotate(tilt);
     ctx.scale(sx, sy);
-    var av = (window.App && App.state && App.state.avatar) || '🦁';
-    ctx.font = '38px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillText(av, 0, -10);
+
+    /* رجلين */
+    var swing = air ? 0.5 : Math.sin(st.t * 15) * 0.7;
+    ctx.strokeStyle = '#5C4B8A';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-5, -18); ctx.lineTo(-5 + Math.sin(swing) * 8, -2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(5, -18); ctx.lineTo(5 - Math.sin(swing) * 8, -2); ctx.stroke();
+    /* حزام / تيشيرت */
+    rr(-13, -40, 26, 24, 9);
+    ctx.fillStyle = shirt; ctx.fill();
+    /* دراعين */
+    ctx.strokeStyle = skin; ctx.lineWidth = 5.5;
+    var arm = air ? -0.9 : Math.sin(st.t * 15 + Math.PI) * 0.5;
+    ctx.beginPath(); ctx.moveTo(-12, -36); ctx.lineTo(-12 - 8 * Math.cos(arm), -30 + 10 * Math.sin(arm)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(12, -36); ctx.lineTo(12 + 8 * Math.cos(arm), -30 - 10 * Math.sin(arm)); ctx.stroke();
+    /* رقبة + وش */
+    ctx.fillStyle = skin;
+    ctx.beginPath(); ctx.arc(0, -52, 15, 0, Math.PI * 2); ctx.fill();
+    /* شعر */
+    ctx.fillStyle = hair;
+    ctx.beginPath();
+    ctx.arc(0, -54, 15.5, Math.PI * 1.02, Math.PI * 1.98);
+    ctx.quadraticCurveTo(0, -60, -15, -54);
+    ctx.fill();
+    /* عينين */
+    ctx.fillStyle = ink;
+    ctx.beginPath(); ctx.arc(-5.4, -51, 2.1, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(5.4, -51, 2.1, 0, Math.PI * 2); ctx.fill();
+    /* خدود */
+    ctx.fillStyle = 'rgba(255,120,100,.35)';
+    ctx.beginPath(); ctx.arc(-9.5, -46, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(9.5, -46, 3, 0, Math.PI * 2); ctx.fill();
+    /* ابتسامة */
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.9;
+    ctx.beginPath(); ctx.arc(0, -46.5, 6, 0.18 * Math.PI, 0.82 * Math.PI); ctx.stroke();
     ctx.restore();
   }
 
