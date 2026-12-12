@@ -233,6 +233,19 @@ const CURRICULUM = [
   /* ---------- الرئيسية: المستوى ← المادة ← الكتاب ---------- */
   S.home = function () {
     var s = el('section', 'screen');
+    /* لسه مفيش طفل: شاشة ترحيب نضيفة من غير أي محتوى */
+    if (!App.profiles().length) {
+      var w = el('div', 'welcome');
+      w.appendChild(el('div', 'wc-mascot', App.mascotSVG(132)));
+      w.appendChild(el('h1', 'wc-title', 'أَهْلًا بِيك فِي رَوْضَتِي'));
+      w.appendChild(el('p', 'wc-sub', 'ألعاب وحروف وأرقام لكل الأطفال — من غير حساب ومن غير إعلانات'));
+      var startBtn = el('button', 'btn coral wide', 'مين بيلعب؟');
+      startBtn.type = 'button';
+      startBtn.onclick = function () { picker('first'); };
+      w.appendChild(startBtn);
+      s.appendChild(w);
+      return s;
+    }
     s.appendChild(whoChip());
     var hero = el('div', 'hero');
     var hello = state.name ? 'أَهْلًا يَا ' + state.name + '!' : 'أَهْلًا يَا بَطَل!';

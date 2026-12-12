@@ -287,7 +287,7 @@
     cert.appendChild(el('div', null, '🌟 شهادة تقدير 🌟'));
     cert.appendChild(el('h2', null, 'روضتي — KG1'));
     cert.appendChild(el('div', 'name', name));
-    cert.appendChild(el('div', null, 'أكمل تعلم ' + App.arNum(known) + ' حرف و' + App.arNum(st.stars) + ' نجمة'));
+    cert.appendChild(el('div', null, 'أكمل تعلّم ' + App.lettersAr(known) + ' و' + App.starsAr(st.stars)));
     cert.appendChild(el('div', 'stars', '⭐⭐⭐'));
     cert.appendChild(el('div', 'meta', 'التاريخ: ' + dateStr));
     s.appendChild(cert);
@@ -340,8 +340,8 @@
     // نص
     x.fillStyle = '#4A3427';
     x.font = '700 34px "Tajawal","Cairo",sans-serif';
-    x.fillText('أكمل تعلم ' + known + ' حرف', W / 2, 540);
-    x.fillText('وجمع ' + stars + ' نجمة ⭐', W / 2, 600);
+    x.fillText('أكمل تعلّم ' + App.lettersAr(known), W / 2, 540);
+    x.fillText('وجمع ' + App.starsAr(stars) + ' ⭐', W / 2, 600);
     // نجوم
     x.font = '90px sans-serif';
     x.fillText('⭐⭐⭐', W / 2, 760);

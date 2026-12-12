@@ -198,6 +198,17 @@ var App = (function () {
     if (sc) sc.textContent = arNum(state.stars);
   }
 
+  /* عدّ عربي سليم: ١ / ٢ / ٣-١٠ / ١١+ */
+  function countAr(n, zero, one, two, few, many) {
+    if (!n) return zero;
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n >= 3 && n <= 10) return arNum(n) + ' ' + few;
+    return arNum(n) + ' ' + many;
+  }
+  function lettersAr(n) { return countAr(n, 'ولا حرف', 'حرف واحد', 'حرفين', 'حروف', 'حرفًا'); }
+  function starsAr(n) { return countAr(n, 'ولا نجمة', 'نجمة واحدة', 'نجمتين', 'نجوم', 'نجمة'); }
+
   function markLearned(id) {
     if (!state.learned[id]) { state.learned[id] = true; save(); }
   }
@@ -708,6 +719,7 @@ var App = (function () {
     AVATARS: AVATARS, COLORS: COLORS,
     settings: settings, save: save, state: state, markLearned: markLearned,
     el: el, toast: toast, confetti: confetti, mascotSVG: mascotSVG, Screens: Screens,
+    lettersAr: lettersAr, starsAr: starsAr, countAr: countAr,
     refreshStars: function () { document.getElementById('star-count').textContent = arNum(state.stars); }
   };
 })();
