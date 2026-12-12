@@ -222,6 +222,7 @@ const CURRICULUM = [
 
   function bookCard(lv, su, bk) {
     var n = gamesOf(bk).length;
+    var surahs = (bk.surahs || []).length;
     var a = el('a', 'book-card' + (n ? '' : ' is-soon'));
     a.href = '#/book/' + bk.id;
     a.appendChild(el('div', 'bc-cover ' + bk.color, bk.emoji));
@@ -229,7 +230,8 @@ const CURRICULUM = [
     main.appendChild(el('div', 'bc-name', bk.name));
     main.appendChild(el('div', 'bc-meta', bk.author + ' · ' + su.name));
     a.appendChild(main);
-    a.appendChild(el('div', 'bc-count' + (n ? '' : ' soon'), n ? plays(n) : 'قريبًا'));
+    a.appendChild(el('div', 'bc-count' + (n || surahs ? '' : ' soon'),
+      surahs ? arNum(surahs) + ' سورة' : (n ? plays(n) : 'قريبًا')));
     return a;
   }
 
@@ -265,7 +267,8 @@ const CURRICULUM = [
       main.appendChild(el('div', 'bc-name', bk.name));
       main.appendChild(el('div', 'bc-meta', bk.author + ' · ' + bk.term));
       a.appendChild(main);
-      a.appendChild(el('div', 'bc-count' + (n ? '' : ' soon'), n ? plays(n) : 'قريبًا'));
+      a.appendChild(el('div', 'bc-count' + (n || surahs ? '' : ' soon'),
+      surahs ? arNum(surahs) + ' سورة' : (n ? plays(n) : 'قريبًا')));
       list.appendChild(a);
     });
     wrap.appendChild(list);
