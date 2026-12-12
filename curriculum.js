@@ -213,11 +213,11 @@ const CURRICULUM = [
   function subjectGrid(lv) {
     var g = el('div', 'subj-grid');
     lv.subjects.forEach(function (su) {
-      var g = gamesInSubject(su), l = lessonsInSubject(su), n = g + l;
+      var gcount = gamesInSubject(su), l = lessonsInSubject(su), n = gcount + l;
       var a = el('a', 'subj-card ' + su.color,
         '<span class="sc-e">' + su.emoji + '</span>' +
         '<span class="sc-t">' + su.name + '</span>' +
-        '<span class="sc-s">' + (l && !g ? arNum(l) + ' درس' : (n ? plays(n) : 'قريبًا')) + '</span>');
+        '<span class="sc-s">' + (l && !gcount ? arNum(l) + ' درس' : (n ? plays(n) : 'قريبًا')) + '</span>');
       a.href = '#/subject/' + lv.id + '/' + su.id;
       g.appendChild(a);
     });
