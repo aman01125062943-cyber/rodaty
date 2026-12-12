@@ -69,7 +69,8 @@ var Game = (function () {
   /* ---------- 1) اسمع واختار ---------- */
   function gameFind(host, onDone) {
     var st = { i: 0, ok: 0 };
-    var pool = AR_LETTERS;
+    /* كل الـ٢٨ حرف — كل واحد ليه كليب صوت وصورة مطابقة */
+    var pool = AR_ALPHABET.map(function (ch) { return { ch: ch }; });
     function round() {
       host.innerHTML = '';
       if (st.i >= TOTAL) return result(host, 'find', st.ok, onDone);
@@ -80,6 +81,12 @@ var Game = (function () {
       var opts = shuffle(others.concat([target]));
       var p = el('div', 'prompt');
       p.appendChild(el('div', 'q', 'اسمع الحرف واختار شكله'));
+      var W = (window.LETTER_WORDS || {})[target.ch];
+      if (W) {
+        var pic = el('div', 'prompt-pic');
+        if (W.svg) { pic.innerHTML = W.svg; } else { pic.textContent = W.e || ''; }
+        p.appendChild(pic);
+      }
       var spk = el('button', 'btn sun', '🔊 اسمع تاني');
       spk.type = 'button';
       spk.onclick = function () {

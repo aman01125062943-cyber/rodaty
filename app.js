@@ -336,6 +336,23 @@ var App = (function () {
     return wrap;
   }
 
+  /* كارت الكلمة: كلمة واحدة بس + صورتها، نفس اللي في كليب الصوت */
+  function wordCard(ch) {
+    var W = (window.LETTER_WORDS || {})[ch];
+    var card = el('div', 'word-card');
+    if (!W) return card;
+    var pic = el('div', 'wc-pic');
+    if (W.svg) { pic.innerHTML = W.svg; } else { pic.textContent = W.e || ''; }
+    card.appendChild(pic);
+    card.appendChild(el('div', 'wc-word', W.w));
+    var b = el('button', 'spk', '🔊');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'اسمع ' + W.w);
+    if (window.Voice) { Voice.bind(b, Voice.wordKey(W.w)); } else { b.style.display = 'none'; }
+    card.appendChild(b);
+    return card;
+  }
+
   Screens.letter = function (idx) {
     var s = el('section', 'screen');
     var L = AR_LETTERS[+idx];
@@ -363,9 +380,8 @@ var App = (function () {
     actions.appendChild(listen); actions.appendChild(trace); actions.appendChild(play);
     s.appendChild(actions);
 
-    s.appendChild(el('h2', 'section-title', '🖼️ كلمات بحرف ' + L.ch));
-    s.appendChild(wordList(L.words));
-    setTimeout(function () { Sound.say([{ t: 'حَرْف ' + L.sound, lang: 'ar' }]); }, 350);
+    s.appendChild(el('h2', 'section-title', '🖼️ كلمة بحرف ' + L.ch));
+    s.appendChild(wordCard(L.ch));
     return s;
   };
 
@@ -381,13 +397,14 @@ var App = (function () {
     var actions = el('div', 'actions');
     var listen = el('button', 'btn', '🔊 اسمع');
     listen.type = 'button';
-    listen.onclick = function () { Sound.say([{ t: ch, lang: 'ar' }]); };
+    if (window.Voice) { Voice.bind(listen, Voice.letterKey(ch)); } else { listen.style.display = 'none'; }
     var trace = el('button', 'btn teal', '✍️ اكتبه');
     trace.type = 'button';
     trace.onclick = function () { go('#/trace/ch/' + encodeURIComponent(ch)); };
     actions.appendChild(listen); actions.appendChild(trace);
     s.appendChild(actions);
-    setTimeout(function () { Sound.say([{ t: ch, lang: 'ar' }]); }, 300);
+    s.appendChild(el('h2', 'section-title', '🖼️ كلمة بحرف ' + ch));
+    s.appendChild(wordCard(ch));
     return s;
   };
 
