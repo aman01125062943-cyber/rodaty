@@ -55,6 +55,15 @@ const CURRICULUM = [
           { id: 'kg1-manners', name: 'فضائل وآداب لصغار الأحباب — الجزء الأول',
             author: 'دار روان', term: 'سلسلة تعلم معنا', emoji: '📕', color: 'green', games: [] }
         ]
+      },
+      {
+        id: 'quran', name: 'قرآن كريم', emoji: '📖', color: 'teal',
+        books: [
+          /* الأزهر — مستوى أول: من الفاتحة والناس لحد العاديات. القائمة الكاملة بانتظار التأكيد */
+          { id: 'kg1-quran', name: 'حفظ القرآن — المستوى الأول',
+            author: 'الأزهر الشريف', term: 'من الفاتحة والناس إلى العاديات',
+            emoji: '📖', color: 'teal', games: [] }
+        ]
       }
     ]
   },
@@ -80,7 +89,7 @@ const CURRICULUM = [
             episodes: {},
             games: ['arq-order', 'arq-before', 'arq-missing', 'arq-compare',
                     'arq-addend', 'arq-tens', 'arq-bigger'] },
-          { id: 'tanween', name: 'روضة التنوينات', author: 'دار حفص', term: 'التنوين بالفتح والضم والكسر',
+          { id: 'tanween', name: 'روضة التنوينات (إضافة)', author: 'دار حفص', term: 'إضافة خارج المنهج — التنوين بالفتح والضم والكسر',
             emoji: '📓', color: 'teal', games: [] }
         ]
       },
@@ -103,6 +112,15 @@ const CURRICULUM = [
         books: [
           { id: 'kg2-manners', name: 'فضائل وآداب لصغار الأحباب — الجزء الثاني',
             author: 'دار روان', term: 'سلسلة تعلم معنا', emoji: '📕', color: 'green', games: [] }
+        ]
+      },
+      {
+        id: 'quran', name: 'قرآن كريم', emoji: '📖', color: 'teal',
+        books: [
+          /* الأزهر — مستوى ثاني: من الضحى لحد الطارق. القائمة الكاملة بانتظار التأكيد */
+          { id: 'kg2-quran', name: 'حفظ القرآن — المستوى الثاني',
+            author: 'الأزهر الشريف', term: 'من الضحى إلى الطارق',
+            emoji: '📖', color: 'teal', games: [] }
         ]
       }
     ]
