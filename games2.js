@@ -1,0 +1,239 @@
+/* روضتي — باقي الألعاب + المشغّل */
+
+(function () {
+  var TOTAL = Game.TOTAL;
+  var el = Game.el;
+
+  /* ---------- 5) ابني الكلمة ---------- */
+  function gameBuild(host, onDone) {
+    var st = { i: 0, ok: 0 };
+    var words = [];
+    AR_LETTERS.forEach(function (L) { L.words.forEach(function (w) { if (w.w.replace(/[\u064B-\u0652]/g, '').length <= 5) words.push({ w: w.w, e: w.e, bare: w.w.replace(/[\u064B-\u0652]/g, '') }); }); });
+    function round() {
+      host.innerHTML = '';
+      if (st.i >= TOTAL) return Game.result(host, 'build', st.ok, onDone);
+      Game.head(host, 'build', st.i + 1, st.ok);
+      var W = words[randInt(0, words.length - 1)];
+      var letters = W.bare.split('');
+      var p = el('div', 'prompt');
+      p.appendChild(el('div', 'big-emoji', W.e));
+      p.appendChild(el('div', 'q', 'رتّب الحروف وابني الكلمة'));
+      var spk = el('button', 'btn sun sm', '🔊 اسمع');
+      spk.type = 'button';
+      spk.onclick = function () { Sound.say([{ t: W.w, lang: 'ar' }]); };
+      p.appendChild(spk);
+      host.appendChild(p);
+
+      var slots = el('div', 'slots');
+      var filled = [];
+      letters.forEach(function () {
+        var s = el('div', 'slot', '');
+        slots.appendChild(s);
+        filled.push(s);
+      });
+      host.appendChild(slots);
+
+      var pool = el('div', 'letter-pool');
+      var order = shuffle(letters.map(function (c, idx) { return { c: c, idx: idx }; }));
+      order.forEach(function (o) {
+        var b = el('button', 'pool-btn', o.c);
+        b.type = 'button';
+        b.onclick = function () {
+          var pos = filled.findIndex(function (s) { return !s.classList.contains('filled'); });
+          if (pos < 0) return;
+          filled[pos].textContent = o.c;
+          filled[pos].classList.add('filled');
+          b.classList.add('used');
+          Sound.sfx.tap();
+          Sound.say([{ t: o.c, lang: 'ar' }]);
+          if (filled.every(function (s) { return s.classList.contains('filled'); })) {
+            var built = filled.map(function (s) { return s.textContent; }).join('');
+            var ok = built === W.bare;
+            if (ok) { st.ok++; Sound.sfx.good(); Sound.say([{ t: praise('ar'), lang: 'ar' }, { t: W.w, lang: 'ar' }]); confetti(10); }
+            else { Sound.sfx.bad(); Sound.say([{ t: 'جَرِّب تَانِي', lang: 'ar' }]); }
+            st.i++;
+            setTimeout(round, ok ? 1100 : 900);
+          }
+        };
+        pool.appendChild(b);
+      });
+      host.appendChild(pool);
+      setTimeout(function () { Sound.say([{ t: W.w, lang: 'ar' }]); }, 320);
+    }
+    round();
+  }
+
+  /* ---------- 6) الذاكرة ---------- */
+  function gameMemory(host, onDone) {
+    var st = { pairs: 3, found: 0, moves: 0, first: null, lock: false, wrong: 0 };
+    var lvl = (window.App && App.settings().level) || 2;
+    st.pairs = lvl === 1 ? 3 : (lvl === 2 ? 4 : 6);
+    host.innerHTML = '';
+    var top = el('div', 'play-top');
+    top.appendChild(el('div', 'round', '🃏 الذاكرة'));
+    var movesEl = el('div', 'round', 'محاولات: 0');
+    top.appendChild(movesEl);
+    host.appendChild(top);
+
+    var chosen = pickN(AR_LETTERS, st.pairs);
+    var cards = [];
+    chosen.forEach(function (L) {
+      var W = L.words[0];
+      cards.push({ id: L.ch, face: L.ch, kind: 'letter' });
+      cards.push({ id: L.ch, face: W.e, kind: 'pic' });
+    });
+    cards = shuffle(cards);
+    var grid = el('div', 'mem-grid');
+    grid.style.gridTemplateColumns = 'repeat(' + (st.pairs === 6 ? 4 : 3) + ',1fr)';
+    host.appendChild(grid);
+    cards.forEach(function (c) {
+      var b = el('button', 'mem-card');
+      b.type = 'button';
+      b.innerHTML = '<span class="face">' + c.face + '</span>';
+      b.dataset.id = c.id;
+      b.onclick = function () {
+        if (st.lock || b.classList.contains('flipped') || b.classList.contains('done')) return;
+        b.classList.add('flipped');
+        Sound.sfx.tap();
+        if (c.kind === 'letter') Sound.say([{ t: 'حَرْف ' + c.face, lang: 'ar' }]);
+        if (!st.first) { st.first = b; return; }
+        st.moves++;
+        movesEl.textContent = 'محاولات: ' + st.moves;
+        if (st.first.dataset.id === b.dataset.id) {
+          st.first.classList.add('done'); b.classList.add('done');
+          st.first = null; st.found++;
+          Sound.sfx.good();
+          if (st.found === st.pairs) {
+            var ok = st.moves <= st.pairs + 2 ? TOTAL : Math.max(1, TOTAL - Math.floor((st.moves - st.pairs) / 2));
+            setTimeout(function () { Game.result(host, 'memory', Math.min(TOTAL, ok), onDone); }, 700);
+          }
+        } else {
+          st.lock = true; st.wrong++;
+          var a = st.first, bb = b;
+          st.first = null;
+          setTimeout(function () {
+            a.classList.remove('flipped'); bb.classList.remove('flipped');
+            st.lock = false;
+          }, 750);
+        }
+      };
+      grid.appendChild(b);
+    });
+    setTimeout(function () { Sound.say([{ t: 'لَاقِي الْأَزْوَاج', lang: 'ar' }]); }, 300);
+  }
+
+  /* ---------- 7) رتّب ---------- */
+  function gameOrder(host, onDone) {
+    var st = { i: 0, ok: 0 };
+    function round() {
+      host.innerHTML = '';
+      if (st.i >= TOTAL) return Game.result(host, 'order', st.ok, onDone);
+      Game.head(host, 'order', st.i + 1, st.ok);
+      var useNumbers = Math.random() < 0.6;
+      var len = 4;
+      var seq = [];
+      if (useNumbers) {
+        var start = randInt(0, 6);
+        for (var k = 0; k < len; k++) seq.push({ key: String(start + k), label: App.arNum(start + k) });
+      } else {
+        var idx = randInt(0, AR_ALPHABET.length - len);
+        for (var m = 0; m < len; m++) seq.push({ key: AR_ALPHABET[idx + m], label: AR_ALPHABET[idx + m] });
+      }
+      var p = el('div', 'prompt');
+      p.appendChild(el('div', 'q', useNumbers ? 'اضغط الأرقام من الأصغر للأكبر' : 'اضغط الحروف بالترتيب'));
+      host.appendChild(p);
+      var grid = el('div', 'opts four');
+      var shown = shuffle(seq);
+      var nextIdx = 0;
+      shown.forEach(function (item) {
+        var b = el('button', 'opt', item.label);
+        b.type = 'button';
+        b.onclick = function () {
+          if (b.disabled) return;
+          if (item.key === seq[nextIdx].key) {
+            b.classList.add('correct');
+            b.disabled = true;
+            nextIdx++;
+            Sound.sfx.pop();
+            Sound.say([{ t: item.label, lang: 'ar' }]);
+            if (nextIdx === seq.length) {
+              st.ok++;
+              Sound.sfx.good(); confetti(8);
+              st.i++;
+              setTimeout(round, 800);
+            }
+          } else {
+            b.classList.add('wrong');
+            Sound.sfx.bad();
+            setTimeout(function () { b.classList.remove('wrong'); }, 600);
+          }
+        };
+        grid.appendChild(b);
+      });
+      host.appendChild(grid);
+      setTimeout(function () { Sound.say([{ t: useNumbers ? 'رَتِّب الْأَرْقَام' : 'رَتِّب الْحُرُوف', lang: 'ar' }]); }, 300);
+    }
+    round();
+  }
+
+  /* ---------- 8) اقرأ واختار ---------- */
+  function gameRead(host, onDone) {
+    var st = { i: 0, ok: 0 };
+    function round() {
+      host.innerHTML = '';
+      if (st.i >= TOTAL) return Game.result(host, 'read', st.ok, onDone);
+      Game.head(host, 'read', st.i + 1, st.ok);
+      var L = AR_LETTERS[randInt(0, AR_LETTERS.length - 1)];
+      var W = L.words[randInt(0, L.words.length - 1)];
+      var others = [];
+      var guard = 0;
+      while (others.length < 2 && guard++ < 60) {
+        var o = ALL_AR_WORDS[randInt(0, ALL_AR_WORDS.length - 1)];
+        if (o.w !== W.w && others.every(function (x) { return x.e !== o.e; })) others.push(o);
+      }
+      var opts = shuffle(others.concat([W]));
+      var p = el('div', 'prompt');
+      p.appendChild(el('div', 'q', 'اقرأ الكلمة واختار صورتها'));
+      var word = el('div', null, W.w);
+      word.style.fontSize = '40px'; word.style.fontWeight = '900'; word.style.color = 'var(--coral-d)';
+      p.appendChild(word);
+      var spk = el('button', 'btn sun sm', '🔊 اسمع');
+      spk.type = 'button';
+      spk.onclick = function () { Sound.say([{ t: W.w, lang: 'ar' }]); };
+      p.appendChild(spk);
+      host.appendChild(p);
+      var grid = el('div', 'opts three');
+      opts.forEach(function (o) {
+        var b = el('button', 'opt', o.e);
+        b.type = 'button';
+        b.onclick = function () {
+          if (b.disabled) return;
+          var ok = o.w === W.w;
+          Game.mark(b, ok);
+          if (ok) { st.ok++; Sound.say([{ t: praise('ar'), lang: 'ar' }, { t: W.w, lang: 'ar' }]); }
+          else { Sound.say([{ t: W.w, lang: 'ar' }]); }
+          Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
+          st.i++;
+          setTimeout(round, ok ? 900 : 1500);
+        };
+        grid.appendChild(b);
+      });
+      host.appendChild(grid);
+      setTimeout(function () { Sound.say([{ t: W.w, lang: 'ar' }]); }, 320);
+    }
+    round();
+  }
+
+  window.startGame = function (key, host, onDone) {
+    switch (key) {
+      case 'find': return Game.find(host, onDone);
+      case 'first': return Game.first(host, onDone);
+      case 'count': return Game.count(host, onDone);
+      case 'add': return Game.add(host, onDone);
+      case 'build': return gameBuild(host, onDone);
+      case 'memory': return gameMemory(host, onDone);
+      case 'order': return gameOrder(host, onDone);
+      case 'read': return gameRead(host, onDone);
+    }
+  };
+})();

@@ -1,0 +1,561 @@
+/* روضتي — قلب التطبيق: الحالة، الراوتر، الشاشات */
+var App = (function () {
+  var KEY = 'rodaty_v1';
+  var state = {
+    stars: 0, name: '', sound: true, level: 2,
+    learned: {}, plays: 0, games: {}, created: null, kg2: 'pending'
+  };
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        for (var k in o) if (o.hasOwnProperty(k)) state[k] = o[k];
+      }
+    } catch (e) {}
+    if (!state.created) { state.created = new Date().toISOString().slice(0, 10); save(); }
+    Sound.setEnabled(state.sound !== false);
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function settings() { return state; }
+
+  function arNum(n) {
+    var map = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    return String(n).replace(/\d/g, function (d) { return map[+d]; });
+  }
+
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(function () { t.classList.remove('show'); }, 2000);
+  }
+
+  function confetti(n) {
+    var box = document.getElementById('confetti');
+    var colors = ['#F2704F', '#FFC53D', '#2FB3A6', '#8E7CC3', '#FF9FB2'];
+    for (var i = 0; i < n; i++) {
+      var b = document.createElement('i');
+      b.className = 'confetti-bit';
+      b.style.left = Math.random() * 100 + '%';
+      b.style.background = colors[i % colors.length];
+      b.style.animationDelay = (Math.random() * 0.5) + 's';
+      b.style.transform = 'rotate(' + Math.random() * 360 + 'deg)';
+      box.appendChild(b);
+      (function (node) { setTimeout(function () { node.remove(); }, 2400); })(b);
+    }
+  }
+
+  function addStars(n) {
+    state.stars += n;
+    save();
+    var sc = document.getElementById('star-count');
+    if (sc) sc.textContent = arNum(state.stars);
+  }
+
+  function markLearned(id) {
+    if (!state.learned[id]) { state.learned[id] = true; save(); }
+  }
+
+  function mascotSVG(size) {
+    return '<svg viewBox="0 0 120 120" width="' + size + '" height="' + size + '" aria-hidden="true">' +
+      '<circle cx="60" cy="60" r="40" fill="#FFC53D"/>' +
+      '<g stroke="#F2A93B" stroke-width="5" stroke-linecap="round">' +
+      '<line x1="60" y1="6" x2="60" y2="18"/><line x1="60" y1="102" x2="60" y2="114"/>' +
+      '<line x1="6" y1="60" x2="18" y2="60"/><line x1="102" y1="60" x2="114" y2="60"/>' +
+      '<line x1="22" y1="22" x2="30" y2="30"/><line x1="90" y1="90" x2="98" y2="98"/>' +
+      '<line x1="98" y1="22" x2="90" y2="30"/><line x1="30" y1="90" x2="22" y2="98"/>' +
+      '</g>' +
+      '<circle cx="46" cy="52" r="5.5" fill="#4A3427"/><circle cx="74" cy="52" r="5.5" fill="#4A3427"/>' +
+      '<path d="M45 72 Q60 86 75 72" stroke="#4A3427" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="38" cy="66" r="6" fill="#FF9FB2" opacity=".7"/><circle cx="82" cy="66" r="6" fill="#FF9FB2" opacity=".7"/>' +
+      '</svg>';
+  }
+
+  /* ---------------- الشاشات ---------------- */
+  var Screens = {};
+
+  Screens.home = function () {
+    var s = el('section', 'screen');
+    var hero = el('div', 'hero');
+    var hello = state.name ? 'أَهْلًا يَا ' + state.name + '!' : 'أَهْلًا يَا بَطَل!';
+    hero.appendChild(el('div', 'hero-inner',
+      '<h2>' + hello + '</h2><p>إيه اللي هنلعبه النهاردة؟</p>'));
+    var m = el('div', 'mascot', mascotSVG(104));
+    hero.appendChild(m);
+    s.appendChild(hero);
+
+    var g = el('div', 'tile-grid');
+    var tiles = [
+      { href: '#/ar', cls: 'coral', e: '🔤', t: 'حروفي', sub: 'حروف عربي بالصوت' },
+      { href: '#/en', cls: 'teal', e: '🔠', t: 'English', sub: 'Letters & words' },
+      { href: '#/num', cls: 'sun', e: '🔢', t: 'أرقامي', sub: '٠ لـ ١٠٠ وأشكال' },
+      { href: '#/games', cls: 'purple', e: '🎮', t: 'ألعاب', sub: '٨ ألعاب تعلّم' }
+    ];
+    tiles.forEach(function (t) {
+      var a = el('a', 'tile ' + t.cls,
+        '<span class="t-emoji">' + t.e + '</span><span class="t-title">' + t.t + '</span><span class="t-sub">' + t.sub + '</span>');
+      a.href = t.href;
+      g.appendChild(a);
+    });
+    s.appendChild(g);
+
+    s.appendChild(el('h2', 'section-title', '🔢 ألعاب أرقامي ٢'));
+    s.appendChild(el('p', 'sub', 'سبع مهارات من كتاب الأرقام — من الترتيب للعشرات والآحاد.'));
+    s.appendChild(gameCards('num'));
+
+    s.appendChild(el('h2', 'section-title', '📚 منهج الحضانة'));
+    var unitsWrap = el('div', 'tile-grid');
+    UNITS_AR.forEach(function (u) {
+      var a = el('a', 'tile', '<span class="t-emoji">' + u.emoji + '</span><span class="t-title">' + u.title + '</span><span class="t-sub">' + u.sub + '</span>');
+      a.href = '#/unit/' + u.id;
+      unitsWrap.appendChild(a);
+    });
+    var kg2 = el('a', 'tile', '<span class="t-emoji">🎒</span><span class="t-title">KG2</span><span class="t-sub">قريبًا</span>');
+    kg2.href = '#/unit/kg2';
+    unitsWrap.appendChild(kg2);
+    s.appendChild(unitsWrap);
+
+    s.appendChild(el('h2', 'section-title', '🌟 تقدّمي'));
+    var known = Object.keys(state.learned).length;
+    var card = el('div', 'list-card');
+    var row = el('div', 'row');
+    row.appendChild(el('div', 'r-emoji', '🔤'));
+    var main = el('div', 'r-main');
+    main.appendChild(el('div', 'r-title', 'حروفي اللي اتعلمتها: ' + arNum(known) + ' من ' + arNum(AR_LETTERS.length)));
+    var bar = el('div', 'progress-bar');
+    var fill = el('i');
+    fill.style.width = Math.min(100, Math.round((known / AR_LETTERS.length) * 100)) + '%';
+    bar.appendChild(fill);
+    main.appendChild(bar);
+    row.appendChild(main);
+    card.appendChild(row);
+    s.appendChild(card);
+
+    var cert = el('button', 'btn sun wide', '🏅 شهادة الطفل');
+    cert.type = 'button';
+    cert.onclick = function () { Sound.sfx.tap(); go('#/cert'); };
+    s.appendChild(cert);
+    return s;
+  };
+
+  Screens.ar = function () {
+    var s = el('section', 'screen');
+    s.appendChild(el('h1', 'page-title', '🔤 حروفي العربي'));
+    s.appendChild(el('p', 'sub', 'حروف منهج KG1 بالترتيب اللي في كتاب الوزارة — دوس على أي حرف تسمعه وتكتبه.'));
+    var grid = el('div', 'grid');
+    AR_LETTERS.forEach(function (L, i) {
+      var a = el('a', 'cell' + (state.learned['ar_' + L.ch] ? ' learned' : ''),
+        '<span class="ch">' + L.ch + '</span><span class="nm">' + L.name + '</span>' +
+        (state.learned['ar_' + L.ch] ? '<span class="done">✅</span>' : ''));
+      a.href = '#/ar/' + i;
+      grid.appendChild(a);
+    });
+    s.appendChild(grid);
+
+    s.appendChild(el('h2', 'section-title', '🔠 كل حروف الهجاء'));
+    s.appendChild(el('p', 'sub', 'استكشف كل الحروف — منها اللي هتتعلمه السنة الجاية.'));
+    var all = el('div', 'grid');
+    AR_ALPHABET.forEach(function (ch) {
+      var a = el('a', 'cell', '<span class="ch">' + ch + '</span>');
+      a.href = '#/letter/' + encodeURIComponent(ch);
+      all.appendChild(a);
+    });
+    s.appendChild(all);
+    return s;
+  };
+
+  function wordList(words, lang) {
+    var wrap = el('div', 'word-list');
+    words.forEach(function (w) {
+      var row = el('div', 'word-row',
+        '<span class="we">' + w.e + '</span><span class="ww">' + w.w + '</span>');
+      var b = el('button', 'spk', '🔊');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'اسمع ' + w.w);
+      b.onclick = function () { Sound.say([{ t: w.w, lang: lang || 'ar' }]); };
+      row.appendChild(b);
+      wrap.appendChild(row);
+    });
+    return wrap;
+  }
+
+  Screens.letter = function (idx) {
+    var s = el('section', 'screen');
+    var L = AR_LETTERS[+idx];
+    if (!L) return Screens.ar();
+    var head = el('div', 'detail-head');
+    head.appendChild(el('div', 'big-letter', L.ch));
+    var info = el('div', 'detail-info');
+    info.appendChild(el('h1', null, 'حَرْف ' + L.name));
+    info.appendChild(el('p', null, 'من وحدة ' + (L.unit === 'u2' ? 'أنا وأسرتي' : 'الطبيعة من حولي')));
+    head.appendChild(info);
+    s.appendChild(head);
+
+    var actions = el('div', 'actions');
+    var listen = el('button', 'btn', '🔊 اسمع الحرف');
+    listen.type = 'button';
+    listen.onclick = function () {
+      Sound.say([{ t: 'حَرْف ' + L.sound, lang: 'ar' }, { t: L.words[0].w, lang: 'ar' }]);
+    };
+    var trace = el('button', 'btn teal', '✍️ اكتب الحرف');
+    trace.type = 'button';
+    trace.onclick = function () { Sound.sfx.tap(); go('#/trace/ar/' + idx); };
+    var play = el('button', 'btn purple', '🎮 العب');
+    play.type = 'button';
+    play.onclick = function () { Sound.sfx.tap(); go('#/games'); };
+    actions.appendChild(listen); actions.appendChild(trace); actions.appendChild(play);
+    s.appendChild(actions);
+
+    s.appendChild(el('h2', 'section-title', '🖼️ كلمات بحرف ' + L.ch));
+    s.appendChild(wordList(L.words));
+    setTimeout(function () { Sound.say([{ t: 'حَرْف ' + L.sound, lang: 'ar' }]); }, 350);
+    return s;
+  };
+
+  Screens.letterAll = function (ch) {
+    var s = el('section', 'screen');
+    var head = el('div', 'detail-head');
+    head.appendChild(el('div', 'big-letter', ch));
+    var info = el('div', 'detail-info');
+    info.appendChild(el('h1', null, 'حَرْف ' + ch));
+    info.appendChild(el('p', null, 'من حروف الهجاء'));
+    head.appendChild(info);
+    s.appendChild(head);
+    var actions = el('div', 'actions');
+    var listen = el('button', 'btn', '🔊 اسمع');
+    listen.type = 'button';
+    listen.onclick = function () { Sound.say([{ t: ch, lang: 'ar' }]); };
+    var trace = el('button', 'btn teal', '✍️ اكتبه');
+    trace.type = 'button';
+    trace.onclick = function () { go('#/trace/ch/' + encodeURIComponent(ch)); };
+    actions.appendChild(listen); actions.appendChild(trace);
+    s.appendChild(actions);
+    setTimeout(function () { Sound.say([{ t: ch, lang: 'ar' }]); }, 300);
+    return s;
+  };
+
+  Screens.num = function () {
+    var s = el('section', 'screen');
+    s.appendChild(el('h1', 'page-title', '🔢 أرقامي'));
+    s.appendChild(el('p', 'sub', 'الأرقام من ٠ لـ ١٠ من كراس الرياضيات KG1.'));
+    var grid = el('div', 'grid num');
+    NUMBERS.forEach(function (N, i) {
+      var a = el('a', 'cell', '<span class="ch">' + arNum(N.n) + '</span><span class="nm">' + N.ar + '</span>');
+      a.href = '#/number/' + i;
+      grid.appendChild(a);
+    });
+    s.appendChild(grid);
+
+    s.appendChild(el('h2', 'section-title', '🔷 الأشكال'));
+    var shapes = el('div', 'tile-grid');
+    SHAPES.forEach(function (sh) {
+      var b = el('button', 'tile sun', '<span class="t-emoji">' + sh.emoji + '</span><span class="t-title">' + sh.ar + '</span><span class="t-sub">' + sh.en + '</span>');
+      b.type = 'button';
+      b.onclick = function () { Sound.say([{ t: sh.ar, lang: 'ar' }, { t: sh.en, lang: 'en' }]); };
+      shapes.appendChild(b);
+    });
+    s.appendChild(shapes);
+
+    s.appendChild(el('h2', 'section-title', '🎨 الألوان'));
+    var colors = el('div', 'tile-grid');
+    COLORS.forEach(function (c) {
+      var b = el('button', 'tile',
+        '<span class="t-emoji"><i style="display:inline-block;width:40px;height:40px;border-radius:50%;background:' + c.hex + '"></i></span><span class="t-title">' + c.ar + '</span><span class="t-sub">' + c.en + '</span>');
+      b.type = 'button';
+      b.onclick = function () { Sound.say([{ t: c.ar, lang: 'ar' }, { t: c.en, lang: 'en' }]); };
+      colors.appendChild(b);
+    });
+    s.appendChild(colors);
+
+    s.appendChild(el('h2', 'section-title', '🎮 ألعاب الأرقام'));
+    s.appendChild(el('p', 'sub', 'سبع مهارات من كتاب أرقامي ٢.'));
+    s.appendChild(gameCards('num'));
+    return s;
+  };
+
+  Screens.number = function (i) {
+    var s = el('section', 'screen');
+    var N = NUMBERS[+i];
+    if (!N) return Screens.num();
+    var head = el('div', 'detail-head');
+    head.appendChild(el('div', 'big-letter', arNum(N.n)));
+    var info = el('div', 'detail-info');
+    info.appendChild(el('h1', null, N.ar));
+    info.appendChild(el('p', null, N.en));
+    head.appendChild(info);
+    s.appendChild(head);
+    var p = el('div', 'prompt');
+    var dots = el('div');
+    dots.style.fontSize = '30px'; dots.style.letterSpacing = '6px';
+    dots.textContent = new Array(N.n + 1).join('🟠');
+    p.appendChild(dots);
+    s.appendChild(p);
+    var actions = el('div', 'actions');
+    var listen = el('button', 'btn', '🔊 اسمع الرقم');
+    listen.type = 'button';
+    listen.onclick = function () { Sound.say([{ t: N.ar, lang: 'ar' }, { t: N.en, lang: 'en' }]); };
+    var trace = el('button', 'btn teal', '✍️ اكتب الرقم');
+    trace.type = 'button';
+    trace.onclick = function () { go('#/trace/num/' + i); };
+    actions.appendChild(listen); actions.appendChild(trace);
+    s.appendChild(actions);
+    setTimeout(function () { Sound.say([{ t: N.ar, lang: 'ar' }]); }, 300);
+    return s;
+  };
+
+  Screens.en = function () {
+    var s = el('section', 'screen');
+    s.appendChild(el('h1', 'page-title', '🔠 English'));
+    s.appendChild(el('p', 'sub', 'حروف وكلمات KG1 — من كتاب الوزارة.'));
+    var grid = el('div', 'grid en');
+    EN_LETTERS.forEach(function (L, i) {
+      var a = el('a', 'cell en', '<span class="ch">' + L.ch + L.lower + '</span><span class="nm">' + L.word + '</span>');
+      a.href = '#/en/' + i;
+      grid.appendChild(a);
+    });
+    s.appendChild(grid);
+
+    s.appendChild(el('h2', 'section-title', '💬 كلمات'));
+    var words = el('div', 'word-list');
+    EN_WORDS.forEach(function (w) {
+      var row = el('div', 'word-row', '<span class="we">' + w.e + '</span><span class="ww">' + w.w + '<div style="font-size:13px;color:#8A7461;font-weight:600">' + w.ar + '</div></span>');
+      var b = el('button', 'spk', '🔊');
+      b.type = 'button';
+      b.onclick = function () { Sound.say([{ t: w.w, lang: 'en' }, { t: w.ar, lang: 'ar' }]); };
+      row.appendChild(b);
+      words.appendChild(row);
+    });
+    s.appendChild(words);
+
+    s.appendChild(el('h2', 'section-title', '📚 الوحدات'));
+    var u = el('div', 'tile-grid');
+    UNITS_EN.forEach(function (unit) {
+      var b = el('button', 'tile teal', '<span class="t-emoji">' + unit.emoji + '</span><span class="t-title">' + unit.title + '</span><span class="t-sub">' + unit.ar + '</span>');
+      b.type = 'button';
+      b.onclick = function () {
+        Sound.say([{ t: unit.title, lang: 'en' }]);
+        unit.words.forEach(function (w, k) { setTimeout(function () { Sound.say([{ t: w.w, lang: 'en' }]); }, 900 + k * 900); });
+      };
+      u.appendChild(b);
+    });
+    s.appendChild(u);
+    return s;
+  };
+
+  Screens.enLetter = function (i) {
+    var s = el('section', 'screen');
+    var L = EN_LETTERS[+i];
+    if (!L) return Screens.en();
+    var head = el('div', 'detail-head');
+    head.appendChild(el('div', 'big-letter en', L.ch + L.lower));
+    var info = el('div', 'detail-info');
+    info.appendChild(el('h1', null, L.ch + ' ' + L.lower));
+    info.appendChild(el('p', null, L.word));
+    head.appendChild(info);
+    s.appendChild(head);
+    var actions = el('div', 'actions');
+    var listen = el('button', 'btn teal', '🔊 Listen');
+    listen.type = 'button';
+    listen.onclick = function () { Sound.say([{ t: L.ch, lang: 'en' }, { t: L.word, lang: 'en' }]); };
+    actions.appendChild(listen);
+    s.appendChild(actions);
+    var p = el('div', 'prompt');
+    p.appendChild(el('div', 'big-emoji', L.e));
+    p.appendChild(el('div', 'q', L.word));
+    s.appendChild(p);
+    setTimeout(function () { Sound.say([{ t: L.ch, lang: 'en' }, { t: L.word, lang: 'en' }]); }, 320);
+    return s;
+  };
+
+  Screens.units = function () { return Screens.home(); };
+
+  Screens.unit = function (id) {
+    var s = el('section', 'screen');
+    if (id === 'kg2') {
+      s.appendChild(el('h1', 'page-title', '🎒 KG2'));
+      var c = el('div', 'list-card');
+      c.appendChild(el('div', 'row', '<div class="r-emoji">📸</div><div class="r-main"><div class="r-title">محتوى KG2 في الطريق</div><div class="r-sub">التطبيق جاهز يستقبل صور منهج KG2، وأول ما توصل هنضيفها هنا فورًا.</div></div>'));
+      s.appendChild(c);
+      return s;
+    }
+    var u = UNITS_AR.filter(function (x) { return x.id === id; })[0];
+    if (!u) return Screens.home();
+    s.appendChild(el('h1', 'page-title', u.emoji + ' ' + u.title));
+    s.appendChild(el('p', 'sub', u.sub));
+    var list = el('div', 'word-list');
+    var items = u.lessons || u.chapters || [];
+    items.forEach(function (it, i) {
+      var row = el('a', 'word-row');
+      row.href = '#/lesson/' + u.id + '/' + i;
+      row.style.textDecoration = 'none'; row.style.color = 'inherit';
+      row.appendChild(el('span', 'we', it.emoji));
+      var main = el('div', 'ww');
+      main.innerHTML = it.title + (it.letter ? '<div style="font-size:13px;color:#8A7461;font-weight:600">حرف ' + it.letter + '</div>' : '');
+      row.appendChild(main);
+      row.appendChild(el('span', null, '➜'));
+      list.appendChild(row);
+    });
+    s.appendChild(list);
+    return s;
+  };
+
+  Screens.lesson = function (uid, idx) {
+    var s = el('section', 'screen');
+    var u = UNITS_AR.filter(function (x) { return x.id === uid; })[0];
+    if (!u) return Screens.home();
+    var items = u.lessons || u.chapters || [];
+    var it = items[+idx];
+    if (!it) return Screens.unit(uid);
+    s.appendChild(el('h1', 'page-title', it.emoji + ' ' + it.title));
+    s.appendChild(el('p', 'sub', u.title + ' · ' + u.sub));
+    s.appendChild(wordList(it.words));
+    if (it.letter) {
+      var letterIdx = -1;
+      AR_LETTERS.forEach(function (L, i) { if (L.ch === it.letter) letterIdx = i; });
+      if (letterIdx >= 0) {
+        var b = el('button', 'btn teal wide', '🔤 اتعلم حرف ' + it.letter);
+        b.type = 'button';
+        b.style.marginTop = '16px';
+        b.onclick = function () { go('#/ar/' + letterIdx); };
+        s.appendChild(b);
+      }
+    }
+    return s;
+  };
+
+  function gameCards(group) {
+    var g = el('div', 'game-grid');
+    GAME_LIST.filter(function (x) { return x.group === group; }).forEach(function (gm) {
+      var a = el('a', 'game-card ' + gm.color,
+        '<span class="g-emoji">' + gm.emoji + '</span><span class="g-name">' + gm.name + '</span><span class="g-desc">' + gm.desc + '</span>');
+      a.href = '#/game/' + gm.key;
+      g.appendChild(a);
+    });
+    return g;
+  }
+
+  Screens.games = function () {
+    var s = el('section', 'screen');
+    s.appendChild(el('h1', 'page-title', '🎮 الألعاب'));
+    s.appendChild(el('h2', 'section-title', '🔢 ألعاب أرقامي ٢'));
+    s.appendChild(el('p', 'sub', 'سبع مهارات من كتاب الأرقام — بالترتيب.'));
+    s.appendChild(gameCards('num'));
+    s.appendChild(el('h2', 'section-title', '🔤 ألعاب الحروف'));
+    s.appendChild(gameCards('letters'));
+    return s;
+  };
+
+  Screens.game = function (key) {
+    var s = el('section', 'screen');
+    var host = el('div', 'play');
+    s.appendChild(host);
+    Sound.stop();
+    startGame(key, host, function (action) {
+      if (action === 'again') { Screens.render(Screens.game(key)); }
+      else { go('#/games'); }
+    });
+    var gm = GAME_LIST.filter(function (x) { return x.key === key; })[0];
+    if (gm) document.getElementById('logo').innerHTML = gm.emoji + ' ' + gm.name + '<span class="logo-star">⭐</span>';
+    return s;
+  };
+
+  /* ---------------- الراوتر ---------------- */
+  var currentTab = 'home';
+  function parse() {
+    var h = (location.hash || '#/home').replace(/^#\/?/, '');
+    return h.split('/').map(decodeURIComponent);
+  }
+
+  function go(hash) {
+    if (location.hash === hash) render();
+    else location.hash = hash;
+  }
+
+  function render() {
+    var p = parse();
+    var name = p[0] || 'home';
+    var view;
+    switch (name) {
+      case '': case 'home': view = Screens.home(); currentTab = 'home'; break;
+      case 'ar': view = p[1] != null ? Screens.letter(p[1]) : Screens.ar(); currentTab = 'ar'; break;
+      case 'letter': view = Screens.letterAll(p[1]); currentTab = 'ar'; break;
+      case 'num': view = p[1] != null ? Screens.number(p[1]) : Screens.num(); currentTab = 'num'; break;
+      case 'number': view = Screens.number(p[1]); currentTab = 'num'; break;
+      case 'en': view = p[1] != null ? Screens.enLetter(p[1]) : Screens.en(); currentTab = 'en'; break;
+      case 'unit': view = Screens.unit(p[1]); currentTab = 'home'; break;
+      case 'lesson': view = Screens.lesson(p[1], p[2]); currentTab = 'home'; break;
+      case 'games': view = Screens.games(); currentTab = 'games'; break;
+      case 'game': view = Screens.game(p[1]); currentTab = 'games'; break;
+      case 'trace': view = Screens.trace(p[1], p[2]); currentTab = 'ar'; break;
+      case 'parents': view = Screens.parents(); currentTab = 'home'; break;
+      case 'cert': view = Screens.cert(); currentTab = 'home'; break;
+      default: view = Screens.home(); currentTab = 'home';
+    }
+    var app = document.getElementById('app');
+    app.innerHTML = '';
+    app.appendChild(view);
+    window.scrollTo(0, 0);
+    // التابات
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs a'), function (a) {
+      a.classList.toggle('active', a.dataset.tab === currentTab);
+    });
+    // زر الرجوع
+    var back = document.getElementById('btn-back');
+    var isRoot = ['home', 'ar', 'num', 'en', 'games'].indexOf(name) >= 0 && p[1] == null;
+    back.classList.toggle('hidden', isRoot);
+    // اللوجو
+    document.getElementById('logo').innerHTML = 'روضتي<span class="logo-star">⭐</span>';
+    // النجمة
+    document.getElementById('star-count').textContent = arNum(state.stars);
+    Sound.stop();
+  }
+
+  function registerSW() {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol === 'file:') return;
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+
+  function init() {
+    load();
+    registerSW();
+    window.addEventListener('hashchange', render);
+    document.getElementById('btn-back').addEventListener('click', function () {
+      Sound.sfx.tap();
+      if (history.length > 1) history.back(); else go('#/home');
+    });
+    document.getElementById('btn-parents').addEventListener('click', function () {
+      Sound.sfx.tap();
+      go('#/parents');
+    });
+    document.body.addEventListener('touchstart', function () { Sound.unlock(); }, { once: true });
+    document.body.addEventListener('click', function () { Sound.unlock(); }, { once: true });
+    render();
+  }
+
+  return {
+    init: init, go: go, render: render, addStars: addStars, arNum: arNum,
+    settings: settings, save: save, state: state, markLearned: markLearned,
+    el: el, toast: toast, confetti: confetti, mascotSVG: mascotSVG, Screens: Screens,
+    refreshStars: function () { document.getElementById('star-count').textContent = arNum(state.stars); }
+  };
+})();
+
+window.confetti = function (n) { App.confetti(n); };
+window.praise = window.praise || function () { return 'أحسنت!'; };
+
+document.addEventListener('DOMContentLoaded', App.init);

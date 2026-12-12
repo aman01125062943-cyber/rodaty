@@ -1,0 +1,392 @@
+/* روضتي — شاشات إضافية: التتبع، لوحة الأبوان، الشهادة */
+(function () {
+  var el = App.el;
+
+  /* ---------------- تتبع الحرف ---------------- */
+  App.Screens.trace = function (kind, val) {
+    var s = el('section', 'screen');
+    var glyph = '', label = '', learnKey = '';
+    if (kind === 'ar') {
+      var L = AR_LETTERS[+val];
+      glyph = L ? L.ch : 'ا'; label = L ? 'حَرْف ' + L.name : ''; learnKey = 'ar_' + glyph;
+    } else if (kind === 'num') {
+      var N = NUMBERS[+val];
+      glyph = N ? App.arNum(N.n) : '٠'; label = N ? N.ar : ''; learnKey = 'num_' + glyph;
+    } else {
+      glyph = val || 'ا'; label = 'حَرْف ' + glyph; learnKey = 'ch_' + glyph;
+    }
+
+    s.appendChild(el('h1', 'page-title', '✍️ اكتب ' + (label || glyph)));
+    s.appendChild(el('p', 'sub', 'اتبع الشكل الرمادي بإصبعك.'));
+
+    var wrap = el('div', 'trace-wrap');
+    var cv = document.createElement('canvas');
+    cv.id = 'traceCanvas';
+    wrap.appendChild(cv);
+    s.appendChild(wrap);
+    s.appendChild(el('div', 'trace-hint', 'مش لازم تكون مثالي — جرّب براحتك 😊'));
+
+    var actions = el('div', 'actions');
+    var clear = el('button', 'btn ghost', '🧽 امسح');
+    clear.type = 'button';
+    var done = el('button', 'btn teal', '✅ خلصت');
+    done.type = 'button';
+    var listen = el('button', 'btn sun', '🔊 اسمع');
+    listen.type = 'button';
+    listen.onclick = function () { Sound.say([{ t: glyph, lang: 'ar' }]); };
+    actions.appendChild(clear); actions.appendChild(done); actions.appendChild(listen);
+    s.appendChild(actions);
+
+    var cells = {};
+    var drawing = false, lastX = 0, lastY = 0, dpr = 1, W = 0, H = 0;
+
+    function setup() {
+      var rect = cv.getBoundingClientRect();
+      dpr = window.devicePixelRatio || 1;
+      W = rect.width; H = rect.height;
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+      drawGuide();
+    }
+
+    function drawGuide() {
+      var ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      // خطوط مساعدة
+      ctx.strokeStyle = '#F3E6D2';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 10]);
+      ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
+      ctx.setLineDash([]);
+      // الحرف
+      ctx.fillStyle = '#EADCC6';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      var size = Math.min(W, H) * (kind === 'num' ? 0.72 : 0.78);
+      ctx.font = '900 ' + size + 'px "Tajawal","Cairo","Noto Naskh Arabic","Segoe UI",sans-serif';
+      ctx.fillText(glyph, W / 2, H / 2 + H * 0.03);
+    }
+
+    function pos(e) {
+      var r = cv.getBoundingClientRect();
+      var t = e.touches ? e.touches[0] : e;
+      return { x: t.clientX - r.left, y: t.clientY - r.top };
+    }
+
+    function mark(x, y) {
+      var c = Math.floor(x / 26) + ',' + Math.floor(y / 26);
+      cells[c] = 1;
+    }
+
+    function start(e) {
+      e.preventDefault();
+      drawing = true;
+      var p = pos(e); lastX = p.x; lastY = p.y;
+      mark(p.x, p.y);
+      var ctx = cv.getContext('2d');
+      ctx.strokeStyle = '#F2704F';
+      ctx.lineWidth = 16;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + 0.1, p.y + 0.1);
+      ctx.stroke();
+    }
+    function move(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      var p = pos(e);
+      var ctx = cv.getContext('2d');
+      ctx.strokeStyle = '#F2704F';
+      ctx.lineWidth = 16;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      mark(p.x, p.y);
+      lastX = p.x; lastY = p.y;
+    }
+    function end() { drawing = false; }
+
+    cv.addEventListener('touchstart', start, { passive: false });
+    cv.addEventListener('touchmove', move, { passive: false });
+    cv.addEventListener('touchend', end);
+    cv.addEventListener('mousedown', start);
+    cv.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', end);
+
+    clear.onclick = function () {
+      cells = {};
+      drawGuide();
+      Sound.sfx.tap();
+    };
+
+    done.onclick = function () {
+      var n = Object.keys(cells).length;
+      if (n < 12) {
+        App.toast('اكتب الحرف الأول ✍️');
+        Sound.say([{ t: 'اكْتُب الْحَرْف', lang: 'ar' }]);
+        return;
+      }
+      App.markLearned(learnKey);
+      App.addStars(3);
+      Sound.sfx.win();
+      App.confetti(26);
+      Sound.say([{ t: 'أَحْسَنْت! كَتَبْت ' + glyph, lang: 'ar' }]);
+      App.toast('شاطر! +٣ نجوم ⭐');
+      setTimeout(function () { App.go('#/ar'); }, 1600);
+    };
+
+    setTimeout(function () { setup(); Sound.say([{ t: 'اكْتُب ' + glyph, lang: 'ar' }]); }, 60);
+    window.addEventListener('resize', function () { setup(); });
+    return s;
+  };
+
+  /* ---------------- لوحة الأبوان ---------------- */
+  App.Screens.parents = function () {
+    var s = el('section', 'screen');
+    var st = App.state;
+    s.appendChild(el('h1', 'page-title', '⚙️ لوحة الأبوان'));
+    s.appendChild(el('p', 'sub', 'إعدادات بسيطة — من غير حساب ومن غير إعلانات.'));
+
+    var card = el('div', 'list-card');
+
+    // الصوت
+    var r1 = el('div', 'row', '<div class="r-emoji">🔊</div><div class="r-main"><div class="r-title">صوت التطبيق</div><div class="r-sub">كلام عربي وإنجليزي لأصوات الجهاز</div></div>');
+    var sw = el('button', 'switch' + (st.sound !== false ? ' on' : ''));
+    sw.type = 'button';
+    sw.onclick = function () {
+      st.sound = !(st.sound !== false);
+      Sound.setEnabled(st.sound);
+      sw.classList.toggle('on', st.sound);
+      App.save();
+      if (st.sound) Sound.say([{ t: 'الصَّوْت شَغَّال', lang: 'ar' }]);
+    };
+    r1.appendChild(sw);
+    card.appendChild(r1);
+
+    // اختبار الصوت
+    var r2 = el('div', 'row', '<div class="r-emoji">🎙️</div><div class="r-main"><div class="r-title">اختبار الصوت</div><div class="r-sub" id="voice-note">دوس تسمع نموذج</div></div>');
+    var testBtn = el('button', 'btn sm teal', 'اسمّعني');
+    testBtn.type = 'button';
+    testBtn.onclick = function () {
+      Sound.say([{ t: 'أَهْلًا يَا بَطَل، أَنَا صَاحِبَك فِي رَوْضَتِي', lang: 'ar' }, { t: 'Hello! Let us learn together.', lang: 'en' }]);
+    };
+    r2.appendChild(testBtn);
+    card.appendChild(r2);
+
+    // مستوى
+    var r3 = el('div', 'row');
+    r3.appendChild(el('div', 'r-emoji', '🎚️'));
+    var m3 = el('div', 'r-main');
+    m3.appendChild(el('div', 'r-title', 'مستوى الصعوبة'));
+    var pills = el('div', 'pill-row');
+    [{ v: 1, t: 'سهل' }, { v: 2, t: 'متوسط' }, { v: 3, t: 'صعب' }].forEach(function (o) {
+      var p = el('button', 'pill' + (st.level === o.v ? ' on' : ''), o.t);
+      p.type = 'button';
+      p.onclick = function () {
+        st.level = o.v; App.save();
+        Array.prototype.forEach.call(pills.children, function (c) { c.classList.remove('on'); });
+        p.classList.add('on');
+        Sound.sfx.tap();
+      };
+      pills.appendChild(p);
+    });
+    m3.appendChild(pills);
+    r3.appendChild(m3);
+    card.appendChild(r3);
+
+    // الاسم
+    var r4 = el('div', 'row');
+    r4.appendChild(el('div', 'r-emoji', '🧒'));
+    var m4 = el('div', 'r-main');
+    m4.appendChild(el('div', 'r-title', 'اسم الطفل'));
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.value = st.name || '';
+    inp.placeholder = 'اكتب اسم طفلك';
+    inp.maxLength = 20;
+    inp.style.cssText = 'width:100%;margin-top:8px;padding:12px 14px;border-radius:14px;border:2px solid #EEDCC3;font-family:inherit;font-size:16px;background:#FFFDF8;color:#4A3427';
+    inp.addEventListener('change', function () { st.name = inp.value.trim(); App.save(); App.toast('تم الحفظ ✅'); });
+    m4.appendChild(inp);
+    r4.appendChild(m4);
+    card.appendChild(r4);
+
+    s.appendChild(card);
+
+    // التقدم
+    s.appendChild(el('h2', 'section-title', '📈 تقدّم الطفل'));
+    var known = Object.keys(st.learned).length;
+    var c2 = el('div', 'list-card');
+    c2.appendChild(el('div', 'row', '<div class="r-emoji">⭐</div><div class="r-main"><div class="r-title">النجوم</div><div class="r-sub">' + App.arNum(st.stars) + ' نجمة</div></div>'));
+    c2.appendChild(el('div', 'row', '<div class="r-emoji">🔤</div><div class="r-main"><div class="r-title">حروف اتكتبت</div><div class="r-sub">' + App.arNum(known) + ' من ' + App.arNum(AR_LETTERS.length + 28) + '</div></div>'));
+    c2.appendChild(el('div', 'row', '<div class="r-emoji">🎮</div><div class="r-main"><div class="r-title">ألعاب اتلعبت</div><div class="r-sub">' + App.arNum(st.plays || 0) + ' لعبة</div></div>'));
+    s.appendChild(c2);
+
+    var reset = el('button', 'btn ghost wide', '🧹 مسح التقدم والبدء من جديد');
+    reset.type = 'button';
+    reset.style.marginBottom = '14px';
+    reset.onclick = function () {
+      if (!window.confirm('متأكد تمسح كل التقدم؟')) return;
+      App.state.stars = 0; App.state.learned = {}; App.state.plays = 0;
+      App.save(); App.refreshStars(); App.render();
+      App.toast('تم المسح');
+    };
+    s.appendChild(reset);
+
+    // عن التطبيق
+    s.appendChild(el('h2', 'section-title', 'ℹ️ عن التطبيق'));
+    var about = el('div', 'list-card');
+    about.appendChild(el('div', 'row', '<div class="r-emoji">🆓</div><div class="r-main"><div class="r-title">مجاني بالكامل</div><div class="r-sub">من غير إعلانات، من غير تسجيل، من غير جمع بيانات.</div></div>'));
+    about.appendChild(el('div', 'row', '<div class="r-emoji">📴</div><div class="r-main"><div class="r-title">يشتغل أوفلاين</div><div class="r-sub">ثبّته على الموبايل من زرار التثبيت.</div></div>'));
+    about.appendChild(el('div', 'row', '<div class="r-emoji">📚</div><div class="r-main"><div class="r-title">المصادر</div><div class="r-sub">منهج KG1 من كتب وزارة التربية والتعليم المصرية (2025/2026):<br>' +
+      '• اللغة العربية مستوى أول ترم ١<br>• اكتشف KG1 ترم ١ (كراس الرياضيات)<br>• English KG1 term 1<br>' +
+      '<a href="https://ellibrary.moe.gov.eg/books" target="_blank" rel="noopener" style="color:#2FB3A6">مكتبة الوزارة</a></div></div>'));
+    about.appendChild(el('div', 'row', '<div class="r-emoji">🎨</div><div class="r-main"><div class="r-title">الرسومات</div><div class="r-sub">رموز إيموجي + رسومات خاصة بينا. مفيش أي محتوى محمي الحقوق.</div></div>'));
+    s.appendChild(about);
+
+    var install = el('button', 'btn wide', '📲 ثبّت التطبيق على الموبايل');
+    install.type = 'button';
+    install.onclick = function () {
+      if (window.__deferredPrompt) {
+        window.__deferredPrompt.prompt();
+        window.__deferredPrompt = null;
+      } else {
+        App.toast('من قائمة المتصفح: إضافة إلى الشاشة الرئيسية');
+      }
+    };
+    s.appendChild(install);
+
+    setTimeout(function () {
+      var note = document.getElementById('voice-note');
+      if (note) {
+        var d = Sound.debug();
+        note.textContent = d.ar ? ('صوت عربي: ' + d.ar) : 'مفيش صوت عربي على الجهاز — التطبيق هيشتغل بالكتابة';
+      }
+    }, 700);
+    return s;
+  };
+
+  /* ---------------- الشهادة ---------------- */
+  App.Screens.cert = function () {
+    var s = el('section', 'screen');
+    var st = App.state;
+    var name = st.name || 'بَطَل رَوْضَتِي';
+    var known = Object.keys(st.learned).length;
+    var today = new Date();
+    var dateStr = today.getDate() + ' / ' + (today.getMonth() + 1) + ' / ' + today.getFullYear();
+
+    s.appendChild(el('h1', 'page-title', '🏅 شهادة الطفل'));
+
+    var cert = el('div', 'cert');
+    cert.appendChild(el('div', null, '🌟 شهادة تقدير 🌟'));
+    cert.appendChild(el('h2', null, 'روضتي — KG1'));
+    cert.appendChild(el('div', 'name', name));
+    cert.appendChild(el('div', null, 'أكمل تعلم ' + App.arNum(known) + ' حرف و' + App.arNum(st.stars) + ' نجمة'));
+    cert.appendChild(el('div', 'stars', '⭐⭐⭐'));
+    cert.appendChild(el('div', 'meta', 'التاريخ: ' + dateStr));
+    s.appendChild(cert);
+
+    var actions = el('div', 'actions');
+    var dl = el('button', 'btn sun', '⬇️ حمّل الشهادة');
+    dl.type = 'button';
+    dl.onclick = function () { downloadCert(name, known, st.stars, dateStr); };
+    var share = el('button', 'btn teal', '📣 شارك');
+    share.type = 'button';
+    share.onclick = function () { shareCert(name, known, st.stars, dateStr); };
+    actions.appendChild(dl); actions.appendChild(share);
+    s.appendChild(actions);
+
+    var back = el('button', 'btn ghost wide', '🏠 رجوع للبيت');
+    back.type = 'button';
+    back.onclick = function () { App.go('#/home'); };
+    s.appendChild(back);
+    Sound.say([{ t: 'شَهَادَة تَقْدِير يَا ' + name, lang: 'ar' }]);
+    return s;
+  };
+
+  function drawCert(name, known, stars, dateStr) {
+    var W = 1000, H = 1400;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    // خلفية
+    var g = x.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#FFF9EE'); g.addColorStop(1, '#FFEFD6');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    // إطار
+    x.strokeStyle = '#FFC53D'; x.lineWidth = 18;
+    x.strokeRect(34, 34, W - 68, H - 68);
+    x.strokeStyle = '#F2704F'; x.lineWidth = 4;
+    x.strokeRect(60, 60, W - 120, H - 120);
+    x.textAlign = 'center';
+    x.direction = 'rtl';
+    // عنوان
+    x.fillStyle = '#D2502F';
+    x.font = '900 64px "Tajawal","Cairo",sans-serif';
+    x.fillText('شهادة تقدير', W / 2, 200);
+    x.fillStyle = '#8A7461';
+    x.font = '700 34px "Tajawal","Cairo",sans-serif';
+    x.fillText('روضتي — منهج KG1', W / 2, 262);
+    // الاسم
+    x.fillStyle = '#1E8C81';
+    x.font = '900 76px "Tajawal","Cairo",sans-serif';
+    x.fillText(name, W / 2, 430);
+    // نص
+    x.fillStyle = '#4A3427';
+    x.font = '700 34px "Tajawal","Cairo",sans-serif';
+    x.fillText('أكمل تعلم ' + known + ' حرف', W / 2, 540);
+    x.fillText('وجمع ' + stars + ' نجمة ⭐', W / 2, 600);
+    // نجوم
+    x.font = '90px sans-serif';
+    x.fillText('⭐⭐⭐', W / 2, 760);
+    // شمس
+    x.beginPath(); x.arc(W / 2, 940, 90, 0, Math.PI * 2);
+    x.fillStyle = '#FFC53D'; x.fill();
+    x.fillStyle = '#4A3427';
+    x.beginPath(); x.arc(W / 2 - 32, 925, 10, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.arc(W / 2 + 32, 925, 10, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#4A3427'; x.lineWidth = 8; x.beginPath();
+    x.arc(W / 2, 950, 38, 0.25 * Math.PI, 0.75 * Math.PI); x.stroke();
+    // تاريخ
+    x.fillStyle = '#8A7461';
+    x.font = '700 28px "Tajawal","Cairo",sans-serif';
+    x.fillText(dateStr, W / 2, 1140);
+    x.font = '700 24px "Tajawal","Cairo",sans-serif';
+    x.fillText('تطبيق روضتي — مجاني بدون إعلانات', W / 2, 1240);
+    return c;
+  }
+
+  function downloadCert(name, known, stars, dateStr) {
+    var c = drawCert(name, known, stars, dateStr);
+    try {
+      c.toBlob(function (blob) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = 'rodaty-certificate.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+        App.toast('اتحملت الشهادة 🎉');
+      });
+    } catch (e) { App.toast('مش قادر يحمل — جرّب من كمبيوتر'); }
+  }
+
+  function shareCert(name, known, stars, dateStr) {
+    var c = drawCert(name, known, stars, dateStr);
+    try {
+      c.toBlob(function (blob) {
+        var file = new File([blob], 'rodaty-certificate.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: 'شهادة روضتي', text: 'شهادة ' + name + ' من تطبيق روضتي' });
+        } else {
+          downloadCert(name, known, stars, dateStr);
+        }
+      });
+    } catch (e) { downloadCert(name, known, stars, dateStr); }
+  }
+})();
