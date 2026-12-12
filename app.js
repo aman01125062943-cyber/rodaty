@@ -1,25 +1,134 @@
 /* روضتي — قلب التطبيق: الحالة، الراوتر، الشاشات */
 var App = (function () {
-  var KEY = 'rodaty_v1';
+  var KEY = 'rodaty_v2';
+  var OLDKEY = 'rodaty_v1';
+
+  /* كل حاجة بتاعة الطفل في بروفايل لوحده — الاستخدام مشترك على نفس الموبايل */
+  var store = { profiles: [], currentId: null, sound: true };
+
   var state = {
-    stars: 0, name: '', sound: true, level: 2,
-    learned: {}, plays: 0, games: {}, created: null, kg2: 'pending'
+    stars: 0, name: '', avatar: '\uD83E\uDD81', color: 'coral', sound: true, level: 2,
+    learned: {}, plays: 0, games: {}, created: null, curLevel: 'kg2', lastBook: null
   };
+
+  var AVATARS = ['\uD83E\uDD81', '\uD83D\uDC30', '\uD83D\uDC3C', '\uD83E\uDD8A', '\uD83D\uDC2F',
+                 '\uD83D\uDC38', '\uD83D\uDC28', '\uD83E\uDD84', '\uD83D\uDC19', '\uD83D\uDC35'];
+  var COLORS = ['coral', 'teal', 'sun', 'purple', 'blue', 'green'];
+
+  function uid() {
+    return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+  function mkProfile(name, src) {
+    src = src || {};
+    return {
+      id: uid(),
+      name: name || 'بَطَل',
+      avatar: src.avatar || AVATARS[Math.floor(Math.random() * AVATARS.length)],
+      color: src.color || COLORS[Math.floor(Math.random() * COLORS.length)],
+      stars: src.stars || 0,
+      learned: src.learned || {},
+      plays: src.plays || 0,
+      games: src.games || {},
+      level: src.level || 2,
+      curLevel: src.curLevel || 'kg2',
+      lastBook: src.lastBook || null,
+      created: src.created || new Date().toISOString().slice(0, 10)
+    };
+  }
+  function profileById(id) {
+    for (var i = 0; i < store.profiles.length; i++) if (store.profiles[i].id === id) return store.profiles[i];
+    return null;
+  }
+  function loadProfile(id) {
+    var p = profileById(id);
+    if (!p) return;
+    state.name = p.name;
+    state.avatar = p.avatar;
+    state.color = p.color;
+    state.stars = p.stars;
+    state.learned = p.learned;
+    state.plays = p.plays;
+    state.games = p.games;
+    state.level = p.level;
+    state.curLevel = p.curLevel;
+    state.lastBook = p.lastBook;
+    state.created = p.created;
+  }
 
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
       if (raw) {
         var o = JSON.parse(raw);
-        for (var k in o) if (o.hasOwnProperty(k)) state[k] = o[k];
+        if (o && o.profiles) store = o;
       }
     } catch (e) {}
-    if (!state.created) { state.created = new Date().toISOString().slice(0, 10); save(); }
-    Sound.setEnabled(state.sound !== false);
+    if (!store.profiles) store = { profiles: [], currentId: null, sound: true };
+
+    /* ترحيل من النسخة القديمة (طفل واحد) */
+    if (!store.profiles.length) {
+      try {
+        var old = JSON.parse(localStorage.getItem(OLDKEY) || 'null');
+        if (old && (old.name || old.stars)) {
+          var p0 = mkProfile(old.name || 'بَطَل', old);
+          store.profiles.push(p0);
+          store.currentId = p0.id;
+        }
+      } catch (e) {}
+    }
+    store.sound = store.sound !== false;
+    if (store.currentId && profileById(store.currentId)) loadProfile(store.currentId);
+    Sound.setEnabled(store.sound);
   }
+
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    var p = profileById(store.currentId);
+    if (p) {
+      p.name = state.name; p.avatar = state.avatar; p.color = state.color;
+      p.stars = state.stars; p.learned = state.learned; p.plays = state.plays;
+      p.games = state.games; p.level = state.level; p.curLevel = state.curLevel;
+      p.lastBook = state.lastBook;
+    }
+    store.sound = state.sound !== false;
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
   }
+
+  /* ---- البروفايلات ---- */
+  function profiles() {
+    return store.profiles.map(function (p) {
+      return { id: p.id, name: p.name, avatar: p.avatar, color: p.color, stars: p.stars, plays: p.plays || 0 };
+    });
+  }
+  function currentProfileId() { return store.currentId; }
+  function addProfile(o) {
+    o = o || {};
+    save();
+    var p = mkProfile(o.name, o);
+    store.profiles.push(p);
+    store.currentId = p.id;
+    loadProfile(p.id);
+    save();
+    return { id: p.id, name: p.name, avatar: p.avatar, color: p.color, stars: p.stars };
+  }
+  function switchProfile(id) {
+    if (!profileById(id)) return false;
+    save();
+    store.currentId = id;
+    loadProfile(id);
+    save();
+    return true;
+  }
+  function deleteProfile(id) {
+    var wasCurrent = store.currentId === id;
+    store.profiles = store.profiles.filter(function (p) { return p.id !== id; });
+    if (wasCurrent) {
+      store.currentId = store.profiles.length ? store.profiles[0].id : null;
+      if (store.currentId) loadProfile(store.currentId);
+    }
+    save();
+    return true;
+  }
+
   function settings() { return state; }
 
   function arNum(n) {
@@ -568,6 +677,9 @@ var App = (function () {
 
   return {
     init: init, go: go, render: render, addStars: addStars, arNum: arNum,
+    profiles: profiles, addProfile: addProfile, switchProfile: switchProfile,
+    deleteProfile: deleteProfile, currentProfileId: currentProfileId,
+    AVATARS: AVATARS, COLORS: COLORS,
     settings: settings, save: save, state: state, markLearned: markLearned,
     el: el, toast: toast, confetti: confetti, mascotSVG: mascotSVG, Screens: Screens,
     refreshStars: function () { document.getElementById('star-count').textContent = arNum(state.stars); }

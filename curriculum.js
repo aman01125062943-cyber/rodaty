@@ -231,6 +231,7 @@ const CURRICULUM = [
   /* ---------- الرئيسية: المستوى ← المادة ← الكتاب ---------- */
   S.home = function () {
     var s = el('section', 'screen');
+    s.appendChild(whoChip());
     var hero = el('div', 'hero');
     var hello = state.name ? 'أَهْلًا يَا ' + state.name + '!' : 'أَهْلًا يَا بَطَل!';
     hero.appendChild(el('div', 'hero-inner', '<h2>' + hello + '</h2><p>اختار مستواك وكتابك وابدأ اللعب</p>'));
@@ -341,85 +342,175 @@ const CURRICULUM = [
   };
 
 
-  /* ---------------- اسم الطالب ---------------- */
-  function nameModal(force) {
+  /* ---------------- بروفايلات الأطفال ---------------- */
+  var AV = App.AVATARS, COL = App.COLORS;
+
+  function closeModal(wrap) {
+    wrap.classList.remove('show');
+    setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 220);
+  }
+
+  /* مين بيلعب؟ */
+  function picker(mode) {
     if (document.getElementById('name-modal')) return;
     var wrap = el('div', 'name-modal');
     wrap.id = 'name-modal';
+    var card = el('div', 'nm-card wide');
+    card.appendChild(el('h2', null, 'مين بيلعب؟'));
+    card.appendChild(el('p', null, 'اختار اسمك، أو ضيف طفل جديد'));
+
+    var list = App.profiles();
+    if (list.length) {
+      var grid = el('div', 'pf-grid');
+      list.forEach(function (pf) {
+        var b = el('button', 'pf ' + pf.color + (pf.id === App.currentProfileId() ? ' on' : ''));
+        b.type = 'button';
+        b.innerHTML = '<span class="pf-av">' + pf.avatar + '</span>' +
+                      '<span class="pf-nm">' + pf.name + '</span>' +
+                      '<span class="pf-st">' + (pf.stars ? App.arNum(pf.stars) + ' \u2B50' : 'لسه جديد') + '</span>';
+        b.onclick = function () {
+          App.switchProfile(pf.id);
+          if (window.Sound) Sound.sfx.pop();
+          closeModal(wrap);
+          App.render();
+        };
+        grid.appendChild(b);
+      });
+      card.appendChild(grid);
+    }
+    var add = el('button', 'btn teal wide', '+ طفل جديد');
+    add.type = 'button';
+    add.onclick = function () { closeModal(wrap); addChild(); };
+    card.appendChild(add);
+    if (mode !== 'first') {
+      var later = el('button', 'btn ghost', 'بعدين');
+      later.type = 'button';
+      later.onclick = function () { closeModal(wrap); };
+      card.appendChild(later);
+    }
+    wrap.appendChild(card);
+    document.body.appendChild(wrap);
+    requestAnimationFrame(function () { wrap.classList.add('show'); });
+  }
+
+  /* إضافة طفل */
+  function addChild() {
+    var wrap = el('div', 'name-modal');
+    wrap.id = 'name-modal';
     var card = el('div', 'nm-card');
-    card.appendChild(el('div', 'nm-mascot', App.mascotSVG(96)));
-    card.appendChild(el('h2', null, 'إسمك إيه؟'));
-    card.appendChild(el('p', null, 'عشان نناديك باسمك في كل حاجة'));
+    card.appendChild(el('div', 'nm-mascot', App.mascotSVG(84)));
+    card.appendChild(el('h2', null, 'اسم الطفل إيه؟'));
+    card.appendChild(el('p', null, 'اكتب الاسم واختار شكله'));
+
     var inp = document.createElement('input');
     inp.id = 'nm-input';
     inp.className = 'nm-input';
     inp.type = 'text';
     inp.maxLength = 20;
-    inp.placeholder = 'اكتب اسمك هنا';
-    inp.value = state.name || '';
+    inp.placeholder = 'اكتب الاسم هنا';
     card.appendChild(inp);
+
+    var chosen = { avatar: AV[Math.floor(Math.random() * AV.length)], color: COL[Math.floor(Math.random() * COL.length)] };
+    var avRow = el('div', 'av-row');
+    AV.forEach(function (a) {
+      var b = el('button', 'av' + (a === chosen.avatar ? ' on' : ''), a);
+      b.type = 'button';
+      b.onclick = function () {
+        chosen.avatar = a;
+        Array.prototype.forEach.call(avRow.children, function (c) { c.classList.remove('on'); });
+        b.classList.add('on');
+      };
+      avRow.appendChild(b);
+    });
+    card.appendChild(avRow);
 
     var ok = el('button', 'btn coral wide', 'يلا نبدأ');
     ok.type = 'button';
-    var skip = el('button', 'btn ghost', force ? 'إلغاء' : 'بعدين');
-    skip.type = 'button';
-    card.appendChild(ok);
-    card.appendChild(skip);
-    wrap.appendChild(card);
-
-    function close() {
-      wrap.classList.remove('show');
-      setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 220);
-    }
     ok.onclick = function () {
       var v = (inp.value || '').trim();
-      if (v) state.name = v;
-      state.nameAsked = true;
-      App.save();
+      if (!v) {
+        inp.focus();
+        inp.classList.add('shake');
+        setTimeout(function () { inp.classList.remove('shake'); }, 420);
+        return;
+      }
+      App.addProfile({ name: v, avatar: chosen.avatar, color: chosen.color });
       if (window.Sound) Sound.sfx.pop();
-      close();
+      closeModal(wrap);
       App.render();
     };
-    skip.onclick = function () {
-      state.nameAsked = true;
-      App.save();
-      close();
-      App.render();
+    var back = el('button', 'btn ghost', 'رجوع');
+    back.type = 'button';
+    back.onclick = function () {
+      closeModal(wrap);
+      picker(App.profiles().length ? 'switch' : 'first');
     };
-    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') ok.click(); });
-
+    card.appendChild(ok);
+    card.appendChild(back);
+    wrap.appendChild(card);
     document.body.appendChild(wrap);
     requestAnimationFrame(function () { wrap.classList.add('show'); });
     setTimeout(function () { try { inp.focus(); } catch (e) {} }, 260);
   }
 
-  /* صف اسم الطالب في لوحة الأبوان */
+  /* شريحة «مين بيلعب» في الرئيسية */
+  function whoChip() {
+    var a = el('button', 'who ' + (state.color || 'coral'));
+    a.type = 'button';
+    a.innerHTML = '<span class="who-av">' + (state.avatar || '\uD83E\uDD81') + '</span>' +
+      '<span class="who-txt"><b>' + (state.name || 'بَطَل') + '</b><i>تبديل الطفل</i></span>' +
+      '<span class="who-sw">\u21C4</span>';
+    a.onclick = function () { if (window.Sound) Sound.sfx.tap(); picker('switch'); };
+    return a;
+  }
+
+  /* إدارة البروفايلات في لوحة الأبوان */
   var origParents = S.parents;
   S.parents = function () {
     var s = origParents ? origParents() : el('section', 'screen');
     var card = el('div', 'list-card');
-    var row = el('div', 'row');
-    row.appendChild(el('div', 'r-emoji', '👦'));
-    var main = el('div', 'r-main');
-    main.appendChild(el('div', 'r-title', 'اسم الطالب'));
-    var sub = el('div', 'r-sub', state.name || 'لسه مش متسجل');
-    main.appendChild(sub);
-    row.appendChild(main);
-    var btn = el('button', 'btn sm teal', state.name ? 'تغيير' : 'اكتب الاسم');
-    btn.type = 'button';
-    btn.onclick = function () { nameModal(true); };
-    row.appendChild(btn);
-    card.appendChild(row);
+    var list = App.profiles();
+    list.forEach(function (pf) {
+      var row = el('div', 'row');
+      row.appendChild(el('div', 'r-emoji', pf.avatar));
+      var main = el('div', 'r-main');
+      main.appendChild(el('div', 'r-title', pf.name + (pf.id === App.currentProfileId() ? ' — بيلعب دلوقتي' : '')));
+      main.appendChild(el('div', 'r-sub', App.arNum(pf.stars) + ' نجمة'));
+      row.appendChild(main);
+      if (pf.id !== App.currentProfileId()) {
+        var sw2 = el('button', 'btn sm teal', 'تبديل');
+        sw2.type = 'button';
+        sw2.onclick = function () { App.switchProfile(pf.id); App.render(); };
+        row.appendChild(sw2);
+      }
+      var del = el('button', 'btn sm ghost', 'حذف');
+      del.type = 'button';
+      del.onclick = function () {
+        if (!window.confirm('متأكد إنك عايز تحذف «' + pf.name + '»؟ كل نجومه وتقدمه هيتمسحوا.')) return;
+        App.deleteProfile(pf.id);
+        App.render();
+      };
+      row.appendChild(del);
+      card.appendChild(row);
+    });
+    var addRow = el('div', 'row');
+    addRow.appendChild(el('div', 'r-emoji', '\u2795'));
+    var m2 = el('div', 'r-main');
+    m2.appendChild(el('div', 'r-title', 'إضافة طفل جديد'));
+    m2.appendChild(el('div', 'r-sub', list.length ? 'كل طفل ليه نجومه وتقدمه لوحده' : 'لسه مفيش أطفال'));
+    addRow.appendChild(m2);
+    var addBtn = el('button', 'btn sm teal', 'إضافة');
+    addBtn.type = 'button';
+    addBtn.onclick = function () { addChild(); };
+    addRow.appendChild(addBtn);
+    card.appendChild(addRow);
     s.insertBefore(card, s.children[1] || null);
     return s;
   };
 
-  /* أول فتح: اسأل الاسم مرة واحدة */
-  function maybeAskName() {
-    if (state.name || state.nameAsked) return;
-    nameModal(false);
+  function maybePickProfile() {
+    if (!App.profiles().length) picker('first');
   }
-
   /* النجمة تنبض لما تكسب نجمة */
   function watchStars() {
     var pill = document.getElementById('star-counter');
@@ -432,6 +523,6 @@ const CURRICULUM = [
     }).observe(num, { childList: true, characterData: true, subtree: true });
   }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { watchStars(); maybeAskName(); });
-  } else { watchStars(); maybeAskName(); }
+    document.addEventListener('DOMContentLoaded', function () { watchStars(); maybePickProfile(); });
+  } else { watchStars(); maybePickProfile(); }
 })();
