@@ -6,10 +6,14 @@ h3{font-size:15px;margin:10px 12px 4px;color:#6B4B2A}
 </head><body>
 <h3>jam · quilt · zipper · uniform (SVG) + insect · nest (إيموجي)</h3>
 <div class="row" id="r"></div>
-<script src="english.js"></script>
+
 <script>
+var sc=document.createElement('script'); sc.src='english.js?v='+Date.now();
+sc.onload=function(){
 var want={jam:1,quilt:1,zipper:1,uniform:1,insect:1,nest:1,watch:1};
 EN_ALPHABET.forEach(function(L){ L.w.forEach(function(W){
   if(want[W[0]]){ var d=document.createElement('span'); d.className='wchip'; d.innerHTML=W[1]+' '+W[0]; document.getElementById('r').appendChild(d); }
 });});
+};
+document.body.appendChild(sc);
 </script></body></html>
