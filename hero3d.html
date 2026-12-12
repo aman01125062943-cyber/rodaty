@@ -9,7 +9,7 @@
 </head>
 <body><canvas id="c"></canvas><div class="hud" id="hud"></div>
 <script src="vendor/three.min.js"></script>
-<script src="hamza-model.js?v=3"></script>
+<script src="hamza-model.js?v=4"></script>
 <script>
 (function(){
   var view = (location.search.match(/v=(\w+)/)||[])[1] || 'front';
@@ -19,13 +19,13 @@
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
   renderer.setSize(innerWidth,innerHeight,false);
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  renderer.outputEncoding=THREE.sRGBEncoding;
-  var scene=new THREE.Scene(); scene.background=new THREE.Color(0xF3ECE2);
+    var scene=new THREE.Scene(); scene.background=new THREE.Color(0xF3ECE2);
   var cam=new THREE.PerspectiveCamera(32, innerWidth/innerHeight, 0.1, 60);
   function fit(){
-    var d=9.2;
-    cam.position.set(view==='side'?d*0.95:(view==='three'?d*0.62:0), 2.0, view==='side'?d*0.3:(view==='three'?d*0.78:d));
-    cam.lookAt(0,1.45,0); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix();
+    var d=6.6;
+    var ang=view==='side'?Math.PI/2:(view==='three'?0.62:0);
+    cam.position.set(Math.sin(ang)*d, 1.95, Math.cos(ang)*d);
+    cam.lookAt(0,1.55,0); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix();
   }
   fit();
   scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xD9C7AE, 0.85));
