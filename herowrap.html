@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;height:100%;background:#20232b;overflow:hidden;font:700 13px system-ui;color:#fff}
+#f{position:absolute;left:460px;top:0;width:360px;height:720px;border:0;background:#F3ECE2}
+#m{position:absolute;left:460px;top:722px;color:#8ef;font-size:12px}
+</style></head><body>
+<iframe id="f" src="hero3d.html?v=three"></iframe><div id="m">fps: —</div>
+<script>
+setInterval(function(){try{document.getElementById('m').textContent='fps: '+document.getElementById('f').contentWindow.__fps;}catch(e){}},500);
+</script></body></html>

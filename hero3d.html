@@ -41,8 +41,11 @@
   /* وضعية واقف طبيعية */
   hero.parts.arms[0].rotation.z=0.16; hero.parts.arms[1].rotation.z=-0.16;
   window.addEventListener('resize',function(){renderer.setSize(innerWidth,innerHeight,false);fit();});
-  var t=0;
-  (function loop(){ t+=0.016; hero.rotation.y = (view==='front'?Math.sin(t*0.6)*0.12:0);
+  var t=0, frames=0, last=performance.now();
+  window.__fps=0;
+  (function loop(){ t+=0.016; frames++;
+    var now=performance.now();
+    if(now-last>=1000){ window.__fps=Math.round(frames*1000/(now-last)); document.getElementById('hud').textContent='حمزة — '+view+' · '+window.__fps+' fps'; frames=0; last=now; } hero.rotation.y = (view==='front'?Math.sin(t*0.6)*0.12:0);
     hero.parts.head.rotation.y = Math.sin(t*0.5)*0.05;
     renderer.render(scene,cam); requestAnimationFrame(loop); })();
   window.__ready=true;
