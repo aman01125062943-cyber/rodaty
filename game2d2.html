@@ -195,8 +195,8 @@ function buildLevel(n){
   lvl=n; L=LEVELS[n-1];
   /* ٣–٧: نطة أطول وشوكة أسهل للصغيرين — ٨–١٢ زي ما هما */
   var easy = (n>=3 && n<=7);
-  JV = easy ? 940 : JUMP_V;
-  GV = easy ? 1900 : GRAV;
+  JV = easy ? 1000 : JUMP_V;
+  GV = easy ? 1750 : GRAV;
   items=[]; spikes=[]; gaps=[]; particles=[]; plat=null; enemy=null;
   collected=0; lettersGot=0; numsGot=0; over=false; dead=false; deadT=0; halfShown=false; gateShown=0;
   P.x=60; P.y=0; P.vx=0; P.vy=0; P.onG=true; P.coyote=0; P.sq=1; P.sqv=1; P.hair=0; P.hairV=0; P.walk=0; P.dir=1;
@@ -214,8 +214,9 @@ function buildLevel(n){
   }
   total=items.length;
 
-  for(var s=0;s<L.spikes;s++){
-    var sx=380+ (span-140)*(s+0.6)/(L.spikes+0.2);
+  var ns = (n>=3 && n<=7) ? Math.max(0, L.spikes-1) : L.spikes;
+  for(var s=0;s<ns;s++){
+    var sx=380+ (span-140)*(s+0.6)/(ns+0.2);
     spikes.push({x:sx,w:22,h:20});
   }
   if(L.gaps){
