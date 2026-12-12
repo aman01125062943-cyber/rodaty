@@ -360,3 +360,71 @@ body.browse-mode #mascot-host{ display:none }
   display:flex; align-items:center; justify-content:center; font-weight:900; font-size:14px; flex:0 0 auto;
 }
 .surah-row .sr-t{ font-weight:900; font-size:16px }
+
+/* ---------- دروس دين وآداب ---------- */
+.dars-list{ display:flex; flex-direction:column; gap:10px; margin-bottom:10px }
+.dars-card{
+  display:flex; align-items:center; gap:12px; background:#fff; border-radius:20px;
+  padding:12px 14px; box-shadow:0 5px 0 var(--line); text-decoration:none; color:inherit;
+}
+.dars-card.done{ background:#F2FBF4 }
+.dars-card .dc-e{
+  width:46px; height:46px; border-radius:16px; background:#F6F1E6;
+  display:flex; align-items:center; justify-content:center; font-size:24px; flex:0 0 auto;
+}
+.dars-card .dc-main{ display:flex; flex-direction:column; gap:2px; flex:1 1 auto; min-width:0 }
+.dars-card .dc-t{ font-weight:900; font-size:17px; line-height:1.25 }
+.dars-card .dc-k{ font-size:12px; font-weight:800; color:#8A7461 }
+.dars-card .dc-n{ font-weight:900; font-size:15px; color:#B9A78F; flex:0 0 auto }
+
+.dars-head{
+  border-radius:24px; padding:16px; margin-bottom:14px; color:#fff;
+  display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center;
+}
+.dars-head.teal{ background:linear-gradient(160deg,#31B7AE,#1D8C85) }
+.dars-head.blue{ background:linear-gradient(160deg,#57A9E8,#2E7FC0) }
+.dars-head.purple{ background:linear-gradient(160deg,#9B84E0,#6F55C4) }
+.dars-head.green{ background:linear-gradient(160deg,#5FBF7A,#3A9257) }
+.dars-head.sun{ background:linear-gradient(160deg,#F3B23E,#D98A18) }
+.dars-head.coral{ background:linear-gradient(160deg,#FF8A6B,#E75F3F) }
+.dars-head .dh-e{ font-size:40px; line-height:1 }
+.dars-head .dh-t{ font-size:24px; font-weight:900; line-height:1.25 }
+.dars-head .dh-k{
+  font-size:12px; font-weight:900; background:rgba(255,255,255,.24);
+  padding:3px 12px; border-radius:999px;
+}
+.dars-head .btn{ margin-top:8px; background:#fff; color:#2B2118; box-shadow:0 4px 0 rgba(0,0,0,.16) }
+
+.blk{
+  position:relative; background:#fff; border-radius:20px; padding:14px 16px 14px 46px;
+  box-shadow:0 4px 0 var(--line); margin-bottom:12px;
+}
+.blk p{ margin:0; font-size:16px; font-weight:700; line-height:1.85; color:#3B2F26 }
+.blk .say-btn{
+  position:absolute; left:8px; top:10px; width:32px; height:32px; border:0; border-radius:12px;
+  background:#F6F1E6; font-size:15px; cursor:pointer; line-height:1;
+}
+.blk .say-btn:active{ transform:scale(.94) }
+.blk-ref{ font-size:12px; font-weight:900; color:#8A7461; margin-bottom:6px }
+.blk-txt{ font-size:19px; font-weight:700; line-height:2.05; direction:rtl; color:#2B2118 }
+.blk-verse{ background:#F1FAF6; box-shadow:0 4px 0 #CDE9DA }
+.blk-verse .blk-txt{ font-family:'Amiri','Scheherazade New',serif; font-size:21px }
+.blk-hadith{ background:#FFF8EC; box-shadow:0 4px 0 #F0DDBB }
+.blk-lines .bl-line{ font-size:19px; font-weight:900; line-height:2; color:#2B2118; text-align:center }
+.blk-tip{ background:#FFF4EE; box-shadow:0 4px 0 #F3D6C8 }
+.blk-tip p{ color:#8A4A2C }
+.blk-list h3{ margin:0 0 8px; font-size:16px; font-weight:900; color:#2B2118 }
+.blk-list ol{ margin:0; padding-inline-start:22px }
+.blk-list li{ font-size:16px; font-weight:800; line-height:1.9; color:#3B2F26 }
+
+.adab-grid{ display:grid; grid-template-columns:1fr; gap:10px; margin-bottom:12px }
+.adab-card{
+  position:relative; display:flex; align-items:center; gap:12px; background:#fff;
+  border-radius:20px; padding:14px 44px 14px 14px; box-shadow:0 4px 0 var(--line);
+}
+.adab-card .ad-e{ font-size:28px; flex:0 0 auto }
+.adab-card .ad-x{ font-size:17px; font-weight:900; line-height:1.5; color:#2B2118 }
+.adab-card .say-btn{
+  position:absolute; left:8px; top:50%; transform:translateY(-50%); width:32px; height:32px;
+  border:0; border-radius:12px; background:#F6F1E6; font-size:15px; cursor:pointer;
+}

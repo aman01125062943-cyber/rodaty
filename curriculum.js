@@ -50,10 +50,13 @@ const CURRICULUM = [
         ]
       },
       {
-        id: 'manners', name: 'آداب وفضائل', emoji: '🌟', color: 'green',
+        id: 'manners', name: 'دين وآداب', emoji: '🌟', color: 'green',
         books: [
           { id: 'kg1-manners', name: 'فضائل وآداب لصغار الأحباب — الجزء الأول',
-            author: 'دار روان', term: 'سلسلة تعلم معنا', emoji: '📕', color: 'green', games: [] }
+            author: 'دار روان', term: 'سلسلة تعلم معنا', emoji: '📕', color: 'green', games: [] },
+          { id: 'kg1-adab2', name: 'فضائل وآداب لصغار الأحباب — الجزء الثاني',
+            author: 'دار روان', term: 'د. إيمان عبد الفتاح', emoji: '📗', color: 'green',
+            games: [], lessons: ADAB_LESSONS }
         ]
       },
       {
@@ -110,10 +113,11 @@ const CURRICULUM = [
         ]
       },
       {
-        id: 'manners', name: 'آداب وفضائل', emoji: '🌟', color: 'green',
+        id: 'manners', name: 'دين وآداب', emoji: '🌟', color: 'green',
         books: [
           { id: 'kg2-manners', name: 'فضائل وآداب لصغار الأحباب — الجزء الثاني',
-            author: 'دار روان', term: 'سلسلة تعلم معنا', emoji: '📕', color: 'green', games: [] }
+            author: 'دار روان', term: 'د. إيمان عبد الفتاح', emoji: '📕', color: 'green',
+            games: [], lessons: ADAB_LESSONS }
         ]
       },
       {
@@ -209,11 +213,11 @@ const CURRICULUM = [
   function subjectGrid(lv) {
     var g = el('div', 'subj-grid');
     lv.subjects.forEach(function (su) {
-      var n = gamesInSubject(su);
+      var g = gamesInSubject(su), l = lessonsInSubject(su), n = g + l;
       var a = el('a', 'subj-card ' + su.color,
         '<span class="sc-e">' + su.emoji + '</span>' +
         '<span class="sc-t">' + su.name + '</span>' +
-        '<span class="sc-s">' + (n ? plays(n) : 'قريبًا') + '</span>');
+        '<span class="sc-s">' + (l && !g ? arNum(l) + ' درس' : (n ? plays(n) : 'قريبًا')) + '</span>');
       a.href = '#/subject/' + lv.id + '/' + su.id;
       g.appendChild(a);
     });
@@ -222,6 +226,7 @@ const CURRICULUM = [
 
   function bookCard(lv, su, bk) {
     var n = gamesOf(bk).length;
+    var les = (bk.lessons || []).length;
     var surahs = (bk.surahs || []).length;
     var a = el('a', 'book-card' + (n ? '' : ' is-soon'));
     a.href = '#/book/' + bk.id;
@@ -230,8 +235,8 @@ const CURRICULUM = [
     main.appendChild(el('div', 'bc-name', bk.name));
     main.appendChild(el('div', 'bc-meta', bk.author + ' · ' + su.name));
     a.appendChild(main);
-    a.appendChild(el('div', 'bc-count' + (n || surahs ? '' : ' soon'),
-      surahs ? arNum(surahs) + ' سورة' : (n ? plays(n) : 'قريبًا')));
+    a.appendChild(el('div', 'bc-count' + (n || surahs || les ? '' : ' soon'),
+      surahs ? arNum(surahs) + ' سورة' : (les ? arNum(les) + ' درس' : (n ? plays(n) : 'قريبًا'))));
     return a;
   }
 
@@ -267,8 +272,7 @@ const CURRICULUM = [
       main.appendChild(el('div', 'bc-name', bk.name));
       main.appendChild(el('div', 'bc-meta', bk.author + ' · ' + bk.term));
       a.appendChild(main);
-      a.appendChild(el('div', 'bc-count' + (n || surahs ? '' : ' soon'),
-      surahs ? arNum(surahs) + ' سورة' : (n ? plays(n) : 'قريبًا')));
+      a.appendChild(el('div', 'bc-count' + (n ? '' : ' soon'), n ? plays(n) : 'قريبًا'));
       list.appendChild(a);
     });
     wrap.appendChild(list);
@@ -302,6 +306,142 @@ const CURRICULUM = [
     });
     return g;
   }
+
+  /* ---------- دروس «دين وآداب» ---------- */
+  function lessonsInSubject(su) {
+    var n = 0;
+    (su.books || []).forEach(function (b) { n += (b.lessons || []).length; });
+    return n;
+  }
+
+  function lessonList(bk) {
+    var wrap = el('div', 'dars-list');
+    bk.lessons.forEach(function (ls, i) {
+      var done = !!state.learned['dars_' + ls.id];
+      var a = el('a', 'dars-card ' + ls.color + (done ? ' done' : ''));
+      a.href = '#/dars/' + bk.id + '/' + i;
+      a.innerHTML = '<span class="dc-e">' + ls.emoji + '</span>' +
+        '<span class="dc-main"><span class="dc-t">' + ls.title + '</span>' +
+        '<span class="dc-k">' + ls.kind + '</span></span>' +
+        '<span class="dc-n">' + (done ? '✅' : arNum(i + 1)) + '</span>';
+      wrap.appendChild(a);
+    });
+    return wrap;
+  }
+
+  function sayBtn(text) {
+    var b = el('button', 'say-btn', '🔊');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'اسمع');
+    b.onclick = function (e) {
+      e.preventDefault();
+      if (window.Sound) Sound.speak(text, { rate: 0.85 });
+    };
+    return b;
+  }
+
+  function blockEl(b) {
+    if (b.t === 'p') {
+      var p = el('div', 'blk blk-p');
+      p.appendChild(el('p', null, b.x));
+      p.appendChild(sayBtn(b.x));
+      return p;
+    }
+    if (b.t === 'verse' || b.t === 'hadith') {
+      var v = el('div', 'blk ' + (b.t === 'verse' ? 'blk-verse' : 'blk-hadith'));
+      if (b.ref) v.appendChild(el('div', 'blk-ref', b.ref));
+      v.appendChild(el('div', 'blk-txt', b.x));
+      v.appendChild(sayBtn(b.x));
+      return v;
+    }
+    if (b.t === 'lines') {
+      var l = el('div', 'blk blk-lines');
+      b.x.forEach(function (line) { l.appendChild(el('div', 'bl-line', line)); });
+      l.appendChild(sayBtn(b.x.join(' . ')));
+      return l;
+    }
+    if (b.t === 'list') {
+      var w = el('div', 'blk blk-list');
+      if (b.title) w.appendChild(el('h3', null, b.title));
+      var ol = el('ol');
+      b.items.forEach(function (it) { ol.appendChild(el('li', null, it)); });
+      w.appendChild(ol);
+      w.appendChild(sayBtn(b.title + '. ' + b.items.join('. ')));
+      return w;
+    }
+    if (b.t === 'cards') {
+      var g = el('div', 'adab-grid');
+      b.items.forEach(function (it) {
+        var c = el('div', 'adab-card');
+        c.appendChild(el('span', 'ad-e', it.e));
+        c.appendChild(el('span', 'ad-x', it.x));
+        c.appendChild(sayBtn(it.x));
+        g.appendChild(c);
+      });
+      return g;
+    }
+    var tip = el('div', 'blk blk-tip');
+    tip.appendChild(el('p', null, b.x));
+    tip.appendChild(sayBtn(b.x));
+    return tip;
+  }
+
+  function plainOf(b) {
+    if (b.t === 'lines') return b.x.join(' . ');
+    if (b.t === 'list') return (b.title ? b.title + '. ' : '') + b.items.join('. ');
+    if (b.t === 'cards') return b.items.map(function (i) { return i.x; }).join('. ');
+    return b.x;
+  }
+
+  S.dars = function (bookId, idx) {
+    var f = findBook(bookId);
+    var s = el('section', 'screen');
+    if (!f || !(f.book.lessons || []).length) return S.home();
+    var bk = f.book, ls = bk.lessons[+idx];
+    if (!ls) return S.book(bookId);
+    state.lastBook = bookId;
+    App.save();
+
+    s.appendChild(crumbs([
+      { label: 'روضتي', href: '#/home' },
+      { label: f.level.short, href: '#/level/' + f.level.id },
+      { label: f.subject.name, href: '#/subject/' + f.level.id + '/' + f.subject.id },
+      { label: bk.name, href: '#/book/' + bk.id },
+      { label: ls.title }
+    ]));
+
+    var head = el('div', 'dars-head ' + ls.color);
+    head.appendChild(el('div', 'dh-e', ls.emoji));
+    head.appendChild(el('div', 'dh-t', ls.title));
+    head.appendChild(el('div', 'dh-k', ls.kind));
+    var all = el('button', 'btn teal wide', '🔊 اسمع الدرس كله');
+    all.type = 'button';
+    all.onclick = function () {
+      if (!window.Sound) return;
+      Sound.stop();
+      Sound.speak(ls.blocks.map(plainOf).join(' . '), { rate: 0.85 });
+    };
+    head.appendChild(all);
+    s.appendChild(head);
+
+    ls.blocks.forEach(function (b) { s.appendChild(blockEl(b)); });
+
+    var key = 'dars_' + ls.id;
+    var done = el('button', 'btn ' + (state.learned[key] ? 'ghost' : 'coral') + ' wide', '');
+    done.type = 'button';
+    done.textContent = state.learned[key] ? '✅ خلّصت الدرس' : '⭐ خلّصت الدرس — خد نجمة';
+    done.onclick = function () {
+      if (!state.learned[key]) {
+        App.markLearned(key);
+        App.addStars(1);
+        if (window.Sound) Sound.sfx.pop();
+        done.textContent = '✅ خلّصت الدرس';
+        done.className = 'btn ghost wide';
+      }
+    };
+    s.appendChild(done);
+    return s;
+  };
 
   /* ---------- الرئيسية: المستوى ← المادة ← الكتاب ---------- */
   S.home = function () {
@@ -431,13 +571,18 @@ const CURRICULUM = [
     main.appendChild(el('div', 'bh-name', bk.name));
     main.appendChild(el('div', 'bh-meta', bk.author + ' · ' + bk.term));
     head.appendChild(main);
+    var les = (bk.lessons || []).length;
     head.appendChild(el('div', 'bh-badge',
       (bk.surahs && bk.surahs.length) ? arNum(bk.surahs.length) + ' سورة'
-        : (games.length ? plays(games.length) : 'قريبًا')));
+        : (les ? arNum(les) + ' درس' : (games.length ? plays(games.length) : 'قريبًا'))));
     s.appendChild(head);
 
     if (bk.surahs && bk.surahs.length) {
       s.appendChild(surahList(bk));
+    } else if (les) {
+      s.appendChild(el('h2', 'section-title', '📚 الدروس'));
+      s.appendChild(lessonList(bk));
+      if (games.length) { s.appendChild(el('h2', 'section-title', '🎮 الألعاب')); s.appendChild(gamesGrid(bk)); }
     } else if (games.length) {
       s.appendChild(el('h2', 'section-title', '🎮 الألعاب'));
       s.appendChild(gamesGrid(bk));
