@@ -160,22 +160,21 @@ function stopCamera(){
 /* ---------- الفلتر: عين كبيرة + عين صغيرة بسحب المنطقة حواليها ---------- */
 const IDX = { rOut:33, rIn:133, lOut:362, lIn:263, top:10, chin:152, rTop:159, rBot:145, lTop:386, lBot:374 };
 
-function lensSample(src, sw, sh, cx, cy, R, m){
-  // مخرَج: بكسل لكل نقطة جوه دايرة نص قطرها R حوالين مركز العين
+function lensSample(src, sw, sh, cx, cy, rx, ry, m){
+  // سحب بيضاوي حوالين العين: مخرَج كل بكسل جوه البيضاوي
   const out = new Uint8ClampedArray(src.data);
-  const x0 = Math.max(0, Math.floor(cx-R)), x1 = Math.min(sw, Math.ceil(cx+R));
-  const y0 = Math.max(0, Math.floor(cy-R)), y1 = Math.min(sh, Math.ceil(cy+R));
+  const x0 = Math.max(0, Math.floor(cx-rx)), x1 = Math.min(sw, Math.ceil(cx+rx));
+  const y0 = Math.max(0, Math.floor(cy-ry)), y1 = Math.min(sh, Math.ceil(cy+ry));
   const inv = 1/m;
   for (let y=y0; y<y1; y++){
     for (let x=x0; x<x1; x++){
       const dx = x-cx, dy = y-cy;
-      const d = Math.hypot(dx,dy);
-      if (d >= R) continue;
-      const k = 1 - Math.pow(1 - d/R, 2);        // ١ عند المركز → ٠ عند الحافة
+      const d = Math.sqrt((dx/rx)*(dx/rx) + (dy/ry)*(dy/ry));
+      if (d >= 1) continue;
+      const k = Math.pow(1 - d*d, 2);            // ١ في المركز → ٠ عند الحافة، بانحدار ناعم
       const f = 1 + (inv - 1) * k;               // مقياس السحب
       const sx = cx + dx*f, sy = cy + dy*f;
       if (sx < 0 || sy < 0 || sx > sw-1 || sy > sh-1) continue;
-      // bilinear
       const ix = sx|0, iy = sy|0, fx = sx-ix, fy = sy-iy;
       const i00 = (iy*sw+ix)*4, i10 = i00+4, i01 = i00+sw*4, i11 = i01+4;
       const o = (y*sw+x)*4;
@@ -201,16 +200,17 @@ function buildShot(imgOrVideo, w, h, lm, mirror){
   const lC = { x:(P(IDX.lOut).x+P(IDX.lIn).x)/2, y:(P(IDX.lOut).y+P(IDX.lIn).y)/2 };
   const rW = Math.hypot(P(IDX.rOut).x-P(IDX.rIn).x, P(IDX.rOut).y-P(IDX.rIn).y);
   const lW = Math.hypot(P(IDX.lOut).x-P(IDX.lIn).x, P(IDX.lOut).y-P(IDX.lIn).y);
-  const rR = Math.max(18, rW*2.05), lR = Math.max(18, lW*2.05);
+  const rRx = Math.max(14, rW*1.45), rRy = Math.max(11, rW*1.02);
+  const lRx = Math.max(14, lW*1.45), lRy = Math.max(11, lW*1.02);
 
   const base = g.getImageData(0,0,w,h);
   // عين كبيرة (يمين الطفل) + عين صغيرة (شماله)
-  let d1 = lensSample(base, w, h, rC.x, rC.y, rR, 1.62);
+  let d1 = lensSample(base, w, h, rC.x, rC.y, rRx, rRy, 1.62);
   const img2 = new ImageData(d1, w, h);
   const c2 = document.createElement('canvas'); c2.width=w; c2.height=h;
   c2.getContext('2d').putImageData(img2, 0, 0);
   const base2 = c2.getContext('2d').getImageData(0,0,w,h);
-  let d2 = lensSample(base2, w, h, lC.x, lC.y, lR, 0.70);
+  let d2 = lensSample(base2, w, h, lC.x, lC.y, lRx, lRy, 0.74);
   g.putImageData(new ImageData(d2, w, h), 0, 0);
   return { canvas:c, eyes:{ big:rC, small:lC, rW, lW } };
 }
