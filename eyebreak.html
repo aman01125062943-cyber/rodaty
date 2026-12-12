@@ -45,6 +45,9 @@ p.sub{margin:0 0 16px;font-size:16px;font-weight:700;color:#6B5B4B;line-height:1
 .sliderWrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#F5B731;border:3px solid #fff;margin-top:-8px;box-shadow:0 2px 6px #0003}
 .sliderWrap input[type=range]::-moz-range-track{height:10px;border-radius:99px;background:#ffffff66}
 .sliderWrap input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#F5B731;border:3px solid #fff}
+.modes{display:flex;gap:7px;justify-content:center;width:100%;max-width:330px;margin:2px 0 6px}
+.mchip{flex:1;border:0;border-radius:12px;padding:9px 4px;font:900 13px inherit;background:#EFE6D6;color:#8B7B6B;box-shadow:0 3px 0 #D9CDBA}
+.mchip.on{background:#2E9E7E;color:#fff;box-shadow:0 3px 0 #23785F}
 .tiny{font-size:12.5px;color:#8B7B6B;margin-top:12px;line-height:1.6}
 </style>
 </head>
@@ -82,6 +85,11 @@ p.sub{margin:0 0 16px;font-size:16px;font-weight:700;color:#6B5B4B;line-height:1
     <img id="shot" alt="صورتك">
     <h2 id="rtitle">كفاية كده يا بطل! عينك وجعتك 👀</h2>
     <p id="rmsg">قوم اتحرك شوية وبصّ بعيد عن الشاشة.</p>
+    <div class="modes" id="modes">
+      <button class="mchip on" data-m="red">عين حمراء</button>
+      <button class="mchip" data-m="big">عين كبيرة</button>
+      <button class="mchip" data-m="both">الاتنين</button>
+    </div>
     <div class="sliderWrap" id="resSlider">
       <div class="slabel">قوة الفلتر</div>
       <input type="range" id="sRes" min="0" max="100" value="35">
@@ -128,7 +136,12 @@ const STABLE_NEED = 2.0;           // ثانيتين ثبات متواصل
 const MOVE_THR = 0.0045;           // حركة الرأس المسموحة (نسبة من الصورة)
 let stream=null, lmVideo=null, lmImage=null, tracking=false, captured=false;
 let stable=0, lastNose=null, lastTs=0, faceLost=0, sessionEnd=0, lastShot='';
-let BASE=null, LM=null, STRENGTH=35, renderPending=false;
+let BASE=null, LM=null, STRENGTH=60, renderPending=false;
+let MODE='red';
+const STR={red:60, big:35};
+const MSG={red:'عينك حمراء يا بطل! خد بريك', big:'كفاية كده يا بطل! عينك وجعتك 👀', both:'عينك حمراء ووجعتك! خد بريك'};
+const RING_R=[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246];
+const RING_L=[362,382,381,380,374,373,390,249,263,466,388,387,386,385,384,398];
 
 /* ================= الموديل ================= */
 async function getLandmarkers(){
@@ -196,6 +209,41 @@ function eyePatch(dst, srcCanvas, cx, cy, rx, ry, m){
   dst.drawImage(tmp,0,0);
 }
 
+function redEye(g, px, ring, strength){
+  // تلوين بياض العين بس: مضلع جوه حدود الجفن، من غير جلد ولا رموش
+  const pts=ring.map(i=>px[i]);
+  let cx=0, cy=0;
+  for (const p of pts){ cx+=p.x; cy+=p.y; }
+  cx/=pts.length; cy/=pts.length;
+  const inset=pts.map(p=>({x:cx+(p.x-cx)*0.84, y:cy+(p.y-cy)*0.84}));
+  let r=0; for (const p of inset) r=Math.max(r, Math.hypot(p.x-cx,p.y-cy));
+
+  g.save();
+  g.beginPath();
+  inset.forEach((p,i)=> i? g.lineTo(p.x,p.y) : g.moveTo(p.x,p.y));
+  g.closePath(); g.clip();
+
+  const s=strength;
+  const grad=g.createRadialGradient(cx,cy,r*0.08,cx,cy,r*1.1);
+  grad.addColorStop(0,'rgba(228,96,96,'+(0.10*s)+')');
+  grad.addColorStop(0.55,'rgba(220,62,62,'+(0.34*s)+')');
+  grad.addColorStop(1,'rgba(198,34,34,'+(0.78*s)+')');
+  g.fillStyle=grad;
+  g.fillRect(cx-r*1.4, cy-r*1.4, r*2.8, r*2.8);
+
+  // شعيرات دقيقة
+  g.strokeStyle='rgba(186,28,28,'+(0.55*s)+')';
+  g.lineWidth=Math.max(0.8, r*0.05);
+  g.lineCap='round';
+  for (let k=0;k<5;k++){
+    const a0=(k/5)*Math.PI*2 + 0.7;
+    const x0=cx+Math.cos(a0)*r*0.92, y0=cy+Math.sin(a0)*r*0.55;
+    const x1=cx+Math.cos(a0)*r*0.45, y1=cy+Math.sin(a0)*r*0.28;
+    g.beginPath(); g.moveTo(x0,y0); g.quadraticCurveTo((x0+x1)/2+2,(y0+y1)/2-2, x1,y1); g.stroke();
+  }
+  g.restore();
+}
+
 function buildShot(baseCanvas, lm, mirror){
   const w=baseCanvas.width, h=baseCanvas.height;
   const px=lm.map(p=>({x:(mirror?1-p.x:p.x)*w, y:p.y*h}));
@@ -205,16 +253,26 @@ function buildShot(baseCanvas, lm, mirror){
   const rW=Math.hypot(P(IDX.rOut).x-P(IDX.rIn).x, P(IDX.rOut).y-P(IDX.rIn).y);
   const dEye=Math.hypot(rC.x-lC.x, rC.y-lC.y);
 
-  // ماسك صغير: أفقي ٠.٦×المسافة بين العينين، رأسي ٠.٥×طول العين — مفيش سحب على الخد أو الجبهة
   const rx=Math.max(14, 0.60*dEye);
   const ry=Math.max(10, 0.50*rW);
 
-  const m = 1 + 0.35*(STRENGTH/100);      // من ×١.٠ إلى ×١.٣٥
   const out=document.createElement('canvas'); out.width=w; out.height=h;
   const g=out.getContext('2d');
   g.drawImage(baseCanvas,0,0);
-  if (STRENGTH>0) eyePatch(g, baseCanvas, rC.x, rC.y, rx, ry, m);
-  return {canvas:out, eyes:{big:rC, small:lC, rW, dEye, m}};
+
+  const wantBig = (MODE==='big' || MODE==='both');
+  const wantRed = (MODE==='red' || MODE==='both');
+  const m = 1 + 0.35*(STR.big/100);
+
+  if (wantBig && STR.big>0){
+    eyePatch(g, baseCanvas, rC.x, rC.y, rx, ry, m);
+  }
+  if (wantRed && STR.red>0){
+    const g2=out.getContext('2d');
+    redEye(g2, px, RING_R, STR.red/100);
+    redEye(g2, px, RING_L, STR.red/100);
+  }
+  return {canvas:out, eyes:{big:rC, rW, dEye, m}};
 }
 
 function renderStrength(){
@@ -351,15 +409,26 @@ async function runSavedPhoto(){
   SFX.shot(); show('result');
 }
 
+function syncSlider(){
+  const v=STR[MODE==='big'?'big':'red'];
+  $('#sRes').value=v; $('#sLive').value=v;
+  $('#vRes').textContent=AR(v)+'٪'; $('#vLive').textContent=AR(v)+'٪';
+}
 function setStrength(v){
-  STRENGTH=Math.max(0,Math.min(100, Math.round(v)));
-  $('#sRes').value=STRENGTH; $('#sLive').value=STRENGTH;
-  $('#vRes').textContent=AR(STRENGTH)+'٪'; $('#vLive').textContent=AR(STRENGTH)+'٪';
-  renderStrength();
+  const key = (MODE==='big') ? 'big' : 'red';
+  STR[key]=Math.max(0,Math.min(100, Math.round(v)));
+  syncSlider(); renderStrength();
+}
+function setMode(m){
+  MODE=m;
+  document.querySelectorAll('.mchip').forEach(function(b){ b.classList.toggle('on', b.dataset.m===m); });
+  $('#rtitle').textContent=MSG[m];
+  syncSlider(); renderStrength();
 }
 $('#sRes').oninput=function(){ setStrength(+this.value); };
 $('#sLive').oninput=function(){ setStrength(+this.value); };
-setStrength(35);
+document.querySelectorAll('.mchip').forEach(function(b){ b.onclick=function(){ setMode(b.dataset.m); }; });
+syncSlider();
 
 $('#start').onclick=newTry;
 $('#again2').onclick=newTry;
