@@ -15,13 +15,13 @@ if (window.THREE && !window.THREE.CapsuleGeometry) {
     var c = document.createElement('canvas'); c.width = c.height = 128;
     var x = c.getContext('2d');
     x.fillStyle = '#808080'; x.fillRect(0, 0, 128, 128);
-    x.strokeStyle = '#c4c4c4'; x.lineWidth = 5; x.lineCap = 'round';
+    x.strokeStyle = '#a8a8a8'; x.lineWidth = 3; x.lineCap = 'round';
     for (var i = -128; i < 256; i += 32) {
       x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 128, 128); x.stroke();
       x.beginPath(); x.moveTo(i, 128); x.lineTo(i + 128, 0); x.stroke();
     }
     var t = new THREE.CanvasTexture(c);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3.6, 3.6);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5.0, 5.0);
     return t;
   }
   window.buildHamza = function (THREE, opt) {
@@ -33,7 +33,7 @@ if (window.THREE && !window.THREE.CapsuleGeometry) {
         SWEAT = M(0xD89A3C), SWEAT_D = M(0xBE8228), PANTS = M(0x2A2D3F),
         WHITE = M(0xFBF6EE, 0.3), IRIS = M(0x4A2E17, 0.35), PUPIL = M(0x140D08, 0.3), MOUTH = M(0x7A3B2E);
     var qt = quiltTex(THREE);
-    SWEAT.bumpMap = qt; SWEAT.bumpScale = 0.0045;
+    SWEAT.bumpMap = qt; SWEAT.bumpScale = 0.0022;
 
     var g = new THREE.Group(), parts = {};
 
