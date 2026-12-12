@@ -618,9 +618,12 @@ var App = (function () {
     return s;
   };
 
-  function gameCards(group) {
+  function gameCards(group, keys) {
     var g = el('div', 'game-grid');
-    GAME_LIST.filter(function (x) { return x.group === group && x.key !== 'add'; }).forEach(function (gm) {
+    GAME_LIST.filter(function (x) {
+      if (keys) return keys.indexOf(x.key) >= 0;
+      return x.group === group && x.key !== 'add';
+    }).forEach(function (gm) {
       var a = el('a', 'game-card ' + gm.color,
         '<span class="g-emoji">' + gm.emoji + '</span><span class="g-name">' + gm.name + '</span><span class="g-desc">' + gm.desc + '</span>');
       a.href = '#/game/' + gm.key;
@@ -636,19 +639,11 @@ var App = (function () {
       : '';
     s.appendChild(el('h1', 'page-title', '🎮 ألعاب حرة'));
     s.appendChild(el('p', 'sub', 'ألعاب مستقلة للعب الحر' + (lvName ? ' — ' + lvName : '') + ' — مش جزء من خريطة المنهج.'));
-    var lvl = state.curLevel || 'kg2';
-    if (lvl === 'pre') {
-      var soon = el('div', 'soon-card');
-      soon.appendChild(el('div', 'big', '🎮'));
-      soon.appendChild(el('h3', null, 'ألعاب تمهيدي جاية'));
-      soon.appendChild(el('p', null, 'اختار المستوى الأول أو التاني وابدأ اللعب.'));
-      s.appendChild(soon);
-      return s;
-    }
-    if (lvl !== 'kg1') {
-      s.appendChild(el('h2', 'section-title', '🔢 ألعاب أرقامي ٢'));
-      s.appendChild(gameCards('num'));
-    }
+    /* كل الألعاب لكل المستويات — مفيش شاشة ألعاب فاضية أبدًا */
+    s.appendChild(el('h2', 'section-title', '🏃 اجري واقفز'));
+    s.appendChild(gameCards(null, ['platform']));
+    s.appendChild(el('h2', 'section-title', '🔢 ألعاب أرقامي'));
+    s.appendChild(gameCards('num'));
     s.appendChild(el('h2', 'section-title', '🔤 ألعاب الحروف'));
     s.appendChild(gameCards('letters'));
     return s;
