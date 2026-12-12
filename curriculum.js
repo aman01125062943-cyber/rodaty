@@ -245,11 +245,13 @@ const CURRICULUM = [
   function subjectGrid(lv) {
     var g = el('div', 'subj-grid');
     lv.subjects.forEach(function (su) {
-      var gcount = gamesInSubject(su) + subjectLevelGames(lv, su).length, l = lessonsInSubject(su), n = gcount + l;
+      var gcount = gamesInSubject(su) + subjectLevelGames(lv, su).length, l = lessonsInSubject(su);
+      var scount = surahsInSubject(su), n = gcount + l + scount;
+      var label = gcount ? plays(n) : (l ? arNum(l) + ' درس' : (scount ? arNum(scount) + ' سورة' : 'قريبًا'));
       var a = el('a', 'subj-card ' + su.color,
         '<span class="sc-e">' + su.emoji + '</span>' +
         '<span class="sc-t">' + su.name + '</span>' +
-        '<span class="sc-s">' + (l && !gcount ? arNum(l) + ' درس' : (n ? plays(n) : 'قريبًا')) + '</span>');
+        '<span class="sc-s">' + label + '</span>');
       a.href = '#/subject/' + lv.id + '/' + su.id;
       g.appendChild(a);
     });
@@ -405,6 +407,12 @@ const CURRICULUM = [
   }
 
   /* ---------- دروس «دين وآداب» ---------- */
+  function surahsInSubject(su) {
+    var n = 0;
+    (su.books || []).forEach(function (b) { n += (b.surahs || []).length; });
+    return n;
+  }
+
   function lessonsInSubject(su) {
     var n = 0;
     (su.books || []).forEach(function (b) { n += (b.lessons || []).length; });
