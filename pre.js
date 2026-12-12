@@ -24,17 +24,19 @@ const PRE_LESSONS_LETTERS = PRE_LETTERS.map(function (L, i) {
   };
 });
 
+function preAr(n){ return String(n).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+
 const PRE_NUMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const PRE_NUM_WORDS = ['وَاحِد', 'اِتْنَيْن', 'تَلَاتَة', 'أَرْبَعَة', 'خَمْسَة', 'سِتَّة', 'سَبْعَة', 'تَمَانْيَة', 'تِسْعَة', 'عَشَرَة'];
 
 const PRE_LESSONS_NUMS = PRE_NUMS.map(function (n, i) {
   return {
-    id: 'pre-num-' + n, kind: 'رقم', title: 'رقم ' + n + ' · ' + PRE_NUM_WORDS[i],
+    id: 'pre-num-' + n, kind: 'رقم', title: 'رقم ' + preAr(n) + ' · ' + PRE_NUM_WORDS[i],
     emoji: '🔢', color: ['sun', 'blue', 'teal', 'coral'][i % 4],
     blocks: [
-      { t: 'p', x: 'الرقم ' + n + ' اسمه ' + PRE_NUM_WORDS[i] },
+      { t: 'p', x: 'الرقم ' + preAr(n) + ' اسمه ' + PRE_NUM_WORDS[i] },
       { t: 'words', title: 'عُدّ معايا', items: [new Array(n + 1).join('• ')] },
-      { t: 'tip', x: 'عُدّ ' + n + ' لعبة قدامك وقول ' + PRE_NUM_WORDS[i] + '.' }
+      { t: 'tip', x: 'عُدّ ' + preAr(n) + ' لعبة قدامك وقول ' + PRE_NUM_WORDS[i] + '.' }
     ]
   };
 });
