@@ -732,6 +732,16 @@ var App = (function () {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js').catch(function () {});
     });
+    /* لو نسخة جديدة من الـ SW مسكت الصفحة وأحنا لسه في أول ثواني التحميل:
+       نعمل refresh واحد عشان المستخدم يشوف النسخة الجديدة من أول فتحة */
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (window.__rodatyReloaded) return;
+        if (performance.now() > 12000) return;
+        window.__rodatyReloaded = true;
+        location.reload();
+      });
+    }
   }
 
   function init() {
