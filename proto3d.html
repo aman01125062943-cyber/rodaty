@@ -49,8 +49,8 @@
     var targetW = 6.5;
     var vfov = camera.fov * Math.PI / 180;
     var dist = (targetW / 2) / (Math.tan(vfov / 2) * camera.aspect);
-    camera.position.set(0, 3.1, dist);
-    camera.lookAt(0, 2.15, 0);
+    camera.position.set(0, 2.95, dist);
+    camera.lookAt(0, 2.45, 0);
     camera.updateProjectionMatrix();
   }
   fitCamera();
@@ -63,13 +63,13 @@
   /* أرض */
   var gmat = new THREE.MeshLambertMaterial({ color: S.ground });
   if (S.flat) gmat.flatShading = true;
-  var ground = new THREE.Mesh(new THREE.BoxGeometry(60, 1, 14), gmat);
-  ground.position.set(0, -0.5, 0); ground.receiveShadow = S.shadow; scene.add(ground);
+  var ground = new THREE.Mesh(new THREE.BoxGeometry(70, 1, 44), gmat);
+  ground.position.set(0, -0.5, 4); ground.receiveShadow = S.shadow; scene.add(ground);
 
   var gmat2 = new THREE.MeshLambertMaterial({ color: S.grass });
   if (S.flat) gmat2.flatShading = true;
-  var grass = new THREE.Mesh(new THREE.BoxGeometry(60, 0.35, 14), gmat2);
-  grass.position.set(0, 0.02, 0); grass.receiveShadow = S.shadow; scene.add(grass);
+  var grass = new THREE.Mesh(new THREE.BoxGeometry(70, 0.35, 44), gmat2);
+  grass.position.set(0, 0.02, 4); grass.receiveShadow = S.shadow; scene.add(grass);
 
   function outlineOf(mesh, k) {
     if (!S.outline) return;
