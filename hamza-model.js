@@ -87,17 +87,18 @@ if (window.THREE && !window.THREE.CapsuleGeometry) {
     /* ===== عيون: أقراص على سطح الوجه (مش كورة بارزة) — مستحيل تخرج عن الصورة الظلية ===== */
     var R = 0.45;
     [-1, 1].forEach(function (s2) {
-      var dir = new THREE.Vector3(0.40 * s2, 0.06, 0.915).normalize();
+      var dir = new THREE.Vector3(0.285 * s2, 0.05, 0.957).normalize();
       var eye = new THREE.Group();
       eye.position.copy(dir.clone().multiplyScalar(R + 0.004));
       eye.lookAt(eye.position.clone().multiplyScalar(2));
       head.add(eye);
-      var sc = new THREE.Mesh(new THREE.CircleGeometry(0.105, 22), WHITE); eye.add(sc);
-      var ir = new THREE.Mesh(new THREE.CircleGeometry(0.072, 20), IRIS); ir.position.z = 0.004; eye.add(ir);
+      WHITE.side = THREE.DoubleSide; IRIS.side = THREE.DoubleSide; PUPIL.side = THREE.DoubleSide;
+      var sc = new THREE.Mesh(new THREE.CircleGeometry(0.108, 22), WHITE); eye.add(sc);
+      var ir = new THREE.Mesh(new THREE.CircleGeometry(0.074, 20), IRIS); ir.position.z = 0.004; eye.add(ir);
       var pu = new THREE.Mesh(new THREE.CircleGeometry(0.036, 16), PUPIL); pu.position.z = 0.003; eye.add(pu);
       var hl = new THREE.Mesh(new THREE.CircleGeometry(0.020, 12), WHITE);
       hl.position.set(-0.026 * s2, 0.028, 0.010); eye.add(hl);
-      var lash = new THREE.Mesh(new THREE.TorusGeometry(0.104, 0.014, 6, 18, Math.PI), HAIR);
+      var lash = new THREE.Mesh(new THREE.TorusGeometry(0.107, 0.014, 6, 18, Math.PI), HAIR);
       lash.position.set(0, 0.006, 0.006); eye.add(lash);
       var shade = new THREE.Mesh(new THREE.CircleGeometry(0.085, 14), SKIN_D);
       shade.position.set(0, 0.155, 0.004); shade.scale.set(1.1, 0.42, 1); eye.add(shade);
