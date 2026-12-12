@@ -138,7 +138,7 @@ const CURRICULUM = [
         books: [
           { id: 'kg2-manners', name: 'فضائل وآداب لصغار الأحباب — الجزء الثاني',
             author: 'دار روان', term: 'د. إيمان عبد الفتاح', emoji: '📕', color: 'green',
-            games: [], lessons: ADAB_LESSONS }
+            games: [], lessons: ADAB_LESSONS_KG2 }
         ]
       },
       {

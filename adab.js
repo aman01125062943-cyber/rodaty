@@ -278,3 +278,12 @@ const TANWEEN_LESSONS = [
     ]
   }
 ];
+
+/* KG2: نفس النصوص الشرعية بالحرف — معرّفات مستقلة وتقديم أعلى للمستوى بس.
+   مفيش أي إضافة أو إعادة صياغة لأي نص. */
+const ADAB_LESSONS_KG2 = ADAB_LESSONS.map(function (l) {
+  var c = JSON.parse(JSON.stringify(l));
+  c.id = 'kg2-' + l.id;
+  c.stage = 'KG2';
+  return c;
+});
