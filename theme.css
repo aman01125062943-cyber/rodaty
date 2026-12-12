@@ -348,3 +348,15 @@ body.browse-mode #mascot-host{ display:none }
 .welcome .wc-title{ font-size:26px; font-weight:900; margin:6px 0 0; color:var(--coral-d) }
 .welcome .wc-sub{ margin:0 0 10px; color:var(--ink-soft); font-weight:700; font-size:14px; max-width:280px }
 .welcome .btn{ max-width:280px }
+
+/* قائمة السور */
+.surah-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:8px }
+.surah-row{
+  display:flex; align-items:center; gap:10px; background:#fff; border-radius:16px;
+  padding:10px 14px; box-shadow:0 4px 0 var(--line);
+}
+.surah-row .sr-n{
+  width:30px; height:30px; border-radius:50%; background:var(--teal); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-weight:900; font-size:14px; flex:0 0 auto;
+}
+.surah-row .sr-t{ font-weight:900; font-size:16px }

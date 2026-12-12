@@ -593,7 +593,7 @@ var App = (function () {
 
   function gameCards(group) {
     var g = el('div', 'game-grid');
-    GAME_LIST.filter(function (x) { return x.group === group; }).forEach(function (gm) {
+    GAME_LIST.filter(function (x) { return x.group === group && x.key !== 'add'; }).forEach(function (gm) {
       var a = el('a', 'game-card ' + gm.color,
         '<span class="g-emoji">' + gm.emoji + '</span><span class="g-name">' + gm.name + '</span><span class="g-desc">' + gm.desc + '</span>');
       a.href = '#/game/' + gm.key;
@@ -604,9 +604,9 @@ var App = (function () {
 
   Screens.games = function () {
     var s = el('section', 'screen');
-    s.appendChild(el('h1', 'page-title', '🎮 الألعاب'));
+    s.appendChild(el('h1', 'page-title', '🎮 ألعاب حرة'));
+    s.appendChild(el('p', 'sub', 'ألعاب مستقلة للعب الحر — مش جزء من خريطة المنهج.'));
     s.appendChild(el('h2', 'section-title', '🔢 ألعاب أرقامي ٢'));
-    s.appendChild(el('p', 'sub', 'سبع مهارات من كتاب الأرقام — بالترتيب.'));
     s.appendChild(gameCards('num'));
     s.appendChild(el('h2', 'section-title', '🔤 ألعاب الحروف'));
     s.appendChild(gameCards('letters'));

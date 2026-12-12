@@ -62,7 +62,10 @@ const CURRICULUM = [
           /* الأزهر — مستوى أول: من الفاتحة والناس لحد العاديات. القائمة الكاملة بانتظار التأكيد */
           { id: 'kg1-quran', name: 'حفظ القرآن — المستوى الأول',
             author: 'الأزهر الشريف', term: 'من الفاتحة والناس إلى العاديات',
-            emoji: '📖', color: 'teal', games: [] }
+            emoji: '📖', color: 'teal', games: [],
+            surahs: ['الفاتحة', 'الناس', 'الفلق', 'الإخلاص', 'المسد', 'النصر', 'الكافرون',
+                     'الكوثر', 'الماعون', 'قريش', 'الفيل', 'الهمزة', 'العصر', 'التكاثر',
+                     'القارعة', 'العاديات'] }
         ]
       }
     ]
@@ -80,6 +83,7 @@ const CURRICULUM = [
       },
       {
         id: 'ar-numbers', name: 'عربي — أرقام', emoji: '🔢', color: 'sun',
+        extraGames: ['add'],
         books: [
           { id: 'kg2-ar-numbers', name: 'أرقامي الجميلة — المستوى الثاني',
             author: 'دار روان', term: 'سلسلة تعلم معنا', emoji: '📒', color: 'sun', games: [] },
@@ -89,8 +93,6 @@ const CURRICULUM = [
             episodes: {},
             games: ['arq-order', 'arq-before', 'arq-missing', 'arq-compare',
                     'arq-addend', 'arq-tens', 'arq-bigger'] },
-          { id: 'tanween', name: 'روضة التنوينات (إضافة)', author: 'دار حفص', term: 'إضافة خارج المنهج — التنوين بالفتح والضم والكسر',
-            emoji: '📓', color: 'teal', games: [] }
         ]
       },
       {
@@ -120,9 +122,15 @@ const CURRICULUM = [
           /* الأزهر — مستوى ثاني: من الضحى لحد الطارق. القائمة الكاملة بانتظار التأكيد */
           { id: 'kg2-quran', name: 'حفظ القرآن — المستوى الثاني',
             author: 'الأزهر الشريف', term: 'من الضحى إلى الطارق',
-            emoji: '📖', color: 'teal', games: [] }
+            emoji: '📖', color: 'teal', games: [],
+            surahs: ['الطارق', 'الأعلى', 'الغاشية', 'الفجر', 'البلد', 'الشمس', 'الليل', 'الضحى'] }
         ]
       }
+    ],
+    /* كتب برة المنهج — مش جزء من التسلسل الأساسي */
+    extras: [
+      { id: 'tanween', name: 'روضة التنوينات', author: 'دار حفص', term: 'إضافة — التنوين بالفتح والضم والكسر',
+        emoji: '📓', color: 'teal', games: [] }
     ]
   }
 ];
@@ -155,6 +163,12 @@ const CURRICULUM = [
         var su = lv.subjects[j], books = su.books || [];
         for (var k = 0; k < books.length; k++) {
           if (books[k].id === bookId) return { level: lv, subject: su, book: books[k] };
+        }
+      }
+      var ex = lv.extras || [];
+      for (var m = 0; m < ex.length; m++) {
+        if (ex[m].id === bookId) {
+          return { level: lv, subject: { id: 'extras', name: 'إضافات', emoji: '➕', color: 'teal' }, book: ex[m], extra: true };
         }
       }
     }
@@ -235,6 +249,44 @@ const CURRICULUM = [
     return wrap;
   }
 
+  function extrasBlock(lv) {
+    var ex = lv.extras || [];
+    if (!ex.length) return el('div');
+    var wrap = el('div');
+    wrap.appendChild(el('h2', 'section-title', '➕ إضافات'));
+    wrap.appendChild(el('p', 'sub', 'كتب برة المنهج — مش جزء من تسلسل المستوى.'));
+    var list = el('div', 'book-list');
+    ex.forEach(function (bk) {
+      var n = (bk.games || []).length;
+      var a = el('a', 'book-card is-soon');
+      a.href = '#/book/' + bk.id;
+      a.appendChild(el('div', 'bc-cover ' + bk.color, bk.emoji));
+      var main = el('div', 'bc-main');
+      main.appendChild(el('div', 'bc-name', bk.name));
+      main.appendChild(el('div', 'bc-meta', bk.author + ' · ' + bk.term));
+      a.appendChild(main);
+      a.appendChild(el('div', 'bc-count' + (n ? '' : ' soon'), n ? plays(n) : 'قريبًا'));
+      list.appendChild(a);
+    });
+    wrap.appendChild(list);
+    return wrap;
+  }
+
+  function surahList(bk) {
+    var wrap = el('div');
+    wrap.appendChild(el('h2', 'section-title', '📖 السور المقررة'));
+    var list = el('div', 'surah-list');
+    bk.surahs.forEach(function (nm, i) {
+      var row = el('div', 'surah-row');
+      row.appendChild(el('span', 'sr-n', arNum(i + 1)));
+      row.appendChild(el('span', 'sr-t', 'سورة ' + nm));
+      list.appendChild(row);
+    });
+    wrap.appendChild(list);
+    wrap.appendChild(el('p', 'sub', 'المصدر: توزيع الأزهر الشريف لمرحلة رياض الأطفال — بترتيب التحفيظ.'));
+    return wrap;
+  }
+
   function gamesGrid(book) {
     var list = gamesOf(book);
     var g = el('div', 'game-grid');
@@ -297,8 +349,9 @@ const CURRICULUM = [
     s.appendChild(el('h2', 'section-title', '📖 كتب ' + cur.name));
     s.appendChild(el('p', 'sub', 'كل كتاب وحدة لوحده — ألعابه جوه صفحته.'));
     s.appendChild(bookList(cur));
+    s.appendChild(extrasBlock(cur));
 
-    var foot = el('a', 'btn teal wide', '🎮 كل الألعاب');
+    var foot = el('a', 'btn teal wide', '🎮 ألعاب حرة (خارج المنهج)');
     foot.href = '#/games';
     foot.style.marginTop = '18px';
     foot.style.display = 'block';
@@ -318,6 +371,7 @@ const CURRICULUM = [
     s.appendChild(subjectGrid(lv));
     s.appendChild(el('h2', 'section-title', '📖 الكتب'));
     s.appendChild(bookList(lv));
+    s.appendChild(extrasBlock(lv));
     return s;
   };
 
@@ -335,6 +389,22 @@ const CURRICULUM = [
     s.appendChild(el('h1', 'page-title', su.emoji + ' ' + su.name));
     s.appendChild(el('p', 'sub', lv.name + ' · اختار الكتاب'));
     s.appendChild(bookList(lv, su));
+    var extra = (su.extraGames || []).map(function (k) {
+      var all = (typeof GAME_LIST !== 'undefined' && GAME_LIST) ? GAME_LIST : [];
+      return all.filter(function (g) { return g.key === k; })[0];
+    }).filter(Boolean);
+    if (extra.length) {
+      s.appendChild(el('h2', 'section-title', '➕ ألعاب إضافية'));
+      var eg = el('div', 'game-grid');
+      extra.forEach(function (gm) {
+        var a = el('a', 'game-card ' + gm.color,
+          '<span class="g-emoji">' + gm.emoji + '</span><span class="g-name">' + gm.name +
+          '</span><span class="g-desc">' + gm.desc + '</span>');
+        a.href = '#/game/' + gm.key;
+        eg.appendChild(a);
+      });
+      s.appendChild(eg);
+    }
     return s;
   };
 
@@ -358,10 +428,14 @@ const CURRICULUM = [
     main.appendChild(el('div', 'bh-name', bk.name));
     main.appendChild(el('div', 'bh-meta', bk.author + ' · ' + bk.term));
     head.appendChild(main);
-    head.appendChild(el('div', 'bh-badge', games.length ? plays(games.length) : 'قريبًا'));
+    head.appendChild(el('div', 'bh-badge',
+      (bk.surahs && bk.surahs.length) ? arNum(bk.surahs.length) + ' سورة'
+        : (games.length ? plays(games.length) : 'قريبًا')));
     s.appendChild(head);
 
-    if (games.length) {
+    if (bk.surahs && bk.surahs.length) {
+      s.appendChild(surahList(bk));
+    } else if (games.length) {
       s.appendChild(el('h2', 'section-title', '🎮 الألعاب'));
       s.appendChild(gamesGrid(bk));
     } else {
