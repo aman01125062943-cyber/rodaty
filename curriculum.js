@@ -810,8 +810,8 @@ const CURRICULUM = [
     var bar = el('div', 'next-bar');
     var t = el('div', 'nb-t', 'الدرس اللي بعده: ' + nx.title);
     var s2 = el('div', 'nb-s');
-    var left = 3;
-    s2.innerHTML = 'هيبدأ بعد <b class="nb-n">' + arNum(left) + '</b> ثانية';
+    var deadline = Date.now() + 3000;
+    s2.innerHTML = 'هيبدأ بعد <b class="nb-n">' + arNum(3) + '</b> ثانية';
     var stay = el('button', 'btn ghost nb-stay', 'استنى');
     stay.type = 'button';
     bar.appendChild(t); bar.appendChild(s2); bar.appendChild(stay);
@@ -825,16 +825,17 @@ const CURRICULUM = [
       stay.onclick = function (e) { e.preventDefault(); go('#/dars/' + nx.book + '/' + nx.idx); };
     }
     stay.onclick = function (e) { e.preventDefault(); stop(); };
+    /* بنحسب على الساعة مش على عدد النبضات — المتصفح بيبطّأ الـtimers في الخلفية */
     autoTimer = setInterval(function () {
-      left--;
+      var left = Math.ceil((deadline - Date.now()) / 1000);
       if (left <= 0) {
         clearInterval(autoTimer); autoTimer = null;
         go('#/dars/' + nx.book + '/' + nx.idx);
         return;
       }
       var n = bar.querySelector('.nb-n');
-      if (n) n.textContent = arNum(left);
-    }, 1000);
+      if (n && n.textContent !== arNum(left)) n.textContent = arNum(left);
+    }, 200);
   }
 
   /* ---------- صفحة درس الحرف: الحرف → اسمع → قول → تدرّب ---------- */
