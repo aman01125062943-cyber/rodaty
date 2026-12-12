@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#BFE9F5">
+<title>حمزة والنجوم</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#BFE9F5;font-family:Tajawal,Cairo,system-ui,sans-serif;overscroll-behavior:none}
+#app{position:fixed;inset:0;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.top{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;left:12px;display:flex;gap:8px;align-items:center;z-index:5}
+.pill{border:3px solid #F6E7CF;border-radius:999px;padding:6px 14px;font-weight:900;font-size:15px;color:#fff;background:#fff;box-shadow:0 3px 0 #00000012;display:flex;align-items:center;gap:6px}
+.pill.red{background:#E8543F}.pill.teal{background:#22A6A0}.pill.sun{background:#F5B731;color:#7A4A00}
+.pill .n{background:#ffffff44;border-radius:8px;padding:0 6px;font-size:13px}
+.back{width:44px;height:44px;border-radius:50%;border:3px solid #F6E7CF;background:#F0663F;color:#fff;font-size:20px;font-weight:900;box-shadow:0 3px 0 #00000018;z-index:6}
+.bar{position:absolute;top:calc(64px + env(safe-area-inset-top));right:14px;left:66px;height:14px;border-radius:9px;background:#ffffffcc;overflow:hidden;z-index:5;box-shadow:0 2px 6px #0000001a}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#8FD46B,#F5B731,#F0663F);transition:width .12s}
+.pad{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:0 22px;z-index:6}
+.mv{width:84px;height:84px;border-radius:50%;border:0;background:#FFFDF7;box-shadow:0 5px 0 #E3D6BF,0 8px 18px #0002;font-size:26px;color:#3B2A20;display:grid;place-items:center}
+.mv:active{transform:translateY(4px);box-shadow:0 1px 0 #E3D6BF}
+.jmp{width:108px;height:108px;border-radius:50%;border:0;background:#F5B731;box-shadow:0 6px 0 #C98F00,0 10px 22px #0003;color:#7A4A00;font-weight:900;font-size:15px;display:grid;place-items:center;line-height:1.1}
+.jmp b{font-size:26px;display:block}
+.jmp:active{transform:translateY(5px);box-shadow:0 1px 0 #C98F00}
+.win{position:absolute;inset:0;display:none;place-items:center;background:#00000055;z-index:20;padding:18px}
+.win.on{display:grid}
+.card{background:#FFFDF7;border-radius:26px;padding:22px 18px;text-align:center;max-width:320px;width:100%;box-shadow:0 16px 40px #0005}
+.card h2{margin:0 0 6px;font-size:25px;color:#2E9E7E}
+.card p{margin:0 0 12px;font-size:16px;color:#6B5B4B;font-weight:700}
+.card .s{font-size:38px;margin:4px 0 12px}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:14px;font:900 18px Tajawal,system-ui;margin-top:10px;color:#fff;background:#2E9E7E;box-shadow:0 4px 0 #23785F}
+.btn.alt{background:#F5B731;color:#7A4A00;box-shadow:0 4px 0 #C98F00}
+</style></head>
+<body><div id="app">
+<canvas id="c"></canvas>
+<div class="top">
+  <button class="back" id="back" aria-label="رجوع">←</button>
+  <div class="pill red">حروف <span class="n">٦</span></div>
+  <div class="pill teal">أرقام <span class="n">٤</span></div>
+  <div class="pill sun">مستوى ١</div>
+</div>
+<div class="bar"><i id="fill"></i></div>
+<div class="pad">
+  <div style="display:flex;gap:14px">
+    <button class="mv" id="bl">◀</button>
+    <button class="mv" id="br">▶</button>
+  </div>
+  <button class="jmp" id="bj"><span><b>▲</b>نطة</span></button>
+</div>
+<div class="win" id="win"><div class="card">
+  <h2 id="wt">برافو يا حمزة!</h2><p id="wp"></p><div class="s" id="ws">⭐⭐⭐</div>
+  <button class="btn" id="again">العَب تاني</button>
+  <button class="btn alt" id="home">روضتي</button>
+</div></div>
+</div>
+<script>
+(function(){
+  var cv=document.getElementById('c'), ctx=cv.getContext('2d');
+  var W=0,H=0,DPR=1;
+  function size(){ DPR=Math.min(devicePixelRatio||1,2); W=cv.clientWidth; H=cv.clientHeight;
+    cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR); ctx.setTransform(DPR,0,0,DPR,0,0); }
+  addEventListener('resize',size);
+
+  var AR=function(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});};
+  var AC=null; function ac(){ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}} return AC; }
+  function beep(f1,f2,d,type,v){ var a=ac(); if(!a)return; var o=a.createOscillator(),g=a.createGain();
+    o.type=type||'sine'; o.frequency.setValueAtTime(f1,a.currentTime);
+    if(f2)o.frequency.exponentialRampToValueAtTime(f2,a.currentTime+d);
+    g.gain.setValueAtTime(v||0.06,a.currentTime); g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+d);
+    o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime+d); }
+  var SFX={jump:function(){beep(430,780,0.13,'square',0.045);},
+           land:function(){beep(180,90,0.10,'sine',0.05);},
+           star:function(){beep(920,1380,0.11,'triangle',0.06);},
+           bad:function(){beep(240,140,0.16,'sawtooth',0.045);},
+           win:function(){[523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,f,0.15,'triangle',0.06);},i*120);});}};
+
+  /* ===== المستوى ===== */
+  var LEVEL=2600;
+  var TILES=[ {x:320,y:0,t:'١'},{x:620,y:0,t:'٢'},{x:980,y:-150,t:'أ'},{x:1340,y:0,t:'ب'},{x:1700,y:-150,t:'٣'},{x:2060,y:0,t:'ت'} ];
+  var PLAT=[ {x:900,y:-170,w:150},{x:1620,y:-170,w:150} ];
+  var GROUND=0.72; /* نسبة من الشاشة */
+
+  var st={x:120,y:0,vx:0,vy:0,onG:true,dir:1,sq:1,sqT:1,t:0,run:0,got:0,over:false,cam:0,shake:0,keys:{}};
+  function groundY(){ return H*GROUND; }
+  function reset(){ st.x=120; st.y=0; st.vx=0; st.vy=0; st.onG=true; st.dir=1; st.sq=1; st.sqT=1; st.got=0;
+    st.over=false; st.cam=0; st.shake=0; TILES.forEach(function(t){t.got=false;}); document.getElementById('win').classList.remove('on'); fill(); }
+  function fill(){ document.getElementById('fill').style.width=Math.min(100,Math.round(st.x/LEVEL*100))+'%'; }
+
+  function jump(){ if(st.over) return; if(!st.onG) return; st.vy=-760; st.onG=false; st.sqT=1.18; SFX.jump(); }
+  var held={l:false,r:false};
+  function bind(btn,fn){ var el=document.getElementById(btn);
+    el.addEventListener('pointerdown',function(e){e.preventDefault();fn(true);});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){el.addEventListener(ev,function(e){e.preventDefault();fn(false);});}); }
+  bind('bl',function(v){held.l=v;}); bind('br',function(v){held.r=v;});
+  document.getElementById('bj').addEventListener('pointerdown',function(e){e.preventDefault();jump();});
+  addEventListener('keydown',function(e){ if(e.code==='ArrowLeft')held.l=true; if(e.code==='ArrowRight')held.r=true;
+    if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump();} });
+  addEventListener('keyup',function(e){ if(e.code==='ArrowLeft')held.l=false; if(e.code==='ArrowRight')held.r=false; });
+  cv.addEventListener('pointerdown',function(e){ if(e.clientY < H*0.6) jump(); });
+  document.getElementById('again').onclick=reset;
+  document.getElementById('home').onclick=function(){ location.href='./index.html'; };
+  document.getElementById('back').onclick=function(){ history.length>1?history.back():(location.href='./index.html'); };
+
+  /* ===== رسم حمزة (فيكتور مسطح) ===== */
+  function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+  function drawHamza(px,py,s,legP,armP,sq){
+    var sy=sq, sx=1/Math.sqrt(sy);
+    ctx.save(); ctx.translate(px,py); ctx.scale(sx, sy); ctx.scale(s,s);
+    /* ظل */
+    ctx.globalAlpha=0.18; ctx.fillStyle='#2A2118'; ctx.beginPath(); ctx.ellipse(0,0,26,7,0,0,7); ctx.fill(); ctx.globalAlpha=1;
+    /* رجلين */
+    var lp=Math.sin(legP)*0.55;
+    [-1,1].forEach(function(sd,i){
+      ctx.save(); ctx.translate(sd*7,-30); ctx.rotate(lp*(i?1:-1));
+      ctx.fillStyle='#2A2D3F'; rr(-6,0,12,26,6); ctx.fill();
+      ctx.fillStyle='#B87349'; rr(-7,24,15,9,4); ctx.fill();
+      ctx.restore();
+    });
+    /* جسم */
+    ctx.fillStyle='#D89A3C'; rr(-17,-62,34,36,12); ctx.fill();
+    /* دراعات */
+    var ap=Math.sin(armP)*0.5;
+    [-1,1].forEach(function(sd,i){
+      ctx.save(); ctx.translate(sd*17,-56); ctx.rotate(ap*(i?-1:1)-0.15*sd);
+      ctx.fillStyle='#C0842C'; rr(-5,0,10,24,5); ctx.fill();
+      ctx.fillStyle='#B87349'; ctx.beginPath(); ctx.arc(0,26,5.5,0,7); ctx.fill();
+      ctx.restore();
+    });
+    /* راس */
+    ctx.fillStyle='#B87349'; ctx.beginPath(); ctx.arc(0,-84,21,0,7); ctx.fill();
+    /* شعر */
+    ctx.fillStyle='#1D1610';
+    ctx.beginPath(); ctx.arc(0,-88,21,Math.PI*1.06,Math.PI*1.94); ctx.fill();
+    [[-13,-96,7],[0,-101,8],[13,-96,7],[-18,-88,6],[18,-88,6]].forEach(function(c){
+      ctx.beginPath(); ctx.arc(c[0],c[1],c[2],0,7); ctx.fill(); });
+    /* عيون */
+    [-8,8].forEach(function(dx){
+      ctx.fillStyle='#FFFDF7'; ctx.beginPath(); ctx.arc(dx,-84,5.4,0,7); ctx.fill();
+      ctx.fillStyle='#4A2E17'; ctx.beginPath(); ctx.arc(dx,-84,3.6,0,7); ctx.fill();
+      ctx.fillStyle='#140D08'; ctx.beginPath(); ctx.arc(dx,-84,1.7,0,7); ctx.fill();
+      ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(dx-1.4,-85.6,1.1,0,7); ctx.fill();
+    });
+    /* حواجب + بق */
+    ctx.strokeStyle='#1D1610'; ctx.lineWidth=1.8; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-12,-92); ctx.lineTo(-4,-92.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4,-92.5); ctx.lineTo(12,-92); ctx.stroke();
+    ctx.strokeStyle='#8E4B3A'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(0,-77,5,0.25,Math.PI-0.25); ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ===== خلفية parallax ===== */
+  function cloud(x,y,r){ ctx.fillStyle='#FFFFFF'; ctx.globalAlpha=.92;
+    ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.arc(x+r*.9,y+r*.15,r*.75,0,7); ctx.arc(x-r*.9,y+r*.2,r*.65,0,7); ctx.fill(); ctx.globalAlpha=1; }
+  function drawSky(){
+    var g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#BFE9F5'); g.addColorStop(1,'#DFF3F7');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    for(var i=0;i<5;i++){ var cx=((i*260 - st.cam*0.18)%(W+300))-120; cloud(cx, H*0.16+((i%2)*26), 26+(i%3)*7); }
+  }
+  function drawHills(){
+    var base=H*GROUND;
+    ctx.fillStyle='#BFE3A8';
+    for(var i=-1;i<6;i++){ var x=i*300 - (st.cam*0.35)%300;
+      ctx.beginPath(); ctx.arc(x+150, base+30, 170, Math.PI, 0); ctx.fill(); }
+    ctx.fillStyle='#A7D68C';
+    for(var j=-1;j<7;j++){ var x2=j*230 - (st.cam*0.55)%230;
+      ctx.beginPath(); ctx.arc(x2+115, base+40, 120, Math.PI, 0); ctx.fill(); }
+  }
+  function drawGround(){
+    var base=H*GROUND;
+    ctx.fillStyle='#8FCF6B'; ctx.fillRect(0, base, W, 16);
+    ctx.fillStyle='#79BE58';
+    for(var i=0;i<Math.ceil(W/22)+2;i++){ var x=i*22 - (st.cam*1)%22;
+      ctx.beginPath(); ctx.moveTo(x,base+16); ctx.lineTo(x+8,base+2); ctx.lineTo(x+16,base+16); ctx.fill(); }
+    ctx.fillStyle='#9AA97F'; ctx.fillRect(0, base+16, W, H-(base+16));
+    ctx.fillStyle='#8E9C74';
+    for(var k=0;k<40;k++){ var xx=(k*97 - (st.cam*0.9)%97); var yy=base+30+((k*53)%Math.max(20,H-base-50));
+      ctx.beginPath(); ctx.arc(xx,yy,2.2,0,7); ctx.fill(); }
+  }
+  function drawTile(t){
+    if(t.got) return;
+    var x=t.x-st.cam+W*0.5, y=groundY()+t.y-70;
+    if(x<-80||x>W+80) return;
+    var bob=Math.sin(st.t*2.4+t.x)*4;
+    ctx.save(); ctx.translate(x,y+bob);
+    ctx.fillStyle='#3EC0B6'; rr(-24,-24,48,48,12); ctx.fill();
+    ctx.fillStyle='#2A9C93'; rr(-24,10,48,14,12); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='900 26px Tajawal,system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(t.t,0,0); ctx.restore();
+  }
+  function drawPlatform(p){
+    var x=p.x-st.cam+W*0.5, y=groundY()+p.y;
+    if(x<-160||x>W+160) return;
+    ctx.fillStyle='#E9F5DC'; rr(x-p.w/2,y,p.w,14,7); ctx.fill();
+    ctx.fillStyle='#8FCF6B'; rr(x-p.w/2,y,p.w,8,4); ctx.fill();
+  }
+  function drawFlag(){
+    var x=LEVEL-st.cam+W*0.5, base=groundY();
+    if(x<-60||x>W+120) return;
+    ctx.fillStyle='#FFFDF7'; rr(x-2,base-150,5,150,3); ctx.fill();
+    ctx.fillStyle='#2E9E7E'; ctx.beginPath(); ctx.moveTo(x+3,base-150); ctx.lineTo(x+63,base-132); ctx.lineTo(x+3,base-112); ctx.closePath(); ctx.fill();
+  }
+
+  var last=0;
+  function loop(ts){
+    var dt=Math.min((ts-last)/1000||0.016,0.05); last=ts; st.t+=dt;
+    var acc=0;
+    var speed = st.over?0:260;
+    if(!st.over){
+      if(held.r) st.x+=speed*dt, st.dir=1, st.run+=dt*9;
+      else if(held.l) st.x-=speed*0.8*dt, st.dir=-1, st.run+=dt*9;
+      else st.run+=dt*2;
+      st.x=Math.max(40,Math.min(LEVEL,st.x));
+    }
+    /* فيزياء */
+    st.vy+=1900*dt; st.y+=st.vy*dt;
+    var floorY=0, onPlat=false;
+    PLAT.forEach(function(p){ if(st.x>p.x-p.w/2 && st.x<p.x+p.w/2 && st.vy>0 && st.y>-p.y+0 && st.y<(-p.y)+30){ floorY=Math.min(floorY,p.y); onPlat=true; } });
+    if(st.y>=floorY){ if(!st.onG){ st.sqT=0.78; SFX.land(); } st.y=floorY; st.vy=0; st.onG=true; }
+    else st.onG=false;
+    /* squash */
+    if(!st.onG) st.sqT = st.vy<0?1.14:0.96;
+    st.sq += (st.sqT-st.sq)*Math.min(1,dt*13);
+    /* كاميرا */
+    var camT=st.x-W*0.42;
+    st.cam += (camT-st.cam)*Math.min(1,dt*3.4);
+    /* بلاطات */
+    TILES.forEach(function(t){
+      if(t.got) return;
+      var ty=-t.y+70;
+      if(Math.abs(t.x-st.x)<42 && Math.abs((-st.y+70)-ty)<90){ t.got=true; st.got++; SFX.star(); fill(); }
+    });
+    if(st.x>=LEVEL-30 && !st.over) win();
+
+    drawSky(); drawHills();
+    PLAT.forEach(drawPlatform);
+    drawFlag();
+    TILES.forEach(drawTile);
+    drawGround();
+    var px=st.x-st.cam+W*0.5;
+    var legP=st.onG? st.run : 0.9;
+    drawHamza(px, groundY()+st.y, Math.min(1.15, W/360), legP, st.run+1.6, st.sq);
+
+    ctx.fillStyle='#2E9E7E'; ctx.font='900 16px Tajawal,system-ui'; ctx.textAlign='right';
+    ctx.fillText('⭐ '+AR(st.got)+' / ٦', W-16, H*GROUND-170);
+    requestAnimationFrame(loop);
+  }
+  function win(){ st.over=true; SFX.win();
+    document.getElementById('wp').textContent='جمعت '+AR(st.got)+' من ٦ بلاطات ووصلت لآخر الطريق';
+    document.getElementById('ws').textContent = st.got>=5?'⭐⭐⭐':st.got>=3?'⭐⭐':'⭐';
+    document.getElementById('win').classList.add('on'); }
+
+  size(); reset(); requestAnimationFrame(loop);
+  window.__g=st; window.__jump=jump;
+})();
+</script></body></html>
