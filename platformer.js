@@ -25,7 +25,7 @@ function startPlatform(host, onDone) {
 
   var hud = el('div', 'plat-hud');
   var title = el('div', 'plat-title', LEVELS[0].title);
-  var counter = el('div', 'plat-count', '٠ / ' + ar(LEVELS[0].goal));
+  var counter = el('div', 'plat-count', '٠ من ' + ar(LEVELS[0].goal));
   var bar = el('div', 'plat-bar', '<i></i>');
   var pauseBtn = el('button', 'plat-pause', '⏸');
   pauseBtn.type = 'button';
@@ -385,7 +385,7 @@ function startPlatform(host, onDone) {
   cv.addEventListener('pointerdown', onTap);
   jumpBtn.addEventListener('pointerdown', onTap);
 
-  wrap.__setLevel = function (i) { buildLevel(i); st.run = true; last = 0; };
+  wrap.__setLevel = function (i) { buildLevel(i); st.run = true; last = 0; requestAnimationFrame(loop); };
   buildLevel(0);
   requestAnimationFrame(loop);
   return wrap;
