@@ -453,6 +453,29 @@ function drawBg(){
     ctx.beginPath(); ctx.arc(tx-th2*0.22,gy2-th2*0.42,th2*0.24,0,6.3); ctx.fill();
     ctx.beginPath(); ctx.arc(tx+th2*0.22,gy2-th2*0.42,th2*0.24,0,6.3); ctx.fill();
   }
+  /* تلال متوسطة أغمق تملأ الوسط */
+  (function(){
+    var par=0.45, rr=250, off=(camX*par)%(rr*1.1);
+    ctx.fillStyle='rgba(120,180,150,0.55)';
+    for(var x=-rr*1.5; x<VIEW_W+rr*1.5; x+=rr*0.9){
+      ctx.beginPath(); ctx.arc(x-off, GROUND_Y-camY+30, rr*0.55, Math.PI, 0); ctx.fill();
+    }
+  })();
+  /* بيوت بعيدة */
+  (function(){
+    var par=0.50;
+    for(var i=0;i<6;i++){
+      var hx=((i*211 - camX*par)%(VIEW_W+260))-130;
+      var hw=52+((i*29)%22), hh=44+((i*37)%26), by=GROUND_Y-camY-6;
+      ctx.fillStyle='rgba(255,255,255,0.75)';
+      ctx.fillRect(hx, by-hh, hw, hh);
+      ctx.fillStyle='rgba(214,110,96,0.85)';
+      ctx.beginPath(); ctx.moveTo(hx-5,by-hh); ctx.lineTo(hx+hw/2,by-hh-24); ctx.lineTo(hx+hw+5,by-hh); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='rgba(120,150,180,0.75)';
+      ctx.fillRect(hx+hw*0.18, by-hh*0.62, hw*0.24, hh*0.24);
+      ctx.fillRect(hx+hw*0.58, by-hh*0.62, hw*0.24, hh*0.24);
+    }
+  })();
   /* شجيرات على خط الأرض */
   ctx.fillStyle='#7FC98A';
   for(var bi=0;bi<12;bi++){
@@ -489,14 +512,17 @@ function drawItems(){
     var x=it.x-camX, y=GROUND_Y-camY+it.y-34+Math.sin(t*3+it.bob)*3;
     if(x<-60||x>VIEW_W+60) continue;
     ctx.save();
-    ctx.fillStyle='#FFFDF7'; ctx.shadowColor='#0002'; ctx.shadowBlur=8; ctx.shadowOffsetY=3;
-    ctx.beginPath();
-    var s=22;
-    ctx.moveTo(x-s+6,y-s); ctx.arcTo(x+s,y-s,x+s,y+s,8); ctx.arcTo(x+s,y+s,x-s,y+s,8);
-    ctx.arcTo(x-s,y+s,x-s,y-s,8); ctx.arcTo(x-s,y-s,x+s,y-s,8); ctx.closePath(); ctx.fill();
-    ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+    var s=23;
+    ctx.shadowColor='#0003'; ctx.shadowBlur=9; ctx.shadowOffsetY=4;
     ctx.fillStyle= it.kind==='num' ? '#2E9E7E' : '#F2685C';
-    ctx.font='900 25px Tajawal,system-ui';
+    ctx.beginPath();
+    ctx.moveTo(x-s+7,y-s); ctx.arcTo(x+s,y-s,x+s,y+s,9); ctx.arcTo(x+s,y+s,x-s,y+s,9);
+    ctx.arcTo(x-s,y+s,x-s,y-s,9); ctx.arcTo(x-s,y-s,x+s,y-s,9); ctx.closePath(); ctx.fill();
+    ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+    ctx.fillStyle='rgba(255,255,255,0.30)';
+    ctx.beginPath(); ctx.arc(x-s*0.35,y-s*0.45,5,0,6.3); ctx.fill();
+    ctx.fillStyle='#FFFFFF';
+    ctx.font='900 27px Tajawal,system-ui';
     ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillText(it.t,x,y+1);
     ctx.restore();
