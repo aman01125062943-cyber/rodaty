@@ -1,0 +1,249 @@
+# صوت دروس KG1 و KG2 — صوت نرمين (إنجليزي: حروف + أرقام + كلمات شائعة)
+# كل النصوص إنجليزي عشان تنطق صح
+
+1) en-l1-a.mp3
+Letter A. apple. ant.
+
+2) en-l2-a.mp3
+Letter A. ant. apple.
+
+3) en-l1-b.mp3
+Letter B. ball. bear.
+
+4) en-l2-b.mp3
+Letter B. bear. ball.
+
+5) en-l1-c.mp3
+Letter C. cat. cow.
+
+6) en-l2-c.mp3
+Letter C. cow. cat.
+
+7) en-l1-d.mp3
+Letter D. dog. duck.
+
+8) en-l2-d.mp3
+Letter D. duck. dog.
+
+9) en-l1-e.mp3
+Letter E. egg. elephant.
+
+10) en-l2-e.mp3
+Letter E. elephant. egg.
+
+11) en-l1-f.mp3
+Letter F. fish. frog.
+
+12) en-l2-f.mp3
+Letter F. frog. fish.
+
+13) en-l1-g.mp3
+Letter G. goat. grapes.
+
+14) en-l2-g.mp3
+Letter G. grapes. goat.
+
+15) en-l1-h.mp3
+Letter H. hat. horse.
+
+16) en-l2-h.mp3
+Letter H. horse. hat.
+
+17) en-l1-i.mp3
+Letter I. insect. ice cream.
+
+18) en-l2-i.mp3
+Letter I. ice cream. insect.
+
+19) en-l1-j.mp3
+Letter J. jam. juice.
+
+20) en-l2-j.mp3
+Letter J. juice. jam.
+
+21) en-l1-k.mp3
+Letter K. kite. key.
+
+22) en-l2-k.mp3
+Letter K. key. kite.
+
+23) en-l1-l.mp3
+Letter L. lion. lemon.
+
+24) en-l2-l.mp3
+Letter L. lemon. lion.
+
+25) en-l1-m.mp3
+Letter M. moon. milk.
+
+26) en-l2-m.mp3
+Letter M. milk. moon.
+
+27) en-l1-n.mp3
+Letter N. nose. nest.
+
+28) en-l2-n.mp3
+Letter N. nest. nose.
+
+29) en-l1-o.mp3
+Letter O. orange. owl.
+
+30) en-l2-o.mp3
+Letter O. owl. orange.
+
+31) en-l1-p.mp3
+Letter P. pencil. pizza.
+
+32) en-l2-p.mp3
+Letter P. pizza. pencil.
+
+33) en-l1-q.mp3
+Letter Q. queen. quilt.
+
+34) en-l2-q.mp3
+Letter Q. quilt. queen.
+
+35) en-l1-r.mp3
+Letter R. rabbit. robot.
+
+36) en-l2-r.mp3
+Letter R. robot. rabbit.
+
+37) en-l1-s.mp3
+Letter S. sun. star.
+
+38) en-l2-s.mp3
+Letter S. star. sun.
+
+39) en-l1-t.mp3
+Letter T. train. tree.
+
+40) en-l2-t.mp3
+Letter T. tree. train.
+
+41) en-l1-u.mp3
+Letter U. umbrella. uniform.
+
+42) en-l2-u.mp3
+Letter U. uniform. umbrella.
+
+43) en-l1-v.mp3
+Letter V. van. violin.
+
+44) en-l2-v.mp3
+Letter V. violin. van.
+
+45) en-l1-w.mp3
+Letter W. watch. water.
+
+46) en-l2-w.mp3
+Letter W. water. watch.
+
+47) en-l1-x.mp3
+Letter X. box. six.
+
+48) en-l2-x.mp3
+Letter X. six. box.
+
+49) en-l1-y.mp3
+Letter Y. yo-yo. yogurt.
+
+50) en-l2-y.mp3
+Letter Y. yogurt. yo-yo.
+
+51) en-l1-z.mp3
+Letter Z. zebra. zipper.
+
+52) en-l2-z.mp3
+Letter Z. zipper. zebra.
+
+53) en-num-1.mp3
+Number one. one.
+
+54) en-num-2.mp3
+Number two. two.
+
+55) en-num-3.mp3
+Number three. three.
+
+56) en-num-4.mp3
+Number four. four.
+
+57) en-num-5.mp3
+Number five. five.
+
+58) en-num-6.mp3
+Number six. six.
+
+59) en-num-7.mp3
+Number seven. seven.
+
+60) en-num-8.mp3
+Number eight. eight.
+
+61) en-num-9.mp3
+Number nine. nine.
+
+62) en-num-10.mp3
+Number ten. ten.
+
+63) en-num-11.mp3
+Number eleven. eleven.
+
+64) en-num-12.mp3
+Number twelve. twelve.
+
+65) en-num-13.mp3
+Number thirteen. thirteen.
+
+66) en-num-14.mp3
+Number fourteen. fourteen.
+
+67) en-num-15.mp3
+Number fifteen. fifteen.
+
+68) en-num-16.mp3
+Number sixteen. sixteen.
+
+69) en-num-17.mp3
+Number seventeen. seventeen.
+
+70) en-num-18.mp3
+Number eighteen. eighteen.
+
+71) en-num-19.mp3
+Number nineteen. nineteen.
+
+72) en-num-20.mp3
+Number twenty. twenty.
+
+73) en-word-kg2-0.mp3
+The word is I.
+
+74) en-word-kg2-1.mp3
+The word is you.
+
+75) en-word-kg2-2.mp3
+The word is we.
+
+76) en-word-kg2-3.mp3
+The word is my.
+
+77) en-word-kg2-4.mp3
+The word is big.
+
+78) en-word-kg2-5.mp3
+The word is small.
+
+79) en-word-kg2-6.mp3
+The word is up.
+
+80) en-word-kg2-7.mp3
+The word is down.
+
+81) en-word-kg2-8.mp3
+The word is yes.
+
+82) en-word-kg2-9.mp3
+The word is no.
+

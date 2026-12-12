@@ -1,0 +1,499 @@
+{
+ "voice": "Achernar",
+ "format": "mp3",
+ "scope": "دروس KG1 و KG2 اللي لسه من غير كليب (إنجليزي)",
+ "clips": [
+  {
+   "key": "en-l1-a",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-a.mp3",
+   "text": "Letter A. apple. ant."
+  },
+  {
+   "key": "en-l2-a",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-a.mp3",
+   "text": "Letter A. ant. apple."
+  },
+  {
+   "key": "en-l1-b",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-b.mp3",
+   "text": "Letter B. ball. bear."
+  },
+  {
+   "key": "en-l2-b",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-b.mp3",
+   "text": "Letter B. bear. ball."
+  },
+  {
+   "key": "en-l1-c",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-c.mp3",
+   "text": "Letter C. cat. cow."
+  },
+  {
+   "key": "en-l2-c",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-c.mp3",
+   "text": "Letter C. cow. cat."
+  },
+  {
+   "key": "en-l1-d",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-d.mp3",
+   "text": "Letter D. dog. duck."
+  },
+  {
+   "key": "en-l2-d",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-d.mp3",
+   "text": "Letter D. duck. dog."
+  },
+  {
+   "key": "en-l1-e",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-e.mp3",
+   "text": "Letter E. egg. elephant."
+  },
+  {
+   "key": "en-l2-e",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-e.mp3",
+   "text": "Letter E. elephant. egg."
+  },
+  {
+   "key": "en-l1-f",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-f.mp3",
+   "text": "Letter F. fish. frog."
+  },
+  {
+   "key": "en-l2-f",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-f.mp3",
+   "text": "Letter F. frog. fish."
+  },
+  {
+   "key": "en-l1-g",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-g.mp3",
+   "text": "Letter G. goat. grapes."
+  },
+  {
+   "key": "en-l2-g",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-g.mp3",
+   "text": "Letter G. grapes. goat."
+  },
+  {
+   "key": "en-l1-h",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-h.mp3",
+   "text": "Letter H. hat. horse."
+  },
+  {
+   "key": "en-l2-h",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-h.mp3",
+   "text": "Letter H. horse. hat."
+  },
+  {
+   "key": "en-l1-i",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-i.mp3",
+   "text": "Letter I. insect. ice cream."
+  },
+  {
+   "key": "en-l2-i",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-i.mp3",
+   "text": "Letter I. ice cream. insect."
+  },
+  {
+   "key": "en-l1-j",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-j.mp3",
+   "text": "Letter J. jam. juice."
+  },
+  {
+   "key": "en-l2-j",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-j.mp3",
+   "text": "Letter J. juice. jam."
+  },
+  {
+   "key": "en-l1-k",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-k.mp3",
+   "text": "Letter K. kite. key."
+  },
+  {
+   "key": "en-l2-k",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-k.mp3",
+   "text": "Letter K. key. kite."
+  },
+  {
+   "key": "en-l1-l",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-l.mp3",
+   "text": "Letter L. lion. lemon."
+  },
+  {
+   "key": "en-l2-l",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-l.mp3",
+   "text": "Letter L. lemon. lion."
+  },
+  {
+   "key": "en-l1-m",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-m.mp3",
+   "text": "Letter M. moon. milk."
+  },
+  {
+   "key": "en-l2-m",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-m.mp3",
+   "text": "Letter M. milk. moon."
+  },
+  {
+   "key": "en-l1-n",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-n.mp3",
+   "text": "Letter N. nose. nest."
+  },
+  {
+   "key": "en-l2-n",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-n.mp3",
+   "text": "Letter N. nest. nose."
+  },
+  {
+   "key": "en-l1-o",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-o.mp3",
+   "text": "Letter O. orange. owl."
+  },
+  {
+   "key": "en-l2-o",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-o.mp3",
+   "text": "Letter O. owl. orange."
+  },
+  {
+   "key": "en-l1-p",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-p.mp3",
+   "text": "Letter P. pencil. pizza."
+  },
+  {
+   "key": "en-l2-p",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-p.mp3",
+   "text": "Letter P. pizza. pencil."
+  },
+  {
+   "key": "en-l1-q",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-q.mp3",
+   "text": "Letter Q. queen. quilt."
+  },
+  {
+   "key": "en-l2-q",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-q.mp3",
+   "text": "Letter Q. quilt. queen."
+  },
+  {
+   "key": "en-l1-r",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-r.mp3",
+   "text": "Letter R. rabbit. robot."
+  },
+  {
+   "key": "en-l2-r",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-r.mp3",
+   "text": "Letter R. robot. rabbit."
+  },
+  {
+   "key": "en-l1-s",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-s.mp3",
+   "text": "Letter S. sun. star."
+  },
+  {
+   "key": "en-l2-s",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-s.mp3",
+   "text": "Letter S. star. sun."
+  },
+  {
+   "key": "en-l1-t",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-t.mp3",
+   "text": "Letter T. train. tree."
+  },
+  {
+   "key": "en-l2-t",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-t.mp3",
+   "text": "Letter T. tree. train."
+  },
+  {
+   "key": "en-l1-u",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-u.mp3",
+   "text": "Letter U. umbrella. uniform."
+  },
+  {
+   "key": "en-l2-u",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-u.mp3",
+   "text": "Letter U. uniform. umbrella."
+  },
+  {
+   "key": "en-l1-v",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-v.mp3",
+   "text": "Letter V. van. violin."
+  },
+  {
+   "key": "en-l2-v",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-v.mp3",
+   "text": "Letter V. violin. van."
+  },
+  {
+   "key": "en-l1-w",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-w.mp3",
+   "text": "Letter W. watch. water."
+  },
+  {
+   "key": "en-l2-w",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-w.mp3",
+   "text": "Letter W. water. watch."
+  },
+  {
+   "key": "en-l1-x",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-x.mp3",
+   "text": "Letter X. box. six."
+  },
+  {
+   "key": "en-l2-x",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-x.mp3",
+   "text": "Letter X. six. box."
+  },
+  {
+   "key": "en-l1-y",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-y.mp3",
+   "text": "Letter Y. yo-yo. yogurt."
+  },
+  {
+   "key": "en-l2-y",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-y.mp3",
+   "text": "Letter Y. yogurt. yo-yo."
+  },
+  {
+   "key": "en-l1-z",
+   "kind": "english-letters-kg1",
+   "file": "en-l1-z.mp3",
+   "text": "Letter Z. zebra. zipper."
+  },
+  {
+   "key": "en-l2-z",
+   "kind": "english-letters-kg2",
+   "file": "en-l2-z.mp3",
+   "text": "Letter Z. zipper. zebra."
+  },
+  {
+   "key": "en-num-1",
+   "kind": "english-numbers",
+   "file": "en-num-1.mp3",
+   "text": "Number one. one."
+  },
+  {
+   "key": "en-num-2",
+   "kind": "english-numbers",
+   "file": "en-num-2.mp3",
+   "text": "Number two. two."
+  },
+  {
+   "key": "en-num-3",
+   "kind": "english-numbers",
+   "file": "en-num-3.mp3",
+   "text": "Number three. three."
+  },
+  {
+   "key": "en-num-4",
+   "kind": "english-numbers",
+   "file": "en-num-4.mp3",
+   "text": "Number four. four."
+  },
+  {
+   "key": "en-num-5",
+   "kind": "english-numbers",
+   "file": "en-num-5.mp3",
+   "text": "Number five. five."
+  },
+  {
+   "key": "en-num-6",
+   "kind": "english-numbers",
+   "file": "en-num-6.mp3",
+   "text": "Number six. six."
+  },
+  {
+   "key": "en-num-7",
+   "kind": "english-numbers",
+   "file": "en-num-7.mp3",
+   "text": "Number seven. seven."
+  },
+  {
+   "key": "en-num-8",
+   "kind": "english-numbers",
+   "file": "en-num-8.mp3",
+   "text": "Number eight. eight."
+  },
+  {
+   "key": "en-num-9",
+   "kind": "english-numbers",
+   "file": "en-num-9.mp3",
+   "text": "Number nine. nine."
+  },
+  {
+   "key": "en-num-10",
+   "kind": "english-numbers",
+   "file": "en-num-10.mp3",
+   "text": "Number ten. ten."
+  },
+  {
+   "key": "en-num-11",
+   "kind": "english-numbers",
+   "file": "en-num-11.mp3",
+   "text": "Number eleven. eleven."
+  },
+  {
+   "key": "en-num-12",
+   "kind": "english-numbers",
+   "file": "en-num-12.mp3",
+   "text": "Number twelve. twelve."
+  },
+  {
+   "key": "en-num-13",
+   "kind": "english-numbers",
+   "file": "en-num-13.mp3",
+   "text": "Number thirteen. thirteen."
+  },
+  {
+   "key": "en-num-14",
+   "kind": "english-numbers",
+   "file": "en-num-14.mp3",
+   "text": "Number fourteen. fourteen."
+  },
+  {
+   "key": "en-num-15",
+   "kind": "english-numbers",
+   "file": "en-num-15.mp3",
+   "text": "Number fifteen. fifteen."
+  },
+  {
+   "key": "en-num-16",
+   "kind": "english-numbers",
+   "file": "en-num-16.mp3",
+   "text": "Number sixteen. sixteen."
+  },
+  {
+   "key": "en-num-17",
+   "kind": "english-numbers",
+   "file": "en-num-17.mp3",
+   "text": "Number seventeen. seventeen."
+  },
+  {
+   "key": "en-num-18",
+   "kind": "english-numbers",
+   "file": "en-num-18.mp3",
+   "text": "Number eighteen. eighteen."
+  },
+  {
+   "key": "en-num-19",
+   "kind": "english-numbers",
+   "file": "en-num-19.mp3",
+   "text": "Number nineteen. nineteen."
+  },
+  {
+   "key": "en-num-20",
+   "kind": "english-numbers",
+   "file": "en-num-20.mp3",
+   "text": "Number twenty. twenty."
+  },
+  {
+   "key": "en-word-kg2-0",
+   "kind": "english-words",
+   "file": "en-word-kg2-0.mp3",
+   "text": "The word is I."
+  },
+  {
+   "key": "en-word-kg2-1",
+   "kind": "english-words",
+   "file": "en-word-kg2-1.mp3",
+   "text": "The word is you."
+  },
+  {
+   "key": "en-word-kg2-2",
+   "kind": "english-words",
+   "file": "en-word-kg2-2.mp3",
+   "text": "The word is we."
+  },
+  {
+   "key": "en-word-kg2-3",
+   "kind": "english-words",
+   "file": "en-word-kg2-3.mp3",
+   "text": "The word is my."
+  },
+  {
+   "key": "en-word-kg2-4",
+   "kind": "english-words",
+   "file": "en-word-kg2-4.mp3",
+   "text": "The word is big."
+  },
+  {
+   "key": "en-word-kg2-5",
+   "kind": "english-words",
+   "file": "en-word-kg2-5.mp3",
+   "text": "The word is small."
+  },
+  {
+   "key": "en-word-kg2-6",
+   "kind": "english-words",
+   "file": "en-word-kg2-6.mp3",
+   "text": "The word is up."
+  },
+  {
+   "key": "en-word-kg2-7",
+   "kind": "english-words",
+   "file": "en-word-kg2-7.mp3",
+   "text": "The word is down."
+  },
+  {
+   "key": "en-word-kg2-8",
+   "kind": "english-words",
+   "file": "en-word-kg2-8.mp3",
+   "text": "The word is yes."
+  },
+  {
+   "key": "en-word-kg2-9",
+   "kind": "english-words",
+   "file": "en-word-kg2-9.mp3",
+   "text": "The word is no."
+  }
+ ]
+}
