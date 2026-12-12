@@ -824,3 +824,12 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 /* المستوى الجاري جوه الشل */
 .play:has(.runner-frame){padding:0;min-height:0}
 .runner-frame{width:100%;height:100%;border:0;display:block;border-radius:18px;background:#8FD3F4;box-shadow:0 6px 18px #0002}
+
+/* بوابة لوحة الأبوان */
+.gate-box{background:#fff;border-radius:22px;padding:18px;box-shadow:0 6px 0 #EFE3CC;margin:6px 0 12px;width:100%;max-width:340px}
+.gate-q{font-size:30px;font-weight:900;color:#3B2A20;text-align:center;margin:2px 0 14px}
+.gate-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gate-opt{border:0;border-radius:16px;padding:16px;font:900 22px Tajawal,system-ui;background:#F4ECDD;color:#3B2A20;box-shadow:0 4px 0 #D9CDBA}
+.gate-opt:active{transform:translateY(2px)}
+.gate-opt.bad{background:#F7C9C4;box-shadow:0 4px 0 #D9A39E}
+.sub.small{font-size:13px;margin-top:6px}
