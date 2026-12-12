@@ -35,6 +35,16 @@ p.sub{margin:0 0 16px;font-size:16px;font-weight:700;color:#6B5B4B;line-height:1
 .row .btn{min-width:140px;flex:1 1 140px}
 #spinner{width:44px;height:44px;border-radius:50%;border:6px solid #E3D6BF;border-top-color:var(--teal);animation:spin .9s linear infinite;margin:14px 0}
 @keyframes spin{to{transform:rotate(360deg)}}
+.sliderWrap{position:absolute;left:14px;right:14px;bottom:calc(58px + env(safe-area-inset-bottom));z-index:4;background:#0006;border-radius:16px;padding:10px 14px;color:#fff;display:flex;align-items:center;gap:10px}
+#resSlider{position:static;background:#F1E7D6;color:#3B2A20;width:100%;max-width:330px;margin:4px 0 8px}
+.slabel{font-size:13px;font-weight:900;white-space:nowrap}
+.sval{font-size:14px;font-weight:900;min-width:44px;text-align:center}
+.sliderWrap input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:26px;background:transparent}
+.sliderWrap input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:#ffffff66}
+#resSlider input[type=range]::-webkit-slider-runnable-track{background:#D9CDBA}
+.sliderWrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#F5B731;border:3px solid #fff;margin-top:-8px;box-shadow:0 2px 6px #0003}
+.sliderWrap input[type=range]::-moz-range-track{height:10px;border-radius:99px;background:#ffffff66}
+.sliderWrap input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#F5B731;border:3px solid #fff}
 .tiny{font-size:12.5px;color:#8B7B6B;margin-top:12px;line-height:1.6}
 </style>
 </head>
@@ -56,6 +66,11 @@ p.sub{margin:0 0 16px;font-size:16px;font-weight:700;color:#6B5B4B;line-height:1
       <div id="hstat">بجهّز…</div>
     </div>
     <div id="clock">٨</div>
+    <div id="liveSlider" class="sliderWrap">
+      <div class="slabel">قوة الفلتر</div>
+      <input type="range" id="sLive" min="0" max="100" value="35">
+      <div class="sval" id="vLive">٣٥٪</div>
+    </div>
   </section>
 
   <section class="screen" id="busy">
@@ -67,6 +82,11 @@ p.sub{margin:0 0 16px;font-size:16px;font-weight:700;color:#6B5B4B;line-height:1
     <img id="shot" alt="صورتك">
     <h2 id="rtitle">كفاية كده يا بطل! عينك وجعتك 👀</h2>
     <p id="rmsg">قوم اتحرك شوية وبصّ بعيد عن الشاشة.</p>
+    <div class="sliderWrap" id="resSlider">
+      <div class="slabel">قوة الفلتر</div>
+      <input type="range" id="sRes" min="0" max="100" value="35">
+      <div class="sval" id="vRes">٣٥٪</div>
+    </div>
     <div class="row">
       <button class="btn" id="again2">جرّب تاني</button>
       <button class="btn alt" id="save">احفظ الصورة</button>
@@ -108,6 +128,7 @@ const STABLE_NEED = 2.0;           // ثانيتين ثبات متواصل
 const MOVE_THR = 0.0045;           // حركة الرأس المسموحة (نسبة من الصورة)
 let stream=null, lmVideo=null, lmImage=null, tracking=false, captured=false;
 let stable=0, lastNose=null, lastTs=0, faceLost=0, sessionEnd=0, lastShot='';
+let BASE=null, LM=null, STRENGTH=35, renderPending=false;
 
 /* ================= الموديل ================= */
 async function getLandmarkers(){
@@ -175,35 +196,52 @@ function eyePatch(dst, srcCanvas, cx, cy, rx, ry, m){
   dst.drawImage(tmp,0,0);
 }
 
-function buildShot(srcEl, w, h, lm, mirror){
-  const c=document.createElement('canvas'); c.width=w; c.height=h;
-  const g=c.getContext('2d');
-  if (mirror){ g.translate(w,0); g.scale(-1,1); }
-  g.drawImage(srcEl,0,0,w,h);
-  g.setTransform(1,0,0,1,0,0);
+function buildShot(baseCanvas, lm, mirror){
+  const w=baseCanvas.width, h=baseCanvas.height;
   const px=lm.map(p=>({x:(mirror?1-p.x:p.x)*w, y:p.y*h}));
   const P=i=>px[i];
   const rC={x:(P(IDX.rOut).x+P(IDX.rIn).x)/2, y:(P(IDX.rOut).y+P(IDX.rIn).y)/2};
   const lC={x:(P(IDX.lOut).x+P(IDX.lIn).x)/2, y:(P(IDX.lOut).y+P(IDX.lIn).y)/2};
   const rW=Math.hypot(P(IDX.rOut).x-P(IDX.rIn).x, P(IDX.rOut).y-P(IDX.rIn).y);
-  const lW=Math.hypot(P(IDX.lOut).x-P(IDX.lIn).x, P(IDX.lOut).y-P(IDX.lIn).y);
-  const rrx=Math.max(18,rW*1.60), rry=Math.max(15,rW*1.30);
-  const lrx=Math.max(18,lW*1.60), lry=Math.max(15,lW*1.30);
-  const s1=document.createElement('canvas'); s1.width=w; s1.height=h; s1.getContext('2d').drawImage(c,0,0);
-  eyePatch(g,s1,rC.x,rC.y,rrx,rry,1.45);
-  const s2=document.createElement('canvas'); s2.width=w; s2.height=h; s2.getContext('2d').drawImage(c,0,0);
-  eyePatch(g,s2,lC.x,lC.y,lrx,lry,0.72);
-  return {canvas:c, eyes:{big:rC,small:lC,rW,lW}};
+  const dEye=Math.hypot(rC.x-lC.x, rC.y-lC.y);
+
+  // ماسك صغير: أفقي ٠.٦×المسافة بين العينين، رأسي ٠.٥×طول العين — مفيش سحب على الخد أو الجبهة
+  const rx=Math.max(14, 0.60*dEye);
+  const ry=Math.max(10, 0.50*rW);
+
+  const m = 1 + 0.35*(STRENGTH/100);      // من ×١.٠ إلى ×١.٣٥
+  const out=document.createElement('canvas'); out.width=w; out.height=h;
+  const g=out.getContext('2d');
+  g.drawImage(baseCanvas,0,0);
+  if (STRENGTH>0) eyePatch(g, baseCanvas, rC.x, rC.y, rx, ry, m);
+  return {canvas:out, eyes:{big:rC, small:lC, rW, dEye, m}};
 }
 
+function renderStrength(){
+  if (!BASE || !LM) return;
+  if (renderPending) return;
+  renderPending=true;
+  requestAnimationFrame(()=>{
+    renderPending=false;
+    const shot=buildShot(BASE, LM, MIRROR);
+    lastShot=shot.canvas.toDataURL('image/jpeg',0.9);
+    $('#shot').src=lastShot;
+    window.__lastEyes={big:[Math.round(shot.eyes.big.x),Math.round(shot.eyes.big.y)], rW:Math.round(shot.eyes.rW), dEye:Math.round(shot.eyes.dEye), m:+shot.eyes.m.toFixed(2)};
+  });
+}
+
+let MIRROR=true;
 async function filterStill(srcEl, w, h, mirror){
   await getLandmarkers();
   const res = lmImage.detect(srcEl);
   if (!res || !res.faceLandmarks || !res.faceLandmarks.length) return {ok:false};
-  const shot = buildShot(srcEl, w, h, res.faceLandmarks[0], mirror);
-  lastShot = shot.canvas.toDataURL('image/jpeg', 0.9);
-  window.__lastEyes = {big:[Math.round(shot.eyes.big.x),Math.round(shot.eyes.big.y)], small:[Math.round(shot.eyes.small.x),Math.round(shot.eyes.small.y)], rW:Math.round(shot.eyes.rW)};
-  $('#shot').src = lastShot;
+  const base=document.createElement('canvas'); base.width=w; base.height=h;
+  const bg=base.getContext('2d');
+  if (mirror){ bg.translate(w,0); bg.scale(-1,1); }
+  bg.drawImage(srcEl,0,0,w,h);
+  BASE=base; LM=res.faceLandmarks[0]; MIRROR=false;   // الصورة اتقلبت خلاص
+  renderStrength();
+  await new Promise(r=>setTimeout(r,60));
   return {ok:true, w, h};
 }
 
@@ -312,6 +350,16 @@ async function runSavedPhoto(){
   if (!r.ok){ $('#etitle').textContent='مش لاقي وش في الصورة'; $('#emsg').textContent='الصورة المحفوظة مش باين فيها الوش. صوّر صورة تانية من التطبيق.'; show('err'); return; }
   SFX.shot(); show('result');
 }
+
+function setStrength(v){
+  STRENGTH=Math.max(0,Math.min(100, Math.round(v)));
+  $('#sRes').value=STRENGTH; $('#sLive').value=STRENGTH;
+  $('#vRes').textContent=AR(STRENGTH)+'٪'; $('#vLive').textContent=AR(STRENGTH)+'٪';
+  renderStrength();
+}
+$('#sRes').oninput=function(){ setStrength(+this.value); };
+$('#sLive').oninput=function(){ setStrength(+this.value); };
+setStrength(35);
 
 $('#start').onclick=newTry;
 $('#again2').onclick=newTry;
