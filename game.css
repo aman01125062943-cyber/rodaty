@@ -149,7 +149,7 @@ body.game-mode{ padding-bottom:14px }
 .plat-hud{ display:flex; align-items:center; gap:10px; width:100%; max-width:540px }
 .plat-title{ font-size:12px; font-weight:900; color:#8A7461; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:38% }
 .plat-count{ font-size:17px; font-weight:900; color:#3B2A20; white-space:nowrap; font-variant-numeric:tabular-nums }
-.plat-bar{ flex:1 1 auto; height:14px; border-radius:99px; background:#E7D6BF; overflow:hidden; min-width:60px; box-shadow:inset 0 1px 2px rgba(120,80,40,.18) }
+.plat-bar{ flex:1 1 auto; height:14px; border-radius:99px; background:#D8C1A2; overflow:hidden; min-width:60px; box-shadow:inset 0 1px 2px rgba(120,80,40,.28), 0 0 0 1px rgba(120,80,40,.12) }
 .plat-bar i{ display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,#FFC83D,#FF8A3D,#F0331A); box-shadow:0 0 0 1px rgba(255,255,255,.4) inset; transition:width .25s ease }
 .plat-pause{ width:40px; height:40px; flex:0 0 auto; border-radius:50%; border:0; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.1); font-size:15px; cursor:pointer }
 .plat-stage{ position:relative; width:100%; max-width:540px; border-radius:22px; overflow:hidden; box-shadow:0 6px 18px rgba(120,80,40,.14); background:#FFF2CC }

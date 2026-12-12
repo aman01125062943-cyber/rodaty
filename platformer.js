@@ -98,7 +98,7 @@ function startPlatform(host, onDone) {
     st.slow = 0;
     st.squash = 0;
     st.speed = L.speed;
-    world.len = 235 + 195 * (L.goal - 1) + 240;
+    world.len = 200 + 168 * (L.goal - 1) + 220;
     world.goal = L.goal;
     world.items = [];
     world.rocks = [];
@@ -108,8 +108,8 @@ function startPlatform(host, onDone) {
     bar.firstChild.style.width = '0%';
 
     /* العناصر موزّعة من أول الشاشة وبمسافات قريبة: الطفل بيشوف ٢–٣ قدامه على طول */
-    var startX = 235;
-    var step = 195;
+    var startX = 200;
+    var step = 168;
     var letters = L.kind === 'letters' ? L.word.replace(/[\u064B-\u0652]/g, '').split('') : null;
     var mixed = ['star', 'letter', 'star', 'num', 'star', 'letter', 'num', 'star'];
     for (var k = 0; k < L.goal; k++) {
@@ -267,6 +267,23 @@ function startPlatform(host, onDone) {
       ctx.arc(cx - 22 * s, cy + 8 * s, 13 * s, 0, Math.PI * 2);
       ctx.arc(cx + 4 * s, cy - 12 * s, 15 * s, 0, Math.PI * 2);
       ctx.fill();
+    }
+  }
+
+  function drawBirds() {
+    var cam = camX();
+    ctx.strokeStyle = 'rgba(90,70,55,.35)';
+    ctx.lineWidth = 1.6;
+    for (var i = 0; i < 3; i++) {
+      var bx = ((i * 150 + 60) - cam * 0.12 + st.t * 6) % (W + 200) - 60;
+      var by = 118 + i * 26 + Math.sin(st.t * 0.8 + i) * 5;
+      var w = 7 + (i % 2) * 2;
+      var f = Math.sin(st.t * 5 + i * 1.3) * 3;
+      ctx.beginPath();
+      ctx.moveTo(bx - w, by);
+      ctx.quadraticCurveTo(bx - w / 2, by - 4 - f, bx, by);
+      ctx.quadraticCurveTo(bx + w / 2, by - 4 - f, bx + w, by);
+      ctx.stroke();
     }
   }
 
@@ -451,7 +468,7 @@ function startPlatform(host, onDone) {
     ctx.save();
     ctx.translate(px, feet);
     ctx.rotate(tilt);
-    ctx.scale(sx, sy);
+    ctx.scale(sx * 1.3, sy * 1.3);
 
     /* رجلين */
     var swing = air ? 0.5 : Math.sin(st.t * 15) * 0.7;
@@ -552,6 +569,7 @@ function startPlatform(host, onDone) {
 
     /* رسم */
     drawSky();
+    drawBirds();
     drawHills();
     drawBushes();
     drawGround();
