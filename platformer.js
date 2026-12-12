@@ -87,7 +87,7 @@ function startPlatform(host, onDone) {
     world.rocks = [];
     world.sun = { x: L.len - 150, y: groundY() - 120 };
     title.textContent = L.title;
-    counter.textContent = '٠ / ' + ar(L.goal);
+    counter.textContent = '٠ من ' + ar(L.goal);
     bar.firstChild.style.width = '0%';
 
     var startX = 380, step = (L.len - 620) / Math.max(1, L.goal - 1);
@@ -97,7 +97,7 @@ function startPlatform(host, onDone) {
       if (L.kind === 'numbers') label = L.seq[k];
       world.items.push({
         x: startX + step * k,
-        y: groundY() - (90 + (k % 3) * 55),
+        y: groundY() - (72 + (k % 3) * 40),
         label: label,
         got: false,
         pop: 0
@@ -117,7 +117,7 @@ function startPlatform(host, onDone) {
   function jump() {
     if (st.over || !st.run) return;
     if (st.onGround) {
-      st.vy = -880;
+      st.vy = -950;
       st.onGround = false;
       if (sfx.tap) sfx.tap();
     }
@@ -127,7 +127,7 @@ function startPlatform(host, onDone) {
     it.got = true;
     it.pop = 1;
     st.got++;
-    counter.textContent = ar(st.got) + ' / ' + ar(LEVELS[st.lvl].goal);
+    counter.textContent = ar(st.got) + ' من ' + ar(LEVELS[st.lvl].goal);
     bar.firstChild.style.width = Math.round((st.got / LEVELS[st.lvl].goal) * 100) + '%';
     if (sfx.good) sfx.good();
     if (window.Praise) Praise.show();
@@ -287,7 +287,7 @@ function startPlatform(host, onDone) {
       ctx.strokeStyle = '#F0A93B';
       ctx.stroke();
       ctx.fillStyle = '#B36A00';
-      ctx.font = '900 24px Tajawal, Cairo, sans-serif';
+      ctx.font = '900 28px Tajawal, Cairo, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(it.label, x, y + 1);
