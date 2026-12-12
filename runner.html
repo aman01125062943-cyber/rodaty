@@ -164,15 +164,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8FD3E8;font-family:Ta
     return 'started';
   };
   window.__recStop=function(){ if(window.__rec.rec&&window.__rec.rec.state!=='inactive') window.__rec.rec.stop(); return 'stopping'; };
+  window.__recData=null;
   window.__recB64=function(){
     if(!window.__rec.chunks.length) return {ok:false,n:0};
     var blob=new Blob(window.__rec.chunks,{type:'video/webm'});
     return new Promise(function(res){
       var fr=new FileReader();
-      fr.onload=function(){ res({ok:true,size:blob.size,b64:String(fr.result).split(',')[1]}); };
+      fr.onload=function(){ var b=String(fr.result).split(',')[1]; window.__recData=b; res({ok:true,size:blob.size,len:b.length}); };
       fr.readAsDataURL(blob);
     });
   };
+  window.__recChunk=function(i,n){ var b=window.__recData||''; return {i:i,total:b.length,part:b.substr(i*n,n)}; };
   window.addEventListener('resize',function(){ R.setSize(innerWidth,innerHeight,false); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); });
 })();
 </script></body></html>
