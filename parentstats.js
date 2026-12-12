@@ -118,6 +118,23 @@
 
     s.appendChild(c);
 
+    /* ---- الخصوصية والشروط ---- */
+    s.appendChild(el('h2', 'section-title', '📄 القانوني'));
+    var cl = el('div', 'list-card');
+    [['privacy', '🔒', 'سياسة الخصوصية', 'مفيش حساب ومفيش جمع بيانات'],
+     ['terms', '📄', 'شروط الاستخدام', 'استخدام عائلي مجاني']].forEach(function (it) {
+      var a = el('a', 'row');
+      a.href = '#/' + it[0];
+      a.style.cssText = 'text-decoration:none;color:inherit';
+      a.appendChild(el('div', 'r-emoji', it[1]));
+      var m = el('div', 'r-main');
+      m.appendChild(el('div', 'r-title', it[2]));
+      m.appendChild(el('div', 'r-sub', it[3]));
+      a.appendChild(m);
+      cl.appendChild(a);
+    });
+    s.appendChild(cl);
+
     /* ---- مسح التقدم ---- */
     s.appendChild(el('h2', 'section-title', '🧹 تصفير'));
     var c3 = el('div', 'list-card');
