@@ -210,10 +210,22 @@ const CURRICULUM = [
     return c;
   }
 
+  /* ألعاب المستوى اللي بتتفتح من مادة معيّنة */
+  var SUBJECT_GAME_GROUPS = { 'ar-letters': 'letters' };
+
+  function subjectLevelGames(lv, su) {
+    var grp = SUBJECT_GAME_GROUPS[su.id];
+    if (!grp) return [];
+    var all = (typeof GAME_LIST !== 'undefined' && GAME_LIST) ? GAME_LIST : [];
+    if (lv.id === 'kg1') return all.filter(function (g) { return g.group === grp; });
+    if (lv.id === 'kg2' && grp === 'letters') return all.filter(function (g) { return g.group === grp; });
+    return [];
+  }
+
   function subjectGrid(lv) {
     var g = el('div', 'subj-grid');
     lv.subjects.forEach(function (su) {
-      var gcount = gamesInSubject(su), l = lessonsInSubject(su), n = gcount + l;
+      var gcount = gamesInSubject(su) + subjectLevelGames(lv, su).length, l = lessonsInSubject(su), n = gcount + l;
       var a = el('a', 'subj-card ' + su.color,
         '<span class="sc-e">' + su.emoji + '</span>' +
         '<span class="sc-t">' + su.name + '</span>' +
@@ -297,6 +309,18 @@ const CURRICULUM = [
 
   function gamesGrid(book) {
     var list = gamesOf(book);
+    var g = el('div', 'game-grid');
+    list.forEach(function (gm) {
+      var a = el('a', 'game-card ' + gm.color,
+        '<span class="g-emoji">' + gm.emoji + '</span><span class="g-name">' + gm.name +
+        '</span><span class="g-desc">' + gm.desc + '</span>');
+      a.href = '#/game/' + gm.key;
+      g.appendChild(a);
+    });
+    return g;
+  }
+
+  function gameCards2(list) {
     var g = el('div', 'game-grid');
     list.forEach(function (gm) {
       var a = el('a', 'game-card ' + gm.color,
@@ -557,6 +581,11 @@ const CURRICULUM = [
       lb.style.display = 'block';
       lb.style.textAlign = 'center';
       s.appendChild(lb);
+    }
+    var slg = subjectLevelGames(lv, su);
+    if (slg.length) {
+      s.appendChild(el('h2', 'section-title', '🎮 ألعاب ' + su.name));
+      s.appendChild(gameCards2(slg));
     }
     var extra = (su.extraGames || []).map(function (k) {
       var all = (typeof GAME_LIST !== 'undefined' && GAME_LIST) ? GAME_LIST : [];
