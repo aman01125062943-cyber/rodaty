@@ -40,9 +40,22 @@
     if (h) return hoursAr(h);
     return minsAr(m);
   }
+  /* الاسم من البروفايل المحفوظ مباشرة — مش من الحالة في الذاكرة،
+     عشان الشاشة تظهر بالاسم حتى لو فتحت قبل ما التطبيق يحمّل البروفايل */
+  function storedName() {
+    try {
+      var s = JSON.parse(localStorage.getItem('rodaty_v2') || '{}');
+      var id = s.currentId;
+      var list = s.profiles || [];
+      for (var i = 0; i < list.length; i++) if (list[i].id === id && list[i].name) return String(list[i].name).trim();
+    } catch (e) {}
+    return '';
+  }
   function callName() {
-    var n = (window.App && App.state && App.state.name) ? String(App.state.name).trim() : '';
-    return n ? 'يا ' + n : 'يا بطل';
+    var n = storedName();
+    if (!n && window.App && App.state && App.state.name) n = String(App.state.name).trim();
+    if (!n) return 'يا بطل';
+    return /^يا\s/.test(n) ? n : 'يا ' + n;
   }
 
   /* ---- الشاشة ---- */
