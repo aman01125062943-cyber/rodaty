@@ -186,8 +186,8 @@ function eyePatch(dst, srcCanvas, cx, cy, rx, ry, m){
   mg.save(); mg.translate(cx,cy); mg.scale(rx,ry);
   const g=mg.createRadialGradient(0,0,0,0,0,1);
   g.addColorStop(0,'rgba(255,255,255,1)');
-  g.addColorStop(0.48,'rgba(255,255,255,0.92)');
-  g.addColorStop(0.78,'rgba(255,255,255,0.35)');
+  g.addColorStop(0.66,'rgba(255,255,255,0.97)');
+  g.addColorStop(0.88,'rgba(255,255,255,0.30)');
   g.addColorStop(1,'rgba(255,255,255,0)');
   mg.fillStyle=g; mg.beginPath(); mg.arc(0,0,1,0,Math.PI*2); mg.fill(); mg.restore();
   tg.setTransform(1,0,0,1,0,0);
