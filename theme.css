@@ -774,6 +774,11 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 
 /* ===== شاشات قصيرة: كل خطوة تبان كاملة من غير سكرول ===== */
 @media (max-height:760px){
+  .train-card .tr-pic{ font-size:36px }
+  .train-card .tr-row{ gap:8px }
+  .blk.blk-tip{ padding:10px 12px 10px 54px }
+  .blk-tip p{ font-size:15px; line-height:1.6 }
+  .next-bar{ margin:12px 0 2px; padding:10px 12px }
   #topbar{ padding:6px 12px }
   .crumbs{ font-size:11.5px; margin-bottom:4px }
   .dars-head{ padding:8px 10px }

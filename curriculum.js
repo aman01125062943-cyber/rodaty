@@ -771,7 +771,8 @@ const CURRICULUM = [
       App.addStars(1);
       if (window.Praise) Praise.show();
     }
-    if (btn) { btn.textContent = '✅ خلّصت الدرس'; btn.className = 'btn ghost wide'; }
+    /* النجمة طلعت خلاص: الزرار مش محتاج يفضل واخد مساحة */
+    if (btn) { btn.style.display = 'none'; }
     if (host && bookId != null) { try { autoNext(host, levelId, bookId, +idx); } catch (e) {} }
     if (App.checkLevelUp) { try { App.checkLevelUp(levelId); } catch (e) {} }
   }
