@@ -79,10 +79,13 @@ const Sound = (function () {
     return u;
   }
 
+  /* صوت التطبيق بقى ملفات مسجّلة بس — مفيش TTS بتاع المتصفح */
+  var TTS_ON = false;
+
   function speakNow(text, opts) {
     opts = opts || {};
     var lang = opts.lang || 'ar';
-    if (!enabled || !window.speechSynthesis || !text) { if (opts.onEnd) opts.onEnd(); return; }
+    if (!TTS_ON || !enabled || !window.speechSynthesis || !text) { if (opts.onEnd) opts.onEnd(); return; }
     try { window.speechSynthesis.cancel(); } catch (e) {}
     var u = utter(text, lang === 'en' ? 'en-US' : 'ar-EG', opts.rate, opts.pitch);
     var done = false;
@@ -97,7 +100,7 @@ const Sound = (function () {
   function say(items, opts) {
     opts = opts || {};
     if (!items || !items.length) return;
-    if (!enabled || !window.speechSynthesis) { if (opts.onEnd) opts.onEnd(); return; }
+    if (!TTS_ON || !enabled || !window.speechSynthesis) { if (opts.onEnd) opts.onEnd(); return; }
     queue = items.slice();
     speaking = true;
     function next() {

@@ -354,14 +354,12 @@ const CURRICULUM = [
     return wrap;
   }
 
-  function sayBtn(text) {
+  function sayBtn(text, key) {
     var b = el('button', 'say-btn', '🔊');
     b.type = 'button';
     b.setAttribute('aria-label', 'اسمع');
-    b.onclick = function (e) {
-      e.preventDefault();
-      if (window.Sound) Sound.speak(text, { rate: 0.85 });
-    };
+    if (key && window.Voice) { Voice.bind(b, key); return b; }
+    b.style.display = 'none';
     return b;
   }
 
@@ -454,11 +452,7 @@ const CURRICULUM = [
     head.appendChild(el('div', 'dh-k', ls.kind));
     var all = el('button', 'btn teal wide', '🔊 اسمع الدرس كله');
     all.type = 'button';
-    all.onclick = function () {
-      if (!window.Sound) return;
-      Sound.stop();
-      Sound.speak(ls.blocks.map(plainOf).join(' . '), { rate: 0.85 });
-    };
+    if (window.Voice) { Voice.bind(all, 'dars-' + ls.id); } else { all.style.display = 'none'; }
     head.appendChild(all);
     s.appendChild(head);
 

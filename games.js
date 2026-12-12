@@ -82,7 +82,9 @@ var Game = (function () {
       p.appendChild(el('div', 'q', 'اسمع الحرف واختار شكله'));
       var spk = el('button', 'btn sun', '🔊 اسمع تاني');
       spk.type = 'button';
-      spk.onclick = function () { Sound.say([{ t: 'حَرْف ' + target.sound, lang: 'ar' }]); };
+      spk.onclick = function () {
+        if (window.Voice && Voice.letterKey(target.ch)) { Voice.play(Voice.letterKey(target.ch)); }
+      };
       p.appendChild(spk);
       host.appendChild(p);
       var grid = el('div', 'opts ' + (n === 2 ? 'two' : n === 3 ? 'three' : 'four'));
@@ -93,8 +95,8 @@ var Game = (function () {
           if (b.disabled) return;
           var ok = L.ch === target.ch;
           mark(b, ok);
-          if (ok) { st.ok++; Sound.say([{ t: praise('ar'), lang: 'ar' }, { t: L.sound, lang: 'ar' }]); }
-          else { Sound.say([{ t: 'حَرْف ' + target.sound, lang: 'ar' }]); }
+          if (ok) { st.ok++; Sound.sfx.good(); if (window.Voice) Voice.play(Voice.letterKey(target.ch)); }
+          else { Sound.sfx.softWrong(); }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
           st.i++;
           setTimeout(round, ok ? 900 : 1500);
@@ -102,7 +104,7 @@ var Game = (function () {
         grid.appendChild(b);
       });
       host.appendChild(grid);
-      setTimeout(function () { Sound.say([{ t: 'حَرْف ' + target.sound, lang: 'ar' }]); }, 320);
+      setTimeout(function () { if (window.Voice && Voice.letterKey(target.ch)) Voice.play(Voice.letterKey(target.ch)); }, 320);
     }
     round();
   }

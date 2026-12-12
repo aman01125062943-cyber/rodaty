@@ -1,0 +1,89 @@
+/* روضتي — صوت التطبيق: ملفات مسجّلة بصوت واحد ثابت (مفيش TTS بتاع المتصفح خالص)
+   كل كليب بيتحمّل وقت الحاجة بس، وبيتكاش أوفلاين بعد أول تشغيل.
+   لو الكليب مش موجود، الزرار 🔊 بيختفي بدل ما يشغّل صوت تاني. */
+const Voice = (function () {
+  var BASE = 'assets/sounds/';
+  var LS = 'rodaty_voice_idx_v1';
+  var index = null;
+  var loading = null;
+  var current = null;
+  var KEY = {
+    'ا': 'alef', 'ب': 'ba', 'ت': 'ta', 'ث': 'tha', 'ج': 'jeem', 'ح': 'hha', 'خ': 'kha',
+    'د': 'dal', 'ذ': 'thal', 'ر': 'ra', 'ز': 'zay', 'س': 'seen', 'ش': 'sheen', 'ص': 'sad',
+    'ض': 'dad', 'ط': 'taa', 'ظ': 'zaa', 'ع': 'ain', 'غ': 'ghain', 'ف': 'fa', 'ق': 'qaf',
+    'ك': 'kaf', 'ل': 'lam', 'م': 'meem', 'ن': 'noon', 'ه': 'ha', 'و': 'waw', 'ي': 'ya'
+  };
+
+  function readLS() {
+    try { var s = localStorage.getItem(LS); if (s) index = JSON.parse(s); } catch (e) {}
+  }
+
+  function loadIndex() {
+    if (index) return Promise.resolve(index);
+    if (loading) return loading;
+    loading = fetch(BASE + 'index.json', { cache: 'force-cache' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (list) {
+        index = {};
+        (list || []).forEach(function (k) { index[k] = 1; });
+        try { localStorage.setItem(LS, JSON.stringify(index)); } catch (e) {}
+        return index;
+      })
+      .catch(function () { if (!index) index = {}; return index; });
+    return loading;
+  }
+
+  function has(key) {
+    if (!index) readLS();
+    return !!(index && index[key]);
+  }
+
+  function play(key, opts) {
+    opts = opts || {};
+    return loadIndex().then(function (ix) {
+      if (!ix[key]) { if (opts.onEnd) opts.onEnd(); return false; }
+      return new Promise(function (res) {
+        try {
+          stop();
+          var a = new Audio(BASE + key + '.mp3');
+          a.preload = 'auto';
+          current = a;
+          a.onended = function () { if (opts.onEnd) opts.onEnd(); res(true); };
+          a.onerror = function () { if (opts.onEnd) opts.onEnd(); res(false); };
+          var pr = a.play();
+          if (pr && pr.catch) pr.catch(function () { res(false); });
+        } catch (e) { if (opts.onEnd) opts.onEnd(); res(false); }
+      });
+    });
+  }
+
+  function stop() {
+    if (current) { try { current.pause(); current.currentTime = 0; } catch (e) {} current = null; }
+  }
+
+  /* زرار 🔊: يختفي لو الكليب مش موجود */
+  function bind(btn, key, after) {
+    if (!btn) return btn;
+    btn.style.display = 'none';
+    loadIndex().then(function (ix) {
+      if (!ix[key]) return;
+      btn.style.display = '';
+      btn.onclick = function (e) {
+        e.preventDefault();
+        if (window.Sound) Sound.unlock();
+        play(key, { onEnd: after });
+      };
+    });
+    return btn;
+  }
+
+  function letterKey(ch) { return KEY[ch] ? 'letter-' + KEY[ch] : null; }
+
+  /* مفتاح كلمة: من غير تشكيل */
+  function wordKey(w) { return 'word-' + String(w || '').replace(/[\u064B-\u0652\u0670]/g, ''); }
+
+  return { loadIndex: loadIndex, play: play, stop: stop, bind: bind, has: has, letterKey: letterKey, wordKey: wordKey, KEY: KEY };
+})();
+
+/* const at top level is not a window property — expose it for the app code */
+window.Voice = Voice;

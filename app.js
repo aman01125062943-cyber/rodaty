@@ -329,7 +329,7 @@ var App = (function () {
       var b = el('button', 'spk', '🔊');
       b.type = 'button';
       b.setAttribute('aria-label', 'اسمع ' + w.w);
-      b.onclick = function () { Sound.say([{ t: w.w, lang: lang || 'ar' }]); };
+      if (window.Voice) { Voice.bind(b, Voice.wordKey(w.w)); } else { b.style.display = 'none'; }
       row.appendChild(b);
       wrap.appendChild(row);
     });
@@ -351,9 +351,9 @@ var App = (function () {
     var actions = el('div', 'actions');
     var listen = el('button', 'btn', '🔊 اسمع الحرف');
     listen.type = 'button';
-    listen.onclick = function () {
-      Sound.say([{ t: 'حَرْف ' + L.sound, lang: 'ar' }, { t: L.words[0].w, lang: 'ar' }]);
-    };
+    if (window.Voice) {
+      Voice.bind(listen, Voice.letterKey(L.ch));
+    } else { listen.style.display = 'none'; }
     var trace = el('button', 'btn teal', '✍️ اكتب الحرف');
     trace.type = 'button';
     trace.onclick = function () { Sound.sfx.tap(); go('#/trace/ar/' + idx); };
