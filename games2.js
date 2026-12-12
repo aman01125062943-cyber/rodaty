@@ -84,7 +84,7 @@
     });
     cards = shuffle(cards);
     var grid = el('div', 'mem-grid');
-    grid.style.gridTemplateColumns = 'repeat(' + (st.pairs === 6 ? 4 : 3) + ',1fr)';
+    grid.style.gridTemplateColumns = 'repeat(4,1fr)';
     host.appendChild(grid);
     cards.forEach(function (c) {
       var b = el('button', 'mem-card');
