@@ -822,7 +822,7 @@ const CURRICULUM = [
       bar.classList.add('is-stopped');
       s2.innerHTML = 'تمام، خد وقتك. لما تخلص دوس «التالي».';
       stay.textContent = 'يلا نكمّل';
-      stay.onclick = function (e) { e.preventDefault(); go('#/dars/' + nx.book + '/' + nx.idx); };
+      stay.onclick = function (e) { e.preventDefault(); App.go('#/dars/' + nx.book + '/' + nx.idx); };
     }
     stay.onclick = function (e) { e.preventDefault(); stop(); };
     /* بنحسب على الساعة مش على عدد النبضات — المتصفح بيبطّأ الـtimers في الخلفية */
@@ -830,7 +830,7 @@ const CURRICULUM = [
       var left = Math.ceil((deadline - Date.now()) / 1000);
       if (left <= 0) {
         clearInterval(autoTimer); autoTimer = null;
-        go('#/dars/' + nx.book + '/' + nx.idx);
+        App.go('#/dars/' + nx.book + '/' + nx.idx);
         return;
       }
       var n = bar.querySelector('.nb-n');
