@@ -51,17 +51,17 @@
 .tens-col{ flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; max-width:150px }
 .tens-col-title{ font-size:13px; font-weight:900; color:var(--ink-soft) }
 .tens-col-body{
-  min-height:150px; width:100%; border-radius:18px; background:#FBF6EC;
+  min-height:132px; width:100%; border-radius:18px; background:#FBF6EC;
   display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:center;
-  gap:6px; padding:10px;
+  gap:6px; padding:10px; overflow:hidden;
 }
 .rods{ align-items:flex-end }
 .rod{
-  width:14px; height:110px; border-radius:7px;
+  width:14px; height:96px; border-radius:7px;
   background:linear-gradient(180deg,#4FD1C5,#2FB3A6);
   box-shadow:0 3px 0 #1E8C81;
 }
-.dots{ align-items:center; align-content:center }
+.dots{ align-items:center; align-content:center; display:grid; grid-template-columns:repeat(3,26px); grid-auto-rows:26px; justify-content:center; gap:8px }
 .unit-dot{
   width:26px; height:26px; border-radius:50%;
   background:radial-gradient(circle at 32% 28%,#FF9E85,#F2704F);
@@ -83,3 +83,57 @@
 
 /* أزرار الأرقام أكبر وأوضح */
 .opt-num{ font-size:36px; font-variant-numeric:tabular-nums }
+
+/* شريط الماسكوت المحجوز — مش بيغطي أزرار الإجابة */
+.mascot-band{
+  width:100%; display:flex; align-items:center; gap:10px;
+  min-height:66px; padding:4px 6px;
+  background:linear-gradient(90deg,#FFF7EC,rgba(255,247,236,0));
+  border-radius:20px;
+}
+.mascot-band .band-mascot{ flex:0 0 auto; display:flex; align-items:center }
+.mascot-band .mascot{ width:56px; height:56px; animation:mascot-bob 2.6s ease-in-out infinite; transform-origin:50% 80% }
+.mascot-band .mascot-bubble{
+  background:#fff; border:3px solid var(--line); border-radius:18px 18px 18px 4px;
+  padding:8px 12px; font-size:14px; font-weight:800; color:var(--ink);
+  box-shadow:0 4px 0 var(--line); max-width:230px; line-height:1.35;
+  opacity:0; transform:translateY(4px) scale(.92); transition:all .22s var(--ease-back);
+}
+.mascot-band .mascot-bubble.show{ opacity:1; transform:none }
+
+body.game-mode #mascot-host{ display:none }
+body:not(.game-mode){ padding-bottom:170px }
+
+/* شبكة إرشادية في عمود الآحاد والعشرات */
+.unit-ghost{
+  width:26px; height:26px; border-radius:50%;
+  border:3px dashed #E4D6C0; background:#FFFDF8;
+}
+.rod-ghost{
+  width:14px; height:96px; border-radius:7px;
+  border:3px dashed #E4D6C0; background:#FFFDF8; flex:0 0 auto;
+}
+
+/* شاشات قصيرة (٣٦٠×٦٤٠) — نخلي كل حاجة فوق الطية */
+@media (max-height:700px){
+  .stage{ gap:10px; min-height:0 }
+  .mascot-band{ min-height:58px; padding:2px 4px }
+  .mascot-band .mascot{ width:50px; height:50px }
+  .tens-head .tens-num{ font-size:46px }
+  .tens-q{ font-size:14px }
+  .tens-board{ padding:10px 8px; gap:10px }
+  .tens-col-body{ min-height:108px; padding:8px; gap:5px }
+  .rod, .rod-ghost{ height:78px; width:12px }
+  .unit-dot, .unit-ghost{ width:22px; height:22px }
+  .dots{ grid-template-columns:repeat(3,22px); grid-auto-rows:22px; gap:6px }
+  .opt{ min-height:62px; font-size:30px; padding:12px 8px }
+  .opt-num{ font-size:32px }
+  .game-q{ font-size:17px; padding:10px 14px }
+  .flower-wrap{ width:min(260px,80vw) }
+  .eq-num{ font-size:38px }
+  .eq-slot{ min-width:58px; height:58px; font-size:32px }
+}
+
+/* داخل اللعبة: شاشة كاملة من غير شريط تابات */
+body.game-mode #tabs{ display:none }
+body.game-mode{ padding-bottom:14px }

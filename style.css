@@ -57,14 +57,16 @@ body{
   #topbar{padding:10px 10px;gap:6px}
 }
 #star-counter{
-  background:var(--sun);color:#6B4A00;font-weight:900;
-  border-radius:999px;padding:0 16px;font-size:17px;height:40px;box-sizing:border-box;
+  background:var(--sun);color:#5C3D00;font-weight:900;
+  border-radius:999px;padding:0 15px;font-size:20px;height:40px;box-sizing:border-box;
+  min-width:74px;
+  border:2px solid #F0B429;
   box-shadow:0 4px 0 var(--sun-d);
-  display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;flex:0 0 auto;
   overflow:visible;
 }
-#star-counter svg{display:block;width:17px;height:17px}
-#star-count{line-height:1;font-size:19px;font-weight:900;min-width:12px;text-align:center;display:inline-block;letter-spacing:0}
+#star-counter svg{display:block;width:18px;height:18px;flex:0 0 auto}
+#star-count{line-height:1;font-size:19px;font-weight:900;min-width:26px;text-align:center;display:inline-block;letter-spacing:0;background:#FFF7EC;color:#5C3D00;border-radius:999px;padding:3px 7px}
 .icon-btn{
   border:none;background:var(--card);color:var(--ink);
   width:44px;height:44px;border-radius:16px;font-size:20px;

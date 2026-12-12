@@ -9,8 +9,12 @@ function startTensGame(host, onDone) {
 
   var progress = document.createElement('div');
   progress.className = 'game-progress';
-  progress.innerHTML = '<span class="lbl">١ / ٥</span><div class="bar"><i></i></div><span class="lbl stars">⭐ ٠</span>';
+  progress.innerHTML = '<span class="lbl">١ من ٥</span><div class="bar"><i></i></div><span class="lbl stars">⭐ ٠</span>';
   root.appendChild(progress);
+
+  var band = document.createElement('div');
+  band.className = 'mascot-band';
+  root.appendChild(band);
 
   var stage = document.createElement('div');
   stage.className = 'stage';
@@ -19,7 +23,7 @@ function startTensGame(host, onDone) {
   function num(v) { return App.arNum(v); }
   function setProgress() {
     progress.querySelector('.bar i').style.width = Math.round((st.round / TOTAL) * 100) + '%';
-    progress.querySelector('.lbl').textContent = App.arNum(Math.min(st.round + 1, TOTAL)) + ' / ' + App.arNum(TOTAL);
+    progress.querySelector('.lbl').textContent = App.arNum(Math.min(st.round + 1, TOTAL)) + ' من ' + App.arNum(TOTAL);
     progress.querySelector('.stars').textContent = '⭐ ' + App.arNum(st.stars);
   }
 
@@ -47,6 +51,17 @@ function startTensGame(host, onDone) {
     stage.appendChild(board);
     var rodsBox = board.querySelector('.rods');
     var dotsBox = board.querySelector('.dots');
+    // شبكة خفيفة تورّي الطفل مكان الحبات
+    for (var gi = 0; gi < 9; gi++) {
+      var gh = document.createElement('div');
+      gh.className = 'unit-ghost';
+      dotsBox.appendChild(gh);
+    }
+    for (var ri = 0; ri < 5; ri++) {
+      var gr = document.createElement('div');
+      gr.className = 'rod-ghost';
+      rodsBox.appendChild(gr);
+    }
     var tensCount = board.querySelector('[data-col="tens"] .tens-count');
     var unitsCount = board.querySelector('[data-col="units"] .tens-count');
 
@@ -118,7 +133,10 @@ function startTensGame(host, onDone) {
   function fillRods(n) {
     var box = document.querySelector('.game-tens .rods');
     var cnt = document.querySelector('.game-tens [data-col="tens"] .tens-count');
-    box.innerHTML = '';
+    var ghosts = box.querySelectorAll('.rod-ghost');
+    for (var gi = 0; gi < ghosts.length; gi++) {
+      ghosts[gi].style.visibility = gi < n ? 'hidden' : 'visible';
+    }
     for (var i = 0; i < n; i++) {
       (function (i) {
         var rod = document.createElement('div');
@@ -139,7 +157,10 @@ function startTensGame(host, onDone) {
   function fillDots(n) {
     var box = document.querySelector('.game-tens .dots');
     var cnt = document.querySelector('.game-tens [data-col="units"] .tens-count');
-    box.innerHTML = '';
+    var ghosts = box.querySelectorAll('.unit-ghost');
+    for (var gi = 0; gi < ghosts.length; gi++) {
+      if (gi >= n) { ghosts[gi].style.visibility = 'visible'; } else { ghosts[gi].style.visibility = 'hidden'; }
+    }
     for (var i = 0; i < n; i++) {
       (function (i) {
         var d = document.createElement('div');

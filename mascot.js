@@ -49,8 +49,22 @@ var Mascot = (function () {
     return headerEl;
   }
 
+  function activeHost() {
+    var band = document.querySelector('.mascot-band');
+    if (band) {
+      if (!band.querySelector('.mascot')) {
+        var holder = document.createElement('div');
+        holder.className = 'band-mascot';
+        holder.innerHTML = svg(58);
+        band.insertBefore(holder, band.firstChild);
+      }
+      return band;
+    }
+    return mountHeader();
+  }
+
   function react(kind, text) {
-    var host = mountHeader();
+    var host = activeHost();
     var m = host.querySelector('.mascot');
     if (!m) return;
     m.classList.remove('is-happy', 'is-cheer', 'is-encourage', 'is-think');
@@ -67,7 +81,7 @@ var Mascot = (function () {
 
   var bubbleTimer = null;
   function sayBubble(text) {
-    var host = mountHeader();
+    var host = activeHost();
     var b = host.querySelector('.mascot-bubble');
     if (!b) {
       b = document.createElement('div');
@@ -88,5 +102,5 @@ var Mascot = (function () {
     return d;
   }
 
-  return { svg: svg, mountHeader: mountHeader, react: react, say: sayBubble, big: big };
+  return { svg: svg, mountHeader: mountHeader, activeHost: activeHost, react: react, say: sayBubble, big: big };
 })();

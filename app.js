@@ -473,10 +473,11 @@ var App = (function () {
     var host = el('div', 'play');
     s.appendChild(host);
     Sound.stop();
-    startGame(key, host, function (action) {
+    var done = function (action) {
       if (action === 'again') { Screens.render(Screens.game(key)); }
       else { go('#/games'); }
-    });
+    };
+    setTimeout(function () { startGame(key, host, done); }, 0);
     var gm = GAME_LIST.filter(function (x) { return x.key === key; })[0];
     if (gm) document.getElementById('logo').innerHTML = gm.emoji + ' ' + gm.name + '<span class="logo-star">⭐</span>';
     return s;
@@ -517,6 +518,7 @@ var App = (function () {
     var app = document.getElementById('app');
     app.innerHTML = '';
     app.appendChild(view);
+    document.body.classList.toggle('game-mode', name === 'game');
     window.scrollTo(0, 0);
     // التابات
     Array.prototype.forEach.call(document.querySelectorAll('#tabs a'), function (a) {

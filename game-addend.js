@@ -9,8 +9,12 @@ function startAddendGame(host, onDone) {
 
   var progress = document.createElement('div');
   progress.className = 'game-progress';
-  progress.innerHTML = '<span class="lbl">١ / ٥</span><div class="bar"><i></i></div><span class="lbl stars">⭐ ٠</span>';
+  progress.innerHTML = '<span class="lbl">١ من ٥</span><div class="bar"><i></i></div><span class="lbl stars">⭐ ٠</span>';
   root.appendChild(progress);
+
+  var band = document.createElement('div');
+  band.className = 'mascot-band';
+  root.appendChild(band);
 
   var stage = document.createElement('div');
   stage.className = 'stage';
@@ -19,7 +23,7 @@ function startAddendGame(host, onDone) {
   function setProgress() {
     var bar = progress.querySelector('.bar i');
     bar.style.width = Math.round((st.round / TOTAL) * 100) + '%';
-    progress.querySelector('.lbl').textContent = App.arNum(Math.min(st.round + 1, TOTAL)) + ' / ' + App.arNum(TOTAL);
+    progress.querySelector('.lbl').textContent = App.arNum(Math.min(st.round + 1, TOTAL)) + ' من ' + App.arNum(TOTAL);
     progress.querySelector('.stars').textContent = '⭐ ' + App.arNum(st.stars);
   }
 
