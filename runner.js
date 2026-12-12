@@ -41,13 +41,15 @@
 
   function pick() {
     var st = (window.App && App.state) || {};
-    var ls = findLesson(st.lastLesson);
+    var lid = st.lastLesson;
+    if (lid && typeof lid === 'object') lid = lid.id || lid.key || '';
+    var ls = findLesson(lid);
     var l1 = lessonLetter(ls);
     var idx = l1 ? AR_LETTERS.indexOf(l1) : -1;
     if (idx < 0) idx = Object.keys(st.learned || {}).length % AR_LETTERS.length;
     var pair = [l1 || AR_LETTERS[idx], AR_LETTERS[(idx + 1) % AR_LETTERS.length]];
     var num = lessonNum(ls) || ((Object.keys(st.learned || {}).length % 20) + 1);
-    return { pair: pair, num: num, lesson: st.lastLesson || '' };
+    return { pair: pair, num: num, lesson: lid || '' };
   }
 
   window.startPlatform = function (host, onDone) {
@@ -62,6 +64,13 @@
       + '&num=' + p.num
       + '&lesson=' + encodeURIComponent(p.lesson);
     host.appendChild(frame);
+    function fit(){
+      var top = host.getBoundingClientRect().top;
+      var h = Math.max(320, window.innerHeight - top - 62);
+      host.style.height = h + 'px';
+      frame.style.height = h + 'px';
+    }
+    fit(); window.addEventListener('resize', fit); setTimeout(fit, 60);
 
     function onMsg(e) {
       var d = e && e.data;
