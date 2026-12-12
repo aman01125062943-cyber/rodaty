@@ -1,0 +1,140 @@
+{
+ "voice": "صوت نرمين (صوت صاحب التطبيق)",
+ "format": "mp3",
+ "scope": "جمل الألعاب الثابتة + الأرقام ١١–٢٠ — عشان الألعاب تبقى بتتكلم من غير صوت روبوت",
+ "how": "كل كليب قصير (١–٢ ثانية للجمل، و١ ثانية للأرقام). نفس نبرة كليبات pre-num.",
+ "clips": [
+  {
+   "key": "g-magmoo",
+   "kind": "game-phrase",
+   "file": "g-magmoo.mp3",
+   "text": "الْمَجْمُوع"
+  },
+  {
+   "key": "g-aldad",
+   "kind": "game-phrase",
+   "file": "g-aldad.mp3",
+   "text": "الْعَدَد"
+  },
+  {
+   "key": "g-egaba",
+   "kind": "game-phrase",
+   "file": "g-egaba.mp3",
+   "text": "الْإِجَابَة"
+  },
+  {
+   "key": "g-harf",
+   "kind": "game-phrase",
+   "file": "g-harf.mp3",
+   "text": "حَرْف"
+  },
+  {
+   "key": "g-try-again",
+   "kind": "game-phrase",
+   "file": "g-try-again.mp3",
+   "text": "جَرِّب تَانِي"
+  },
+  {
+   "key": "g-qarebt",
+   "kind": "game-phrase",
+   "file": "g-qarebt.mp3",
+   "text": "قَرَّبْت، جَرِّب تَانِي"
+  },
+  {
+   "key": "g-sah",
+   "kind": "game-phrase",
+   "file": "g-sah.mp3",
+   "text": "صَحّ!"
+  },
+  {
+   "key": "g-la2i",
+   "kind": "game-phrase",
+   "file": "g-la2i.mp3",
+   "text": "لَاقِي الْأَزْوَاج"
+  },
+  {
+   "key": "g-kammel",
+   "kind": "game-phrase",
+   "file": "g-kammel.mp3",
+   "text": "كَمِّل الْأَعْدَاد النَّاقِصَة"
+  },
+  {
+   "key": "g-akbar",
+   "kind": "game-phrase",
+   "file": "g-akbar.mp3",
+   "text": "أَيُّهُمَا أَكْبَر؟"
+  },
+  {
+   "key": "g-petal",
+   "kind": "game-phrase",
+   "file": "g-petal.mp3",
+   "text": "كَام فِي الْبَتْلَة الْفَاضْيَة؟"
+  },
+  {
+   "key": "g-equals",
+   "kind": "game-phrase",
+   "file": "g-equals.mp3",
+   "text": "وَكَام يُسَاوِي"
+  },
+  {
+   "key": "num-11",
+   "kind": "number",
+   "file": "num-11.mp3",
+   "text": "أَحَدَ عَشَر"
+  },
+  {
+   "key": "num-12",
+   "kind": "number",
+   "file": "num-12.mp3",
+   "text": "اِتْنَا عَشَر"
+  },
+  {
+   "key": "num-13",
+   "kind": "number",
+   "file": "num-13.mp3",
+   "text": "تَلَاتَّا عَشَر"
+  },
+  {
+   "key": "num-14",
+   "kind": "number",
+   "file": "num-14.mp3",
+   "text": "أَرْبَعْتَا عَشَر"
+  },
+  {
+   "key": "num-15",
+   "kind": "number",
+   "file": "num-15.mp3",
+   "text": "خَمْسْتَا عَشَر"
+  },
+  {
+   "key": "num-16",
+   "kind": "number",
+   "file": "num-16.mp3",
+   "text": "سِتَّا عَشَر"
+  },
+  {
+   "key": "num-17",
+   "kind": "number",
+   "file": "num-17.mp3",
+   "text": "سَبَعْتَا عَشَر"
+  },
+  {
+   "key": "num-18",
+   "kind": "number",
+   "file": "num-18.mp3",
+   "text": "تَمَنْتَا عَشَر"
+  },
+  {
+   "key": "num-19",
+   "kind": "number",
+   "file": "num-19.mp3",
+   "text": "تِسَعْتَا عَشَر"
+  },
+  {
+   "key": "num-20",
+   "kind": "number",
+   "file": "num-20.mp3",
+   "text": "عِشْرِين"
+  }
+ ]
+}
