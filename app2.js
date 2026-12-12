@@ -228,6 +228,42 @@
     c2.appendChild(el('div', 'row', '<div class="r-emoji">🎮</div><div class="r-main"><div class="r-title">ألعاب اتلعبت</div><div class="r-sub">' + App.arNum(st.plays || 0) + ' لعبة</div></div>'));
     s.appendChild(c2);
 
+    /* تحميل صوت السور للأوفلاين */
+    var dlCard = el('div', 'list-card');
+    var dlRow = el('div', 'row');
+    dlRow.appendChild(el('div', 'r-emoji', '📥'));
+    var dlMain = el('div', 'r-main');
+    dlMain.appendChild(el('div', 'r-title', 'نزّل السور للأوفلاين'));
+    var dlNote = el('div', 'r-sub', 'السور بتشتغل من النت أول مرة وبتتخزن لوحدها. لو عايز تنزّلهم كلهم مرة واحدة:');
+    dlMain.appendChild(dlNote);
+    var dlBtn = el('button', 'btn sun sm', 'نزّل');
+    dlBtn.type = 'button';
+    dlBtn.style.marginTop = '8px';
+    dlBtn.onclick = function () {
+      if (!window.SuraAudio) return;
+      var nums = [];
+      var all = window.SURAHS || {};
+      Object.keys(all).forEach(function (k) { if (all[k] && all[k].n) nums.push(all[k].n); });
+      nums.sort(function (a, b) { return a - b; });
+      dlBtn.disabled = true;
+      dlNote.textContent = 'بنزّل… ٠ من ' + App.arNum(nums.length);
+      SuraAudio.download(nums, function (done, total, failed) {
+        dlNote.textContent = 'بنزّل… ' + App.arNum(done) + ' من ' + App.arNum(total) + (failed ? ' (' + App.arNum(failed) + ' فشلوا)' : '');
+      }).then(function (r) {
+        dlBtn.disabled = false;
+        dlNote.textContent = 'خلص: ' + App.arNum(r.done - r.failed) + ' سورة متخزنة' + (r.failed ? '، و' + App.arNum(r.failed) + ' محتاجة نت' : '');
+        dlBtn.textContent = 'تحديث';
+        App.toast('تم تحميل السور ✅');
+      }).catch(function () {
+        dlBtn.disabled = false;
+        dlNote.textContent = 'محتاج نت عشان تنزّل السور';
+      });
+    };
+    dlMain.appendChild(dlBtn);
+    dlRow.appendChild(dlMain);
+    dlCard.appendChild(dlRow);
+    s.appendChild(dlCard);
+
     var reset = el('button', 'btn ghost wide', '🧹 مسح التقدم والبدء من جديد');
     reset.type = 'button';
     reset.style.marginBottom = '14px';

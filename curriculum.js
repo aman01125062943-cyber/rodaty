@@ -349,7 +349,9 @@ const CURRICULUM = [
     head.appendChild(el('div', 'sh-meta', arNum(found.ayahs.length) + ' آية · ' + arNum(found.n)));
     var listen = el('button', 'btn teal wide', '🔊 اسمع السورة');
     listen.type = 'button';
-    if (window.Voice) { Voice.bind(listen, 'sura-' + found.n); } else { listen.style.display = 'none'; }
+    if (window.SuraAudio) { SuraAudio.bind(listen, found.n); }
+    else if (window.Voice) { Voice.bind(listen, 'sura-' + found.n); }
+    else { listen.style.display = 'none'; }
     head.appendChild(listen);
     var testBtn = el('button', 'btn sun wide', '🧠 اختبر حفظك');
     testBtn.type = 'button';

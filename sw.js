@@ -1,5 +1,5 @@
 /* روضتي — Service Worker: أوفلاين كامل */
-const CACHE = 'rodaty-v62';
+const CACHE = 'rodaty-v63';
 const ASSETS = [
   './',
   'index.html',
@@ -13,6 +13,7 @@ const ASSETS = [
   'voice.js',
   'letterwords.js',
   'quran.js',
+  'suraaudio.js',
   'english.js',
   'pre.js',
   'mic.js',
@@ -57,6 +58,23 @@ self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
 
   var url = new URL(e.request.url);
+  /* صوت السور من مصدره: كاش أول مرة وبعدها أوفلاين */
+  if (url.host.indexOf('quranicaudio.com') > -1) {
+    e.respondWith(
+      caches.open('rodaty-sura-audio').then(function (c) {
+        return c.match(e.request).then(function (hit) {
+          if (hit) return hit;
+          return fetch(e.request).then(function (res) {
+            if (res && (res.status === 200 || res.type === 'opaque')) c.put(e.request, res.clone());
+            return res;
+          }).catch(function () {
+            return new Response('', { status: 504, statusText: 'offline' });
+          });
+        });
+      })
+    );
+    return;
+  }
   var sameOrigin = url.origin === self.location.origin;
   /* كود التطبيق (html/css/js/json): الشبكة الأول دايمًا عشان أي تحديث يوصل من أول فتحة */
   var isCode = /\.(html|css|js|json|webmanifest)$/.test(url.pathname);
