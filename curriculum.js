@@ -4,6 +4,8 @@
    مفيش حاجة تانية في التطبيق محتاجة تتغير. */
 
 const SERIES = { name: 'تعلم معنا', publisher: 'دار روان' };
+function ayahWord(n){ return arNum(n) + ' ' + (n === 1 ? 'آية' : n === 2 ? 'آيتان' : 'آيات'); }
+
 
 const CURRICULUM = [
   {
@@ -325,7 +327,7 @@ const CURRICULUM = [
       if (data) { row.href = '#/sura/' + data.n; }
       row.appendChild(el('span', 'sr-n', arNum(i + 1)));
       row.appendChild(el('span', 'sr-t', 'سورة ' + nm));
-      row.appendChild(el('span', 'sr-go', data ? arNum(data.ayahs.length) + ' آية' : 'قريبًا'));
+      row.appendChild(el('span', 'sr-go', data ? ayahWord(data.ayahs.length) : 'قريبًا'));
       list.appendChild(row);
     });
     wrap.appendChild(list);
@@ -346,7 +348,7 @@ const CURRICULUM = [
     ]));
     var head = el('div', 'sura-head');
     head.appendChild(el('div', 'sh-name', 'سورة ' + name));
-    head.appendChild(el('div', 'sh-meta', arNum(found.ayahs.length) + ' آية · ' + arNum(found.n)));
+    head.appendChild(el('div', 'sh-meta', ayahWord(found.ayahs.length) + ' · ' + arNum(found.n)));
 
     var listen = el('button', 'btn teal wide', '🔊 اسمع السورة كاملة');
     listen.type = 'button';

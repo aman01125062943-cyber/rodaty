@@ -224,7 +224,7 @@
     var known = Object.keys(st.learned).length;
     var c2 = el('div', 'list-card');
     c2.appendChild(el('div', 'row', '<div class="r-emoji">⭐</div><div class="r-main"><div class="r-title">النجوم</div><div class="r-sub">' + App.arNum(st.stars) + ' نجمة</div></div>'));
-    c2.appendChild(el('div', 'row', '<div class="r-emoji">🔤</div><div class="r-main"><div class="r-title">حروف اتكتبت</div><div class="r-sub">' + App.arNum(known) + ' من ' + App.arNum(AR_LETTERS.length + 28) + '</div></div>'));
+    c2.appendChild(el('div', 'row', '<div class="r-emoji">🔤</div><div class="r-main"><div class="r-title">حروف عربي اتكتبت</div><div class="r-sub">' + App.arNum(known) + ' من ' + App.arNum(AR_LETTERS.length) + '</div></div>'));
     c2.appendChild(el('div', 'row', '<div class="r-emoji">🎮</div><div class="r-main"><div class="r-title">ألعاب اتلعبت</div><div class="r-sub">' + App.arNum(st.plays || 0) + ' لعبة</div></div>'));
     s.appendChild(c2);
 

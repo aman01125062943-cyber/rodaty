@@ -390,8 +390,9 @@ body.browse-mode #mascot-host{ display:none }
 .dars-head .dh-e{ font-size:40px; line-height:1 }
 .dars-head .dh-t{ font-size:24px; font-weight:900; line-height:1.25 }
 .dars-head .dh-k{
-  font-size:12px; font-weight:900; background:rgba(255,255,255,.24);
-  padding:3px 12px; border-radius:999px;
+  font-size:13px; font-weight:900; background:rgba(255,255,255,.24);
+  padding:4px 14px; border-radius:999px; white-space:nowrap; min-width:48px;
+  text-align:center; letter-spacing:0;
 }
 .dars-head .btn{ margin-top:8px; background:#fff; color:#2B2118; box-shadow:0 4px 0 rgba(0,0,0,.16) }
 
