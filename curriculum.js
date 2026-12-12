@@ -134,7 +134,9 @@ const CURRICULUM = [
           { id: 'kg2-quran', name: 'حفظ القرآن — المستوى الثاني',
             author: 'الأزهر الشريف', term: 'من الضحى إلى الطارق',
             emoji: '📖', color: 'teal', games: [],
-            surahs: ['الطارق', 'الأعلى', 'الغاشية', 'الفجر', 'البلد', 'الشمس', 'الليل', 'الضحى'] }
+            surahs: ['الطارق', 'الأعلى', 'الغاشية', 'الفجر', 'البلد', 'الشمس', 'الليل', 'الضحى',
+                     'الشرح', 'التين', 'العلق', 'القدر', 'البينة', 'الزلزلة',
+                     'النبأ', 'النازعات', 'عبس', 'التكوير', 'الانفطار', 'المطففين', 'الانشقاق', 'البروج'] }
         ]
       }
     ],
@@ -301,15 +303,67 @@ const CURRICULUM = [
     wrap.appendChild(el('h2', 'section-title', '📖 السور المقررة'));
     var list = el('div', 'surah-list');
     bk.surahs.forEach(function (nm, i) {
-      var row = el('div', 'surah-row');
+      var data = (window.SURAHS || {})[nm];
+      var row = el(data ? 'a' : 'div', 'surah-row' + (data ? '' : ' is-soon'));
+      if (data) { row.href = '#/sura/' + data.n; }
       row.appendChild(el('span', 'sr-n', arNum(i + 1)));
       row.appendChild(el('span', 'sr-t', 'سورة ' + nm));
+      row.appendChild(el('span', 'sr-go', data ? arNum(data.ayahs.length) + ' آية' : 'قريبًا'));
       list.appendChild(row);
     });
     wrap.appendChild(list);
     wrap.appendChild(el('p', 'sub', 'المصدر: توزيع الأزهر الشريف لمرحلة رياض الأطفال — بترتيب التحفيظ.'));
     return wrap;
   }
+
+  /* ---------- صفحة السورة ---------- */
+  S.sura = function (n) {
+    var s = el('section', 'screen');
+    var found = null, name = '';
+    var all = window.SURAHS || {};
+    Object.keys(all).forEach(function (k) { if (String(all[k].n) === String(n)) { found = all[k]; name = k; } });
+    if (!found) return S.home();
+    s.appendChild(crumbs([
+      { label: 'روضتي', href: '#/home' },
+      { label: 'قرآن كريم' }
+    ]));
+    var head = el('div', 'sura-head');
+    head.appendChild(el('div', 'sh-name', 'سورة ' + name));
+    head.appendChild(el('div', 'sh-meta', arNum(found.ayahs.length) + ' آية · ' + arNum(found.n)));
+    var listen = el('button', 'btn teal wide', '🔊 اسمع السورة');
+    listen.type = 'button';
+    if (window.Voice) { Voice.bind(listen, 'sura-' + found.n); } else { listen.style.display = 'none'; }
+    head.appendChild(listen);
+    var testBtn = el('button', 'btn sun wide', '🧠 اختبر حفظك');
+    testBtn.type = 'button';
+    head.appendChild(testBtn);
+    s.appendChild(head);
+
+    var box = el('div', 'ayahs');
+    found.ayahs.forEach(function (txt, i) {
+      var line = el('div', 'ayah');
+      line.appendChild(el('span', 'ay-t', txt));
+      line.appendChild(el('span', 'ay-n', arNum(i + 1)));
+      box.appendChild(line);
+    });
+    s.appendChild(box);
+
+    var testing = false, shown = 1;
+    function render() {
+      Array.prototype.forEach.call(box.children, function (el2, i) {
+        el2.style.display = (!testing || i < shown) ? '' : 'none';
+      });
+      testBtn.textContent = testing ? ('🧠 اكشف الآية اللي بعدها (' + arNum(shown) + '/' + arNum(found.ayahs.length) + ')') : '🧠 اختبر حفظك';
+    }
+    testBtn.onclick = function () {
+      if (!testing) { testing = true; shown = 1; render(); return; }
+      if (shown < found.ayahs.length) { shown++; }
+      else { testing = false; }
+      render();
+    };
+    s.appendChild(el('p', 'sub ay-src', 'النص بالرسم العثماني — المصدر: Quran.com API (نسخة uthmani). مفيش أي تعديل على النص.'));
+    return s;
+  };
 
   function gamesGrid(book) {
     var list = gamesOf(book);

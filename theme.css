@@ -502,3 +502,18 @@ body.browse-mode #mascot-host{ display:none }
   border-radius:26px; box-shadow:0 4px 0 var(--line);
 }
 .prompt .prompt-pic svg{ width:64px; height:64px }
+
+/* ---------- صفحة السورة ---------- */
+.sura-head{ background:#fff; border-radius:24px; padding:14px 16px; box-shadow:0 5px 0 var(--line); text-align:center }
+.sura-head .sh-name{ font-size:26px; font-weight:900; color:var(--ink) }
+.sura-head .sh-meta{ font-size:13px; font-weight:800; color:#8A7461; margin:4px 0 10px }
+.sura-head .btn{ margin-top:8px }
+.ayahs{ margin-top:14px; display:flex; flex-direction:column; gap:10px }
+.ayah{ background:#fff; border-radius:20px; padding:12px 14px; box-shadow:0 4px 0 var(--line);
+  display:flex; gap:10px; align-items:flex-start }
+.ayah .ay-t{ flex:1 1 auto; font-size:20px; line-height:2; text-align:right; color:var(--ink) }
+.ayah .ay-n{ flex:0 0 auto; width:30px; height:30px; border-radius:50%; background:var(--teal); color:#fff;
+  font-size:13px; font-weight:900; display:flex; align-items:center; justify-content:center }
+.surah-row .sr-go{ margin-inline-start:auto; font-size:12px; font-weight:800; color:var(--teal-d) }
+.surah-row.is-soon .sr-go{ color:#B9AFA4 }
+.ay-src{ text-align:center; font-size:11px; margin-top:14px }
