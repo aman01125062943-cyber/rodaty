@@ -666,3 +666,10 @@ body{ overflow-x:hidden }
   .cont-card, .prog-card{ min-height:78px }
   .subj-grid > .subj-card{ min-height:clamp(96px,12vw,150px) }
 }
+
+/* على الشاشات الواسعة: المحتوى يتوسّط رأسيًا بدل ما تسيب أرضية فاضية */
+@media (min-width:700px){
+  #app{ min-height:calc(100vh - 140px); display:flex; flex-direction:column }
+  #app > .screen{ margin:auto 0 }
+  #app > .screen.home{ margin:0 }
+}
