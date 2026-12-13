@@ -56,6 +56,9 @@ var Game = (function () {
     if (window.App) {
       App.addStars(ok);
       App.state.plays = (App.state.plays || 0) + 1;
+      /* اللعبة اللي اتلعبت بتفضل مفتوحة للطفل ده مهما حصل */
+      App.state.games = App.state.games || {};
+      App.state.games[key] = (App.state.games[key] || 0) + 1;
       App.save();
     }
     if (win) { Sound.sfx.win(); if (window.App) App.confetti(28); } else { Sound.sfx.pop(); }

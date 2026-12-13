@@ -1,0 +1,150 @@
+/* عالم حمزة — الألعاب بقت جزء من الدرس: كل لعبة بتتفتح بعد الدرس اللي بيعلّم مهارتها.
+   القاعدة: مفيش طريق مسدود — الكارت المقفول بيقول اسم الدرس وبيوّدي عليه.
+   ترتيب الدروس بيتطبّق على سلسلة الحروف وسلسلة الأرقام بس، وباقي المواد مفتوحة. */
+(function () {
+  if (!window.App || typeof CURRICULUM === 'undefined') return;
+
+  var LSKEY = 'rodaty_unlock_v1';          /* مفتاح الأهل: مستوى الجهاز مش الطفل */
+
+  /* مين بيفتح مين — الفهرس جوه سلسلة المادة */
+  var MAP = {
+    /* ألعاب الحروف ← سلسلة دروس الحروف */
+    'find':       { chain: 'ar-letters', i: 0 },
+    'first':      { chain: 'ar-letters', i: 2 },
+    'build':      { chain: 'ar-letters', i: 4 },
+    'read':       { chain: 'ar-letters', i: 5 },
+    'order':      { chain: 'ar-letters', i: 7 },
+    /* ألعاب الأرقام ← سلسلة دروس الأرقام */
+    'count':      { chain: 'ar-numbers', i: 2 },
+    'add':        { chain: 'ar-numbers', i: 4 },
+    'arq-order':  { chain: 'ar-numbers', i: 3 },
+    'arq-before': { chain: 'ar-numbers', i: 5 },
+    'arq-missing':{ chain: 'ar-numbers', i: 6 },
+    'arq-compare':{ chain: 'ar-numbers', i: 7 },
+    'arq-addend': { chain: 'ar-numbers', i: 8 },
+    'arq-tens':   { chain: 'ar-numbers', i: 9 },
+    'arq-bigger': { chain: 'ar-numbers', i: 9 }
+    /* platform و memory مش في الخريطة = مفتوحين دايمًا */
+  };
+
+  var chains = {};
+  function chain(subjectId) {
+    if (chains[subjectId]) return chains[subjectId];
+    var out = [];
+    CURRICULUM.forEach(function (lv) {
+      (lv.subjects || []).forEach(function (su) {
+        if (su.id !== subjectId) return;
+        (su.books || []).forEach(function (bk) {
+          (bk.lessons || []).forEach(function (ls, i) {
+            out.push({ book: bk.id, bookName: bk.name, idx: i, lesson: ls, level: lv.id, subject: subjectId });
+          });
+        });
+      });
+    });
+    chains[subjectId] = out;
+    return out;
+  }
+
+  function learned(id) { return !!(App.state && App.state.learned && App.state.learned['dars_' + id]); }
+  function played(key) {
+    var g = (App.state && App.state.games) || {};
+    return !!g[key];
+  }
+
+  /* مفتاح الأهل — بيتحفظ على الجهاز */
+  var allOpen = false;
+  try { allOpen = localStorage.getItem(LSKEY) === '1'; } catch (e) {}
+  function setAllOpen(v) {
+    allOpen = !!v;
+    try { localStorage.setItem(LSKEY, allOpen ? '1' : '0'); } catch (e) {}
+  }
+
+  function unlocker(key) {
+    var m = MAP[key];
+    if (!m) return null;
+    var c = chain(m.chain);
+    return c[m.i] || c[c.length - 1] || null;
+  }
+
+  function isOpen(key) {
+    var m = MAP[key];
+    if (!m) return true;
+    if (allOpen) return true;
+    if (played(key)) return true;                 /* اللي اتلعب قبل كده مش بنقفله */
+    var u = unlocker(key);
+    if (!u) return true;
+    return learned(u.lesson.id);
+  }
+
+  /* درس مقفول؟ الترتيب جوه المادة نفسها بس */
+  function lessonLock(bk, i) {
+    if (allOpen) return null;
+    var sid = (bk && bk.subjectId) || null;
+    if (!sid) return null;
+    if (sid !== 'ar-letters' && sid !== 'ar-numbers') return null;
+    var les = bk.lessons || [];
+    if (i <= 0 || !les[i - 1]) return null;
+    var prev = les[i - 1];
+    if (learned(prev.id)) return null;
+    if (learned(les[i].id)) return null;          /* اللي خلصه مش بيتقفل تاني */
+    return prev;
+  }
+
+  /* الكارت المقفول: بيقول اسم الدرس وبيوّدي عليه */
+  function lessonHref(u) {
+    var next = chain(u.subject).filter(function (x) { return x.book === u.book; });
+    var locked = false;
+    for (var k = 0; k < next.length; k++) {
+      if (next[k].idx === u.idx) break;
+      if (!learned(next[k].lesson.id)) { locked = true; break; }
+    }
+    return locked ? ('#/book/' + u.book) : ('#/dars/' + u.book + '/' + u.idx);
+  }
+
+  function decorate(root) {
+    if (!root) return;
+    var cards = root.querySelectorAll ? root.querySelectorAll('a.game-card') : [];
+    Array.prototype.forEach.call(cards, function (a) {
+      var href = a.getAttribute('href') || '';
+      var m = /^#\/game\/(.+)$/.exec(href);
+      if (!m) return;
+      var key = m[1];
+      if (isOpen(key)) return;
+      var u = unlocker(key);
+      if (!u) return;
+      a.classList.add('locked');
+      a.setAttribute('href', lessonHref(u));
+      var desc = a.querySelector('.g-desc');
+      if (desc) desc.textContent = 'بعد درس «' + u.lesson.title + '»';
+      var name = a.querySelector('.g-name');
+      if (name && !a.querySelector('.g-lock')) {
+        var lk = document.createElement('span');
+        lk.className = 'g-lock';
+        lk.textContent = '🔒';
+        name.appendChild(lk);
+      }
+    });
+  }
+
+  /* لو حد فتح لعبة مقفولة بالرابط: نوديه الدرس اللي بيفتحها */
+  if (App.Screens && App.Screens.game) {
+    var origGame = App.Screens.game;
+    App.Screens.game = function (key) {
+      if (!isOpen(key)) {
+        var u = unlocker(key);
+        if (u) {
+          if (App.toast) App.toast('اللعبة دي بتتفتح بعد درس «' + u.lesson.title + '» 🔒');
+          App.go(lessonHref(u));
+          return App.el('section', 'screen');
+        }
+      }
+      return origGame.apply(App.Screens, arguments);
+    };
+  }
+
+  window.Unlock = {
+    MAP: MAP, chain: chain, unlocker: unlocker, isOpen: isOpen,
+    lessonLock: lessonLock, decorate: decorate, lessonHref: lessonHref,
+    allOpen: function () { return allOpen; }, setAllOpen: setAllOpen
+  };
+})();

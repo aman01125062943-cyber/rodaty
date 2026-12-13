@@ -638,7 +638,7 @@ var App = (function () {
       ? (CURRICULUM.filter(function (x) { return x.id === state.curLevel; })[0] || {}).short || ''
       : '';
     s.appendChild(el('h1', 'page-title', '🎮 ألعاب حرة'));
-    s.appendChild(el('p', 'sub', 'ألعاب مستقلة للعب الحر' + (lvName ? ' — ' + lvName : '') + ' — مش جزء من خريطة المنهج.'));
+    s.appendChild(el('p', 'sub', 'كل لعبة بتتفتح بعد درسها' + (lvName ? ' — ' + lvName : '') + '. «اجري واقفز» و«الذاكرة» مفتوحين دايمًا.'));
     /* كل الألعاب لكل المستويات — مفيش شاشة ألعاب فاضية أبدًا */
     if (App.profiles().length > 1) {
       var duelCard = el('a', 'duel-banner');
@@ -650,7 +650,8 @@ var App = (function () {
     s.appendChild(el('h2', 'section-title', '🏃 اجري واقفز'));
     s.appendChild(gameCards(null, ['platform']));
     s.appendChild(el('h2', 'section-title', '🔢 ألعاب أرقامي'));
-    s.appendChild(gameCards('num'));
+    s.appendChild(gameCards('num', ['arq-order', 'arq-before', 'arq-missing', 'arq-compare',
+      'arq-addend', 'arq-tens', 'arq-bigger', 'count', 'add']));
     s.appendChild(el('h2', 'section-title', '🔤 ألعاب الحروف'));
     s.appendChild(gameCards('letters'));
     return s;
@@ -782,6 +783,8 @@ var App = (function () {
     var app = document.getElementById('app');
     app.innerHTML = '';
     app.appendChild(view);
+    /* كروت الألعاب المقفولة: بتقول اسم الدرس اللي بيفتحها وبتوّدي عليه */
+    if (window.Unlock && Unlock.decorate) { try { Unlock.decorate(app); } catch (e) {} }
     document.body.classList.toggle('game-mode', name === 'game');
     document.body.classList.toggle('browse-mode',
       ['home', 'level', 'subject', 'book', 'games', 'dars', 'duel'].indexOf(name) >= 0);

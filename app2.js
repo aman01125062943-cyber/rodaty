@@ -273,6 +273,26 @@
     r4.appendChild(m4);
     card.appendChild(r4);
 
+    // فتح كل الدروس والألعاب (للأهل بس — الشاشة دي ورا بوابة)
+    var r5 = el('div', 'row');
+    r5.appendChild(el('div', 'r-emoji', '🔓'));
+    var m5 = el('div', 'r-main');
+    m5.appendChild(el('div', 'r-title', 'افتح كل الدروس والألعاب'));
+    m5.appendChild(el('div', 'r-sub', 'لو عايز تدي التابلت لطفل عايز درس أو لعبة معيّنة من غير ترتيب'));
+    var sw5 = el('button', 'switch' + (window.Unlock && Unlock.allOpen() ? ' on' : ''));
+    sw5.type = 'button';
+    sw5.onclick = function () {
+      if (!window.Unlock) return;
+      var v = !Unlock.allOpen();
+      Unlock.setAllOpen(v);
+      sw5.classList.toggle('on', v);
+      Sound.sfx.tap();
+      App.toast(v ? 'كل الدروس والألعاب مفتوحة 🔓' : 'رجعنا للترتيب 🔒');
+    };
+    r5.appendChild(m5);
+    r5.appendChild(sw5);
+    card.appendChild(r5);
+
     s.appendChild(card);
 
     // التقدم

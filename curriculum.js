@@ -491,13 +491,16 @@ const CURRICULUM = [
     return n;
   }
 
-  function lessonList(bk) {
+  function lessonList(bk, subjectId) {
     var wrap = el('div', 'dars-list');
+    /* الترتيب بيتطبّق على سلسلة الحروف وسلسلة الأرقام بس (Unlock)،
+       وباقي المواد مفتوحة. ومفتاح الأهل بيفتح كل حاجة. */
+    var guard = { lessons: bk.lessons, subjectId: subjectId || null };
     bk.lessons.forEach(function (ls, i) {
       var done = !!state.learned['dars_' + ls.id];
-      var prev = i > 0 ? bk.lessons[i - 1] : null;
-      var prevDone = !prev || !!state.learned['dars_' + prev.id];
-      var locked = !done && !prevDone;
+      var prev = (window.Unlock ? Unlock.lessonLock(guard, i) : (i > 0 ? bk.lessons[i - 1] : null));
+      if (window.Unlock && !prev) prev = null;
+      var locked = !done && !!prev;
       var a = el('a', 'dars-card ' + ls.color + (done ? ' done' : '') + (locked ? ' locked' : ''));
       a.href = locked ? '#/book/' + bk.id : '#/dars/' + bk.id + '/' + i;
       a.innerHTML = '<span class="dc-e">' + ls.emoji + '</span>' +
@@ -1341,7 +1344,7 @@ const CURRICULUM = [
       s.appendChild(surahList(bk));
     } else if (les) {
       s.appendChild(el('h2', 'section-title', '📚 الدروس'));
-      s.appendChild(lessonList(bk));
+      s.appendChild(lessonList(bk, f.subject ? f.subject.id : null));
       if (games.length) { s.appendChild(el('h2', 'section-title', '🎮 الألعاب')); s.appendChild(gamesGrid(bk)); }
     } else if (games.length) {
       s.appendChild(el('h2', 'section-title', '🎮 الألعاب'));

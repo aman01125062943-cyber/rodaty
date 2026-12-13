@@ -898,3 +898,16 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 .dr-row .dr-nm{flex:1;text-align:right;font-size:17px}
 .dr-row .dr-sc{font-size:16px;color:#B4541F}
 .duel-result .dr-note{font-size:13px;color:#8A6A50;margin-bottom:12px}
+
+
+/* ---------- كارت لعبة مقفول: بيتحوّل لدرس ---------- */
+.game-card.locked{
+  background:linear-gradient(160deg,#F2E8D8,#E6D8C2) !important;
+  color:#6B5540 !important;
+  box-shadow:0 6px 0 #D6C4A8 !important;
+  border:3px dashed #CDB694 !important;
+}
+.game-card.locked .g-desc{ color:#8A6A50 !important; font-weight:800 }
+.game-card.locked .g-name{ display:flex; align-items:center; gap:6px; justify-content:center }
+.game-card.locked .g-lock{ font-size:15px; line-height:1 }
+.game-card.locked .g-emoji{ filter:none; opacity:.75 }
