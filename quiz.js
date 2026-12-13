@@ -105,7 +105,7 @@
   /* ---------- الصوت ---------- */
   function say(line, clipKey) {
     if (clipKey && window.Voice && Voice.has && Voice.has(clipKey)) { Voice.play(clipKey); return; }
-    if (window.Say && Say.arabic(line)) return;
+    if (window.Speak && Speak.arabic(line)) return;
     if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap();
   }
 

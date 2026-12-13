@@ -78,12 +78,12 @@ const Praise = (function () {
       /* الفهرس بيتحمّل لاول مرة بشكل غير متزامن — بنسأل التشغيل نفسه بدل has() */
       Voice.play(key).then(function (ok) {
         if (ok) return;
-        if (window.Say && Say.arabic(text)) return;
+        if (window.Speak && Speak.arabic(text)) return;
         if (window.Voice) Voice.play('praise-generic-' + (i + 1));
       });
       return;
     }
-    if (window.Say && Say.arabic(text)) return;
+    if (window.Speak && Speak.arabic(text)) return;
     if (window.Voice) Voice.play('praise-generic-' + (i + 1));
   }
 

@@ -114,7 +114,7 @@
     var p = player(ST.turn);
     if (!p) return;
     var line = 'دور ' + p.name;
-    if (window.Say && Say.arabic(line)) return;
+    if (window.Speak && Speak.arabic(line)) return;
   }
 
   function startRound() {
@@ -163,7 +163,7 @@
     if (sa === sb) line = 'تعادل! برافو يا ' + A.name + ' وبرافو يا ' + B.name;
     else if (sa > sb) line = 'مبروك يا ' + A.name + '! وبرافو يا ' + B.name;
     else line = 'مبروك يا ' + B.name + '! وبرافو يا ' + A.name;
-    if (window.Say && Say.arabic(line)) return;
+    if (window.Speak && Speak.arabic(line)) return;
   }
 
   function resultScreen(s) {

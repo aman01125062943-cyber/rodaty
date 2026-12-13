@@ -47,7 +47,7 @@
     document.body.appendChild(back);
 
     var line = 'خلصت يا ' + (from || '') + '، دور ' + next.name;
-    if (!(window.Say && Say.arabic(line))) {
+    if (!(window.Speak && Speak.arabic(line))) {
       /* مفيش صوت عربي على الجهاز: بنقول الاسم مكتوب، ومنشغّلش صوت غلط */
       if (window.Sound && Sound.sfx && Sound.sfx.win) Sound.sfx.win();
     }

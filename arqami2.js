@@ -227,7 +227,6 @@ function arqBigger(host, onDone) {
   window.startGame = function (key, host, onDone) {
     switch (key) {
       case 'ball': return (window.startBallGame ? startBallGame(host, onDone) : null);
-      case 'sling': return (window.startSlingGame ? startSlingGame(host, onDone) : null);
       case 'arq-order': return arqOrder(host, onDone);
       case 'arq-before': return arqBefore(host, onDone);
       case 'arq-missing': return arqMissing(host, onDone);

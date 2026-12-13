@@ -38,7 +38,7 @@
     } catch (e) { return false; }
   }
 
-  window.Say = {
+  window.Speak = {
     arabic: speak,
     hasArabic: hasArabic,
     voiceName: function () { var v = arabicVoice(); return v ? v.name : ''; },
