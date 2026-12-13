@@ -74,8 +74,15 @@ const Praise = (function () {
     toast(text);
     /* الصوت: كليب بالاسم لو موجود، وإلا صوت الجهاز العربي، وإلا الكليب العام */
     var key = clipKey(i, name);
-    var hasClip = !!(window.Voice && key && Voice.has(key));
-    if (hasClip) { Voice.play(key); return; }
+    if (window.Voice && key) {
+      /* الفهرس بيتحمّل لاول مرة بشكل غير متزامن — بنسأل التشغيل نفسه بدل has() */
+      Voice.play(key).then(function (ok) {
+        if (ok) return;
+        if (window.Say && Say.arabic(text)) return;
+        if (window.Voice) Voice.play('praise-generic-' + (i + 1));
+      });
+      return;
+    }
     if (window.Say && Say.arabic(text)) return;
     if (window.Voice) Voice.play('praise-generic-' + (i + 1));
   }

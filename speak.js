@@ -21,6 +21,8 @@
   function speak(text, opts) {
     opts = opts || {};
     if (!text || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return false;
+    /* لو الصوت مقفول في الإعدادات، ماننطقش */
+    try { if (window.Sound && Sound.isEnabled && !Sound.isEnabled()) return false; } catch (e) {}
     var v = arabicVoice();
     if (!v) return false;                       /* مفيش صوت عربي: مانكذبش على حد */
     try {
