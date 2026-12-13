@@ -71,7 +71,7 @@
       '.eye-break .eb-emoji{font-size:64px;line-height:1}' +
       '.eye-break .eb-title{font-size:22px;font-weight:800;color:#4A3427;margin-top:12px;line-height:1.6}' +
       '.eye-break .eb-time{font-size:19px;font-weight:700;color:#8A6A50;margin-top:10px;line-height:1.7}' +
-      '.eye-break .eb-count{font-size:36px;font-weight:900;color:#E2582B;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:1px}' +
+      '.eye-break .eb-count{font-size:44px;font-weight:900;color:#E2582B;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:1px}' +
       '.eye-break .eb-bar{height:14px;border-radius:99px;background:#F1DCC2;overflow:hidden;margin:12px 2px 4px}' +
       '.eye-break .eb-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#FFB74D,#FF8A65);transition:width .95s linear}' +
       '.eye-break .eb-btn{display:none;margin-top:18px;border:0;border-radius:18px;padding:15px 24px;font-family:inherit;' +
@@ -112,6 +112,7 @@
   function mmss(ms) {
     var t = Math.max(0, Math.ceil(ms / 1000));
     var m = Math.floor(t / 60), sec = t % 60;
+    if (m === 0) return arNum(sec);            /* آخر دقيقة: الثواني بس، من غير صفر على الشمال */
     var ss = sec < 10 ? ('0' + sec) : String(sec);
     return arNum(m) + ':' + arNum(ss);
   }
@@ -128,13 +129,15 @@
       barEl.style.width = Math.max(0, Math.min(100, (left / span) * 100)) + '%';
       timeEl.textContent = 'عينيك هترتاح بعد ' + leftText(left);
       btnEl.style.display = 'none';
+      timeEl.style.display = '';
       noteEl.style.display = '';
     } else {
       titleEl.textContent = 'عينيك ارتاحت؟';
       countEl.textContent = '';
       countEl.style.display = 'none';
       barEl.parentNode.style.display = 'none';
-      timeEl.textContent = 'يلا نلعب تاني 🎈';
+      timeEl.textContent = '';
+      timeEl.style.display = 'none';
       btnEl.style.display = 'inline-block';
       noteEl.style.display = 'none';
     }
