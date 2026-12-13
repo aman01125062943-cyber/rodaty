@@ -920,6 +920,3 @@ window.confetti = function (n) { App.confetti(n); };
 window.praise = window.praise || function () { return 'أحسنت!'; };
 
 document.addEventListener('DOMContentLoaded', App.init);
-
-/* أول ما التطبيق يقوم: نحسب جلسة جديدة */
-setTimeout(function () { if (window.Usage) { try { Usage.boot(); } catch (e) {} } }, 0);

@@ -184,4 +184,7 @@
   };
 
   window.Usage = { boot: boot, lesson: lesson };
+
+  /* أول ما الملف يتحمّل: جلسة جديدة */
+  try { boot(); } catch (e) {}
 })();
