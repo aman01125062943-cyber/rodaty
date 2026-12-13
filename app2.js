@@ -302,6 +302,19 @@
     r6.appendChild(m6);
     card.appendChild(r6);
 
+    // متابعة تقدّم الأطفال — كل الأطفال بالترتيب
+    var r7 = el('div', 'row');
+    r7.appendChild(el('div', 'r-emoji', '\uD83D\uDC65'));
+    var m7 = el('div', 'r-main');
+    m7.appendChild(el('div', 'r-title', 'متابعة تقدّم الأطفال'));
+    m7.appendChild(el('div', 'r-sub', 'كل الأطفال المسجّلين بالترتيب — صف كل واحد ونجومه ودروسه'));
+    r7.appendChild(m7);
+    var rosterBtn = el('button', 'btn sm teal', 'افتح');
+    rosterBtn.type = 'button';
+    rosterBtn.onclick = function () { App.go('#/roster'); };
+    r7.appendChild(rosterBtn);
+    card.appendChild(r7);
+
     // فتح كل الدروس والألعاب (للأهل بس — الشاشة دي ورا بوابة)
     var r5 = el('div', 'row');
     r5.appendChild(el('div', 'r-emoji', '🔓'));
@@ -599,4 +612,84 @@
       });
     } catch (e) { downloadCert(name, known, stars, dateStr, lvLabel); }
   }
+})();
+
+/* ---------------- متابعة تقدّم الأطفال (للأهل) ---------------- */
+(function () {
+  if (!window.App || !App.Screens) return;
+  var el = App.el, arNum = App.arNum;
+
+  function gradeLabel(g) {
+    if (!g || typeof CURRICULUM === 'undefined') return 'كل المستويات';
+    var lv = CURRICULUM.filter(function (x) { return x.id === g; })[0];
+    return lv ? lv.name : 'كل المستويات';
+  }
+  function lessonsDone(pf) {
+    var n = 0, L = (pf && pf.learned) || {};
+    Object.keys(L).forEach(function (k) { if (k.indexOf('dars_') === 0) n++; });
+    return n;
+  }
+  function lessonTitle(pf) {
+    var last = pf && pf.lastLesson;
+    if (!last || !last.book || typeof CURRICULUM === 'undefined') return 'لسه مابدأش';
+    var title = null;
+    CURRICULUM.forEach(function (lv) {
+      (lv.subjects || []).forEach(function (su) {
+        (su.books || []).forEach(function (bk) {
+          if (bk.id === last.book && bk.lessons && bk.lessons[+last.idx]) title = bk.lessons[+last.idx].title;
+        });
+      });
+    });
+    return title || 'لسه مابدأش';
+  }
+
+  App.Screens.roster = function () {
+    var s = el('section', 'screen');
+    var list = (App.fullProfiles ? App.fullProfiles() : App.profiles());
+    s.appendChild(el('h1', 'page-title', '👥 الأطفال المسجّلين'));
+    s.appendChild(el('p', 'sub', 'كل طفل بالترتيب — صفه ونجومه ودروسه. الشاشة دي للأهل بس.'));
+    if (window.ParentGate && !ParentGate.isUnlocked()) {
+      s.appendChild(el('p', 'sub small', 'جاوب السؤال ده عشان تشوف تقدّم الأطفال.'));
+      s.appendChild(ParentGate.ask(function () { App.render(); }));
+      return s;
+    }
+    if (!list.length) {
+      s.appendChild(el('p', 'sub', 'لسه مفيش أطفال مسجّلين.'));
+      var b0 = el('button', 'btn teal wide', 'رجوع للأهل');
+      b0.type = 'button';
+      b0.onclick = function () { App.go('#/parents'); };
+      s.appendChild(b0);
+      return s;
+    }
+    var wrap = el('div', 'roster-list');
+    list.forEach(function (pf, i) {
+      var row = el('button', 'roster-row');
+      row.type = 'button';
+      row.innerHTML =
+        '<span class="rr-n">' + arNum(i + 1) + '</span>' +
+        '<span class="rr-av">' + (pf.avatar || '\uD83E\uDD81') + '</span>' +
+        '<span class="rr-main">' +
+          '<span class="rr-name">' + (pf.name || 'بَطَل') + '</span>' +
+          '<span class="rr-grade">🎓 ' + gradeLabel(pf.grade) + '</span>' +
+          '<span class="rr-now">📖 ' + lessonTitle(pf) + '</span>' +
+        '</span>' +
+        '<span class="rr-nums">' +
+          '<span class="rr-stars">⭐ ' + arNum(pf.stars || 0) + '</span>' +
+          '<span class="rr-lessons">✅ ' + arNum(lessonsDone(pf)) + ' درس</span>' +
+        '</span>';
+      row.onclick = function () {
+        App.switchProfile(pf.id);
+        if (window.Sound) Sound.sfx.tap();
+        App.toast('دلوقتي بيلعب: ' + (pf.name || ''));
+        App.go('#/home');
+      };
+      wrap.appendChild(row);
+    });
+    s.appendChild(wrap);
+    var back = el('button', 'btn ghost wide', 'رجوع للأهل');
+    back.type = 'button';
+    back.onclick = function () { App.go('#/parents'); };
+    s.appendChild(back);
+    return s;
+  };
 })();

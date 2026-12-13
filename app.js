@@ -100,6 +100,19 @@ var App = (function () {
   }
 
   /* ---- البروفايلات ---- */
+  /* البروفايل كامل — للأهل بس (فيه الصف والدروس) */
+  function fullProfiles() {
+    return store.profiles.map(function (p) {
+      return {
+        id: p.id, name: p.name, avatar: p.avatar, color: p.color,
+        stars: p.stars || 0, plays: p.plays || 0,
+        learned: p.learned || {}, grade: p.grade || null,
+        lastBook: p.lastBook || null, lastLesson: p.lastLesson || null,
+        curLevel: p.curLevel || null, created: p.created || null
+      };
+    });
+  }
+
   function profiles() {
     return store.profiles.map(function (p) {
       return { id: p.id, name: p.name, avatar: p.avatar, color: p.color, stars: p.stars, plays: p.plays || 0 };
@@ -778,6 +791,7 @@ var App = (function () {
       case 'game': view = Screens.game(p[1]); currentTab = 'games'; break;
       case 'trace': view = Screens.trace(p[1], p[2]); currentTab = 'ar'; break;
       case 'parents': view = Screens.parents(); currentTab = 'parents'; break;
+      case 'roster': view = Screens.roster ? Screens.roster() : Screens.parents(); currentTab = 'parents'; break;
       case 'privacy': view = Screens.privacy ? Screens.privacy() : Screens.home(); currentTab = 'parents'; break;
       case 'terms': view = Screens.terms ? Screens.terms() : Screens.home(); currentTab = 'parents'; break;
       case 'cert': view = Screens.cert(); currentTab = 'cert'; break;
@@ -856,7 +870,7 @@ var App = (function () {
 
   return {
     init: init, go: go, render: render, addStars: addStars, arNum: arNum, checkLevelUp: checkLevelUp,
-    profiles: profiles, addProfile: addProfile, switchProfile: switchProfile,
+    profiles: profiles, fullProfiles: fullProfiles, addProfile: addProfile, switchProfile: switchProfile,
     deleteProfile: deleteProfile, currentProfileId: currentProfileId,
     exportProfile: exportProfile, importProfile: importProfile,
     AVATARS: AVATARS, COLORS: COLORS,
