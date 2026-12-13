@@ -100,7 +100,7 @@
         '<div class="eb-count"></div>' +
         '<div class="eb-bar"><i></i></div>' +
         '<div class="eb-time"></div>' +
-        '<button class="eb-btn" type="button">يلا نلعب تاني 🎈</button>' +
+        '<button class="eb-btn" type="button">يلا نتفرج على فيديوهات عالم حمزة 🎬</button>' +
         '<div class="eb-note">الشاشة بترتاح شوية — العب بعد كده</div>' +
         '<button class="eb-parent" type="button">للأهل</button>' +
       '</div>';
@@ -111,7 +111,7 @@
     barEl = box.querySelector('.eb-bar i');
     btnEl = box.querySelector('.eb-btn');
     noteEl = box.querySelector('.eb-note');
-    btnEl.onclick = function () { openNow(); };
+    btnEl.onclick = function () { goVideos(); };
     var pbtn = box.querySelector('.eb-parent');
     if (pbtn) pbtn.onclick = function () { askParent(openNow); };
   }
@@ -183,6 +183,16 @@
     card.appendChild(x);
     modal.appendChild(card);
     document.body.appendChild(modal);
+  }
+
+  /* خلص وقت اللعب: نوديه الفيديوهات، مش اللعب */
+  function goVideos() {
+    st.until = 0; st.secs = 0; st.span = 0; write(st);
+    hide();
+    try {
+      if (window.App && App.go) App.go('#/videos');
+      else location.hash = '#/videos';
+    } catch (e) {}
   }
 
   function openNow() {
