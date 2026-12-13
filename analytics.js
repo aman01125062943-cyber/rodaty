@@ -21,6 +21,15 @@
     'terms': 'parents'
   };
 
+  /* ?qa=1 (في العنوان أو في الهاش) = فحص من عندنا، مايتحسبش ولا يتعدّ */
+  function isQA() {
+    try {
+      if (/(?:^|[?&])qa=1(?:&|$)/.test(location.search || '')) return true;
+      if (/[?&]qa=1(?:&|$)/.test(location.hash || '')) return true;
+    } catch (e) {}
+    return false;
+  }
+
   function hit(k) {
     try {
       fetch(ENDPOINT + k, {
@@ -119,6 +128,7 @@
     if (changed) writeDev(s);
   }
 
+  if (isQA()) return;
   track();
   deviceCounters();
   window.addEventListener('hashchange', track);
