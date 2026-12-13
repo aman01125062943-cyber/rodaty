@@ -153,6 +153,13 @@ window.APP_ANALYTICS = { app: 'kids', url: 'https://shmxwqxejeuyitvfuoie.supabas
   window.__anSessions = true;
 
   var TABLE = BASE.replace(/\/+$/, '') + '/rest/v1/app_events';
+  /* وسم المنشور اللي جاب الزيارة (اختياري): ?src=fb_page_2026-12-13_1 — وسم بس، مفيش أي بيانات شخصية */
+  var SRC = (function () {
+    try {
+      var m = /[?&]src=([A-Za-z0-9_.:-]{1,64})/.exec(location.search);
+      return m ? m[1] : null;
+    } catch (e) { return null; }
+  })();
   var SID_KEY = 'an_sid';
   var IDLE_MS = 30 * 60 * 1000;   /* جلسة جديدة لو التاب قعد ساكت نص ساعة */
   var BEAT_MS = 60 * 1000;        /* نبضة كل دقيقة عشان نعرف الجلسة لسه مفتوحة */
@@ -230,6 +237,7 @@ window.APP_ANALYTICS = { app: 'kids', url: 'https://shmxwqxejeuyitvfuoie.supabas
       if (QA) row.qa = true;
     }
     if (QA) row.qa = true;
+    if (SRC) row.src = SRC;
     return JSON.stringify([row]);
   }
 
