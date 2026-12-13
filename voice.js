@@ -40,6 +40,7 @@ const Voice = (function () {
 
   function play(key, opts) {
     opts = opts || {};
+    if (window.Sound && !Sound.isEnabled()) { if (opts.onEnd) opts.onEnd(); return Promise.resolve(false); }
     return loadIndex().then(function (ix) {
       if (!ix[key]) { if (opts.onEnd) opts.onEnd(); return false; }
       return new Promise(function (res) {

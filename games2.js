@@ -20,7 +20,8 @@
       p.appendChild(el('div', 'q', 'رتّب الحروف وابني الكلمة'));
       var spk = el('button', 'btn sun sm', '🔊 اسمع');
       spk.type = 'button';
-      spk.onclick = function () { Sound.say([{ t: W.w, lang: 'ar' }]); };
+      if (window.Voice) Voice.bind(spk, Voice.wordKey(W.w));
+      else spk.style.display = 'none';
       p.appendChild(spk);
       host.appendChild(p);
 
@@ -58,7 +59,7 @@
         pool.appendChild(b);
       });
       host.appendChild(pool);
-      setTimeout(function () { Sound.say([{ t: W.w, lang: 'ar' }]); }, 320);
+
     }
     round();
   }
@@ -199,7 +200,8 @@
       p.appendChild(word);
       var spk = el('button', 'btn sun sm', '🔊 اسمع');
       spk.type = 'button';
-      spk.onclick = function () { Sound.say([{ t: W.w, lang: 'ar' }]); };
+      if (window.Voice) Voice.bind(spk, Voice.wordKey(W.w));
+      else spk.style.display = 'none';
       p.appendChild(spk);
       host.appendChild(p);
       var grid = el('div', 'opts three');
@@ -219,7 +221,7 @@
         grid.appendChild(b);
       });
       host.appendChild(grid);
-      setTimeout(function () { Sound.say([{ t: W.w, lang: 'ar' }]); }, 320);
+
     }
     round();
   }

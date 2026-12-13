@@ -1,32 +1,8 @@
-/* روضتي — الصوت: كلام عربي وإنجليزي + مؤثرات
-   بيستخدم أصوات الجهاز نفسها (TTS) عشان يشتغل أوفلاين من غير إنترنت ومن غير ملفات صوت محمية. */
+/* عالم حمزة: مؤثرات الواجهة. الصوت المنطوق من ملفات Voice فقط. */
 const Sound = (function () {
   var enabled = true;
   var ctx = null;
-  var voices = [];
-  var arVoice = null, enVoice = null;
   var unlocked = false;
-  var queue = [];
-  var speaking = false;
-
-  function pickVoices() {
-    try { voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : []; } catch (e) { voices = []; }
-    if (!voices || !voices.length) return;
-    var ar = voices.filter(function (v) { return /^ar/i.test(v.lang); });
-    var eg = ar.filter(function (v) { return /ar[-_]EG/i.test(v.lang); });
-    var sa = ar.filter(function (v) { return /ar[-_]SA/i.test(v.lang); });
-    arVoice = eg[0] || sa[0] || ar[0] || null;
-    var en = voices.filter(function (v) { return /^en[-_]US/i.test(v.lang); });
-    if (!en.length) en = voices.filter(function (v) { return /^en/i.test(v.lang); });
-    enVoice = en[0] || null;
-  }
-
-  if (window.speechSynthesis) {
-    pickVoices();
-    try { window.speechSynthesis.onvoiceschanged = pickVoices; } catch (e) {}
-    setTimeout(pickVoices, 400);
-    setTimeout(pickVoices, 1500);
-  }
 
   function ensureCtx() {
     if (!ctx) {
@@ -95,91 +71,25 @@ const Sound = (function () {
     try { var p = s2.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
   }
 
-  function voiceFor(lang) {
-    return /^en/i.test(lang || '') ? enVoice : arVoice;
-  }
-
-  function utter(text, lang, rate, pitch) {
-    var u = new SpeechSynthesisUtterance(text);
-    u.lang = lang || 'ar-EG';
-    var v = voiceFor(u.lang);
-    if (v) u.voice = v;
-    u.rate = rate || 0.82;
-    u.pitch = pitch || 1.05;
-    u.volume = 1;
-    return u;
-  }
-
-  /* صوت التطبيق بقى ملفات مسجّلة بس — مفيش TTS بتاع المتصفح */
-  var TTS_ON = false;
-
-  function speakNow(text, opts) {
-    opts = opts || {};
-    var lang = opts.lang || 'ar';
-    if (!TTS_ON || !enabled || !window.speechSynthesis || !text) { if (opts.onEnd) opts.onEnd(); return; }
-    try { window.speechSynthesis.cancel(); } catch (e) {}
-    var u = utter(text, lang === 'en' ? 'en-US' : 'ar-EG', opts.rate, opts.pitch);
-    var done = false;
-    u.onend = function () { if (done) return; done = true; if (opts.onEnd) opts.onEnd(); };
-    u.onerror = function () { if (done) return; done = true; if (opts.onEnd) opts.onEnd(); };
-    try { window.speechSynthesis.speak(u); } catch (e) { if (opts.onEnd) opts.onEnd(); }
-    // أمان: لو onend مش اتنادى (بعض المتصفحات)
-    setTimeout(function () { if (!done) { done = true; if (opts.onEnd) opts.onEnd(); } }, Math.max(1800, (text.length * 240) / (opts.rate || 0.82)));
-  }
-
-  /* كلام متسلسل: say([{t:'أ',lang:'ar'},{t:'أَسَد',lang:'ar'}]) */
-  function say(items, opts) {
-    opts = opts || {};
-    if (!items || !items.length) return;
-    if (!TTS_ON || !enabled || !window.speechSynthesis) { if (opts.onEnd) opts.onEnd(); return; }
-    queue = items.slice();
-    speaking = true;
-    function next() {
-      if (!queue.length) { speaking = false; if (opts.onEnd) opts.onEnd(); return; }
-      var it = queue.shift();
-      var item = typeof it === 'string' ? { t: it, lang: opts.lang } : it;
-      speakNow(item.t, { lang: item.lang || opts.lang || 'ar', rate: item.rate || opts.rate, pitch: item.pitch, onEnd: next });
-    }
-    next();
-  }
-
-  function stop() {
-    queue = []; speaking = false;
-    try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
-  }
-
+  /* Legacy call sites still advance, without asking the OS to speak. */
+  function silent(_text, opts) { if (opts && opts.onEnd) opts.onEnd(); }
+  function stop() {}
   function unlock() {
     if (unlocked) return;
     unlocked = true;
     ensureCtx();
-    if (window.speechSynthesis) {
-      try {
-        var u = new SpeechSynthesisUtterance(' ');
-        u.volume = 0; u.lang = 'ar-EG';
-        window.speechSynthesis.speak(u);
-      } catch (e) {}
-    }
-    pickVoices();
   }
 
   return {
-    say: say,
-    speak: function (text, opts) { speakNow(text, opts || {}); },
+    say: silent,
+    speak: silent,
     stop: stop,
     sfx: sfx,
     unlock: unlock,
-    setEnabled: function (v) { enabled = !!v; if (!v) { stop(); if (uiCur) { try { uiCur.pause(); uiCur.currentTime = 0; } catch (e) {} } } },
+    setEnabled: function (v) { enabled = !!v; if (!v) { if (window.Voice) Voice.stop(); if (uiCur) { try { uiCur.pause(); uiCur.currentTime = 0; } catch (e) {} } } },
     ui: uiPlay,
     uiLoad: uiLoad,
-    isEnabled: function () { return enabled; },
-    hasArabic: function () { return !!arVoice; },
-    debug: function () {
-      return {
-        voices: voices.map(function (v) { return v.lang + ' ' + v.name; }),
-        ar: arVoice ? arVoice.name + ' (' + arVoice.lang + ')' : null,
-        en: enVoice ? enVoice.name + ' (' + enVoice.lang + ')' : null
-      };
-    }
+    isEnabled: function () { return enabled; }
   };
 })();
 /* الملف بيعرّف const Sound — من غير السطر ده كل الحمايات window.Sound كانت ميتة */

@@ -133,7 +133,8 @@ var Game = (function () {
       p.appendChild(el('div', 'q', 'إيه أول حرف في «' + W.w + '»؟'));
       var spk = el('button', 'btn sun sm', '🔊 اسمع الكلمة');
       spk.type = 'button';
-      spk.onclick = function () { Sound.say([{ t: W.w, lang: 'ar' }]); };
+      if (window.Voice) Voice.bind(spk, Voice.wordKey(W.w));
+      else spk.style.display = 'none';
       p.appendChild(spk);
       host.appendChild(p);
       var grid = el('div', 'opts ' + (n === 2 ? 'two' : n === 3 ? 'three' : 'four'));
@@ -153,7 +154,7 @@ var Game = (function () {
         grid.appendChild(b);
       });
       host.appendChild(grid);
-      setTimeout(function () { Sound.say([{ t: W.w, lang: 'ar' }]); }, 320);
+
     }
     round();
   }
@@ -170,6 +171,11 @@ var Game = (function () {
       var em = COUNT_EMOJI[randInt(0, COUNT_EMOJI.length - 1)];
       var p = el('div', 'prompt');
       p.appendChild(el('div', 'q', 'عُدّ واختار الرقم الصح'));
+      var direction = el('button', 'btn sun sm', '🔊 اسمع السؤال');
+      direction.type = 'button';
+      if (window.Voice) Voice.bind(direction, 'game-count');
+      else direction.style.display = 'none';
+      p.appendChild(direction);
       var box = el('div');
       box.style.fontSize = '30px'; box.style.lineHeight = '1.5'; box.style.letterSpacing = '4px';
       box.style.direction = 'rtl'; box.style.wordBreak = 'break-all';
@@ -188,7 +194,7 @@ var Game = (function () {
           if (b.disabled) return;
           var ok = v === n;
           mark(b, ok);
-          if (ok) { st.ok++; Sound.say([{ t: praise('ar'), lang: 'ar' }, { t: NUMBERS[n].ar, lang: 'ar' }]); }
+          if (ok) { st.ok++; Say([n]); }
           else { Say(['g-aldad', n]); }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
           st.i++;
@@ -197,7 +203,6 @@ var Game = (function () {
         grid.appendChild(b);
       });
       host.appendChild(grid);
-      setTimeout(function () { Sound.say([{ t: 'عُدّ مَعِي', lang: 'ar' }]); }, 300);
     }
     round();
   }
@@ -215,6 +220,11 @@ var Game = (function () {
       var em = COUNT_EMOJI[randInt(0, COUNT_EMOJI.length - 1)];
       var p = el('div', 'prompt');
       p.appendChild(el('div', 'q', 'كام واحد مع بعض؟'));
+      var direction = el('button', 'btn sun sm', '🔊 اسمع السؤال');
+      direction.type = 'button';
+      if (window.Voice) Voice.bind(direction, 'game-add');
+      else direction.style.display = 'none';
+      p.appendChild(direction);
       var eq = el('div');
       eq.style.fontSize = '28px'; eq.style.display = 'flex'; eq.style.alignItems = 'center';
       eq.style.justifyContent = 'center'; eq.style.gap = '10px'; eq.style.flexWrap = 'wrap';
@@ -237,7 +247,7 @@ var Game = (function () {
           if (btn.disabled) return;
           var ok = v === sum;
           mark(btn, ok);
-          if (ok) { st.ok++; Sound.say([{ t: praise('ar'), lang: 'ar' }, { t: NUMBERS[sum].ar, lang: 'ar' }]); }
+          if (ok) { st.ok++; Say([sum]); }
           else { Say(['g-egaba', sum]); }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
           st.i++;
@@ -246,7 +256,6 @@ var Game = (function () {
         grid.appendChild(btn);
       });
       host.appendChild(grid);
-      setTimeout(function () { Sound.say([{ t: NUMBERS[a].ar + ' زَائِد ' + NUMBERS[b].ar, lang: 'ar' }]); }, 320);
     }
     round();
   }
