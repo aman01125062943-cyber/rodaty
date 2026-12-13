@@ -212,8 +212,12 @@ function startTensGame(host, onDone) {
     p.textContent = 'جبت ' + App.arNum(st.ok) + ' من ' + App.arNum(TOTAL) + ' صح';
     box.appendChild(p);
     var stars = document.createElement('div');
-    stars.className = 'celeb-stars';
-    stars.innerHTML = new Array(Math.max(1, st.ok) + 1).join('<span>⭐</span>');
+    stars.className = 'celeb-stars result-stars';
+    var _html = '';
+    for (var _si = 0; _si < TOTAL; _si++) {
+      _html += '<span class="rstar' + (_si < st.ok ? ' on' : '') + '">' + (_si < st.ok ? '\u2605' : '\u2606') + '</span>';
+    }
+    stars.innerHTML = _html;
     box.appendChild(stars);
     var row = document.createElement('div');
     row.className = 'celeb-btns';

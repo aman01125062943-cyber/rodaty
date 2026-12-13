@@ -1067,3 +1067,20 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 .result-stars{ display:flex; gap:6px; justify-content:center; align-items:center; margin:6px 0 18px }
 .result-stars .rstar{ font-size:30px; line-height:1; color:#D9CDB8 }
 .result-stars .rstar.on{ color:#FFB300; text-shadow:0 2px 0 #E09A00 }
+
+/* ---------- صوّب على الصورة ---------- */
+.sling-stage{ display:flex; justify-content:center; margin:12px 0 8px }
+.sling-target{ width:118px; height:118px; border-radius:26px; background:#FFFDF8; border:4px solid #F3E0C8;
+  display:flex; align-items:center; justify-content:center; box-shadow:0 8px 0 #EFE3CC }
+.sling-target .st-pic{ font-size:56px; line-height:1 }
+.sling-target.hit{ animation:slingHit .6s ease }
+@keyframes slingHit{ 0%,100%{transform:scale(1)} 40%{transform:scale(1.12) rotate(-4deg)} }
+.sling-q{ text-align:center; font-weight:900; font-size:17px; color:#4A3427; margin-bottom:8px }
+.sling-band{ height:6px; border-radius:6px; background:#E6DCCB; margin:0 18% 16px }
+.sling-band.fly{ animation:slingFly .5s ease }
+@keyframes slingFly{ 0%{background:#FFB300} 100%{background:#E6DCCB} }
+.sling-stones{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px }
+.sling-stone{ font-size:34px; font-weight:900; min-height:82px; border-radius:20px; border:3px solid #F3E0C8;
+  background:#FFFDF8; color:#4A3427; box-shadow:0 6px 0 #EFE3CC; cursor:pointer; font-family:inherit }
+.sling-stone.right{ background:#C8F2DF; border-color:#12A57B; color:#0B6B4F }
+.sling-stone.wrong{ background:#FFD9D3; border-color:#D8362A; color:#8E1F16 }

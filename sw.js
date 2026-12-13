@@ -40,6 +40,7 @@ const ASSETS = [
   'board.js',
   'usage.js',
   'game-ball.js',
+  'game-sling.js',
   'turn.js',
   'duel.js',
   'runner.js',
