@@ -697,10 +697,14 @@ var App = (function () {
     back.className = 'lvlup-back';
     var box = document.createElement('div');
     box.className = 'lvlup';
+    /* المستوى اللي بعده في المنهج — لو مفيش، آخر مستوى */
+    var lvIds = CURRICULUM.map(function (x) { return x.id; });
+    var lvAt = lvIds.indexOf(lv.id);
+    var nextLv = (lvAt >= 0 && lvAt + 1 < CURRICULUM.length) ? CURRICULUM[lvAt + 1] : null;
     box.innerHTML =
       '<div class="lvlup-emoji">🎉</div>' +
       '<div class="lvlup-t">خلصت ' + (lv.short || lv.name) + '!</div>' +
-      '<div class="lvlup-s">' + 'كل دروس المستوى خلصتها — خد نجمة كبيرة ⭐' + '</div>' +
+      '<div class="lvlup-s">' + (nextLv ? ('كل دروس المستوى خلصتها — يلا نبدأ ' + (nextLv.short || nextLv.name)) : 'كل دروس المستوى خلصتها — خد نجمة كبيرة ⭐') + '</div>' +
       '<div class="lvlup-star">' +
         '<svg viewBox="0 0 24 24" width="64" height="64" aria-hidden="true">' +
         '<path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4 6.2 20.4l1.1-6.4L2.6 9.4l6.5-.9z" fill="#FFC53D" stroke="#F2A93B" stroke-width="1.2" stroke-linejoin="round"/>' +
@@ -708,11 +712,17 @@ var App = (function () {
     var b = document.createElement('button');
     b.className = 'btn coral wide';
     b.type = 'button';
-    b.textContent = 'كمّل ←';
+    b.textContent = nextLv ? 'المستوى اللي بعده ←' : 'رجوع للمستويات ←';
     b.onclick = function (e) {
       e.preventDefault();
       back.remove();
-      go('#/level/' + lv.id);
+      if (nextLv) {
+        state.curLevel = nextLv.id;
+        save();
+        go('#/level/' + nextLv.id);
+      } else {
+        go('#/home');
+      }
     };
     box.appendChild(b);
     back.appendChild(box);
