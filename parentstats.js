@@ -58,6 +58,8 @@
   var origParents = App.Screens.parents;
   App.Screens.parents = function () {
     var s = origParents.apply(App.Screens, arguments);
+    /* البوابة لسه مقفولة؟ منحطّش الإعدادات في الصفحة خالص */
+    if (window.ParentGate && !ParentGate.isUnlocked()) return s;
     var st = App.state;
     var d = dread();
     var g = goal();
@@ -93,12 +95,16 @@
     rowBreak.appendChild(el('div', 'r-emoji', '👀'));
     var mainBreak = el('div', 'r-main');
     mainBreak.appendChild(el('div', 'r-title', 'راحة العين'));
-    var bm = +f.breakMinutes;
-    if (!(bm >= 15 && bm <= 240)) bm = 120;
-    mainBreak.appendChild(el('div', 'r-sub', 'بعد ٢٠ دقيقة لعب: بريك ' + (bm === 60 ? 'ساعة' : bm === 120 ? 'ساعتين' : bm === 180 ? '٣ ساعات' : arNum(bm) + ' دقيقة')));
-    mainBreak.appendChild(chips([60, 120, 180], bm, function (v) {
-      return v === 60 ? 'ساعة' : v === 120 ? 'ساعتين' : '٣ ساعات';
-    }, function (v) {
+    var bm = f.breakMinutes;
+    if (!(bm === 0 || bm === 10 || bm === 15 || bm === 30)) bm = 15;
+    function bmLabel(v) {
+      if (v === 0) return 'مقفول';
+      if (v === 10) return '١٠ دقايق';
+      if (v === 15) return '١٥ دقيقة';
+      return '٣٠ دقيقة';
+    }
+    mainBreak.appendChild(el('div', 'r-sub', 'بعد ٢٠ دقيقة لعب: بريك ' + bmLabel(bm)));
+    mainBreak.appendChild(chips([0, 10, 15, 30], bm, bmLabel, function (v) {
       var o = fam(); o.breakMinutes = v; famSet(o);
       if (window.Sound) Sound.sfx.tap();
       App.render();

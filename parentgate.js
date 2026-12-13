@@ -1,4 +1,5 @@
-/* روضتي — بوابة حساب على لوحة الأبوين (سؤال ضرب بسيط، مرة واحدة كل جلسة) */
+/* روضتي — بوابة الأهل: سؤال ضرب بسيط، مرة واحدة كل جلسة.
+   بتستخدمها لوحة الأبوين وشاشة راحة العين (زرار «للأهل»). */
 (function () {
   if (!window.App || !App.Screens || !App.Screens.parents) return;
   var unlocked = false;
@@ -6,16 +7,13 @@
 
   function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
 
-  App.Screens.parents = function () {
-    if (unlocked) return inner();
-
-    var s = App.el('section', 'screen');
-    s.appendChild(App.el('h1', 'page-title', '🔒 للأهل بس'));
-    s.appendChild(App.el('p', 'sub', 'جاوب السؤال ده عشان تفتح لوحة الأبوين.'));
-
-    var a = ri(3, 9), b = ri(3, 9), ans = a * b;
+  /* بترجّع صندوق السؤال. onPass بتتنادى لما الإجابة تبقى صح. */
+  function challenge(onPass, noteText) {
     var box = App.el('div', 'gate-box');
+    var a = ri(3, 9), b = ri(3, 9), ans = a * b;
+
     box.appendChild(App.el('div', 'gate-q', App.arNum(a) + ' × ' + App.arNum(b) + ' = ؟'));
+    if (noteText) box.appendChild(App.el('p', 'sub small', noteText));
 
     var opts = [ans];
     while (opts.length < 4) {
@@ -31,20 +29,36 @@
       btn.onclick = function () {
         if (v === ans) {
           unlocked = true;
-          if (window.Sound && Sound.sfx) Sound.sfx.tap();
-          App.go('#/parents');
-          App.render();
+          if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap();
+          if (onPass) onPass();
         } else {
-          if (window.Sound && Sound.sfx) Sound.sfx.wrong && Sound.sfx.wrong();
+          if (window.Sound && Sound.sfx && Sound.sfx.wrong) Sound.sfx.wrong();
           btn.classList.add('bad');
           if (window.navigator && navigator.vibrate) navigator.vibrate(60);
-          setTimeout(function () { App.go('#/parents'); App.render(); }, 350);
+          /* سؤال جديد بدل ما البوابة تفضل مقفولة */
+          var fresh = challenge(onPass, 'مش صح — جرّب سؤال تاني.');
+          if (box.parentNode) box.parentNode.replaceChild(fresh, box);
         }
       };
       grid.appendChild(btn);
     });
     box.appendChild(grid);
-    s.appendChild(box);
+    return box;
+  }
+
+  window.ParentGate = {
+    ask: function (onPass) { return challenge(onPass); },
+    isUnlocked: function () { return unlocked; }
+  };
+
+  App.Screens.parents = function () {
+    if (unlocked) return inner.apply(App.Screens, arguments);
+
+    /* مقفولة: منعرضش أي إعدادات خالص، بوابة بس */
+    var s = App.el('section', 'screen');
+    s.appendChild(App.el('h1', 'page-title', '🔒 للأهل بس'));
+    s.appendChild(App.el('p', 'sub', 'جاوب السؤال ده عشان تفتح لوحة الأبوين.'));
+    s.appendChild(challenge(function () { App.go('#/parents'); App.render(); }));
     s.appendChild(App.el('p', 'sub small', 'ده عشان الطفل ما يغيّرش الإعدادات لوحده.'));
     return s;
   };

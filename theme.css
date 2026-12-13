@@ -853,3 +853,9 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 .video-title { box-sizing:content-box; margin:8px 9px 10px; height:2.9em; font-size:14px; line-height:1.45; font-weight:900; overflow-wrap:anywhere; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; }
 .videos-note, .videos-status { font-size:13px; line-height:1.55; color:#58493f; margin:17px 0 0; }
 .videos-status:not([hidden]) { background:#fffdf7; border-radius:16px; padding:16px; }
+
+/* بوابة الأهل — شاشة كاملة فوق الإعدادات */
+.pg-modal{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;background:rgba(60,40,25,.45);padding:22px;direction:rtl;font-family:inherit;overflow:auto}
+.pg-card{background:#FFFDF8;border:2px solid #F3E0C8;border-radius:26px;padding:20px 18px;width:100%;max-width:360px;text-align:center;box-shadow:0 18px 50px rgba(120,80,40,.25);margin:auto}
+.pg-card .pg-t{font-size:19px;font-weight:800;color:#4A3427;margin-bottom:4px}
+.pg-card .pg-x{margin-top:12px;border:0;background:none;font-family:inherit;font-size:14px;font-weight:700;color:#B39A85;text-decoration:underline;padding:8px;cursor:pointer}

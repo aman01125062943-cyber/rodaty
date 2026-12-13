@@ -3,7 +3,7 @@
 (function () {
   var K = 'rodaty_break';
   var PLAY_LIMIT = 20 * 60 * 1000;   /* ٢٠ دقيقة لعب */
-  var DEF_BREAK = 120;               /* ساعتين بالدقايق */
+  var DEF_BREAK = 15;                /* ربع ساعة راحة — ده الافتراضي */
 
   function arNum(n) { return (window.App && App.arNum) ? App.arNum(n) : String(n); }
   function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
@@ -17,8 +17,10 @@
     catch (e) { return {}; }
   }
   function breakMs() {
-    var m = +fam().breakMinutes;
-    if (!(m >= 15 && m <= 240)) m = DEF_BREAK;
+    var m = fam().breakMinutes;
+    if (m === 0 || m === '0') return 0;           /* مقفول من لوحة الأهل */
+    m = +m;
+    if (!(m >= 5 && m <= 240)) m = DEF_BREAK;
     return m * 60000;
   }
 
@@ -77,6 +79,8 @@
       '.eye-break .eb-btn{display:none;margin-top:18px;border:0;border-radius:18px;padding:15px 24px;font-family:inherit;' +
       'font-size:19px;font-weight:800;color:#fff;background:#FF8A65;box-shadow:0 6px 0 #E06A47;cursor:pointer}' +
       '.eye-break .eb-note{margin-top:14px;font-size:14px;color:#B39A85}' +
+      '.eye-break .eb-parent{margin-top:14px;border:0;background:none;font-family:inherit;font-size:13px;' +
+      'font-weight:700;color:#B39A85;text-decoration:underline;padding:8px;cursor:pointer}' +
       '.goal-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#FFF7E8;border:2px solid #F6E3C4;' +
       'border-radius:20px;padding:12px 14px;margin:0 0 14px}' +
       '.goal-strip .gs-t{font-size:15px;font-weight:800;color:#4A3427}' +
@@ -98,6 +102,7 @@
         '<div class="eb-time"></div>' +
         '<button class="eb-btn" type="button">يلا نلعب تاني 🎈</button>' +
         '<div class="eb-note">الشاشة بترتاح شوية — العب بعد كده</div>' +
+        '<button class="eb-parent" type="button">للأهل</button>' +
       '</div>';
     document.body.appendChild(box);
     titleEl = box.querySelector('.eb-title');
@@ -107,6 +112,8 @@
     btnEl = box.querySelector('.eb-btn');
     noteEl = box.querySelector('.eb-note');
     btnEl.onclick = function () { openNow(); };
+    var pbtn = box.querySelector('.eb-parent');
+    if (pbtn) pbtn.onclick = function () { askParent(openNow); };
   }
 
   function mmss(ms) {
@@ -149,6 +156,35 @@
   function hide() { if (box) box.style.display = 'none'; }
 
   /* الأهل بس: يفتحوا اللعب بدل ما يستنوا */
+  /* بوابة الأهل: سؤال ضرب. الطفل ما يعرفوش، والأب يفتح في ثانية. */
+  function askParent(onPass) {
+    if (!window.ParentGate || !ParentGate.ask) { onPass(); return; }
+    var modal = document.createElement('div');
+    modal.className = 'pg-modal';
+    var card = document.createElement('div');
+    card.className = 'pg-card';
+    var t = document.createElement('div');
+    t.className = 'pg-t';
+    t.textContent = '🔒 للأهل بس';
+    card.appendChild(t);
+    var sub = document.createElement('div');
+    sub.className = 'sub small';
+    sub.textContent = 'جاوب السؤال عشان تفتح اللعب بدل الطفل.';
+    card.appendChild(sub);
+    card.appendChild(ParentGate.ask(function () {
+      if (modal.parentNode) modal.parentNode.removeChild(modal);
+      onPass();
+    }));
+    var x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'pg-x';
+    x.textContent = 'إلغاء';
+    x.onclick = function () { if (modal.parentNode) modal.parentNode.removeChild(modal); };
+    card.appendChild(x);
+    modal.appendChild(card);
+    document.body.appendChild(modal);
+  }
+
   function openNow() {
     st.until = 0; st.secs = 0; st.span = 0; write(st);
     hide();
@@ -167,15 +203,23 @@
     try { var hh = location.hash || ''; if (hh.indexOf('#/game/') === 0) lastGame = hh; } catch (e) {}
     if (st.day !== today()) { st = { day: today(), secs: 0, until: 0 }; write(st); hide(); }
     var now = Date.now();
+    if (st.until && !breakMs()) {                    /* الأهل قفلوا البريك وهو شغال */
+      st.until = 0; st.span = 0; write(st); hide();
+    }
     if (st.until) { paint(); return; }               /* في بريك أو مستني «يلا نلعب» */
     if (document.visibilityState === 'visible') {
       st.secs += 1000;
       if (st.secs >= PLAY_LIMIT) {
         st.secs = 0;
-        st.span = breakMs();
-        st.until = now + st.span;
-        write(st);
-        paint();
+        var span = breakMs();
+        if (span > 0) {
+          st.span = span;
+          st.until = now + span;
+          write(st);
+          paint();
+        } else {
+          write(st);
+        }
         return;
       }
       if (st.secs % 5000 === 0) write(st);
