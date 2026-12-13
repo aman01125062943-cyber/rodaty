@@ -111,13 +111,15 @@
 
   function mmss(ms) {
     var t = Math.max(0, Math.ceil(ms / 1000));
-    var m = Math.floor(t / 60), sec = t % 60;
     var h = Math.floor(t / 3600);
-    var pad = function (v) { return v < 10 ? ('0' + v) : String(v); };
-    if (m === 0) return arNum(sec);            /* آخر دقيقة: الثواني بس، من غير صفر على الشمال */
+    var m = Math.floor((t % 3600) / 60);
+    var sec = t % 60;
+    function pad(v) { return v < 10 ? ('0' + v) : String(v); }
     if (h > 0) return arNum(h) + ':' + arNum(pad(m)) + ':' + arNum(pad(sec));
+    if (m === 0) return arNum(sec);            /* آخر دقيقة: الثواني بس */
     return arNum(m) + ':' + arNum(pad(sec));
   }
+
   function paint() {
     if (!box) build();
     box.style.display = 'flex';
