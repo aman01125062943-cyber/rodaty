@@ -5,7 +5,7 @@
   var AR_LETTERS = 'أبتثجحخدذرزسشصضطظعغفقكلمنهوي'.split('');
 
   function findLesson(id) {
-    if (!id || !window.CURRICULUM) return null;
+    if (!id || typeof CURRICULUM === 'undefined') return null;
     var found = null;
     CURRICULUM.forEach(function (lv) {
       (lv.subjects || []).forEach(function (su) {
@@ -24,7 +24,10 @@
       var v = ls[keys[i]];
       if (typeof v === 'string' && v.length <= 2) return v;
     }
-    var m = String(ls.title || ls.name || '').match(/[\u0621-\u064A]/);
+    var t = String(ls.title || ls.name || '');
+    var m = t.match(/^حرف\s+([\u0621-\u064A])/);
+    if (m) return m[1];
+    m = t.match(/[\u0621-\u064A]/);
     return m ? m[0] : null;
   }
 
@@ -35,8 +38,10 @@
       var v = ls[keys[i]];
       if (typeof v === 'number' && v > 0) return v;
     }
-    var m = String(ls.title || '').match(/[0-9]+/);
-    return m ? (+m[0]) : 0;
+    var m = String(ls.title || '').match(/[0-9\u0660-\u0669]+/);
+    if (!m) return 0;
+    var digits = m[0].replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
+    return +digits || 0;
   }
 
   function pick() {

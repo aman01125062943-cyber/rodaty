@@ -634,7 +634,7 @@ var App = (function () {
 
   Screens.games = function () {
     var s = el('section', 'screen');
-    var lvName = (window.CURRICULUM && state.curLevel)
+    var lvName = (typeof CURRICULUM !== 'undefined' && state.curLevel)
       ? (CURRICULUM.filter(function (x) { return x.id === state.curLevel; })[0] || {}).short || ''
       : '';
     s.appendChild(el('h1', 'page-title', '🎮 ألعاب حرة'));
