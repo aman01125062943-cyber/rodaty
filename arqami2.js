@@ -8,7 +8,7 @@ function arqAddend(host, onDone) {
     if (st.i >= TOTAL) return Game.result(host, 'arq-addend', st.ok, onDone);
     Game.head(host, 'arq-addend', st.i + 1, st.ok);
     var lvl = App.settings().level || 2;
-    var maxSum = lvl === 1 ? 6 : (lvl === 2 ? 10 : 20);
+    var maxSum = (window.Unlock && Unlock.numCap) ? Unlock.numCap(lvl === 1 ? 6 : (lvl === 2 ? 10 : 20)) : (lvl === 1 ? 6 : (lvl === 2 ? 10 : 20));
     var useFlower = st.i % 2 === 1;
 
     if (useFlower) {

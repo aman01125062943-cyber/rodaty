@@ -72,8 +72,9 @@ var Game = (function () {
   /* ---------- 1) اسمع واختار ---------- */
   function gameFind(host, onDone) {
     var st = { i: 0, ok: 0 };
-    /* كل الـ٢٨ حرف — كل واحد ليه كليب صوت وصورة مطابقة */
-    var pool = AR_ALPHABET.map(function (ch) { return { ch: ch }; });
+    /* الحروف اللي دروسه غطّتها بس — والباقي بيكبر مع الدروس */
+    var covered = (window.Unlock && Unlock.letterPool) ? Unlock.letterPool().all.map(function (x) { return x.ch; }) : null;
+    var pool = (covered && covered.length ? covered : AR_ALPHABET).map(function (ch) { return { ch: ch }; });
     function round() {
       host.innerHTML = '';
       if (st.i >= TOTAL) return result(host, 'find', st.ok, onDone);
@@ -126,10 +127,11 @@ var Game = (function () {
       host.innerHTML = '';
       if (st.i >= TOTAL) return result(host, 'first', st.ok, onDone);
       head(host, 'first', st.i + 1, st.ok);
-      var L = AR_LETTERS[randInt(0, AR_LETTERS.length - 1)];
+      var LP = (window.Unlock && Unlock.letterPool) ? Unlock.letterPool() : { correct: AR_LETTERS, all: AR_LETTERS };
+      var L = LP.correct[randInt(0, LP.correct.length - 1)];
       var W = L.words[randInt(0, L.words.length - 1)];
       var n = optCount();
-      var others = pickN(AR_LETTERS.filter(function (x) { return x.ch !== L.ch; }), n - 1);
+      var others = pickN(LP.all.filter(function (x) { return x.ch !== L.ch; }), n - 1);
       var opts = shuffle(others.concat([L]));
       var p = el('div', 'prompt');
       p.appendChild(el('div', 'big-emoji', W.e));

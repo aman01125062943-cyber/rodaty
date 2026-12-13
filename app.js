@@ -653,7 +653,7 @@ var App = (function () {
     s.appendChild(gameCards('num', ['arq-order', 'arq-before', 'arq-missing', 'arq-compare',
       'arq-addend', 'arq-tens', 'arq-bigger', 'count', 'add']));
     s.appendChild(el('h2', 'section-title', '🔤 ألعاب الحروف'));
-    s.appendChild(gameCards('letters'));
+    s.appendChild(gameCards('letters', ['find', 'first', 'build', 'read', 'memory', 'order']));
     return s;
   };
 

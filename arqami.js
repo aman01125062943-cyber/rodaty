@@ -1,5 +1,6 @@
 /* روضتي — «أرقامي ٢»: ألعاب المنهج الرقمي (السابق والتالي، الترتيب، الناقص، المقارنة...) */
 
+function arqCap(v) { return (window.Unlock && Unlock.numCap) ? Unlock.numCap(v) : v; }
 /* ---------- نطق الأرقام بالعربي ---------- */
 var AR_ONES = ['صِفْر', 'وَاحِد', 'اِتْنَيْن', 'تَلَاتَة', 'أَرْبَعَة', 'خَمْسَة', 'سِتَّة', 'سَبْعَة', 'تَمَانْيَة', 'تِسْعَة'];
 var AR_TEENS = ['عَشَرَة', 'أَحَدَ عَشَر', 'اِتْنَا عَشَر', 'تَلَاتَة عَشَر', 'أَرْبَعَة عَشَر', 'خَمْسَة عَشَر', 'سِتَّة عَشَر', 'سَبْعَة عَشَر', 'تَمَانْيَة عَشَر', 'تِسْعَة عَشَر'];
@@ -122,7 +123,7 @@ function arqOrder(host, onDone) {
     Game.head(host, 'arq-order', st.i + 1, st.ok);
     var lvl = App.settings().level || 2;
     var len = lvl === 1 ? 3 : 4;
-    var max = lvl === 1 ? 9 : (lvl === 2 ? 20 : 99);
+    var max = arqCap(lvl === 1 ? 9 : (lvl === 2 ? 20 : 99));
     var asc = Math.random() < 0.5;
     var start = randInt(lvl === 3 ? 10 : 0, Math.max(1, max - len));
     var seq = [];
@@ -149,7 +150,8 @@ function arqOrder(host, onDone) {
           }
         } else {
           b.classList.add('wrong'); Sound.sfx.bad();
-          setTimeout(function () { b.classList.remove('wrong'); }, 600);
+          setTimeout(function () {
+ b.classList.remove('wrong'); }, 600);
         }
       };
       grid.appendChild(b);
@@ -168,7 +170,7 @@ function arqBefore(host, onDone) {
     if (st.i >= TOTAL) return Game.result(host, 'arq-before', st.ok, onDone);
     Game.head(host, 'arq-before', st.i + 1, st.ok);
     var lvl = App.settings().level || 2;
-    var max = lvl === 1 ? 9 : (lvl === 2 ? 20 : 99);
+    var max = arqCap(lvl === 1 ? 9 : (lvl === 2 ? 20 : 99));
     var n = randInt(1, max);
     var before = n - 1, after = n + 1;
 
@@ -241,7 +243,7 @@ function arqMissing(host, onDone) {
     Game.head(host, 'arq-missing', st.i + 1, st.ok);
     var lvl = App.settings().level || 2;
     var len = 5;
-    var max = lvl === 1 ? 9 : (lvl === 2 ? 20 : 99);
+    var max = arqCap(lvl === 1 ? 9 : (lvl === 2 ? 20 : 99));
     var start = randInt(0, Math.max(1, max - len));
     var seq = [];
     for (var k = 0; k < len; k++) seq.push(start + k);
@@ -307,7 +309,7 @@ function arqCompare(host, onDone) {
     if (st.i >= TOTAL) return Game.result(host, 'arq-compare', st.ok, onDone);
     Game.head(host, 'arq-compare', st.i + 1, st.ok);
     var lvl = App.settings().level || 2;
-    var max = lvl === 1 ? 9 : (lvl === 2 ? 20 : 99);
+    var max = arqCap(lvl === 1 ? 9 : (lvl === 2 ? 20 : 99));
     var a = randInt(0, max), b = randInt(0, max);
     if (Math.random() < 0.18) b = a;
     var sign = a > b ? '>' : (a < b ? '<' : '=');

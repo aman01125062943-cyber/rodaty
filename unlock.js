@@ -66,10 +66,14 @@
     return c[m.i] || c[c.length - 1] || null;
   }
 
+  /* أول لعبة في كل سلسلة مفتوحة من الأول — التبويب مايبقاش كله مقفول */
+  var FIRST_OPEN = { 'find': true, 'count': true };
+
   function isOpen(key) {
     var m = MAP[key];
     if (!m) return true;
     if (allOpen) return true;
+    if (FIRST_OPEN[key]) return true;
     if (played(key)) return true;                 /* اللي اتلعب قبل كده مش بنقفله */
     var u = unlocker(key);
     if (!u) return true;
@@ -142,7 +146,57 @@
     };
   }
 
+  /* ---------- محتوى الألعاب محدود باللي الدروس غطّته ---------- */
+  function coveredLessons(subjectId) {
+    var c = chain(subjectId), out = [];
+    for (var i = 0; i < c.length; i++) {
+      if (learned(c[i].lesson.id)) { out.push(c[i]); continue; }
+      if (i === 0) out.push(c[i]);   /* الدرس المفتوح الحالي محسوب */
+      break;
+    }
+    return out;
+  }
+  var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  function numIn(text) {
+    var m = /[٠-٩]+/.exec(text || '');
+    if (!m) return 0;
+    var v = 0;
+    for (var i = 0; i < m[0].length; i++) v = v * 10 + AR_DIGITS.indexOf(m[0].charAt(i));
+    return v;
+  }
+  function letterPool() {
+    var chars = coveredLessons('ar-letters').map(function (x) {
+      var m = /حرف\s*(\S)/.exec(x.lesson.title || '');
+      return m ? m[1] : null;
+    }).filter(Boolean);
+    var correct = (typeof AR_LETTERS !== 'undefined' ? AR_LETTERS : []).filter(function (L) {
+      return chars.indexOf(L.ch) >= 0;
+    });
+    if (!correct.length && typeof AR_LETTERS !== 'undefined') correct = [AR_LETTERS[0]];
+    var all = correct.slice();
+    if (all.length < 5 && typeof AR_LETTERS !== 'undefined') {
+      for (var i = 0; i < AR_LETTERS.length && all.length < 5; i++) {
+        if (!all.some(function (x) { return x.ch === AR_LETTERS[i].ch; })) all.push(AR_LETTERS[i]);
+      }
+    }
+    return { correct: correct, all: all };
+  }
+  function numberMax() {
+    var n = 0;
+    coveredLessons('ar-numbers').forEach(function (x) {
+      var v = numIn(x.lesson.title);
+      if (v > n) n = v;
+    });
+    return Math.max(3, n);      /* أقل حاجة عشان اللعبة تقدر تعرض اختيارات */
+  }
+  function numCap(diffMax) {
+    if (allOpen) return diffMax;
+    return Math.max(3, Math.min(diffMax, numberMax()));
+  }
+
   window.Unlock = {
+    letterPool: letterPool, numberMax: numberMax, numCap: numCap,
+    coveredLessons: coveredLessons,
     MAP: MAP, chain: chain, unlocker: unlocker, isOpen: isOpen,
     lessonLock: lessonLock, decorate: decorate, lessonHref: lessonHref,
     allOpen: function () { return allOpen; }, setAllOpen: setAllOpen

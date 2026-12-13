@@ -76,7 +76,8 @@
     top.appendChild(movesEl);
     host.appendChild(top);
 
-    var chosen = pickN(AR_LETTERS, st.pairs);
+    var LP0 = (window.Unlock && Unlock.letterPool) ? Unlock.letterPool() : { correct: AR_LETTERS, all: AR_LETTERS };
+    var chosen = pickN(LP0.correct.length >= st.pairs ? LP0.correct : LP0.all, st.pairs);
     var cards = [];
     chosen.forEach(function (L) {
       var W = L.words[0];
@@ -184,12 +185,16 @@
       host.innerHTML = '';
       if (st.i >= TOTAL) return Game.result(host, 'read', st.ok, onDone);
       Game.head(host, 'read', st.i + 1, st.ok);
-      var L = AR_LETTERS[randInt(0, AR_LETTERS.length - 1)];
+      var LP1 = (window.Unlock && Unlock.letterPool) ? Unlock.letterPool() : { correct: AR_LETTERS, all: AR_LETTERS };
+      var L = LP1.correct[randInt(0, LP1.correct.length - 1)];
       var W = L.words[randInt(0, L.words.length - 1)];
+      var okChars = LP1.correct.map(function (x) { return x.ch; });
+      var words = (LP1.correct.length >= 3) ? ALL_AR_WORDS.filter(function (x) { return okChars.indexOf(x.letter) >= 0; }) : ALL_AR_WORDS;
+      if (words.length < 3) words = ALL_AR_WORDS;
       var others = [];
       var guard = 0;
       while (others.length < 2 && guard++ < 60) {
-        var o = ALL_AR_WORDS[randInt(0, ALL_AR_WORDS.length - 1)];
+        var o = words[randInt(0, words.length - 1)];
         if (o.w !== W.w && others.every(function (x) { return x.e !== o.e; })) others.push(o);
       }
       var opts = shuffle(others.concat([W]));
