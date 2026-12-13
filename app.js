@@ -8,7 +8,7 @@ var App = (function () {
 
   var state = {
     stars: 0, name: '', avatar: '\uD83E\uDD81', color: 'coral', sound: true, level: 2,
-    learned: {}, plays: 0, games: {}, created: null, curLevel: 'kg2', lastBook: null, lastLesson: null
+    learned: {}, plays: 0, games: {}, created: null, curLevel: 'kg2', lastBook: null, lastLesson: null, grade: null
   };
 
   var AVATARS = ['\uD83E\uDD81', '\uD83D\uDC30', '\uD83D\uDC3C', '\uD83E\uDD8A', '\uD83D\uDC2F',
@@ -33,6 +33,7 @@ var App = (function () {
       curLevel: src.curLevel || 'kg2',
       lastBook: src.lastBook || null,
       lastLesson: src.lastLesson || null,
+      grade: src.grade || null,
       created: src.created || new Date().toISOString().slice(0, 10)
     };
   }
@@ -55,6 +56,7 @@ var App = (function () {
     state.lastBook = p.lastBook;
     state.lastLesson = p.lastLesson || null;
     state.created = p.created;
+    state.grade = p.grade || null;
   }
 
   function load() {
@@ -91,6 +93,7 @@ var App = (function () {
       p.games = state.games; p.level = state.level; p.curLevel = state.curLevel;
       p.lastBook = state.lastBook;
       p.lastLesson = state.lastLesson || null;
+      p.grade = state.grade || null;
     }
     store.sound = state.sound !== false;
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
@@ -111,7 +114,7 @@ var App = (function () {
     store.currentId = p.id;
     loadProfile(p.id);
     save();
-    return { id: p.id, name: p.name, avatar: p.avatar, color: p.color, stars: p.stars };
+    return { id: p.id, name: p.name, avatar: p.avatar, color: p.color, stars: p.stars, grade: p.grade || null };
   }
   function switchProfile(id) {
     if (!profileById(id)) return false;

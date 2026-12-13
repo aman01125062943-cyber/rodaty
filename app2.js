@@ -273,6 +273,35 @@
     r4.appendChild(m4);
     card.appendChild(r4);
 
+    // الصف الدراسي — الطفل بيشوف صفه وكل اللي قبله
+    var r6 = el('div', 'row');
+    r6.appendChild(el('div', 'r-emoji', '🎓'));
+    var m6 = el('div', 'r-main');
+    m6.appendChild(el('div', 'r-title', 'صف الطفل'));
+    m6.appendChild(el('div', 'r-sub', st.grade ? ('بيفتح ' + ((typeof CURRICULUM !== 'undefined') ? (CURRICULUM.filter(function (x) { return x.id === st.grade; })[0] || {}).name || '' : '') + ' وكل اللي قبله') : 'مفيش صف محدد — كل المستويات مفتوحة'));
+    var gPills = el('div', 'pill-row');
+    var gOpts = [{ v: '', t: 'الكل' }];
+    if (typeof CURRICULUM !== 'undefined') {
+      CURRICULUM.forEach(function (lv) { gOpts.push({ v: lv.id, t: lv.short }); });
+    }
+    gOpts.forEach(function (o) {
+      var b = el('button', 'pill' + ((st.grade || '') === o.v ? ' on' : ''), o.t);
+      b.type = 'button';
+      b.onclick = function () {
+        st.grade = o.v || null;
+        App.save();
+        Array.prototype.forEach.call(gPills.children, function (c) { c.classList.remove('on'); });
+        b.classList.add('on');
+        Sound.sfx.tap();
+        App.toast(o.v ? ('الصف اتحدد: ' + o.t + ' 🎓') : 'كل المستويات مفتوحة');
+        App.render();
+      };
+      gPills.appendChild(b);
+    });
+    m6.appendChild(gPills);
+    r6.appendChild(m6);
+    card.appendChild(r6);
+
     // فتح كل الدروس والألعاب (للأهل بس — الشاشة دي ورا بوابة)
     var r5 = el('div', 'row');
     r5.appendChild(el('div', 'r-emoji', '🔓'));

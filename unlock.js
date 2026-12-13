@@ -146,6 +146,32 @@
     };
   }
 
+  /* ---------- الصف: الطفل بيشوف صفه وكل اللي قبله ---------- */
+  function gradeIndex() {
+    var g = (App.state && App.state.grade) || null;
+    if (!g) return -1;
+    for (var i = 0; i < CURRICULUM.length; i++) if (CURRICULUM[i].id === g) return i;
+    return -1;
+  }
+  function canSeeLevel(levelId) {
+    if (allOpen) return true;
+    var gi = gradeIndex();
+    if (gi < 0) return true;                       /* مفيش صف = كل المستويات زي الأول */
+    for (var i = 0; i < CURRICULUM.length; i++) {
+      if (CURRICULUM[i].id === levelId) return i <= gi;
+    }
+    return true;
+  }
+  function levelsVisible() {
+    var out = [];
+    CURRICULUM.forEach(function (lv) { if (canSeeLevel(lv.id)) out.push(lv.id); });
+    return out;
+  }
+  function gradeName() {
+    var gi = gradeIndex();
+    return gi < 0 ? '' : CURRICULUM[gi].name;
+  }
+
   /* ---------- محتوى الألعاب محدود باللي الدروس غطّته ---------- */
   function coveredLessons(subjectId) {
     var c = chain(subjectId), out = [];
@@ -195,6 +221,7 @@
   }
 
   window.Unlock = {
+    canSeeLevel: canSeeLevel, levelsVisible: levelsVisible, gradeIndex: gradeIndex, gradeName: gradeName,
     letterPool: letterPool, numberMax: numberMax, numCap: numCap,
     coveredLessons: coveredLessons,
     MAP: MAP, chain: chain, unlocker: unlocker, isOpen: isOpen,

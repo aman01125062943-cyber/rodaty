@@ -1160,6 +1160,8 @@ const CURRICULUM = [
     s.appendChild(el('h2', 'section-title', '🎒 اختار مستواك'));
     var tree = el('div', 'lv-tree');
     CURRICULUM.forEach(function (lv) {
+      /* الصف المختار وكل اللي قبله بس */
+      if (window.Unlock && !Unlock.canSeeLevel(lv.id)) return;
       var a = el('a', 'lv-card ' + lv.color);
       a.href = '#/level/' + lv.id;
       a.innerHTML =
@@ -1234,6 +1236,10 @@ const CURRICULUM = [
   }
 
   S.level = function (id) {
+    if (window.Unlock && !Unlock.canSeeLevel(id)) {
+      if (App.toast) App.toast('المستوى ده فوق صف ' + (Unlock.gradeName() || 'الطفل'));
+      return S.home();
+    }
     var lv = levelById(id);
     var s = el('section', 'screen');
     s.appendChild(crumbs([{ label: 'عالم حمزة', href: '#/home' }, { label: lv.name }]));
@@ -1442,6 +1448,23 @@ const CURRICULUM = [
     });
     card.appendChild(avRow);
 
+    /* الصف — الطفل بيشوف صفه وكل اللي قبله */
+    card.appendChild(el('div', 'nm-label', 'صف الطفل'));
+    var grade = { v: null };
+    var gRow = el('div', 'pill-row nm-grades');
+    [{ v: '', t: 'الكل' }].concat(CURRICULUM.map(function (lv) { return { v: lv.id, t: lv.short }; })).forEach(function (o) {
+      var b = el('button', 'pill' + (o.v === '' ? ' on' : ''), o.t);
+      b.type = 'button';
+      b.onclick = function () {
+        grade.v = o.v || null;
+        Array.prototype.forEach.call(gRow.children, function (c) { c.classList.remove('on'); });
+        b.classList.add('on');
+      };
+      gRow.appendChild(b);
+    });
+    card.appendChild(gRow);
+    card.appendChild(el('div', 'nm-hint', 'اختار صف الطفل — التطبيق بيفتح صفه وكل اللي قبله. «الكل» = كل المستويات.'));
+
     var ok = el('button', 'btn coral wide', 'يلا نبدأ');
     ok.type = 'button';
     ok.onclick = function () {
@@ -1452,7 +1475,7 @@ const CURRICULUM = [
         setTimeout(function () { inp.classList.remove('shake'); }, 420);
         return;
       }
-      App.addProfile({ name: v, avatar: chosen.avatar, color: chosen.color });
+      App.addProfile({ name: v, avatar: chosen.avatar, color: chosen.color, grade: grade.v });
       if (window.Sound) Sound.sfx.pop();
       closeModal(wrap);
       App.render();

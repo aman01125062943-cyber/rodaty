@@ -911,3 +911,8 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 .game-card.locked .g-name{ display:flex; align-items:center; gap:6px; justify-content:center }
 .game-card.locked .g-lock{ font-size:15px; line-height:1 }
 .game-card.locked .g-emoji{ filter:none; opacity:.75 }
+
+/* ---------- اختيار الصف في نافذة إضافة طفل ---------- */
+.nm-label{ font-weight:900; color:#5B4636; margin:14px 0 6px; font-size:15px }
+.nm-grades{ justify-content:center; margin-bottom:6px }
+.nm-hint{ font-size:12px; color:#8A6A50; margin-bottom:12px; text-align:center }
