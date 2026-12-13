@@ -38,9 +38,13 @@ var Game = (function () {
     var win = ok >= 3;
     box.appendChild(el('div', 'big', win ? '🏆' : '🌱'));
     box.appendChild(el('h2', null, win ? 'شاطر! خلصت اللعبة' : 'محاولة حلوة!'));
-    box.appendChild(el('p', null, 'جبت ' + ok + ' من ' + TOTAL + ' صح'));
-    var stars = el('div', 'stars', new Array(ok + 1).join('⭐'));
-    stars.style.fontSize = '30px'; stars.style.marginBottom = '18px';
+    box.appendChild(el('p', null, 'جبت ' + App.arNum(ok) + ' من ' + App.arNum(TOTAL) + ' صح'));
+    /* النجوم بتتملى بعدد اللي جاوبه صح — ٥ نجوم للدرجة الكاملة */
+    var stars = el('div', 'stars result-stars');
+    for (var si = 0; si < TOTAL; si++) {
+      var sp = el('span', 'rstar' + (si < ok ? ' on' : ''), si < ok ? '\u2605' : '\u2606');
+      stars.appendChild(sp);
+    }
     box.appendChild(stars);
     var row = el('div');
     row.style.display = 'flex'; row.style.gap = '10px'; row.style.justifyContent = 'center'; row.style.flexWrap = 'wrap';

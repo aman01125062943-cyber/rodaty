@@ -1062,3 +1062,8 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
   background:#FFFDF8; color:#4A3427; box-shadow:0 6px 0 #EFE3CC; cursor:pointer; font-family:inherit }
 .ball-cube.right{ background:#C8F2DF; border-color:#12A57B; color:#0B6B4F }
 .ball-cube.wrong{ background:#FFD9D3; border-color:#D8362A; color:#8E1F16 }
+
+/* ---------- نجوم نتيجة اللعبة: بتتملى بعدد الإجابات الصح ---------- */
+.result-stars{ display:flex; gap:6px; justify-content:center; align-items:center; margin:6px 0 18px }
+.result-stars .rstar{ font-size:30px; line-height:1; color:#D9CDB8 }
+.result-stars .rstar.on{ color:#FFB300; text-shadow:0 2px 0 #E09A00 }
