@@ -1043,3 +1043,22 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 .me-bar .mb-av{ font-size:26px }
 .me-bar .mb-name{ font-weight:900; font-size:18px; color:#4A3427; flex:1 1 auto; overflow-wrap:anywhere }
 .me-bar .mb-stars{ font-weight:900; font-size:15px; color:#B4541F; white-space:nowrap }
+
+/* ---------- اضرب الكورة ---------- */
+.ball-stage{ display:flex; justify-content:center; margin:10px 0 6px }
+.ball{ position:relative; width:96px; height:96px; border-radius:50%; border:0; background:radial-gradient(circle at 35% 30%,#FFFFFF,#E8EEF3);
+  box-shadow:0 8px 0 #C9D3DB; cursor:pointer }
+.ball .ball-face{ font-size:44px; line-height:1 }
+.ball .ball-letter{ position:absolute; inset-inline-end:-10px; top:-10px; background:#FFD23F; color:#3D2A00;
+  font-weight:900; font-size:22px; border-radius:50%; width:34px; height:34px; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 3px 0 #B57D00 }
+.ball.bounce{ animation:ballBounce .5s ease }
+.ball.hit{ animation:ballHit .6s ease forwards }
+@keyframes ballBounce{ 0%,100%{transform:translateY(0)} 45%{transform:translateY(-22px) rotate(-8deg)} }
+@keyframes ballHit{ 0%{transform:translateY(0) scale(1)} 100%{transform:translateY(-70px) scale(.7); opacity:0 } }
+.ball-q{ text-align:center; font-weight:800; font-size:14px; color:#5B4636; margin-bottom:14px }
+.ball-cubes{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px }
+.ball-cube{ font-size:34px; font-weight:900; min-height:82px; border-radius:20px; border:3px solid #F3E0C8;
+  background:#FFFDF8; color:#4A3427; box-shadow:0 6px 0 #EFE3CC; cursor:pointer; font-family:inherit }
+.ball-cube.right{ background:#C8F2DF; border-color:#12A57B; color:#0B6B4F }
+.ball-cube.wrong{ background:#FFD9D3; border-color:#D8362A; color:#8E1F16 }

@@ -10,6 +10,7 @@
   var MAP = {
     /* ألعاب الحروف ← سلسلة دروس الحروف */
     'find':       { chain: 'ar-letters', i: 0 },
+    'ball':       { chain: 'ar-letters', i: 1 },
     'first':      { chain: 'ar-letters', i: 2 },
     'build':      { chain: 'ar-letters', i: 4 },
     'read':       { chain: 'ar-letters', i: 5 },
