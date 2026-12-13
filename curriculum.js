@@ -1135,6 +1135,41 @@ const CURRICULUM = [
   };
 
   /* ---------- الرئيسية: المستوى ← المادة ← الكتاب ---------- */
+  /* الدرس الجاي للطفل: أول درس مفتوح مش خلصه، وإلا أول لعبة مفتوحة */
+  function nextThing() {
+    var best = null;
+    CURRICULUM.forEach(function (lv) {
+      if (window.Unlock && !Unlock.canSeeLevel(lv.id)) return;
+      (lv.subjects || []).forEach(function (su) {
+        (su.books || []).forEach(function (bk) {
+          var les = bk.lessons || [];
+          for (var i = 0; i < les.length; i++) {
+            var ls = les[i];
+            if (state.learned['dars_' + ls.id]) continue;
+            var lock = (window.Unlock && Unlock.lessonLock) ? Unlock.lessonLock({ lessons: les, subjectId: su.id }, i) : null;
+            if (!lock && !best) {
+              best = {
+                kind: 'درسك الجاي', title: ls.title, emoji: ls.emoji || '📖',
+                sub: 'اضغط وابدأ الدرس', color: ls.color || 'coral',
+                href: '#/dars/' + bk.id + '/' + i
+              };
+            }
+            break;
+          }
+        });
+      });
+    });
+    if (best) return best;
+    /* مفيش دروس فاضلة: أول لعبة مفتوحة */
+    var gl = (typeof GAME_LIST !== 'undefined' ? GAME_LIST : []);
+    for (var k = 0; k < gl.length; k++) {
+      if (window.Unlock && !Unlock.isOpen(gl[k].key)) continue;
+      return { kind: 'العب دلوقتي', title: gl[k].name, emoji: gl[k].emoji || '🎮',
+               sub: gl[k].desc || 'لعبة', color: gl[k].color || 'teal', href: '#/game/' + gl[k].key };
+    }
+    return { kind: 'ابدأ من هنا', title: 'حروفي', emoji: '🔤', sub: 'اختار درس', color: 'coral', href: '#/ar' };
+  }
+
   S.home = function () {
     var s = el('section', 'screen home');
     /* لسه مفيش طفل: شاشة ترحيب نضيفة من غير أي محتوى */
@@ -1150,12 +1185,34 @@ const CURRICULUM = [
       s.appendChild(w);
       return s;
     }
-    s.appendChild(whoChip());
+    /* الاسم والنجوم فوق — للعرض بس، مش زرار، عشان أول حاجة تتضغط تبقى الدرس */
+    var meBar = el('div', 'me-bar');
+    meBar.innerHTML = '<span class="mb-av">' + (state.avatar || '\uD83E\uDD81') + '</span>' +
+      '<span class="mb-name">' + (state.name || 'بَطَل') + '</span>' +
+      '<span class="mb-stars">⭐ ' + arNum(state.stars || 0) + '</span>';
+    s.appendChild(meBar);
     var hero = el('div', 'hero');
     var hello = state.name ? 'أَهْلًا يَا ' + state.name + '!' : 'أَهْلًا يَا بَطَل!';
-    hero.appendChild(el('div', 'hero-inner', '<h2>' + hello + '</h2><p>اختار مستواك وكتابك وابدأ اللعب</p>'));
+    hero.appendChild(el('div', 'hero-inner', '<h2>' + hello + '</h2><p>يلا نكمّل من حيث ما وقفنا</p>'));
     hero.appendChild(el('div', 'mascot', App.mascotSVG(104)));
     s.appendChild(hero);
+
+    /* ---------- أول حاجة: زرار واحد كبير بياخده على الدرس الجاي ---------- */
+    var next = nextThing();
+    var big = el('a', 'play-now ' + (next.color || 'coral'));
+    big.href = next.href;
+    big.innerHTML =
+      '<span class="pn-emoji">' + next.emoji + '</span>' +
+      '<span class="pn-main">' +
+        '<span class="pn-k">' + next.kind + '</span>' +
+        '<span class="pn-t">' + next.title + '</span>' +
+        '<span class="pn-sub">' + next.sub + '</span>' +
+      '</span>' +
+      '<span class="pn-go">▶</span>';
+    big.onclick = function () { if (window.Sound) Sound.sfx.tap(); };
+    s.appendChild(big);
+
+    s.appendChild(whoChip());
 
     s.appendChild(el('h2', 'section-title', '🎒 اختار مستواك'));
     var tree = el('div', 'lv-tree');

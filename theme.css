@@ -1020,3 +1020,26 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 .adm-nodata{ font-size:12px; color:#8A6A50 }
 .adm-top-t{ font-size:12px; font-weight:900; color:#8A6A50; margin-top:6px }
 .adm-top{ font-size:13px; color:#4A3427; padding:2px 0 }
+
+/* ---------- الرئيسية: زرار واحد كبير أول حاجة ---------- */
+.play-now{
+  display:flex; align-items:center; gap:12px; width:100%; text-decoration:none;
+  background:linear-gradient(160deg,#FF6A3D,#F0331A); color:#fff;
+  border-radius:26px; padding:16px 16px; margin:12px 0 6px;
+  box-shadow:0 10px 0 #B92812; border:0;
+}
+.play-now.teal{ background:linear-gradient(160deg,#12C9AE,#008C7B); box-shadow:0 10px 0 #00675A }
+.play-now.sun{ background:linear-gradient(160deg,#FFD23F,#EFA400); box-shadow:0 10px 0 #B57D00; color:#3D2A00 }
+.play-now.purple{ background:linear-gradient(160deg,#9466FF,#5B2FE0); box-shadow:0 10px 0 #42209F }
+.play-now.green{ background:linear-gradient(160deg,#3FCF8E,#0E9C63); box-shadow:0 10px 0 #0B7A4E }
+.play-now .pn-emoji{ font-size:52px; line-height:1; flex:0 0 auto }
+.play-now .pn-main{ display:flex; flex-direction:column; gap:2px; flex:1 1 auto; min-width:0; text-align:right }
+.play-now .pn-k{ font-size:13px; font-weight:800; opacity:.9 }
+.play-now .pn-t{ font-size:24px; font-weight:900; line-height:1.2; overflow-wrap:anywhere }
+.play-now .pn-sub{ font-size:13px; opacity:.92 }
+.play-now .pn-go{ font-size:30px; flex:0 0 auto; opacity:.95 }
+.play-now:active{ transform:translateY(3px); box-shadow:0 6px 0 #B92812 }
+.me-bar{ display:flex; align-items:center; gap:10px; background:#FFFDF8; border:3px solid #F3E0C8; border-radius:20px; padding:10px 14px; margin:10px 0 6px }
+.me-bar .mb-av{ font-size:26px }
+.me-bar .mb-name{ font-weight:900; font-size:18px; color:#4A3427; flex:1 1 auto; overflow-wrap:anywhere }
+.me-bar .mb-stars{ font-weight:900; font-size:15px; color:#B4541F; white-space:nowrap }
