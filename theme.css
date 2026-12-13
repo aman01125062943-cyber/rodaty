@@ -937,3 +937,32 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 .roster-row .rr-nums{ flex:0 0 auto; display:flex; flex-direction:column; gap:2px; align-items:flex-start }
 .roster-row .rr-stars{ font-weight:900; font-size:14px; color:#B4541F }
 .roster-row .rr-lessons{ font-size:12px; color:#8A6A50 }
+
+/* ---------- امتحان بين طفلين ---------- */
+.quiz-score{ display:flex; gap:10px; margin:8px 0 14px }
+.quiz-score .qs-card{
+  flex:1; display:flex; align-items:center; gap:8px; background:#FFFDF8;
+  border:3px solid #F3E0C8; border-radius:18px; padding:10px 12px; box-shadow:0 5px 0 #EFE3CC
+}
+.quiz-score .qs-card.on{ border-color:#FF8A65; box-shadow:0 5px 0 #E06A47; background:#FFF3EC }
+.quiz-score .qs-av{ font-size:24px; line-height:1 }
+.quiz-score .qs-name{ font-weight:900; font-size:15px; color:#4A3427; flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.quiz-score .qs-nums{ display:flex; gap:6px; font-weight:900; font-size:13px; color:#5B4636 }
+.quiz-card{ background:#FFFDF8; border:3px solid #F3E0C8; border-radius:24px; padding:16px 14px; box-shadow:0 8px 0 #EFE3CC }
+.quiz-card .qc-who{ display:flex; align-items:center; gap:8px; margin-bottom:10px }
+.quiz-card .qc-av{ font-size:26px }
+.quiz-card .qc-name{ font-weight:900; font-size:18px; color:#E2582B; flex:1 1 auto }
+.quiz-card .qc-n{ font-size:12px; color:#8A6A50 }
+.quiz-card .qc-emoji{ text-align:center; font-size:40px; line-height:1.2; margin:6px 0 4px; word-break:break-word }
+.quiz-card .qc-q{ text-align:center; font-weight:900; font-size:18px; color:#4A3427; margin-bottom:12px }
+.quiz-card .qc-opts{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px }
+.quiz-card .qc-opt{ font-size:22px; font-weight:900; min-height:56px }
+.quiz-card .qc-opt.right{ background:#C8F2DF !important; border-color:#12A57B !important; color:#0B6B4F !important }
+.quiz-card .qc-opt.wrong{ background:#FFD9D3 !important; border-color:#D8362A !important; color:#8E1F16 !important }
+.quiz-card .qc-fb{ margin-top:12px; text-align:center; font-weight:900; font-size:16px; min-height:22px; opacity:0; transition:opacity .15s }
+.quiz-card .qc-fb.show{ opacity:1 }
+.quiz-card .qc-fb.ok{ color:#0B6B4F }
+.quiz-card .qc-fb.bad{ color:#8E1F16 }
+.quiz-banner{ background:linear-gradient(180deg,#E9F7F1,#D6F0E5); border-color:#B7E2CF; box-shadow:0 6px 0 #B7E2CF }
+.quiz-score .qs-ok{ color:#0B6B4F }
+.quiz-score .qs-bad{ color:#8E1F16 }

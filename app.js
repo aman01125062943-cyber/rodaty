@@ -657,6 +657,11 @@ var App = (function () {
     s.appendChild(el('p', 'sub', 'كل لعبة بتتفتح بعد درسها' + (lvName ? ' — ' + lvName : '') + '. «اجري واقفز» و«الذاكرة» مفتوحين دايمًا.'));
     /* كل الألعاب لكل المستويات — مفيش شاشة ألعاب فاضية أبدًا */
     if (App.profiles().length > 1) {
+      var quizCard = el('a', 'duel-banner quiz-banner');
+      quizCard.href = '#/quiz';
+      quizCard.innerHTML = '<span class="db-e">🎯</span><span class="db-t"><b>امتحان بين طفلين</b>' +
+        '<span>دور ورا دور — ونتيجة لايف قدام الاتنين</span></span>';
+      s.appendChild(quizCard);
       var duelCard = el('a', 'duel-banner');
       duelCard.href = '#/duel';
       duelCard.innerHTML = '<span class="db-e">⚔️</span><span class="db-t"><b>مسابقة بين طفلين</b>' +
@@ -782,6 +787,7 @@ var App = (function () {
       case 'lesson': view = Screens.lesson(p[1], p[2]); currentTab = 'home'; break;
       case 'games': view = Screens.games(); currentTab = 'games'; break;
       case 'duel': view = Screens.duel ? Screens.duel() : Screens.home(); currentTab = 'games'; break;
+      case 'quiz': view = Screens.quiz ? Screens.quiz() : Screens.home(); currentTab = 'games'; break;
       case 'videos': view = Screens.videos ? Screens.videos() : Screens.home(); currentTab = 'videos'; break;
       case 'level': view = Screens.level ? Screens.level(p[1]) : Screens.home(); currentTab = 'home'; break;
       case 'subject': view = Screens.subject ? Screens.subject(p[1], p[2]) : Screens.home(); currentTab = 'home'; break;
@@ -804,7 +810,7 @@ var App = (function () {
     if (window.Unlock && Unlock.decorate) { try { Unlock.decorate(app); } catch (e) {} }
     document.body.classList.toggle('game-mode', name === 'game');
     document.body.classList.toggle('browse-mode',
-      ['home', 'level', 'subject', 'book', 'games', 'dars', 'duel', 'roster'].indexOf(name) >= 0);
+      ['home', 'level', 'subject', 'book', 'games', 'dars', 'duel', 'roster', 'quiz'].indexOf(name) >= 0);
     window.scrollTo(0, 0);
     // التابات
     Array.prototype.forEach.call(document.querySelectorAll('#tabs a'), function (a) {
