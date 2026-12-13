@@ -59,7 +59,7 @@
   }
 
   /* ---- الشاشة ---- */
-  var box = null, titleEl = null, timeEl = null, btnEl = null, noteEl = null;
+  var box = null, titleEl = null, timeEl = null, btnEl = null, noteEl = null, countEl = null, barEl = null, lastGame = '';
 
   function build() {
     var css = document.createElement('style');
@@ -71,6 +71,9 @@
       '.eye-break .eb-emoji{font-size:64px;line-height:1}' +
       '.eye-break .eb-title{font-size:22px;font-weight:800;color:#4A3427;margin-top:12px;line-height:1.6}' +
       '.eye-break .eb-time{font-size:19px;font-weight:700;color:#8A6A50;margin-top:10px;line-height:1.7}' +
+      '.eye-break .eb-count{font-size:36px;font-weight:900;color:#E2582B;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:1px}' +
+      '.eye-break .eb-bar{height:14px;border-radius:99px;background:#F1DCC2;overflow:hidden;margin:12px 2px 4px}' +
+      '.eye-break .eb-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#FFB74D,#FF8A65);transition:width .95s linear}' +
       '.eye-break .eb-btn{display:none;margin-top:18px;border:0;border-radius:18px;padding:15px 24px;font-family:inherit;' +
       'font-size:19px;font-weight:800;color:#fff;background:#FF8A65;box-shadow:0 6px 0 #E06A47;cursor:pointer}' +
       '.eye-break .eb-note{margin-top:14px;font-size:14px;color:#B39A85}' +
@@ -90,6 +93,8 @@
       '<div class="eb-card">' +
         '<div class="eb-emoji">👀</div>' +
         '<div class="eb-title"></div>' +
+        '<div class="eb-count"></div>' +
+        '<div class="eb-bar"><i></i></div>' +
         '<div class="eb-time"></div>' +
         '<button class="eb-btn" type="button">يلا نلعب تاني 🎈</button>' +
         '<div class="eb-note">الشاشة بترتاح شوية — العب بعد كده</div>' +
@@ -97,24 +102,40 @@
     document.body.appendChild(box);
     titleEl = box.querySelector('.eb-title');
     timeEl = box.querySelector('.eb-time');
+    countEl = box.querySelector('.eb-count');
+    barEl = box.querySelector('.eb-bar i');
     btnEl = box.querySelector('.eb-btn');
     noteEl = box.querySelector('.eb-note');
     btnEl.onclick = function () { openNow(); };
   }
 
+  function mmss(ms) {
+    var t = Math.max(0, Math.ceil(ms / 1000));
+    var m = Math.floor(t / 60), sec = t % 60;
+    var ss = sec < 10 ? ('0' + sec) : String(sec);
+    return arNum(m) + ':' + arNum(ss);
+  }
   function paint() {
     if (!box) build();
     box.style.display = 'flex';
     var left = st.until - Date.now();
+    var span = st.span && st.span > 0 ? st.span : breakMs();
     if (left > 0) {
-      titleEl.textContent = callName() + '، عينك وجعتك. نريح شوية 👀';
+      titleEl.textContent = callName() + '، نريح عينيك شوية 👀';
+      countEl.textContent = mmss(left);
+      countEl.style.display = '';
+      barEl.parentNode.style.display = '';
+      barEl.style.width = Math.max(0, Math.min(100, (left / span) * 100)) + '%';
       timeEl.textContent = 'عينيك هترتاح بعد ' + leftText(left);
       btnEl.style.display = 'none';
       noteEl.style.display = '';
     } else {
       titleEl.textContent = 'عينيك ارتاحت؟';
+      countEl.textContent = '';
+      countEl.style.display = 'none';
+      barEl.parentNode.style.display = 'none';
       timeEl.textContent = 'يلا نلعب تاني 🎈';
-      btnEl.style.display = '';
+      btnEl.style.display = 'inline-block';
       noteEl.style.display = 'none';
     }
   }
@@ -122,12 +143,21 @@
 
   /* الأهل بس: يفتحوا اللعب بدل ما يستنوا */
   function openNow() {
-    st.until = 0; st.secs = 0; write(st);
+    st.until = 0; st.secs = 0; st.span = 0; write(st);
     hide();
+    /* يرجع للعبة اللي كان فيها — مش يخرج من التطبيق */
+    try {
+      var h = location.hash || '';
+      if (h.indexOf('#/game/') !== 0) {
+        if (lastGame) location.hash = lastGame;
+        else if (window.App && App.go) App.go('#/games');
+      }
+    } catch (e) {}
     if (window.App && App.toast) App.toast('اللعب مفتوح تاني 🎈');
   }
 
   function tick() {
+    try { var hh = location.hash || ''; if (hh.indexOf('#/game/') === 0) lastGame = hh; } catch (e) {}
     if (st.day !== today()) { st = { day: today(), secs: 0, until: 0 }; write(st); hide(); }
     var now = Date.now();
     if (st.until) { paint(); return; }               /* في بريك أو مستني «يلا نلعب» */
@@ -135,7 +165,8 @@
       st.secs += 1000;
       if (st.secs >= PLAY_LIMIT) {
         st.secs = 0;
-        st.until = now + breakMs();
+        st.span = breakMs();
+        st.until = now + st.span;
         write(st);
         paint();
         return;
@@ -150,7 +181,12 @@
     },
     openNow: openNow,
     /* للاختبار بس: يبدأ بريك على طول */
-    forceBreak: function () { st.secs = 0; st.until = Date.now() + breakMs(); write(st); paint(); },
+    forceBreak: function (seconds) {
+      st.secs = 0;
+      st.span = (seconds > 0) ? seconds * 1000 : breakMs();
+      st.until = Date.now() + st.span;
+      write(st); paint();
+    },
     reset: function () { st = { day: today(), secs: 0, until: 0 }; write(st); hide(); }
   };
 
