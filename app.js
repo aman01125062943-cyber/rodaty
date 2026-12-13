@@ -804,7 +804,7 @@ var App = (function () {
     if (window.Unlock && Unlock.decorate) { try { Unlock.decorate(app); } catch (e) {} }
     document.body.classList.toggle('game-mode', name === 'game');
     document.body.classList.toggle('browse-mode',
-      ['home', 'level', 'subject', 'book', 'games', 'dars', 'duel'].indexOf(name) >= 0);
+      ['home', 'level', 'subject', 'book', 'games', 'dars', 'duel', 'roster'].indexOf(name) >= 0);
     window.scrollTo(0, 0);
     // التابات
     Array.prototype.forEach.call(document.querySelectorAll('#tabs a'), function (a) {
