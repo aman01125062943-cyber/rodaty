@@ -1026,9 +1026,13 @@ const CURRICULUM = [
     stepListen.appendChild(listenNote);
     var hasAudio = !!window.Voice;
     if (window.Voice) {
-      Voice.bind(all, [ls.id, 'dars-' + ls.id], function () { setTimeout(function () { goStep(1); }, 400); });
+      /* الكليبات أحيانًا متسجّلة باسم مختصر من غير بادئة المستوى (adab-nazafa بدل kg2-adab-nazafa) */
+      var lk = [ls.id, 'dars-' + ls.id];
+      var shortId = String(ls.id).replace(/^kg[0-9]+-/, '');
+      if (shortId && shortId !== ls.id) { lk.push(shortId, 'dars-' + shortId); }
+      Voice.bind(all, lk, function () { setTimeout(function () { goStep(1); }, 400); });
       Voice.loadIndex().then(function (ix) {
-        if (!(ix[ls.id] || ix['dars-' + ls.id])) {
+        if (!(lk.some(function (k) { return ix[k]; }))) {
           all.style.display = 'none';
           if (stepsWrap && stepsWrap.__drop) stepsWrap.__drop(0);
         }
