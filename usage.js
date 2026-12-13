@@ -185,6 +185,17 @@
 
   window.Usage = { boot: boot, lesson: lesson };
 
-  /* أول ما الملف يتحمّل: جلسة جديدة */
-  try { boot(); } catch (e) {}
+  /* أول ما التطبيق يخلص تحميل بياناته: جلسة جديدة.
+     (لازم بعد App.init — قبل كده الستور فاضي والكتابة بتمسح البروفايلات) */
+  function bootWhenReady() {
+    try {
+      if (!App.currentProfileId || !App.currentProfileId()) {
+        setTimeout(bootWhenReady, 150);
+        return;
+      }
+      boot();
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(bootWhenReady, 0); });
+  else setTimeout(bootWhenReady, 0);
 })();

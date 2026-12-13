@@ -8,7 +8,7 @@ var App = (function () {
 
   var state = {
     stars: 0, name: '', avatar: '\uD83E\uDD81', color: 'coral', sound: true, level: 2,
-    learned: {}, plays: 0, games: {}, created: null, curLevel: 'kg2', lastBook: null, lastLesson: null, grade: null, board: true, usage: null
+    learned: {}, plays: 0, games: {}, created: null, curLevel: 'kg2', lastBook: null, lastLesson: null, grade: null, usage: null
   };
 
   var AVATARS = ['\uD83E\uDD81', '\uD83D\uDC30', '\uD83D\uDC3C', '\uD83E\uDD8A', '\uD83D\uDC2F',
@@ -34,7 +34,6 @@ var App = (function () {
       lastBook: src.lastBook || null,
       lastLesson: src.lastLesson || null,
       grade: src.grade || null,
-      board: src.board !== false,
       usage: src.usage || null,
       created: src.created || new Date().toISOString().slice(0, 10)
     };
@@ -59,7 +58,6 @@ var App = (function () {
     state.lastLesson = p.lastLesson || null;
     state.created = p.created;
     state.grade = p.grade || null;
-    state.board = p.board !== false;
     state.usage = p.usage || null;
   }
 
@@ -98,7 +96,6 @@ var App = (function () {
       p.lastBook = state.lastBook;
       p.lastLesson = state.lastLesson || null;
       p.grade = state.grade || null;
-      p.board = state.board !== false;
       p.usage = state.usage || null;
     }
     store.sound = state.sound !== false;
@@ -112,7 +109,7 @@ var App = (function () {
       return {
         id: p.id, name: p.name, avatar: p.avatar, color: p.color,
         stars: p.stars || 0, plays: p.plays || 0,
-        learned: p.learned || {}, grade: p.grade || null, board: p.board !== false, usage: p.usage || null,
+        learned: p.learned || {}, grade: p.grade || null, usage: p.usage || null,
         games: p.games || {},
         lastBook: p.lastBook || null, lastLesson: p.lastLesson || null,
         curLevel: p.curLevel || null, created: p.created || null
@@ -136,13 +133,19 @@ var App = (function () {
     save();
     return { id: p.id, name: p.name, avatar: p.avatar, color: p.color, stars: p.stars, grade: p.grade || null };
   }
-  /* مين يظهر على لوحة الشطار — للأهل */
-  function setBoard(id, on) {
-    var p = profileById(id);
-    if (!p) return false;
-    p.board = !!on;
-    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
-    return true;
+  /* مسح قيمة مفتاح «مين يظهر على اللوحة» اللي اتشال — من الملف المخزّن مباشرة
+     (مش من الستور اللي في الذاكرة، عشان ما نكتبش نسخة فاضية قبل ما التطبيق يحمّل) */
+  function clearBoardFlags() {
+    var n = 0;
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return 0;
+      var o = JSON.parse(raw);
+      if (!o || !o.profiles) return 0;
+      o.profiles.forEach(function (p) { if ('board' in p) { delete p.board; n++; } });
+      if (n) localStorage.setItem(KEY, JSON.stringify(o));
+    } catch (e) {}
+    return n;
   }
 
   function switchProfile(id) {
@@ -905,7 +908,7 @@ var App = (function () {
 
   return {
     init: init, go: go, render: render, addStars: addStars, arNum: arNum, checkLevelUp: checkLevelUp,
-    profiles: profiles, fullProfiles: fullProfiles, addProfile: addProfile, switchProfile: switchProfile, setBoard: setBoard,
+    profiles: profiles, fullProfiles: fullProfiles, addProfile: addProfile, switchProfile: switchProfile, clearBoardFlags: clearBoardFlags,
     deleteProfile: deleteProfile, currentProfileId: currentProfileId,
     exportProfile: exportProfile, importProfile: importProfile,
     AVATARS: AVATARS, COLORS: COLORS,

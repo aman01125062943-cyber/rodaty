@@ -7,7 +7,7 @@
 
   function rows() {
     var list = (App.fullProfiles ? App.fullProfiles() : App.profiles()) || [];
-    var out = list.filter(function (p) { return p.board !== false; });
+    var out = list.slice();          /* كل الأطفال المسجلين — الترتيب بتاع التطبيق */
     out.sort(function (a, b) {
       var sa = a.stars || 0, sb = b.stars || 0;
       if (sb !== sa) return sb - sa;
@@ -20,6 +20,14 @@
     Object.keys(L).forEach(function (k) { if (k.indexOf('dars_') === 0) n++; });
     return n;
   }
+
+  /* التنظيف: قيمة المفتاح اللي اتشال متبقاش مخزّنة لحد */
+  try {
+    if (!localStorage.getItem('rodaty_board_toggle_removed')) {
+      if (App.clearBoardFlags) App.clearBoardFlags();
+      localStorage.setItem('rodaty_board_toggle_removed', '1');
+    }
+  } catch (e) {}
 
   App.Screens.board = function () {
     var s = el('section', 'screen board');
