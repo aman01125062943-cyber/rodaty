@@ -436,9 +436,14 @@
 
     s.appendChild(el('h1', 'page-title', '🏅 شهادة الطفل'));
 
+    var lvList = (typeof CURRICULUM !== 'undefined') ? CURRICULUM : (window.CURRICULUM || []);
+    var lvId = st.curLevel || 'kg1';
+    var lvObj = lvList.filter(function (x) { return x.id === lvId; })[0];
+    var lvLabel = lvObj ? (lvObj.name || lvObj.short || lvObj.en) : 'KG1';
+
     var cert = el('div', 'cert');
     cert.appendChild(el('div', null, '🌟 شهادة تقدير 🌟'));
-    cert.appendChild(el('h2', null, 'عالم حمزة — KG1'));
+    cert.appendChild(el('h2', null, 'عالم حمزة — ' + lvLabel));
     cert.appendChild(el('div', 'name', name));
     var line = known > 0
       ? 'خلّص ' + App.lettersAr(known) + ' وجمع ' + App.starsAr(st.stars)
@@ -451,10 +456,10 @@
     var actions = el('div', 'actions');
     var dl = el('button', 'btn sun', '⬇️ حمّل الشهادة');
     dl.type = 'button';
-    dl.onclick = function () { downloadCert(name, known, st.stars, dateStr); };
+    dl.onclick = function () { downloadCert(name, known, st.stars, dateStr, lvLabel); };
     var share = el('button', 'btn teal', '📣 شارك');
     share.type = 'button';
-    share.onclick = function () { shareCert(name, known, st.stars, dateStr); };
+    share.onclick = function () { shareCert(name, known, st.stars, dateStr, lvLabel); };
     actions.appendChild(dl); actions.appendChild(share);
     s.appendChild(actions);
 
@@ -466,7 +471,7 @@
     return s;
   };
 
-  function drawCert(name, known, stars, dateStr) {
+  function drawCert(name, known, stars, dateStr, lvLabel) {
     var W = 1000, H = 1400;
     var c = document.createElement('canvas');
     c.width = W; c.height = H;
@@ -488,7 +493,7 @@
     x.fillText('شهادة تقدير', W / 2, 200);
     x.fillStyle = '#8A7461';
     x.font = '700 34px "Tajawal","Cairo",sans-serif';
-    x.fillText('عالم حمزة — منهج KG1', W / 2, 262);
+    x.fillText('عالم حمزة — منهج ' + (lvLabel || ''), W / 2, 262);
     // الاسم
     x.fillStyle = '#1E8C81';
     x.font = '900 76px "Tajawal","Cairo",sans-serif';
@@ -518,8 +523,8 @@
     return c;
   }
 
-  function downloadCert(name, known, stars, dateStr) {
-    var c = drawCert(name, known, stars, dateStr);
+  function downloadCert(name, known, stars, dateStr, lvLabel) {
+    var c = drawCert(name, known, stars, dateStr, lvLabel);
     try {
       c.toBlob(function (blob) {
         var url = URL.createObjectURL(blob);
@@ -532,17 +537,17 @@
     } catch (e) { App.toast('مش قادر يحمل — جرّب من كمبيوتر'); }
   }
 
-  function shareCert(name, known, stars, dateStr) {
-    var c = drawCert(name, known, stars, dateStr);
+  function shareCert(name, known, stars, dateStr, lvLabel) {
+    var c = drawCert(name, known, stars, dateStr, lvLabel);
     try {
       c.toBlob(function (blob) {
         var file = new File([blob], 'rodaty-certificate.png', { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           navigator.share({ files: [file], title: 'شهادة عالم حمزة', text: 'شهادة ' + name + ' من تطبيق عالم حمزة' });
         } else {
-          downloadCert(name, known, stars, dateStr);
+          downloadCert(name, known, stars, dateStr, lvLabel);
         }
       });
-    } catch (e) { downloadCert(name, known, stars, dateStr); }
+    } catch (e) { downloadCert(name, known, stars, dateStr, lvLabel); }
   }
 })();
