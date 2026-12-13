@@ -801,6 +801,11 @@ const CURRICULUM = [
     /* المايك مقفول؟ مفيش انتقال تلقائي — «التالي» بس */
     if (!window.__micBlocked && host && bookId != null) { try { autoNext(host, levelId, bookId, +idx); } catch (e) {} }
     if (App.checkLevelUp) { try { App.checkLevelUp(levelId); } catch (e) {} }
+    /* أكتر من طفل؟ نسلّم الدور بالاسم */
+    if (window.Turn && App.profiles && App.profiles().length > 1) {
+      var nxt = Turn.nextOf(App.currentProfileId ? App.currentProfileId() : null);
+      if (nxt) setTimeout(function () { Turn.show(nxt); }, 900);
+    }
   }
 
   /* الدرس اللي بعده في نفس المستوى (بترتيب المواد والكتب) */

@@ -859,3 +859,42 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 .pg-card{background:#FFFDF8;border:2px solid #F3E0C8;border-radius:26px;padding:20px 18px;width:100%;max-width:360px;text-align:center;box-shadow:0 18px 50px rgba(120,80,40,.25);margin:auto}
 .pg-card .pg-t{font-size:19px;font-weight:800;color:#4A3427;margin-bottom:4px}
 .pg-card .pg-x{margin-top:12px;border:0;background:none;font-family:inherit;font-size:14px;font-weight:700;color:#B39A85;text-decoration:underline;padding:8px;cursor:pointer}
+
+/* تسليم الدور بين الأطفال */
+.turn-back{position:fixed;inset:0;z-index:10050;background:rgba(60,40,25,.5);display:flex;align-items:center;justify-content:center;padding:22px;direction:rtl;font-family:inherit}
+.turn-card{background:#FFFDF8;border:3px solid #F3E0C8;border-radius:28px;padding:22px 18px;width:100%;max-width:350px;text-align:center;box-shadow:0 18px 50px rgba(120,80,40,.28)}
+.turn-card .turn-top{font-size:18px;font-weight:800;color:#8A6A50}
+.turn-card .turn-mid{font-size:30px;font-weight:900;color:#E2582B;margin:6px 0 4px}
+.turn-card .turn-av{font-size:54px;line-height:1.1;margin-bottom:10px}
+.turn-card .btn{width:100%}
+
+/* مسابقة بين طفلين */
+.duel-banner{display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,#FFF2D8,#FFE6BC);border:3px solid #F3D59B;border-radius:22px;padding:14px 16px;margin:10px 0 16px;text-decoration:none;color:#5B4636;box-shadow:0 6px 0 #EBCF9B}
+.duel-banner .db-e{font-size:34px}
+.duel-banner .db-t{display:flex;flex-direction:column;font-size:14px;line-height:1.5}
+.duel-banner .db-t b{font-size:17px;color:#B4541F}
+.duel-two{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 16px;flex-wrap:wrap}
+.duel-pick{flex:1;min-width:130px;background:#fff;border:3px solid #F3E0C8;border-radius:22px;padding:12px 10px;text-align:center;box-shadow:0 6px 0 #EFE3CC}
+.duel-pick .dp-av{font-size:40px;line-height:1.1}
+.duel-pick .dp-nm{font-weight:900;font-size:17px;margin:2px 0 8px}
+.duel-pick .dp-sel{width:100%;border:2px solid #F3E0C8;border-radius:14px;padding:8px;font-family:inherit;font-weight:800;background:#FFFDF8;color:#4A3427}
+.duel-vs{font-weight:900;color:#C9752F;background:#FFF2D8;border-radius:14px;padding:6px 10px}
+.duel-games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.duel-game{display:flex;align-items:center;gap:8px;border:3px solid #F3E0C8;background:#fff;border-radius:18px;padding:12px;font-family:inherit;font-weight:800;font-size:15px;color:#4A3427;box-shadow:0 5px 0 #EFE3CC}
+.duel-game.on{border-color:#FF8A65;box-shadow:0 5px 0 #E06A47;background:#FFF3EC}
+.duel-game .dg-e{font-size:22px}
+.duel-turn{background:#FFFDF8;border:3px solid #F3E0C8;border-radius:24px;padding:20px 16px;text-align:center;box-shadow:0 8px 0 #EFE3CC;margin-bottom:14px}
+.duel-turn .dt-av{font-size:56px;line-height:1.1}
+.duel-turn .dt-h{font-size:28px;font-weight:900;color:#E2582B;margin:4px 0}
+.duel-turn .dt-sub{font-size:14px;color:#8A6A50;margin-bottom:12px}
+.duel-play{min-height:40px}
+.duel-result{background:#FFFDF8;border:3px solid #F3E0C8;border-radius:24px;padding:18px 14px;text-align:center;box-shadow:0 8px 0 #EFE3CC}
+.duel-result .dr-trophy{font-size:56px}
+.duel-result .dr-h{font-size:26px;font-weight:900;color:#E2582B;margin:4px 0 12px}
+.dr-rows{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.dr-row{display:flex;align-items:center;gap:10px;background:#FFF7EC;border-radius:16px;padding:10px 12px;font-weight:800}
+.dr-row.win{background:#EAF9E6;box-shadow:inset 0 0 0 3px #7ED957}
+.dr-row .dr-av{font-size:26px}
+.dr-row .dr-nm{flex:1;text-align:right;font-size:17px}
+.dr-row .dr-sc{font-size:16px;color:#B4541F}
+.duel-result .dr-note{font-size:13px;color:#8A6A50;margin-bottom:12px}

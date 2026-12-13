@@ -640,6 +640,13 @@ var App = (function () {
     s.appendChild(el('h1', 'page-title', '🎮 ألعاب حرة'));
     s.appendChild(el('p', 'sub', 'ألعاب مستقلة للعب الحر' + (lvName ? ' — ' + lvName : '') + ' — مش جزء من خريطة المنهج.'));
     /* كل الألعاب لكل المستويات — مفيش شاشة ألعاب فاضية أبدًا */
+    if (App.profiles().length > 1) {
+      var duelCard = el('a', 'duel-banner');
+      duelCard.href = '#/duel';
+      duelCard.innerHTML = '<span class="db-e">⚔️</span><span class="db-t"><b>مسابقة بين طفلين</b>' +
+        '<span>اللي بيلعب قبال التاني — كل واحد بدوره واسمه</span></span>';
+      s.appendChild(duelCard);
+    }
     s.appendChild(el('h2', 'section-title', '🏃 اجري واقفز'));
     s.appendChild(gameCards(null, ['platform']));
     s.appendChild(el('h2', 'section-title', '🔢 ألعاب أرقامي'));
@@ -757,6 +764,7 @@ var App = (function () {
       case 'unit': view = Screens.unit(p[1]); currentTab = 'home'; break;
       case 'lesson': view = Screens.lesson(p[1], p[2]); currentTab = 'home'; break;
       case 'games': view = Screens.games(); currentTab = 'games'; break;
+      case 'duel': view = Screens.duel ? Screens.duel() : Screens.home(); currentTab = 'games'; break;
       case 'videos': view = Screens.videos ? Screens.videos() : Screens.home(); currentTab = 'videos'; break;
       case 'level': view = Screens.level ? Screens.level(p[1]) : Screens.home(); currentTab = 'home'; break;
       case 'subject': view = Screens.subject ? Screens.subject(p[1], p[2]) : Screens.home(); currentTab = 'home'; break;

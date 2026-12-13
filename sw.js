@@ -1,5 +1,5 @@
 /* روضتي — Service Worker: أوفلاين كامل */
-const CACHE = 'rodaty-v173';
+const CACHE = 'rodaty-v174';
 const ASSETS = [
   './',
   'index.html',
@@ -21,6 +21,7 @@ const ASSETS = [
   'assets/sfx/ui-nav.ogg',
   'assets/sfx/ui-star.ogg',
   'assets/sfx/ui-levelup.ogg',
+  'speak.js',
   'praise.js',
   'games.js',
   'games2.js',
@@ -34,6 +35,8 @@ const ASSETS = [
   'app2.js',
   'adab.js',
   'curriculum.js',
+  'turn.js',
+  'duel.js',
   'runner.js',
   'parentgate.js',
   'breakcycle.js',

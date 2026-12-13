@@ -72,10 +72,12 @@ const Praise = (function () {
     var i = pick();
     var text = PRAISE_PHRASES[i].replace('{name}', name || 'بَطَل');
     toast(text);
-    if (window.Voice) {
-      var key = clipKey(i, name);
-      Voice.play(key && Voice.has(key) ? key : ('praise-generic-' + (i + 1)));
-    }
+    /* الصوت: كليب بالاسم لو موجود، وإلا صوت الجهاز العربي، وإلا الكليب العام */
+    var key = clipKey(i, name);
+    var hasClip = !!(window.Voice && key && Voice.has(key));
+    if (hasClip) { Voice.play(key); return; }
+    if (window.Say && Say.arabic(text)) return;
+    if (window.Voice) Voice.play('praise-generic-' + (i + 1));
   }
 
   return { show: show, phrases: PRAISE_PHRASES, NAMES: NAMES };
