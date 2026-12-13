@@ -79,7 +79,7 @@
       '.eye-break .eb-btn{display:none;margin-top:18px;border:0;border-radius:18px;padding:15px 24px;font-family:inherit;' +
       'font-size:19px;font-weight:800;color:#fff;background:#FF8A65;box-shadow:0 6px 0 #E06A47;cursor:pointer}' +
       '.eye-break .eb-note{margin-top:14px;font-size:14px;color:#B39A85}' +
-      '.eye-break .eb-parent{margin-top:14px;border:0;background:none;font-family:inherit;font-size:13px;' +
+      '.eye-break .eb-parent{display:block;margin:14px auto 0;border:0;background:none;font-family:inherit;font-size:13px;' +
       'font-weight:700;color:#B39A85;text-decoration:underline;padding:8px;cursor:pointer}' +
       '.goal-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#FFF7E8;border:2px solid #F6E3C4;' +
       'border-radius:20px;padding:12px 14px;margin:0 0 14px}' +
