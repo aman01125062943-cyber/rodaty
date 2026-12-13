@@ -315,6 +315,19 @@
     r7.appendChild(rosterBtn);
     card.appendChild(r7);
 
+    // استخدام الأطفال (أدمن) — على الجهاز ده بس
+    var r8 = el('div', 'row');
+    r8.appendChild(el('div', 'r-emoji', '\uD83D\uDCCA'));
+    var m8 = el('div', 'r-main');
+    m8.appendChild(el('div', 'r-title', 'استخدام الأطفال'));
+    m8.appendChild(el('div', 'r-sub', 'جلسات ووقت وآخر فتح وأكتر درس ولعبة — الجهاز ده بس'));
+    r8.appendChild(m8);
+    var admBtn = el('button', 'btn sm teal', 'افتح');
+    admBtn.type = 'button';
+    admBtn.onclick = function () { App.go('#/admin'); };
+    r8.appendChild(admBtn);
+    card.appendChild(r8);
+
     // فتح كل الدروس والألعاب (للأهل بس — الشاشة دي ورا بوابة)
     var r5 = el('div', 'row');
     r5.appendChild(el('div', 'r-emoji', '🔓'));

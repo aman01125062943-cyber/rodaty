@@ -8,7 +8,7 @@ var App = (function () {
 
   var state = {
     stars: 0, name: '', avatar: '\uD83E\uDD81', color: 'coral', sound: true, level: 2,
-    learned: {}, plays: 0, games: {}, created: null, curLevel: 'kg2', lastBook: null, lastLesson: null, grade: null, board: true
+    learned: {}, plays: 0, games: {}, created: null, curLevel: 'kg2', lastBook: null, lastLesson: null, grade: null, board: true, usage: null
   };
 
   var AVATARS = ['\uD83E\uDD81', '\uD83D\uDC30', '\uD83D\uDC3C', '\uD83E\uDD8A', '\uD83D\uDC2F',
@@ -35,6 +35,7 @@ var App = (function () {
       lastLesson: src.lastLesson || null,
       grade: src.grade || null,
       board: src.board !== false,
+      usage: src.usage || null,
       created: src.created || new Date().toISOString().slice(0, 10)
     };
   }
@@ -59,6 +60,7 @@ var App = (function () {
     state.created = p.created;
     state.grade = p.grade || null;
     state.board = p.board !== false;
+    state.usage = p.usage || null;
   }
 
   function load() {
@@ -97,6 +99,7 @@ var App = (function () {
       p.lastLesson = state.lastLesson || null;
       p.grade = state.grade || null;
       p.board = state.board !== false;
+      p.usage = state.usage || null;
     }
     store.sound = state.sound !== false;
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
@@ -109,7 +112,8 @@ var App = (function () {
       return {
         id: p.id, name: p.name, avatar: p.avatar, color: p.color,
         stars: p.stars || 0, plays: p.plays || 0,
-        learned: p.learned || {}, grade: p.grade || null, board: p.board !== false,
+        learned: p.learned || {}, grade: p.grade || null, board: p.board !== false, usage: p.usage || null,
+        games: p.games || {},
         lastBook: p.lastBook || null, lastLesson: p.lastLesson || null,
         curLevel: p.curLevel || null, created: p.created || null
       };
@@ -806,12 +810,23 @@ var App = (function () {
       case 'subject': view = Screens.subject ? Screens.subject(p[1], p[2]) : Screens.home(); currentTab = 'home'; break;
       case 'book': view = Screens.book ? Screens.book(p[1]) : Screens.home(); currentTab = 'home'; break;
       case 'sura': view = Screens.sura ? Screens.sura(p[1]) : Screens.home(); currentTab = 'home'; break;
-      case 'dars': view = Screens.dars ? Screens.dars(p[1], p[2]) : Screens.home(); currentTab = 'home'; break;
+      case 'dars':
+        view = Screens.dars ? Screens.dars(p[1], p[2]) : Screens.home(); currentTab = 'home';
+        if (window.Usage && window.CURRICULUM) {
+          try {
+            var _bk = null;
+            CURRICULUM.forEach(function (lv) { (lv.subjects || []).forEach(function (su) { (su.books || []).forEach(function (b) { if (b.id === p[1]) _bk = b; }); }); });
+            var _ls = _bk && _bk.lessons ? _bk.lessons[+p[2]] : null;
+            if (_ls) Usage.lesson(_ls.id, _ls.title);
+          } catch (e) {}
+        }
+        break;
       case 'game': view = Screens.game(p[1]); currentTab = 'games'; break;
       case 'trace': view = Screens.trace(p[1], p[2]); currentTab = 'ar'; break;
       case 'parents': view = Screens.parents(); currentTab = 'parents'; break;
       case 'roster': view = Screens.roster ? Screens.roster() : Screens.parents(); currentTab = 'parents'; break;
       case 'board': view = Screens.board ? Screens.board() : Screens.home(); currentTab = 'home'; break;
+      case 'admin': view = Screens.admin ? Screens.admin() : Screens.parents(); currentTab = 'parents'; break;
       case 'privacy': view = Screens.privacy ? Screens.privacy() : Screens.home(); currentTab = 'parents'; break;
       case 'terms': view = Screens.terms ? Screens.terms() : Screens.home(); currentTab = 'parents'; break;
       case 'cert': view = Screens.cert(); currentTab = 'cert'; break;
@@ -824,7 +839,7 @@ var App = (function () {
     if (window.Unlock && Unlock.decorate) { try { Unlock.decorate(app); } catch (e) {} }
     document.body.classList.toggle('game-mode', name === 'game');
     document.body.classList.toggle('browse-mode',
-      ['home', 'level', 'subject', 'book', 'games', 'dars', 'duel', 'roster', 'quiz', 'board'].indexOf(name) >= 0);
+      ['home', 'level', 'subject', 'book', 'games', 'dars', 'duel', 'roster', 'quiz', 'board', 'admin'].indexOf(name) >= 0);
     window.scrollTo(0, 0);
     // التابات
     Array.prototype.forEach.call(document.querySelectorAll('#tabs a'), function (a) {
@@ -905,3 +920,6 @@ window.confetti = function (n) { App.confetti(n); };
 window.praise = window.praise || function () { return 'أحسنت!'; };
 
 document.addEventListener('DOMContentLoaded', App.init);
+
+/* أول ما التطبيق يقوم: نحسب جلسة جديدة */
+setTimeout(function () { if (window.Usage) { try { Usage.boot(); } catch (e) {} } }, 0);
