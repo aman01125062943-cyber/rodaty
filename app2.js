@@ -677,6 +677,18 @@
           '<span class="rr-stars">⭐ ' + arNum(pf.stars || 0) + '</span>' +
           '<span class="rr-lessons">✅ ' + arNum(lessonsDone(pf)) + ' درس</span>' +
         '</span>';
+      var bd = el('button', 'switch mini' + (pf.board !== false ? ' on' : ''));
+      bd.type = 'button';
+      bd.title = 'يظهر على لوحة الترتيب';
+      bd.onclick = function (ev) {
+        ev.stopPropagation();
+        pf.board = !(pf.board !== false);
+        App.setBoard(pf.id, pf.board);
+        bd.classList.toggle('on', pf.board);
+        if (window.Sound) Sound.sfx.tap();
+        App.toast(pf.board ? ((pf.name || '') + ' على لوحة الشطار 🏅') : ((pf.name || '') + ' مش على اللوحة'));
+      };
+      row.appendChild(bd);
       row.onclick = function () {
         App.switchProfile(pf.id);
         if (window.Sound) Sound.sfx.tap();

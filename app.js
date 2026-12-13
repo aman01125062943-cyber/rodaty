@@ -8,7 +8,7 @@ var App = (function () {
 
   var state = {
     stars: 0, name: '', avatar: '\uD83E\uDD81', color: 'coral', sound: true, level: 2,
-    learned: {}, plays: 0, games: {}, created: null, curLevel: 'kg2', lastBook: null, lastLesson: null, grade: null
+    learned: {}, plays: 0, games: {}, created: null, curLevel: 'kg2', lastBook: null, lastLesson: null, grade: null, board: true
   };
 
   var AVATARS = ['\uD83E\uDD81', '\uD83D\uDC30', '\uD83D\uDC3C', '\uD83E\uDD8A', '\uD83D\uDC2F',
@@ -34,6 +34,7 @@ var App = (function () {
       lastBook: src.lastBook || null,
       lastLesson: src.lastLesson || null,
       grade: src.grade || null,
+      board: src.board !== false,
       created: src.created || new Date().toISOString().slice(0, 10)
     };
   }
@@ -57,6 +58,7 @@ var App = (function () {
     state.lastLesson = p.lastLesson || null;
     state.created = p.created;
     state.grade = p.grade || null;
+    state.board = p.board !== false;
   }
 
   function load() {
@@ -94,6 +96,7 @@ var App = (function () {
       p.lastBook = state.lastBook;
       p.lastLesson = state.lastLesson || null;
       p.grade = state.grade || null;
+      p.board = state.board !== false;
     }
     store.sound = state.sound !== false;
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
@@ -106,7 +109,7 @@ var App = (function () {
       return {
         id: p.id, name: p.name, avatar: p.avatar, color: p.color,
         stars: p.stars || 0, plays: p.plays || 0,
-        learned: p.learned || {}, grade: p.grade || null,
+        learned: p.learned || {}, grade: p.grade || null, board: p.board !== false,
         lastBook: p.lastBook || null, lastLesson: p.lastLesson || null,
         curLevel: p.curLevel || null, created: p.created || null
       };
@@ -129,6 +132,15 @@ var App = (function () {
     save();
     return { id: p.id, name: p.name, avatar: p.avatar, color: p.color, stars: p.stars, grade: p.grade || null };
   }
+  /* مين يظهر على لوحة الشطار — للأهل */
+  function setBoard(id, on) {
+    var p = profileById(id);
+    if (!p) return false;
+    p.board = !!on;
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+    return true;
+  }
+
   function switchProfile(id) {
     if (!profileById(id)) return false;
     save();
@@ -272,7 +284,8 @@ var App = (function () {
       { href: '#/ar', cls: 'coral', e: '🔤', t: 'حروفي', sub: 'حروف عربي بالصوت' },
       { href: '#/en', cls: 'teal', e: '🔠', t: 'English', sub: 'Letters & words' },
       { href: '#/num', cls: 'sun', e: '🔢', t: 'أرقامي', sub: '٠ لـ ١٠٠ وأشكال' },
-      { href: '#/games', cls: 'purple', e: '🎮', t: 'ألعاب', sub: '٨ ألعاب تعلّم' }
+      { href: '#/games', cls: 'purple', e: '🎮', t: 'ألعاب', sub: '٨ ألعاب تعلّم' },
+      { href: '#/board', cls: 'green', e: '🏅', t: 'لوحة الشطار', sub: 'نجومك ومكانك' }
     ];
     tiles.forEach(function (t) {
       var a = el('a', 'tile ' + t.cls,
@@ -798,6 +811,7 @@ var App = (function () {
       case 'trace': view = Screens.trace(p[1], p[2]); currentTab = 'ar'; break;
       case 'parents': view = Screens.parents(); currentTab = 'parents'; break;
       case 'roster': view = Screens.roster ? Screens.roster() : Screens.parents(); currentTab = 'parents'; break;
+      case 'board': view = Screens.board ? Screens.board() : Screens.home(); currentTab = 'home'; break;
       case 'privacy': view = Screens.privacy ? Screens.privacy() : Screens.home(); currentTab = 'parents'; break;
       case 'terms': view = Screens.terms ? Screens.terms() : Screens.home(); currentTab = 'parents'; break;
       case 'cert': view = Screens.cert(); currentTab = 'cert'; break;
@@ -810,7 +824,7 @@ var App = (function () {
     if (window.Unlock && Unlock.decorate) { try { Unlock.decorate(app); } catch (e) {} }
     document.body.classList.toggle('game-mode', name === 'game');
     document.body.classList.toggle('browse-mode',
-      ['home', 'level', 'subject', 'book', 'games', 'dars', 'duel', 'roster', 'quiz'].indexOf(name) >= 0);
+      ['home', 'level', 'subject', 'book', 'games', 'dars', 'duel', 'roster', 'quiz', 'board'].indexOf(name) >= 0);
     window.scrollTo(0, 0);
     // التابات
     Array.prototype.forEach.call(document.querySelectorAll('#tabs a'), function (a) {
@@ -876,7 +890,7 @@ var App = (function () {
 
   return {
     init: init, go: go, render: render, addStars: addStars, arNum: arNum, checkLevelUp: checkLevelUp,
-    profiles: profiles, fullProfiles: fullProfiles, addProfile: addProfile, switchProfile: switchProfile,
+    profiles: profiles, fullProfiles: fullProfiles, addProfile: addProfile, switchProfile: switchProfile, setBoard: setBoard,
     deleteProfile: deleteProfile, currentProfileId: currentProfileId,
     exportProfile: exportProfile, importProfile: importProfile,
     AVATARS: AVATARS, COLORS: COLORS,

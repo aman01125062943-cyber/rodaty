@@ -1,0 +1,89 @@
+/* عالم حمزة — لوحة الترتيب اللي الطفل يشوفها: بالنجوم والدروس، بلطف.
+   التلاتة الأوائل بأرقام، والباقي «معانا في الرحلة» من غير رقم، وكل واحد بيشوف إيه اللي يطلّعه فوق.
+   الأهل بيختاروا مين يظهر على اللوحة من شاشة الأطفال. */
+(function () {
+  if (!window.App || !App.Screens) return;
+  var el = App.el, ar = App.arNum;
+
+  function rows() {
+    var list = (App.fullProfiles ? App.fullProfiles() : App.profiles()) || [];
+    var out = list.filter(function (p) { return p.board !== false; });
+    out.sort(function (a, b) {
+      var sa = a.stars || 0, sb = b.stars || 0;
+      if (sb !== sa) return sb - sa;
+      return lessonsDone(b) - lessonsDone(a);
+    });
+    return out;
+  }
+  function lessonsDone(p) {
+    var n = 0, L = (p && p.learned) || {};
+    Object.keys(L).forEach(function (k) { if (k.indexOf('dars_') === 0) n++; });
+    return n;
+  }
+
+  App.Screens.board = function () {
+    var s = el('section', 'screen board');
+    var list = rows();
+    s.appendChild(el('h1', 'page-title', '🏅 لوحة الشطار'));
+    s.appendChild(el('p', 'sub', 'كل واحد بيكسب نجومه — واللي ورا بيشوف إيه اللي يطلّعه فوق.'));
+
+    if (list.length < 1) {
+      s.appendChild(el('p', 'sub', 'لسه مفيش أطفال على اللوحة. الأهل بيضيفوهم من شاشة الأطفال.'));
+      var b = el('button', 'btn teal wide', 'رجوع');
+      b.type = 'button'; b.onclick = function () { App.go('#/home'); };
+      s.appendChild(b);
+      return s;
+    }
+
+    var top = list.slice(0, 3);
+    var rest = list.slice(3);
+    var podium = el('div', 'board-podium');
+    var medals = ['🥇', '🥈', '🥉'];
+    top.forEach(function (p, i) {
+      var card = el('div', 'bp-card ' + (p.color || 'coral') + (i === 0 ? ' first' : ''));
+      card.innerHTML =
+        '<span class="bp-medal">' + medals[i] + '</span>' +
+        '<span class="bp-av">' + (p.avatar || '🙂') + '</span>' +
+        '<span class="bp-name">' + (p.name || 'بَطَل') + '</span>' +
+        '<span class="bp-nums">⭐ ' + ar(p.stars || 0) + ' نجمة · ' + ar(lessonsDone(p)) + ' درس</span>';
+      podium.appendChild(card);
+    });
+    s.appendChild(podium);
+
+    if (rest.length) {
+      s.appendChild(el('h2', 'section-title', '🌟 معانا في الرحلة'));
+      var wrap = el('div', 'board-rest');
+      rest.forEach(function (p) {
+        var r = el('div', 'br-row');
+        r.innerHTML = '<span class="br-av">' + (p.avatar || '🙂') + '</span>' +
+          '<span class="br-name">' + (p.name || 'بَطَل') + '</span>' +
+          '<span class="br-nums">⭐ ' + ar(p.stars || 0) + ' نجمة · ' + ar(lessonsDone(p)) + ' درس</span>';
+        wrap.appendChild(r);
+      });
+      s.appendChild(wrap);
+    }
+
+    /* إيه اللي يطلّعك فوق — لكل واحد مش في المركز الأول */
+    var me = null;
+    var curId = (App.currentProfileId ? App.currentProfileId() : null);
+    for (var i = 0; i < list.length; i++) if (list[i].id === curId) me = list[i];
+    if (me && list.length > 1) {
+      var idx = list.indexOf(me);
+      var box = el('div', 'board-tip');
+      if (idx === 0) {
+        box.innerHTML = '<b>أنت الأول يا ' + (me.name || '') + '! 🎉</b><span>خلّيها كده — كل درس جديد بيزوّد نجمة.</span>';
+      } else {
+        var above = list[idx - 1];
+        var need = Math.max(1, (above.stars || 0) - (me.stars || 0) + 1);
+        box.innerHTML = '<b>فاضلك ' + ar(need) + ' نجمة توصل لـ' + (above.name || '') + ' 💪</b>' +
+          '<span>كل درس بتخلصه بياخد نجمة، وكل لعبة بتفتح بعد درسها، وبتاخد نجوم على إجاباتك الصح.</span>';
+      }
+      s.appendChild(box);
+    }
+
+    var back = el('button', 'btn ghost wide', 'رجوع');
+    back.type = 'button'; back.onclick = function () { App.go('#/home'); };
+    s.appendChild(back);
+    return s;
+  };
+})();

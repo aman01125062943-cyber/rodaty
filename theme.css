@@ -940,14 +940,21 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 
 /* ---------- امتحان بين طفلين ---------- */
 .quiz-score{ display:flex; gap:10px; margin:8px 0 14px }
+@media (max-width:360px){
+  /* ٣٢٠: الكرتين فوق بعض عشان الاسم يبان كامل */
+  .quiz-score{ flex-direction:column; gap:8px }
+  .quiz-score .qs-card{ padding:8px 10px }
+}
 .quiz-score .qs-card{
-  flex:1; display:flex; align-items:center; gap:8px; background:#FFFDF8;
+  flex:1; display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; background:#FFFDF8;
   border:3px solid #F3E0C8; border-radius:18px; padding:10px 12px; box-shadow:0 5px 0 #EFE3CC
 }
+.quiz-score .qs-nums{ flex:0 0 auto; margin-inline-start:auto }
 .quiz-score .qs-card.on{ border-color:#FF8A65; box-shadow:0 5px 0 #E06A47; background:#FFF3EC }
 .quiz-score .qs-av{ font-size:24px; line-height:1 }
-.quiz-score .qs-name{ font-weight:900; font-size:15px; color:#4A3427; flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-.quiz-score .qs-nums{ display:flex; gap:6px; font-weight:900; font-size:13px; color:#5B4636 }
+.quiz-score .qs-name{ font-weight:900; font-size:clamp(13px,3.6vw,15px); color:#4A3427; flex:1 1 auto; white-space:normal; overflow-wrap:anywhere; line-height:1.25 }
+.quiz-score .qs-nums{ display:flex; flex-wrap:nowrap; gap:6px; font-weight:900; font-size:12px; color:#5B4636; white-space:nowrap; flex:0 0 auto }
+.quiz-score .qs-nums span{ white-space:nowrap }
 .quiz-card{ background:#FFFDF8; border:3px solid #F3E0C8; border-radius:24px; padding:16px 14px; box-shadow:0 8px 0 #EFE3CC }
 .quiz-card .qc-who{ display:flex; align-items:center; gap:8px; margin-bottom:10px }
 .quiz-card .qc-av{ font-size:26px }
@@ -966,3 +973,29 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 .quiz-banner{ background:linear-gradient(180deg,#E9F7F1,#D6F0E5); border-color:#B7E2CF; box-shadow:0 6px 0 #B7E2CF }
 .quiz-score .qs-ok{ color:#0B6B4F }
 .quiz-score .qs-bad{ color:#8E1F16 }
+
+/* ---------- لوحة الشطار ---------- */
+.board-podium{ display:flex; flex-direction:column; gap:12px; margin:12px 0 18px }
+.board-podium .bp-card{
+  display:flex; align-items:center; gap:10px; background:#FFFDF8; border:3px solid #F3E0C8;
+  border-radius:22px; padding:12px 14px; box-shadow:0 6px 0 #EFE3CC
+}
+.board-podium .bp-card.first{ border-color:#F2C14E; box-shadow:0 6px 0 #E0A200; background:#FFF9E8 }
+.board-podium .bp-medal{ font-size:26px; line-height:1 }
+.board-podium .bp-av{ font-size:30px; line-height:1 }
+.board-podium .bp-name{ flex:1 1 auto; font-weight:900; font-size:17px; color:#4A3427; overflow-wrap:anywhere }
+.board-podium .bp-nums{ font-size:13px; font-weight:800; color:#8A6A50; white-space:nowrap }
+.board-rest{ display:flex; flex-direction:column; gap:10px; margin-bottom:16px }
+.board-rest .br-row{
+  display:flex; align-items:center; gap:10px; background:#FFFDF8; border:3px solid #F3E0C8;
+  border-radius:18px; padding:10px 14px
+}
+.board-rest .br-av{ font-size:24px }
+.board-rest .br-name{ flex:1 1 auto; font-weight:800; font-size:15px; color:#4A3427; overflow-wrap:anywhere }
+.board-rest .br-nums{ font-size:12px; color:#8A6A50; white-space:nowrap }
+.board-tip{
+  display:flex; flex-direction:column; gap:4px; background:#E9F7F1; border:3px solid #B7E2CF;
+  border-radius:20px; padding:14px; margin-bottom:14px; color:#0B6B4F; font-size:14px
+}
+.board-tip b{ font-size:16px }
+.tile.green{ background:linear-gradient(160deg,#3FCF8E,#0E9C63); box-shadow:0 6px 0 #0B7A4E }
