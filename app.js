@@ -747,6 +747,7 @@ var App = (function () {
       case 'unit': view = Screens.unit(p[1]); currentTab = 'home'; break;
       case 'lesson': view = Screens.lesson(p[1], p[2]); currentTab = 'home'; break;
       case 'games': view = Screens.games(); currentTab = 'games'; break;
+      case 'videos': view = Screens.videos ? Screens.videos() : Screens.home(); currentTab = 'videos'; break;
       case 'level': view = Screens.level ? Screens.level(p[1]) : Screens.home(); currentTab = 'home'; break;
       case 'subject': view = Screens.subject ? Screens.subject(p[1], p[2]) : Screens.home(); currentTab = 'home'; break;
       case 'book': view = Screens.book ? Screens.book(p[1]) : Screens.home(); currentTab = 'home'; break;
@@ -773,7 +774,7 @@ var App = (function () {
     });
     // زر الرجوع
     var back = document.getElementById('btn-back');
-    var isRoot = ['home', 'ar', 'num', 'en', 'games'].indexOf(name) >= 0 && p[1] == null;
+    var isRoot = ['home', 'ar', 'num', 'en', 'games', 'videos'].indexOf(name) >= 0 && p[1] == null;
     back.classList.toggle('hidden', isRoot);
     // اللوجو
     document.getElementById('logo').innerHTML = '<span class="logo-wrap">عالم حمزة<span class="logo-sub">تعلّم والعب</span></span><span class="logo-star">⭐</span>';

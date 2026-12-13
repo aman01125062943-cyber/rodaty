@@ -1670,7 +1670,7 @@ const CURRICULUM = [
   }
 
   function maybePickProfile() {
-    if (!App.profiles().length) picker('first');
+    if (!App.profiles().length && location.hash !== '#/videos') picker('first');
   }
   /* النجمة تنبض لما تكسب نجمة */
   function watchStars() {

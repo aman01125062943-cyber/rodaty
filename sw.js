@@ -1,5 +1,5 @@
 /* روضتي — Service Worker: أوفلاين كامل */
-const CACHE = 'rodaty-v150';
+const CACHE = 'rodaty-v151';
 const ASSETS = [
   './',
   'index.html',
@@ -39,6 +39,8 @@ const ASSETS = [
   'breakcycle.js',
   'parentstats.js',
   'legal.js',
+  'videos.js',
+  'videos.json',
   'manifest.webmanifest',
   'icon-192.png',
   'icon-512.png',

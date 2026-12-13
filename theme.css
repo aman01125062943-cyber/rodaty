@@ -834,3 +834,22 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 .gate-opt:active{transform:translateY(2px)}
 .gate-opt.bad{background:#F7C9C4;box-shadow:0 4px 0 #D9A39E}
 .sub.small{font-size:13px;margin-top:6px}
+
+/* فيديوهات عالم حمزة */
+#tabs a { min-width:0; flex:1 1 0; padding-inline:4px; text-align:center; }
+#tabs a .t-label { white-space:nowrap; }
+.videos-screen { padding-bottom:24px; }
+.videos-intro { background:#ffe3c2; border:1px solid #f5d7aa; border-radius:24px; padding:16px 17px; margin-bottom:16px; box-shadow:0 4px 0 #ead0a7; }
+.videos-kicker { margin:0 0 4px; color:#84402c; font-weight:900; font-size:13px; }
+.videos-intro .page-title { color:var(--ink); margin:0; }
+.videos-sub { margin:5px 0 0; color:#58493f; font-size:14px; }
+.videos-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 11px; }
+.video-card { display:block; min-width:0; border-radius:17px; overflow:hidden; background:#fffdf7; box-shadow:0 4px 0 var(--line); text-decoration:none; color:var(--ink); }
+.video-card:focus-visible { outline:3px solid var(--coral-d); outline-offset:2px; }
+.video-art { position:relative; aspect-ratio:4/3; background:#f7dcad; display:grid; place-items:center; overflow:hidden; }
+.video-thumb { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.video-play { color:#713d2a; font-size:23px; }
+.video-time { position:absolute; bottom:6px; left:6px; color:#fff; background:#2f2118; border-radius:6px; padding:1px 6px; font-size:12px; font-weight:900; }
+.video-title { margin:0; padding:8px 9px 10px; font-size:14px; line-height:1.45; font-weight:900; overflow-wrap:anywhere; }
+.videos-note, .videos-status { font-size:13px; line-height:1.55; color:#58493f; margin:17px 0 0; }
+.videos-status:not([hidden]) { background:#fffdf7; border-radius:16px; padding:16px; }
