@@ -17,6 +17,13 @@
 
   function ar(n) { return (window.App && App.arNum) ? App.arNum(n) : String(n); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
+  /* صيغة الجمع الصح: ٠ طالب · ١ طالب · ٢ طالبين · ٣–١٠ طلاب · ١١+ طالب */
+  function studentsCount(n) {
+    n = Math.round(n || 0);
+    if (n === 2) return 'طالبين';
+    if (n >= 3 && n <= 10) return ar(n) + ' طلاب';
+    return ar(n) + ' طالب';
+  }
   function hhmm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function mins(sec) {
     sec = Math.round(sec || 0);
@@ -146,6 +153,7 @@
       '.st-right{text-align:center}',
       '.st-n{font-size:18px;font-weight:800;color:#2f6b4f}',
       '.st-k{font-size:11px;color:#8a7a68}',
+      '.st-testlink{display:block;margin:6px auto 2px;background:none;border:0;padding:4px 6px;font-size:11px;color:#a89b8a;text-decoration:underline}',
       '.stats-gate{position:fixed;inset:0;background:rgba(40,30,20,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:9999}',
       '.sg-box{background:#fff;border-radius:20px;padding:18px 16px;width:100%;max-width:330px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}',
       '.sg-t{font-size:18px;font-weight:800;color:#3a2f24}',
@@ -426,12 +434,12 @@
         }));
       });
       if (tests.length) {
-        var tb = el('button', 'stats-toggle', (showTests ? 'اخفي صفوف الاختبار (' : 'اعرض صفوف الاختبار (') + ar(tests.length) + ')');
+        var tb = el('button', 'st-testlink', (showTests ? 'اخفي صفوف الاختبار (' : 'اعرض صفوف الاختبار (') + ar(tests.length) + ')');
         tb.type = 'button';
         tb.onclick = function () { showTests = !showTests; paintStudentsList(res); };
         body.appendChild(tb);
       }
-      body.appendChild(el('div', 'stats-foot', 'الترتيب بالأحدث ظهورًا · ' + ar(list.length) + ' طالب'));
+      body.appendChild(el('div', 'stats-foot', 'الترتيب بالأحدث ظهورًا · ' + studentsCount(list.length)));
     }
 
     function loadStudents() {
