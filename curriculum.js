@@ -1212,10 +1212,20 @@ const CURRICULUM = [
       w.appendChild(el('div', 'wc-mascot', App.mascotSVG(132)));
       w.appendChild(el('h1', 'wc-title', 'أَهْلًا بِيك فِي عَالَم حَمْزَة'));
       w.appendChild(el('p', 'wc-sub', 'ألعاب وحروف وأرقام لكل الأطفال — من غير حساب ومن غير إعلانات'));
-      var startBtn = el('button', 'btn coral wide', 'مين بيلعب؟');
-      startBtn.type = 'button';
-      startBtn.onclick = function () { picker('first'); };
-      w.appendChild(startBtn);
+      var playBtn = el('button', 'btn coral wide wc-play', 'يلا نلعب ▶');
+      playBtn.type = 'button';
+      playBtn.setAttribute('aria-label', 'ابدأ اللعب على طول من غير تسجيل');
+      playBtn.onclick = function () {
+        if (window.Sound) Sound.sfx.pop();
+        App.addProfile({ name: 'بَطَل', avatar: '\uD83E\uDD81', color: 'coral', grade: null });
+        if (window.Students && Students.skipAsk) Students.skipAsk();
+        App.render();
+      };
+      w.appendChild(playBtn);
+      var whoBtn = el('button', 'wc-who', 'مين بيلعب؟');
+      whoBtn.type = 'button';
+      whoBtn.onclick = function () { picker('first'); };
+      w.appendChild(whoBtn);
       s.appendChild(w);
       return s;
     }
@@ -1806,9 +1816,8 @@ const CURRICULUM = [
     };
   }
 
-  function maybePickProfile() {
-    if (!App.profiles().length && location.hash !== '#/videos') picker('first');
-  }
+  /* أول زيارة: مفيش مودال بيتفتح لوحده — شاشة الترحيب فيها زرار «يلا نلعب» بس */
+  function maybePickProfile() {}
   /* النجمة تنبض لما تكسب نجمة */
   function watchStars() {
     var pill = document.getElementById('star-counter');

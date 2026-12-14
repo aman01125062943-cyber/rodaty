@@ -123,6 +123,14 @@
   window.Student = { id: id, name: name, phone: phone, touch: touch, ask: ask };
 
   /* أول ما التطبيق يجهز: حدّث آخر ظهور، واسأل لو لسه معرّفش نفسه */
+  /* اللي بدأ بـ«يلا نلعب» كضيف مش بنسأله اسمه دلوقتي — يقدر يكتبه وقت ما يحب */
+  window.Students = window.Students || {};
+  window.Students.skipAsk = function () {
+    set(ASKED_KEY, '1');
+    var ov = document.getElementById('stu-ov');
+    if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+  };
+
   function boot() {
     try {
       if (!App.currentProfileId || !App.currentProfileId()) { setTimeout(boot, 200); return; }

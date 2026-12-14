@@ -348,6 +348,16 @@ body.browse-mode #mascot-host{ display:none }
 .welcome .wc-title{ font-size:26px; font-weight:900; margin:6px 0 0; color:var(--coral-d) }
 .welcome .wc-sub{ margin:0 0 10px; color:var(--ink-soft); font-weight:700; font-size:14px; max-width:280px }
 .welcome .btn{ max-width:280px }
+.welcome .wc-play{
+  max-width:300px; width:100%; font-size:20px; font-weight:900; padding:17px 10px;
+  border-radius:22px; box-shadow:0 6px 0 var(--coral-d); animation:wc-nudge 2.8s ease-in-out infinite;
+}
+.welcome .wc-who{
+  margin-top:12px; background:none; border:0; color:var(--ink-soft); font-size:12.5px; font-weight:800;
+  text-decoration:underline; text-underline-offset:4px; padding:8px 10px; cursor:pointer;
+}
+@keyframes wc-nudge{ 0%,86%,100%{ transform:translateY(0) } 91%{ transform:translateY(-3px) } 96%{ transform:translateY(0) } }
+@media (prefers-reduced-motion: reduce){ .welcome .wc-play{ animation:none } }
 
 /* قائمة السور */
 .surah-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:8px }
