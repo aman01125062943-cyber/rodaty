@@ -845,6 +845,7 @@ var App = (function () {
       try { Characters.hook(); setTimeout(function () { Characters.mount(app); }, 0); } catch (e) {}
     }
     document.body.classList.toggle('game-mode', name === 'game');
+    document.body.classList.toggle('videos-mode', name === 'videos');
     document.body.classList.toggle('browse-mode',
       ['home', 'level', 'subject', 'book', 'games', 'videos', 'dars', 'duel', 'roster', 'quiz', 'board', 'admin'].indexOf(name) >= 0);
     window.scrollTo(0, 0);
