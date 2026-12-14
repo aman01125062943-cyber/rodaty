@@ -713,6 +713,17 @@ var App = (function () {
     return s;
   };
 
+  /* التطبيق مش بيفتح على نص الشاشة: مفيش استرجاع سكرول تلقائي، وأول بيت دايما من فوق */
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+  function pinTop() {
+    try {
+      if ((location.hash || '#/home').replace(/^#\/?/, '').split('/')[0] === '') {
+        window.scrollTo(0, 0);
+        if (window.requestAnimationFrame) requestAnimationFrame(function () { window.scrollTo(0, 0); });
+      }
+    } catch (e) {}
+  }
+
   /* ---------- خلصت المستوى؟ ---------- */
   function levelTotals(lv) {
     var total = 0, done = 0;
@@ -842,13 +853,14 @@ var App = (function () {
     if (window.Unlock && Unlock.decorate) { try { Unlock.decorate(app); } catch (e) {} }
     /* حمزة وتسنيم جوّه شاشة اللعب */
     if (name === 'game' && window.Characters) {
-      try { Characters.hook(); setTimeout(function () { Characters.mount(app); }, 0); } catch (e) {}
+      /* بوابة الصوت بس — الشخصيات المرسومة اتشالت من شاشة اللعب (شكلها ماكانش لايق) */
+      try { Characters.hook(); } catch (e) {}
     }
     document.body.classList.toggle('game-mode', name === 'game');
     document.body.classList.toggle('videos-mode', name === 'videos');
     document.body.classList.toggle('browse-mode',
       ['home', 'level', 'subject', 'book', 'games', 'videos', 'dars', 'duel', 'roster', 'quiz', 'board', 'admin'].indexOf(name) >= 0);
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); pinTop();
     // التابات
     Array.prototype.forEach.call(document.querySelectorAll('#tabs a'), function (a) {
       a.classList.toggle('active', a.dataset.tab === currentTab);

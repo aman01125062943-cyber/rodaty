@@ -1091,7 +1091,11 @@ body.videos-mode::after{ display:none }
 .home-quick{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:10px 0 14px }
 .home-quick .hq{ display:flex; flex-direction:column; align-items:center; gap:4px; text-decoration:none;
   background:#FFFDF8; border:3px solid #F3E0C8; border-radius:18px; padding:10px 6px; box-shadow:0 5px 0 #EFE3CC }
-.home-quick .hq-e{ font-size:26px; line-height:1 }
+.home-quick .hq{ padding:12px 6px 11px; min-height:98px; justify-content:center }
+.home-quick .hq-e{ width:48px; height:48px; display:grid; place-items:center; border-radius:16px;
+  background:#FFF3DC; font-size:26px; line-height:1 }
+.home-quick .hq:nth-child(2) .hq-e{ background:#FFEBE5 }
+.home-quick .hq:nth-child(3) .hq-e{ background:#E4F6F4 }
 .home-quick .hq-t{ font-weight:900; font-size:13px; color:#4A3427 }
 .train-line{ display:flex; align-items:center; gap:6px; justify-content:center; margin:10px 0 8px; flex-wrap:wrap }
 .train-engine{ font-size:38px; line-height:1 }
@@ -1147,8 +1151,6 @@ body.videos-mode::after{ display:none }
 .pair-card.matched{ background:#C8F2DF; border-color:#12A57B; box-shadow:0 6px 0 #12A57B }
 
 /* ---------- حمزة وتسنيم جوّه شاشة اللعب ---------- */
-body.game-mode .play{ padding-bottom:76px }
-body:not(.game-mode) .kid-host{ display:none }
 .kid-host{ position:fixed; left:8px; bottom:24px; z-index:40; display:flex; align-items:flex-end;
   justify-content:flex-start; gap:2px; height:auto; margin:0; pointer-events:none }
 .kid-host .kid-svg{ display:block }
@@ -1156,3 +1158,17 @@ body:not(.game-mode) .kid-host{ display:none }
 .kid-host.sad .kid-svg{ animation:kidSad .8s ease }
 @keyframes kidCheer{ 0%,100%{transform:translateY(0) rotate(0)} 30%{transform:translateY(-10px) rotate(-6deg)} 60%{transform:translateY(-4px) rotate(5deg)} }
 @keyframes kidSad{ 0%,100%{transform:translateY(0)} 40%{transform:translateY(3px) rotate(2deg)} }
+
+/* ---------- تخطيط شاشة اللعب: اللعبة في نص المساحة، وكلام وكروت أوضح للطفل ---------- */
+body.game-mode .play{
+  justify-content:center;
+  min-height:calc(100dvh - 178px);
+  gap:16px;
+}
+body.game-mode .ball-q{ font-size:20px; font-weight:900; line-height:1.6; margin:12px 0 16px; color:#3B2F26 }
+body.game-mode .ball-cube{ min-height:118px; font-size:44px }
+body.game-mode .pairs-q,
+body.game-mode .sling-q,
+body.game-mode .train-q{ font-size:20px; font-weight:900; line-height:1.6; margin:10px 0 16px; color:#3B2F26 }
+body.game-mode .catch-ask .ca-t{ font-size:19px; font-weight:900 }
+body.game-mode .ball .ball-letter{ font-size:24px; padding:4px 10px }
