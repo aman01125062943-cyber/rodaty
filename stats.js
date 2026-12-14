@@ -416,12 +416,18 @@
 
     function paintStudentsList(res) {
       body.innerHTML = '';
+      if (res && res.ok === false) {
+        body.appendChild(el('div', 'stats-note', 'الباسورد غلط — اقفل الشاشة وافتحها تاني بالباسورد الصح.'));
+        return;
+      }
       var all = (res && res.students) || [];
       var tests = all.filter(function (x) { return x.is_test; });
       var list = all.filter(function (x) { return !x.is_test; });
       if (showTests) list = all;
       if (!list.length && !tests.length) {
-        body.appendChild(el('div', 'stats-note', 'لسه مفيش طلاب حقيقيين. اللي بيلعب من غير اسم بيظهر في تاب «الأرقام» بس.'));
+        body.appendChild(el('div', 'stats-note',
+          (res && res.ok === true) ? 'مفيش طلبة لسه.'
+            : 'لسه مفيش طلاب حقيقيين. اللي بيلعب من غير اسم بيظهر في تاب «الأرقام» بس.'));
         return;
       }
       if (!list.length) {
@@ -449,8 +455,8 @@
         if (tab === 1) paintStudentsList(res);
       }).catch(function () {
         if (!alive) return;
-        lastStudents = { students: [] };
-        if (tab === 1) body.innerHTML = '<div class="stats-note">مش قادر أجيب قايمة الطلاب دلوقتي.</div>';
+        lastStudents = { students: [], failed: true };
+        if (tab === 1) body.innerHTML = '<div class="stats-note">حاول تاني بعد شوية — مش قادر أجيب قايمة الطلاب دلوقتي.</div>';
       });
     }
 
