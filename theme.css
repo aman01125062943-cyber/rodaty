@@ -838,7 +838,7 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 /* فيديوهات عالم حمزة */
 #tabs a { min-width:0; flex:1 1 0; padding-inline:4px; text-align:center; }
 #tabs a .t-label { white-space:nowrap; }
-.videos-screen { padding-bottom:24px; }
+.videos-screen { padding-bottom:calc(118px + env(safe-area-inset-bottom)); }
 .videos-intro { background:#ffe3c2; border:1px solid #f5d7aa; border-radius:24px; padding:16px 17px; margin-bottom:16px; box-shadow:0 4px 0 #ead0a7; }
 .videos-kicker { margin:0 0 4px; color:#84402c; font-weight:900; font-size:13px; }
 .videos-intro .page-title { color:var(--ink); margin:0; }
