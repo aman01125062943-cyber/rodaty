@@ -219,5 +219,6 @@ const GAME_LIST = [
   { key: 'ball',  group: 'letters', name: 'اضرب الكورة',  desc: 'اضرب المكعّب اللي شكله زي الحرف', emoji: '⚽', color: 'green' },
   { key: 'train', group: 'num', name: 'رتّب القطر', desc: 'ركّب العربيات من الصغير للكبير', emoji: '🚂', color: 'teal' },
   { key: 'sling', group: 'letters', name: 'صوّب على الصورة', desc: 'إيه أول حرف في الصورة؟', emoji: '🎯', color: 'blue' },
+  { key: 'catch', group: 'letters', name: 'اقطف بسرعة', desc: 'اقطف الحرف المطلوب قبل ما الوقت يخلص', emoji: '🧺', color: 'coral' },
   { key: 'add',    group: 'letters', name: 'اجمع',         desc: 'كام واحد زائد واحد؟', emoji: '➕', color: 'coral' }
 ];

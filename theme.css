@@ -1104,3 +1104,17 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 .train-wagon.used{ opacity:.35 }
 .train-wagon.wrong{ background:#FFD9D3; border-color:#D8362A; color:#8E1F16 }
 .train-wagon.hint{ border-color:#12A57B; box-shadow:0 6px 0 #12A57B }
+
+/* ---------- اقطف بسرعة ---------- */
+.catch-ask{ display:flex; align-items:center; justify-content:center; gap:8px; margin:12px 0 10px }
+.catch-ask .ca-e{ font-size:28px }
+.catch-ask .ca-t{ font-weight:900; font-size:18px; color:#4A3427 }
+.catch-bar{ height:12px; border-radius:8px; background:#EFE3CC; overflow:hidden; margin:0 8px 16px }
+.catch-bar i{ display:block; height:100%; width:100%; background:#3FCF8E; transition:width .1s linear }
+.catch-row{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px }
+.catch-fruit{ display:flex; flex-direction:column; align-items:center; gap:2px; min-height:104px; border-radius:22px;
+  border:3px solid #F3E0C8; background:#FFFDF8; box-shadow:0 6px 0 #EFE3CC; cursor:pointer; font-family:inherit }
+.catch-fruit .cf-e{ font-size:30px; line-height:1 }
+.catch-fruit .cf-l{ font-size:30px; font-weight:900; color:#4A3427 }
+.catch-fruit.right{ background:#C8F2DF; border-color:#12A57B }
+.catch-fruit.wrong{ background:#FFD9D3; border-color:#D8362A }
