@@ -133,7 +133,15 @@
       '.stats-meta{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#5f5142;margin-top:6px}',
       '.stats-screen{font-size:13px;color:#3a2f24;margin-top:6px;background:#faf6ee;border-radius:10px;padding:6px 9px;word-break:break-word}',
       '.stats-toggle{width:100%;text-align:center;background:#f3ece0;border:1px solid #e2d3bb;border-radius:12px;padding:10px;font-size:13px;font-weight:700;color:#5f5142;margin-top:4px}',
-      '.stats-foot{font-size:12px;color:#8a7a68;text-align:center;margin-top:14px}'
+      '.stats-foot{font-size:12px;color:#8a7a68;text-align:center;margin-top:14px}',
+      '.stats-gate{position:fixed;inset:0;background:rgba(40,30,20,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:9999}',
+      '.sg-box{background:#fff;border-radius:20px;padding:18px 16px;width:100%;max-width:330px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}',
+      '.sg-t{font-size:18px;font-weight:800;color:#3a2f24}',
+      '.sg-s{font-size:13px;color:#7a6a58;margin:6px 0 12px}',
+      '.sg-in{width:100%;box-sizing:border-box;font-size:22px;letter-spacing:6px;text-align:center;padding:12px;border:2px solid #e2d3bb;border-radius:14px;background:#fdfaf4;color:#3a2f24}',
+      '.sg-err{font-size:13px;color:#c2452d;font-weight:700;min-height:18px;margin:8px 0 4px}',
+      '.sg-box .btn{margin-top:6px}',
+      '.sg-box .stats-toggle{margin-top:8px}'
     ].join('');
     document.head.appendChild(st);
   }
@@ -235,6 +243,16 @@
     style();
     stopTimer();
     var s = el('section', 'screen stats-wrap');
+    if (!unlocked()) {
+      s.appendChild(el('h1', 'page-title', '🔒 الإحصائيات'));
+      s.appendChild(el('div', 'stats-note', 'الشاشة مقفولة. اضغط ⚙️ خمس مرات واكتب الباسورد.'));
+      setTimeout(openGate, 60);
+      var back0 = el('button', 'btn ghost wide', 'رجوع');
+      back0.type = 'button';
+      back0.onclick = function () { App.go('#/parents'); };
+      s.appendChild(back0);
+      return s;
+    }
     s.appendChild(el('h1', 'page-title', '📊 إحصائيات التطبيق'));
     s.appendChild(el('div', 'stats-note', 'من نفس تسجيل الزوار اللي شغال في التطبيق. بيانات مجهولة: مفيش أسماء ولا إيميلات ولا حسابات.'));
     var body = el('div', 'stats-body');
@@ -267,7 +285,92 @@
     return s;
   };
 
-  /* ---------- المدخل المخفي: ٥ ضغطات سريعة على ⚙️ ---------- */
+  /* ---------- قفل الشاشة: ٥ ضغطات على ⚙️ → باسورد ---------- */
+  /* الباسورد مخزّن كـSHA-256 مش نص صريح. اللي يفتح الكود ميشوفش الباسورد. */
+  var PASS_SHA = '1bc3201a9f24a2fe48f634f90d406aaf6cbf5e36e292870ecba98d74b065ee1b';
+  var SESS_KEY = 'hamza.stats.ok';
+  var TRIES_KEY = 'hamza.stats.tries';
+
+  /* القفل بيرجع مع كل تحميل صفحة: الشاشة تفضل مفتوحة وإنت جوه التطبيق بس */
+  try { sessionStorage.removeItem(SESS_KEY); } catch (e) {}
+
+  function unlocked() {
+    try { return sessionStorage.getItem(SESS_KEY) === '1'; } catch (e) { return false; }
+  }
+  function setUnlocked() { try { sessionStorage.setItem(SESS_KEY, '1'); } catch (e) {} }
+  function tries() { try { return +(sessionStorage.getItem(TRIES_KEY) || 0); } catch (e) { return 0; } }
+  function setTries(n) { try { sessionStorage.setItem(TRIES_KEY, String(n)); } catch (e) {} }
+
+  function sha256hex(txt) {
+    if (!(window.crypto && crypto.subtle && crypto.subtle.digest)) return Promise.resolve(null);
+    var bytes = new TextEncoder().encode(String(txt));
+    return crypto.subtle.digest('SHA-256', bytes).then(function (buf) {
+      var b = new Uint8Array(buf), out = '';
+      for (var i = 0; i < b.length; i++) out += ('0' + b[i].toString(16)).slice(-2);
+      return out;
+    });
+  }
+
+  function closeModal(ov) {
+    try { if (ov && ov.parentNode) ov.parentNode.removeChild(ov); } catch (e) {}
+  }
+
+  function openGate() {
+    if (document.getElementById('stats-gate')) return;
+    style();
+    var ov = el('div', 'stats-gate');
+    ov.id = 'stats-gate';
+    var box = el('div', 'sg-box');
+    box.appendChild(el('div', 'sg-t', '🔒 الإحصائيات'));
+    box.appendChild(el('div', 'sg-s', 'اكتب الباسورد عشان تفتح'));
+    var inp = el('input', 'sg-in');
+    inp.type = 'password';
+    inp.inputMode = 'numeric';
+    inp.autocomplete = 'off';
+    inp.setAttribute('aria-label', 'الباسورد');
+    box.appendChild(inp);
+    var err = el('div', 'sg-err', '');
+    box.appendChild(err);
+    var ok = el('button', 'btn coral wide', 'افتح');
+    ok.type = 'button';
+    var cancel = el('button', 'stats-toggle', 'إلغاء');
+    cancel.type = 'button';
+    box.appendChild(ok); box.appendChild(cancel);
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+    try { inp.focus(); } catch (e) {}
+
+    function fail(msg) {
+      err.textContent = msg;
+      inp.value = '';
+      var n = tries() + 1;
+      setTries(n);
+      if (n >= 3) {
+        setTries(0);
+        closeModal(ov);
+        try { if (window.App && App.toast) App.toast('قفلت. اضغط الترس ٥ مرات تاني'); } catch (e) {}
+      }
+    }
+    function submit() {
+      var v = String(inp.value || '').trim();
+      if (!v) { err.textContent = 'اكتب الباسورد الأول'; return; }
+      sha256hex(v).then(function (h) {
+        if (h === null) { err.textContent = 'المتصفح ده مش بيدعم القفل — جرّب متصفح تاني'; return; }
+        if (h === PASS_SHA) {
+          setUnlocked(); setTries(0);
+          closeModal(ov);
+          App.go('#/stats');
+        } else {
+          fail('الباسورد غلط');
+        }
+      });
+    }
+    ok.onclick = submit;
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+    cancel.onclick = function () { closeModal(ov); };
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeModal(ov); });
+  }
+
   function wireHiddenEntry() {
     var btn = document.getElementById('btn-parents');
     if (!btn || btn.__statsWired) return;
@@ -282,12 +385,13 @@
         ev.preventDefault();
         ev.stopPropagation();
         try { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); } catch (e) {}
-        App.go('#/stats');
+        if (unlocked()) { App.go('#/stats'); return; }
+        openGate();
       }
     }, true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireHiddenEntry);
   else wireHiddenEntry();
 
-  window.Stats = { build: build, classify: classify };
+  window.Stats = { build: build, classify: classify, openGate: openGate, unlocked: unlocked };
 })();
