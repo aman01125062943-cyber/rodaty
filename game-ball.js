@@ -72,7 +72,7 @@
             st.locked = false;
             st.i++;
             round();
-          }, x.ch === L.ch ? 900 : 1300);
+          }, 1700);
         };
         grid.appendChild(cube);
       });

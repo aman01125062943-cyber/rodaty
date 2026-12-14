@@ -89,7 +89,13 @@ const Sound = (function () {
     setEnabled: function (v) { enabled = !!v; if (!v) { if (window.Voice) Voice.stop(); if (uiCur) { try { uiCur.pause(); uiCur.currentTime = 0; } catch (e) {} } } },
     ui: uiPlay,
     uiLoad: uiLoad,
-    isEnabled: function () { return enabled; }
+    isEnabled: function () { return enabled; },
+    /* وقف كل صوت شغال — قبل أي صوت جديد */
+    stopAll: function () {
+      try { if (window.Voice && Voice.stop) Voice.stop(); } catch (e) {}
+      try { if (uiCur) { uiCur.pause(); uiCur.currentTime = 0; uiCur = null; } } catch (e) {}
+      try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+    }
   };
 })();
 /* الملف بيعرّف const Sound — من غير السطر ده كل الحمايات window.Sound كانت ميتة */

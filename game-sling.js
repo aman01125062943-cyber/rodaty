@@ -73,7 +73,7 @@
             st.locked = false;
             st.i++;
             round();
-          }, right ? 950 : 1350);
+          }, 1750);
         };
         grid.appendChild(stone);
       });

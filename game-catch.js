@@ -25,7 +25,7 @@
         if (window.Sound) Sound.sfx.good && Sound.sfx.good();
         if (window.Praise && st.i + 1 < TOTAL) { try { Praise.show(); } catch (e) {} }
       } else if (window.Sound) { Sound.sfx.bad && Sound.sfx.bad(); }
-      setTimeout(function () { st.i++; round(); }, right ? 850 : 1200);
+      setTimeout(function () { st.i++; round(); }, 1750);
     }
 
     function round() {

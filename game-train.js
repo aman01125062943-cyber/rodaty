@@ -60,7 +60,7 @@
               engine.classList.add('go');
               if (window.Sound) Sound.sfx.good && Sound.sfx.good();
               if (window.Praise && st.i + 1 < TOTAL) { try { Praise.show(); } catch (e) {} }
-              setTimeout(function () { st.locked = false; st.i++; round(); }, 950);
+              setTimeout(function () { st.locked = false; st.i++; round(); }, 1750);
             }
           } else {
             /* غلط: نوريه الترتيب الصح */
@@ -72,7 +72,7 @@
               });
             });
             if (window.Sound) Sound.sfx.bad && Sound.sfx.bad();
-            setTimeout(function () { st.locked = false; st.i++; round(); }, 1500);
+            setTimeout(function () { st.locked = false; st.i++; round(); }, 2200);
           }
         };
         grid.appendChild(w);

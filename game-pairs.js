@@ -71,7 +71,7 @@
                 st.ok++;
                 if (window.Sound) Sound.sfx.good && Sound.sfx.good();
                 if (window.Praise && st.i + 1 < TOTAL) { try { Praise.show(); } catch (e) {} }
-                setTimeout(function () { st.i++; round(); }, 800);
+                setTimeout(function () { st.i++; round(); }, 1700);
               }
             } else {
               a.el.classList.remove('flipped');

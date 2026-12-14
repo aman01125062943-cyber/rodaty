@@ -1,5 +1,5 @@
 /* عالم حمزة — Service Worker: أوفلاين كامل */
-const CACHE = 'rodaty-v197';
+const CACHE = 'rodaty-v198';
 const ASSETS = [
   './',
   'index.html',

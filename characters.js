@@ -68,11 +68,11 @@
     if (!window.Sound || !Sound.sfx) return;
     var good = Sound.sfx.good, bad = Sound.sfx.bad;
     if (good && !good.__kidWrapped) {
-      Sound.sfx.good = function () { react('happy'); return good.apply(Sound.sfx, arguments); };
+      Sound.sfx.good = function () { if (Sound.stopAll) Sound.stopAll(); react('happy'); return good.apply(Sound.sfx, arguments); };
       Sound.sfx.good.__kidWrapped = true;
     }
     if (bad && !bad.__kidWrapped) {
-      Sound.sfx.bad = function () { react('sad'); return bad.apply(Sound.sfx, arguments); };
+      Sound.sfx.bad = function () { if (Sound.stopAll) Sound.stopAll(); react('sad'); return bad.apply(Sound.sfx, arguments); };
       Sound.sfx.bad.__kidWrapped = true;
     }
   }
