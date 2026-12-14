@@ -134,6 +134,18 @@
       '.stats-screen{font-size:13px;color:#3a2f24;margin-top:6px;background:#faf6ee;border-radius:10px;padding:6px 9px;word-break:break-word}',
       '.stats-toggle{width:100%;text-align:center;background:#f3ece0;border:1px solid #e2d3bb;border-radius:12px;padding:10px;font-size:13px;font-weight:700;color:#5f5142;margin-top:4px}',
       '.stats-foot{font-size:12px;color:#8a7a68;text-align:center;margin-top:14px}',
+      '.st-tabs{display:flex;gap:8px;margin:6px 0 12px}',
+      '.st-tab{flex:1;padding:10px;border-radius:12px;border:1px solid #e2d3bb;background:#fbf7ef;font-size:14px;font-weight:800;color:#7a6a58}',
+      '.st-tab.on{background:#c2452d;border-color:#c2452d;color:#fff}',
+      '.st-row{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:#fff;border:1px solid #ecdcc4;border-radius:14px;padding:10px 12px;margin-bottom:8px}',
+      '.st-av{width:40px;height:40px;border-radius:50%;background:#f3ece0;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto}',
+      '.st-av img{width:100%;height:100%;object-fit:cover}',
+      '.st-mid{flex:1;min-width:0}',
+      '.st-name{font-size:15px;font-weight:800;color:#3a2f24}',
+      '.st-sub{font-size:12px;color:#7a6a58;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.st-right{text-align:center}',
+      '.st-n{font-size:18px;font-weight:800;color:#2f6b4f}',
+      '.st-k{font-size:11px;color:#8a7a68}',
       '.stats-gate{position:fixed;inset:0;background:rgba(40,30,20,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:9999}',
       '.sg-box{background:#fff;border-radius:20px;padding:18px 16px;width:100%;max-width:330px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}',
       '.sg-t{font-size:18px;font-weight:800;color:#3a2f24}',
@@ -235,6 +247,117 @@
       ' · بيانات السيرفر ' + hhmm(new Date(d.gen))));
   }
 
+  /* ---------- تاب الطلاب ---------- */
+  function statsKey() { try { return sessionStorage.getItem('hamza.stats.key') || ''; } catch (e) { return ''; } }
+
+  function fetchStudents() {
+    if (!base() || !key()) return Promise.reject(new Error('no-config'));
+    return fetch(base() + '/rest/v1/rpc/analytics_students', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': key(), 'Authorization': 'Bearer ' + key() },
+      body: JSON.stringify({ p_key: statsKey() }),
+      cache: 'no-store', credentials: 'omit'
+    }).then(function (r) {
+      if (!r.ok) { var e = new Error('http ' + r.status); e.status = r.status; throw e; }
+      return r.json();
+    });
+  }
+
+  function ago(iso) {
+    var t = Date.parse(iso);
+    if (!t) return '—';
+    var m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return 'دلوقتي';
+    if (m < 60) return 'من ' + ar(m) + ' دقيقة';
+    var h = Math.round(m / 60);
+    if (h < 24) return 'من ' + ar(h) + ' ساعة';
+    return 'من ' + ar(Math.round(h / 24)) + ' يوم';
+  }
+
+  function studentRow(st, onOpen) {
+    var r = el('button', 'st-row');
+    r.type = 'button';
+    var av = el('div', 'st-av');
+    if (st.avatar_url) { var im = el('img'); im.src = st.avatar_url; im.alt = ''; av.appendChild(im); }
+    else av.textContent = '👤';
+    r.appendChild(av);
+    var mid = el('div', 'st-mid');
+    mid.appendChild(el('div', 'st-name', st.name || 'طالب'));
+    mid.appendChild(el('div', 'st-sub', (st.email || '') + (st.last_seen_at ? ' · آخر ظهور ' + ago(st.last_seen_at) : '')));
+    r.appendChild(mid);
+    var right = el('div', 'st-right');
+    right.appendChild(el('div', 'st-n', ar(st.sessions || 0)));
+    right.appendChild(el('div', 'st-k', 'جلسة'));
+    r.appendChild(right);
+    r.onclick = onOpen;
+    return r;
+  }
+
+  function studentDetail(st, back) {
+    var d = el('div', 'st-detail');
+    var head = el('div', 'stats-h', st.name || 'طالب');
+    d.appendChild(head);
+    var mini = el('div', 'stats-mini');
+    mini.appendChild(miniCard('جلسات', ar(st.sessions || 0)));
+    mini.appendChild(miniCard('إجمالي الوقت', mins(st.active_s)));
+    mini.appendChild(miniCard('آخر ظهور', st.last_seen_at ? ago(st.last_seen_at) : '—'));
+    mini.appendChild(miniCard('الجهاز', st.device || '—'));
+    d.appendChild(mini);
+
+    if ((st.screens || []).length) {
+      d.appendChild(el('div', 'stats-h', 'الشاشات اللي فتحها'));
+      st.screens.forEach(function (x) {
+        var row = el('div', 'stats-line');
+        var left = el('div');
+        left.appendChild(el('b', null, screenLabel(x.screen)));
+        left.appendChild(el('div', 'sl-sub', ar(x.opens) + ' فتحة · ' + mins(x.seconds)));
+        row.appendChild(left);
+        d.appendChild(row);
+      });
+    }
+    if ((st.last_events || []).length) {
+      d.appendChild(el('div', 'stats-h', 'آخر الأحداث'));
+      st.last_events.slice(0, 20).forEach(function (e2) {
+        var row = el('div', 'stats-line');
+        var left = el('div');
+        left.appendChild(el('b', null, hhmm(new Date(e2.at))));
+        left.appendChild(el('div', 'sl-sub', (e2.kind === 'screen' ? 'فتح ' : e2.kind === 'screen_end' ? 'قفل ' : e2.kind + ' ') + screenLabel(e2.screen || '')));
+        row.appendChild(left);
+        if (e2.dwell_s) row.appendChild(el('span', null, mins(e2.dwell_s)));
+        d.appendChild(row);
+      });
+    }
+    var b = el('button', 'stats-toggle', 'رجوع للقايمة');
+    b.type = 'button';
+    b.onclick = back;
+    d.appendChild(b);
+    return d;
+  }
+
+  function paintStudents(body, state, ctx) {
+    body.innerHTML = '';
+    var tabs = el('div', 'st-tabs');
+    ['الأرقام', 'الطلاب'].forEach(function (t, i) {
+      var b = el('button', 'st-tab' + ((i === 1) ? ' on' : ''), t);
+      b.type = 'button';
+      b.onclick = function () { ctx.onTab(i); };
+      tabs.appendChild(b);
+    });
+    body.appendChild(tabs);
+    if (state.error) {
+      body.appendChild(el('div', 'stats-note', 'مش قادر أجيب قايمة الطلاب دلوقتي.'));
+      return;
+    }
+    var list = (state.data && state.data.students) || [];
+    if (!list.length) {
+      body.appendChild(el('div', 'stats-note', 'لسه مفيش طلاب مسجلين بحساب جوجل. اللي بيلعب كضيف بيظهر في تاب «الأرقام» بس.'));
+      return;
+    }
+    list.forEach(function (st) {
+      body.appendChild(studentRow(st, function () { ctx.onOpen(st); }));
+    });
+  }
+
   /* ---------- الشاشة ---------- */
   var timer = null;
   function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
@@ -256,20 +379,75 @@
     s.appendChild(el('h1', 'page-title', '📊 إحصائيات التطبيق'));
     s.appendChild(el('div', 'stats-note', 'من نفس تسجيل الزوار اللي شغال في التطبيق. بيانات مجهولة: مفيش أسماء ولا إيميلات ولا حسابات.'));
     var body = el('div', 'stats-body');
-    body.appendChild(el('div', 'stats-note', 'بجيب الأرقام…'));
     s.appendChild(body);
 
-    var alive = true;
+    var tab = 0, alive = true, lastData = null, lastStudents = null;
+    var tabs = el('div', 'st-tabs');
+    [['الأرقام', 0], ['الطلاب', 1]].forEach(function (pair) {
+      var b = el('button', 'st-tab' + (pair[1] === 0 ? ' on' : ''), pair[0]);
+      b.type = 'button';
+      b.dataset.tab = String(pair[1]);
+      b.onclick = function () { tab = pair[1]; paintTabs(); render(); };
+      tabs.appendChild(b);
+    });
+    s.appendChild(tabs);
+    function paintTabs() {
+      Array.prototype.forEach.call(tabs.children, function (c) {
+        c.classList.toggle('on', +c.dataset.tab === tab);
+      });
+    }
+
+    function render() {
+      if (tab === 0) {
+        if (lastData) paint(body, { data: lastData });
+        else body.innerHTML = '<div class="stats-note">بجيب الأرقام…</div>';
+      } else {
+        if (lastStudents === null) body.innerHTML = '<div class="stats-note">بجيب الطلاب…</div>';
+        else paintStudentsList(lastStudents);
+      }
+    }
+
+    function paintStudentsList(res) {
+      body.innerHTML = '';
+      var list = (res && res.students) || [];
+      if (!list.length) {
+        body.appendChild(el('div', 'stats-note', 'لسه مفيش طلاب معرّفين اسمهم. اللي بيلعب من غير اسم بيظهر في تاب «الأرقام» بس.'));
+        return;
+      }
+      list.forEach(function (st) {
+        body.appendChild(studentRow(st, function () {
+          body.innerHTML = '';
+          body.appendChild(studentDetail(st, function () { paintStudentsList(res); }));
+        }));
+      });
+      body.appendChild(el('div', 'stats-foot', 'الترتيب بالأحدث ظهورًا · ' + ar(list.length) + ' طالب'));
+    }
+
+    function loadStudents() {
+      fetchStudents().then(function (res) {
+        if (!alive) return;
+        lastStudents = res;
+        if (tab === 1) paintStudentsList(res);
+      }).catch(function () {
+        if (!alive) return;
+        lastStudents = { students: [] };
+        if (tab === 1) body.innerHTML = '<div class="stats-note">مش قادر أجيب قايمة الطلاب دلوقتي.</div>';
+      });
+    }
+
     function load() {
       if (!alive) return;
       fetchSessions().then(function (res) {
         if (!alive) return;
-        paint(body, { data: build(res) });
+        lastData = build(res);
+        if (tab === 0) paint(body, { data: lastData });
       }).catch(function (e) {
         if (!alive) return;
-        paint(body, { error: (e && e.message) === 'no-config' ? 'no-config' : 'read', detail: e && e.message });
+        if (tab === 0) paint(body, { error: (e && e.message) === 'no-config' ? 'no-config' : 'read', detail: e && e.message });
       });
+      loadStudents();
     }
+    render();
     load();
     timer = setInterval(load, REFRESH_MS);
 
@@ -358,6 +536,7 @@
         if (h === null) { err.textContent = 'المتصفح ده مش بيدعم القفل — جرّب متصفح تاني'; return; }
         if (h === PASS_SHA) {
           setUnlocked(); setTries(0);
+          try { sessionStorage.setItem('hamza.stats.key', v); } catch (e) {}
           closeModal(ov);
           App.go('#/stats');
         } else {

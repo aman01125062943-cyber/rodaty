@@ -290,6 +290,10 @@ window.APP_ANALYTICS = { app: 'kids', url: 'https://shmxwqxejeuyitvfuoie.supabas
 
   function payload(o) {
     var row = { sid: SID, app: APP, kind: o.kind, at: new Date().toISOString() };
+    try {
+      var uid = localStorage.getItem('hamza.student.id');
+      if (uid && /^[0-9a-f-]{36}$/i.test(uid)) row.user_id = uid;
+    } catch (e) {}
     if (o.screen) row.screen = String(o.screen).slice(0, 64);
     if (typeof o.dwell_ms === 'number') row.dwell_ms = Math.max(0, Math.min(MAX_DWELL, Math.round(o.dwell_ms)));
     if (o.kind === 'start') {
