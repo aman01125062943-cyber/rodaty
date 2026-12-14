@@ -717,10 +717,12 @@ var App = (function () {
   try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
   function pinTop() {
     try {
-      if ((location.hash || '#/home').replace(/^#\/?/, '').split('/')[0] === '') {
-        window.scrollTo(0, 0);
-        if (window.requestAnimationFrame) requestAnimationFrame(function () { window.scrollTo(0, 0); });
-      }
+      if ((location.hash || '#/home').replace(/^#\/?/, '').split('/')[0] !== '') return;
+      /* أكتر من محاولة: أحيانًا المتصفح بيرجّع الشاشة لتحت بعد أول paint (focus أو استرجاع) */
+      var pin = function () { if (window.scrollY && window.scrollY < 120) window.scrollTo(0, 0); };
+      pin();
+      if (window.requestAnimationFrame) requestAnimationFrame(pin);
+      [60, 200, 500, 900].forEach(function (ms) { setTimeout(pin, ms); });
     } catch (e) {}
   }
 
