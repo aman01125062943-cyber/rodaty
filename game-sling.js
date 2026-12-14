@@ -61,7 +61,7 @@
             stone.classList.add('right');
             target.classList.add('hit');
             if (window.Sound) Sound.sfx.good && Sound.sfx.good();
-            if (window.Praise) { try { Praise.show(); } catch (e) {} }
+            if (window.Praise && st.i + 1 < TOTAL) { try { Praise.show(); } catch (e) {} }
           } else {
             stone.classList.add('wrong');
             Array.prototype.forEach.call(grid.children, function (c) {

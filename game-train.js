@@ -59,7 +59,7 @@
               st.ok++;
               engine.classList.add('go');
               if (window.Sound) Sound.sfx.good && Sound.sfx.good();
-              if (window.Praise) { try { Praise.show(); } catch (e) {} }
+              if (window.Praise && st.i + 1 < TOTAL) { try { Praise.show(); } catch (e) {} }
               setTimeout(function () { st.locked = false; st.i++; round(); }, 950);
             }
           } else {

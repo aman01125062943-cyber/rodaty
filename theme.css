@@ -1122,6 +1122,13 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 /* سهم الرجوع: الأيقونة SVG بتشاور شمال — في تطبيق عربي المفروض تشاور يمين */
 #btn-back svg{ transform: scaleX(-1) }
 /* نتيجة اللعبة فوق الكونفيتي */
-.result{ position:relative; z-index:60; padding-top:14px }
+.result{ position:relative; z-index:60; padding:18px 12px 14px; background:#FFFDF8; border-radius:26px }
+.result .big{ margin-top:6px }
+#confetti{ z-index:5 !important }
 .result h2{ margin-top:10px }
 #confetti{ z-index:55 }
+
+/* الحرف المطلوب في «اقطف بسرعة» — واضح مش بين الحروف */
+.catch-ask .ca-chip{ display:inline-flex; align-items:center; justify-content:center; min-width:56px; height:56px;
+  padding:0 12px; border-radius:18px; background:#FFD23F; color:#3D2A00; font-size:32px; font-weight:900;
+  box-shadow:0 4px 0 #B57D00 }

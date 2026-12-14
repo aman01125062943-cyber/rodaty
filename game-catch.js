@@ -23,7 +23,7 @@
       if (right) {
         st.ok++;
         if (window.Sound) Sound.sfx.good && Sound.sfx.good();
-        if (window.Praise) { try { Praise.show(); } catch (e) {} }
+        if (window.Praise && st.i + 1 < TOTAL) { try { Praise.show(); } catch (e) {} }
       } else if (window.Sound) { Sound.sfx.bad && Sound.sfx.bad(); }
       setTimeout(function () { st.i++; round(); }, right ? 850 : 1200);
     }
@@ -39,7 +39,8 @@
       var others = shuffle(P.all.filter(function (x) { return x.ch !== target.ch; })).slice(0, 3);
 
       var ask = el('div', 'catch-ask');
-      ask.innerHTML = '<span class="ca-e">🧺</span><span class="ca-t">اقطف حرف «' + target.ch + '»</span>';
+      ask.innerHTML = '<span class="ca-e">🧺</span><span class="ca-t">اقطف حرف</span>' +
+        '<span class="ca-chip">' + target.ch + '</span>';
       host.appendChild(ask);
 
       var bar = el('div', 'catch-bar');
