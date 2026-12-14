@@ -840,6 +840,10 @@ var App = (function () {
     app.appendChild(view);
     /* كروت الألعاب المقفولة: بتقول اسم الدرس اللي بيفتحها وبتوّدي عليه */
     if (window.Unlock && Unlock.decorate) { try { Unlock.decorate(app); } catch (e) {} }
+    /* حمزة وتسنيم جوّه شاشة اللعب */
+    if (name === 'game' && window.Characters) {
+      try { Characters.hook(); setTimeout(function () { Characters.mount(app); }, 0); } catch (e) {}
+    }
     document.body.classList.toggle('game-mode', name === 'game');
     document.body.classList.toggle('browse-mode',
       ['home', 'level', 'subject', 'book', 'games', 'dars', 'duel', 'roster', 'quiz', 'board', 'admin'].indexOf(name) >= 0);
