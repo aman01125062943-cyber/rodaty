@@ -51,7 +51,7 @@
     var easy = (g === 'pre' || g === 'kg1');
     host.innerHTML = kid({ girl: false, size: 46 }) + kid({ girl: true, size: 40 }) +
       (easy ? kid({ girl: true, size: 34 }) : '');
-    play.appendChild(host);
+    document.body.appendChild(host);
     return host;
   }
 

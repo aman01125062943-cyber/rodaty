@@ -1146,6 +1146,7 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 
 /* ---------- حمزة وتسنيم جوّه شاشة اللعب ---------- */
 body.game-mode .play{ padding-bottom:76px }
+body:not(.game-mode) .kid-host{ display:none }
 .kid-host{ position:fixed; left:8px; bottom:8px; z-index:40; display:flex; align-items:flex-end;
   justify-content:flex-start; gap:2px; height:auto; margin:0; pointer-events:none }
 .kid-host .kid-svg{ display:block }
