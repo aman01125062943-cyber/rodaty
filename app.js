@@ -692,9 +692,9 @@ var App = (function () {
     s.appendChild(gameCards(null, ['platform']));
     s.appendChild(el('h2', 'section-title', '🔢 ألعاب أرقامي'));
     s.appendChild(gameCards('num', ['arq-order', 'arq-before', 'arq-missing', 'arq-compare',
-      'arq-addend', 'arq-tens', 'arq-bigger', 'count', 'add']));
+      'arq-addend', 'arq-tens', 'arq-bigger', 'count', 'add', 'train']));
     s.appendChild(el('h2', 'section-title', '🔤 ألعاب الحروف'));
-    s.appendChild(gameCards('letters', ['find', 'ball', 'first', 'build', 'read', 'memory', 'order']));
+    s.appendChild(gameCards('letters', ['find', 'ball', 'sling', 'first', 'build', 'read', 'memory', 'order']));
     return s;
   };
 
