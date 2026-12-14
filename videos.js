@@ -34,6 +34,49 @@
     if (/iPhone|iPad|iPod/i.test(ua)) return 'youtube://watch?v=' + id;
     return 'https://www.youtube.com/watch?v=' + id;
   }
+  /* ---------- أفقي على طول الشاشة: fullscreen + قفل الاتجاه، ولو مش مدعوم ندوّر بـCSS ---------- */
+  function vpStyle() {
+    if (document.getElementById('vp-fs-css')) return;
+    var st = document.createElement('style');
+    st.id = 'vp-fs-css';
+    st.textContent = [
+      '.vp-overlay.vp-rot{position:fixed;inset:0;z-index:99999;background:#000}',
+      '.vp-overlay.vp-rot .vp-box{position:fixed;top:50%;left:50%;width:100vh;height:100vw;max-width:none;max-height:none;padding:0;margin:0;border-radius:0;transform:translate(-50%,-50%) rotate(90deg);overflow:hidden;background:#000}',
+      '.vp-overlay.vp-rot .vp-head,.vp-overlay.vp-rot .vp-open{display:none}',
+      '.vp-overlay.vp-rot .vp-frame{height:100%;width:100%;margin:0;border-radius:0}',
+      '.vp-overlay.vp-rot iframe{height:100%;width:100%}',
+      '.vp-exit{position:fixed;top:10px;left:10px;z-index:100000;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.62);color:#fff;font-size:20px;font-weight:700;display:none;align-items:center;justify-content:center}',
+      '.vp-overlay.vp-rot .vp-exit,.vp-overlay.vp-fs .vp-exit{display:flex}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function leaveFullscreen(overlay) {
+    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); } catch (e) {}
+    if (overlay) { overlay.classList.remove('vp-rot', 'vp-fs'); }
+  }
+
+  function goLandscape(overlay, box) {
+    /* الدوران بـCSS للحالات اللي مش فيها fullscreen بس (iOS) — مش ندوّر شاشة كاملة */
+    var fallback = function () { try { if (!document.fullscreenElement) overlay.classList.add('vp-rot'); } catch (e) {} };
+    var lockIt = function () {
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          var pr = screen.orientation.lock('landscape');
+          if (pr && pr.catch) pr.catch(fallback);
+        } else { fallback(); }
+      } catch (e) { fallback(); }
+    };
+    try {
+      if (box.requestFullscreen) {
+        var p = box.requestFullscreen();
+        if (p && p.then) p.then(function () { overlay.classList.add('vp-fs'); lockIt(); }, function () { overlay.classList.remove('vp-fs'); fallback(); });
+        else { overlay.classList.add('vp-fs'); lockIt(); }
+      } else { fallback(); }
+    } catch (e) { fallback(); }
+  }
+
   function openVideo(item) {
     markWatched(item.id);
     var overlay = document.getElementById('video-player');
@@ -48,7 +91,6 @@
     var close = el('button', 'vp-close', '✕');
     close.type = 'button';
     close.setAttribute('aria-label', 'اقفل');
-    close.onclick = function () { overlay.remove(); };
     head.appendChild(close);
     box.appendChild(head);
     var frame = el('div', 'vp-frame');
@@ -72,8 +114,30 @@
     };
     box.appendChild(open);
     overlay.appendChild(box);
-    overlay.onclick = function (ev) { if (ev.target === overlay) overlay.remove(); };
+    var exitBtn = el('button', 'vp-exit', '✕');
+    exitBtn.type = 'button';
+    exitBtn.setAttribute('aria-label', 'اقفل الفيديو');
+    overlay.appendChild(exitBtn);
+    var shut = function () {
+      leaveFullscreen(overlay);
+      overlay.remove();
+    };
+    exitBtn.onclick = shut;
+    close.onclick = shut;
+    overlay.onclick = function (ev) { if (ev.target === overlay) shut(); };
     document.body.appendChild(overlay);
+    vpStyle();
+    /* أول ما الفيديو يفتح: أفقي على طول الشاشة (ولو المتصفح رفض، بيفضل جوه الصفحة عادي) */
+    goLandscape(overlay, box);
+    document.addEventListener('fullscreenchange', function onFs() {
+      if (!document.fullscreenElement) {
+        overlay.classList.remove('vp-fs');
+        if (!overlay.classList.contains('vp-rot')) {
+          try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+        }
+      }
+      if (!document.body.contains(overlay)) document.removeEventListener('fullscreenchange', onFs);
+    });
     /* الحالة بتتغيّر على الكارت من غير ما نعيد رسم الشاشة */
     var cards = document.querySelectorAll('.video-card');
     for (var i = 0; i < cards.length; i++) {
