@@ -1,0 +1,31 @@
+name: videos
+
+on:
+  schedule:
+    - cron: '17 5 * * *'   # كل يوم ٥:١٧ صباحًا UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: build videos.json from the channel RSS
+        run: node tools/make-videos.mjs
+      - name: commit if it changed
+        run: |
+          git config user.name  'alamhamza-bot'
+          git config user.email 'alamhamza-bot@users.noreply.github.com'
+          if git diff --quiet -- videos.json; then
+            echo "no change"
+            exit 0
+          fi
+          git add videos.json index.html sw.js
+          git commit -m "videos: تحديث حلقات القناة من RSS"
+          git push
