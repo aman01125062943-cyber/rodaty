@@ -53,11 +53,12 @@
     box.appendChild(head);
     var frame = el('div', 'vp-frame');
     var ifr = document.createElement('iframe');
-    ifr.src = 'https://www.youtube-nocookie.com/embed/' + item.id + '?autoplay=1&rel=0&playsinline=1';
+    ifr.src = 'https://www.youtube.com/embed/' + item.id + '?autoplay=1&rel=0&playsinline=1';
     ifr.title = item.title;
     ifr.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';
     ifr.setAttribute('allowfullscreen', '');
-    ifr.setAttribute('referrerpolicy', 'no-referrer');
+    /* يوتيوب بيرفض التشغيل (Error 153) لو الـiframe مش باعت Referer — لازم strict-origin */
+    ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
     frame.appendChild(ifr);
     box.appendChild(frame);
     var open = el('a', 'vp-open', 'افتح على يوتيوب');
