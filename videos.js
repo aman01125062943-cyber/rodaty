@@ -48,7 +48,7 @@
       }
     }
     var a = document.createElement('a');
-    a.href = watchUrl(item.id);
+    a.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(item.id);
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     document.body.appendChild(a);
