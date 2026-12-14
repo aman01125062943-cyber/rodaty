@@ -1,5 +1,5 @@
 /* عالم حمزة — Service Worker: أوفلاين كامل */
-const CACHE = 'rodaty-v195';
+const CACHE = 'rodaty-v196';
 const ASSETS = [
   './',
   'index.html',
@@ -43,6 +43,7 @@ const ASSETS = [
   'game-sling.js',
   'game-train.js',
   'game-catch.js',
+  'game-pairs.js',
   'turn.js',
   'duel.js',
   'runner.js',

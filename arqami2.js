@@ -230,6 +230,7 @@ function arqBigger(host, onDone) {
       case 'train': return (window.startTrainGame ? startTrainGame(host, onDone) : null);
       case 'sling': return (window.startSlingGame ? startSlingGame(host, onDone) : null);
       case 'catch': return (window.startCatchGame ? startCatchGame(host, onDone) : null);
+      case 'pairs': return (window.startPairsGame ? startPairsGame(host, onDone) : null);
       case 'arq-order': return arqOrder(host, onDone);
       case 'arq-before': return arqBefore(host, onDone);
       case 'arq-missing': return arqMissing(host, onDone);

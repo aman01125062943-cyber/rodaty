@@ -1124,7 +1124,8 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 /* نتيجة اللعبة فوق الكونفيتي */
 .result{ position:relative; z-index:60; padding:18px 12px 14px; background:#FFFDF8; border-radius:26px }
 .result .big{ margin-top:6px }
-#confetti{ z-index:5 !important }
+/* الكونفيتي ينزل في الشريط العلوي بس — مش بيركب على كارت النتيجة ولا الأزرار */
+#confetti{ z-index:5 !important; height:36vh !important; inset:0 0 auto 0 !important }
 .result h2{ margin-top:10px }
 #confetti{ z-index:55 }
 
@@ -1132,3 +1133,13 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 .catch-ask .ca-chip{ display:inline-flex; align-items:center; justify-content:center; min-width:56px; height:56px;
   padding:0 12px; border-radius:18px; background:#FFD23F; color:#3D2A00; font-size:32px; font-weight:900;
   box-shadow:0 4px 0 #B57D00 }
+
+/* ---------- لاقي الزوج ---------- */
+.pairs-q{ text-align:center; font-weight:900; font-size:15px; color:#4A3427; margin:10px 0 14px }
+.pairs-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px }
+.pair-card{ min-height:104px; border-radius:22px; border:3px solid #F3E0C8; background:#FFFDF8;
+  box-shadow:0 6px 0 #EFE3CC; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center }
+.pair-card .pc-back{ font-size:30px; opacity:.5 }
+.pair-card .pc-face{ font-size:44px; font-weight:900; color:#4A3427; line-height:1 }
+.pair-card.flipped{ background:#FFF3EC; border-color:#FF8A65 }
+.pair-card.matched{ background:#C8F2DF; border-color:#12A57B; box-shadow:0 6px 0 #12A57B }
