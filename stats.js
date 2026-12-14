@@ -488,13 +488,21 @@
   var SESS_KEY = 'hamza.stats.ok';
   var TRIES_KEY = 'hamza.stats.tries';
 
-  /* القفل بيرجع مع كل تحميل صفحة: الشاشة تفضل مفتوحة وإنت جوه التطبيق بس */
-  try { sessionStorage.removeItem(SESS_KEY); } catch (e) {}
+  /* القفل في الذاكرة بس: بيتقفل أول ما تسيب الشاشة، ومع كل تحميل صفحة.
+     مفيش أي مدخل تاني يفتح الإحصائيات غير ٥ ضغطات على ⚙️ + الباسورد. */
+  var gatePassed = false;
+  try { sessionStorage.removeItem(SESS_KEY); sessionStorage.removeItem('hamza.stats.key'); } catch (e) {}
 
-  function unlocked() {
-    try { return sessionStorage.getItem(SESS_KEY) === '1'; } catch (e) { return false; }
+  function unlocked() { return gatePassed === true; }
+  function setUnlocked() { gatePassed = true; }
+  function lockNow() {
+    gatePassed = false;
+    try { sessionStorage.removeItem(SESS_KEY); sessionStorage.removeItem('hamza.stats.key'); } catch (e) {}
   }
-  function setUnlocked() { try { sessionStorage.setItem(SESS_KEY, '1'); } catch (e) {} }
+  /* أي خروج من شاشة الإحصائيات = قفل تاني */
+  window.addEventListener('hashchange', function () {
+    if (!/^#\/stats\b/.test(location.hash || '')) lockNow();
+  });
   function tries() { try { return +(sessionStorage.getItem(TRIES_KEY) || 0); } catch (e) { return 0; } }
   function setTries(n) { try { sessionStorage.setItem(TRIES_KEY, String(n)); } catch (e) {} }
 
