@@ -41,7 +41,7 @@
       });
       cards = shuffle(cards);
 
-      host.appendChild(el('div', 'pairs-q', 'لاقي الزوج: الحرف وصورة الكلمة اللي بتبدأ بيه'));
+      host.appendChild(el('div', 'pairs-q', 'اقلب كرتين: الحرف وصورة تبدأ بيه'));
 
       var grid = el('div', 'pairs-grid');
       var open = [], done = 0, busy = false;

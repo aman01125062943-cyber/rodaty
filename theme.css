@@ -1145,7 +1145,8 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 .pair-card.matched{ background:#C8F2DF; border-color:#12A57B; box-shadow:0 6px 0 #12A57B }
 
 /* ---------- حمزة وتسنيم جوّه شاشة اللعب ---------- */
-.kid-host{ display:flex; align-items:flex-end; justify-content:flex-start; gap:2px; margin:2px 0 6px; height:74px }
+.kid-host{ position:fixed; top:80px; left:6px; z-index:40; display:flex; align-items:flex-end;
+  justify-content:flex-start; gap:2px; height:auto; margin:0; pointer-events:none }
 .kid-host .kid-svg{ display:block }
 .kid-host.happy .kid-svg{ animation:kidCheer .8s ease }
 .kid-host.sad .kid-svg{ animation:kidSad .8s ease }

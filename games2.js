@@ -199,7 +199,7 @@
       }
       var opts = shuffle(others.concat([W]));
       var p = el('div', 'prompt');
-      p.appendChild(el('div', 'q', 'اقرأ الكلمة واختار صورتها'));
+      p.appendChild(el('div', 'q', 'اقرأ الكلمة واضغط صورتها'));
       var word = el('div', null, W.w);
       word.style.fontSize = '40px'; word.style.fontWeight = '900'; word.style.color = 'var(--coral-d)';
       p.appendChild(word);

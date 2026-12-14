@@ -88,7 +88,7 @@ var Game = (function () {
       var others = pickN(pool.filter(function (x) { return x.ch !== target.ch; }), n - 1);
       var opts = shuffle(others.concat([target]));
       var p = el('div', 'prompt');
-      p.appendChild(el('div', 'q', 'اسمع الحرف واختار شكله'));
+      p.appendChild(el('div', 'q', 'اسمع الحرف واضغط عليه'));
       var W = (window.LETTER_WORDS || {})[target.ch];
       if (W) {
         var pic = el('div', 'prompt-pic');
@@ -179,7 +179,7 @@ var Game = (function () {
       var n = randInt(1, (window.App && App.settings().level) === 1 ? 5 : 9);
       var em = COUNT_EMOJI[randInt(0, COUNT_EMOJI.length - 1)];
       var p = el('div', 'prompt');
-      p.appendChild(el('div', 'q', 'عُدّ واختار الرقم الصح'));
+      p.appendChild(el('div', 'q', 'عُدّ واضغط الرقم الصح'));
       var direction = el('button', 'btn sun sm', '🔊 اسمع السؤال');
       direction.type = 'button';
       if (window.Voice) Voice.bind(direction, 'game-count');

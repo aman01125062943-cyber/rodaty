@@ -39,7 +39,7 @@
       var others = shuffle(P.all.filter(function (x) { return x.ch !== target.ch; })).slice(0, 3);
 
       var ask = el('div', 'catch-ask');
-      ask.innerHTML = '<span class="ca-e">🧺</span><span class="ca-t">اقطف حرف</span>' +
+      ask.innerHTML = '<span class="ca-e">🧺</span><span class="ca-t">اقطف الحرف</span>' +
         '<span class="ca-chip">' + target.ch + '</span>';
       host.appendChild(ask);
 

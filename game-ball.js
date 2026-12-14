@@ -32,7 +32,7 @@
       ball.innerHTML = '<span class="ball-face">⚽</span><span class="ball-letter">' + L.ch + '</span>';
       stage.appendChild(ball);
       host.appendChild(stage);
-      host.appendChild(el('div', 'ball-q', 'اسمع الحرف واضرب المكعّب اللي شكله زي الكورة'));
+      host.appendChild(el('div', 'ball-q', 'اضرب المكعّب اللي عليه نفس الحرف'));
 
       /* الصوت: كليب الحرف لو موجود، وإلا صوت الجهاز */
       function sayLetter() {

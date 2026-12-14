@@ -39,7 +39,8 @@
 
   var host = null;
   function mount(root) {
-    var play = (root || document).querySelector('.play, .play-screen, .screen.game');
+    var scope = root || document;
+    var play = scope.querySelector('.screen') || scope.querySelector('.play');
     if (!play) return null;
     var old = document.getElementById('kid-host');
     if (old) old.remove();
@@ -48,14 +49,15 @@
     host.className = 'kid-host';
     var g = (App.state && App.state.grade) || null;
     var easy = (g === 'pre' || g === 'kg1');
-    host.innerHTML = kid({ girl: false, size: 58 }) + kid({ girl: true, size: 50 }) +
-      (easy ? kid({ girl: true, size: 42 }) : '');
-    play.insertBefore(host, play.firstChild);
+    host.innerHTML = kid({ girl: false, size: 46 }) + kid({ girl: true, size: 40 }) +
+      (easy ? kid({ girl: true, size: 34 }) : '');
+    play.appendChild(host);
     return host;
   }
 
   function react(mood) {
     var h = document.getElementById('kid-host');
+    if (!h) { mount(document); h = document.getElementById('kid-host'); }
     if (!h) return;
     h.classList.remove('happy', 'sad');
     void h.offsetWidth;
