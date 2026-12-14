@@ -46,8 +46,6 @@
       host.appendChild(stage);
       host.appendChild(el('div', 'sling-q', 'إيه أول حرف في «' + W.w + '»؟'));
 
-      var launcher = el('div', 'sling-band');
-      host.appendChild(launcher);
 
       var grid = el('div', 'sling-stones');
       shuffle([L].concat(others)).forEach(function (x) {
@@ -61,7 +59,6 @@
           if (right) {
             st.ok++;
             stone.classList.add('right');
-            launcher.classList.add('fly');
             target.classList.add('hit');
             if (window.Sound) Sound.sfx.good && Sound.sfx.good();
             if (window.Praise) { try { Praise.show(); } catch (e) {} }
