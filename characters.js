@@ -64,7 +64,38 @@
   }
 
   /* بنلفّ أصوات اللعبة: صح = فرح، غلط = هدوء */
+  /* كل صوت جديد بيوقف اللي قبله — صوت واحد بس في أي لحظة */
+  function gate() {
+    if (!window.Sound || !Sound.sfx || Sound.sfx.__gated) return;
+    Sound.sfx.__gated = true;
+    Object.keys(Sound.sfx).forEach(function (k) {
+      var fn = Sound.sfx[k];
+      if (typeof fn !== 'function' || fn.__kidWrapped) return;
+      Sound.sfx[k] = function () {
+        if (Sound.stopAll) Sound.stopAll();
+        return fn.apply(Sound.sfx, arguments);
+      };
+    });
+    if (window.Voice && Voice.play && !Voice.play.__kidWrapped) {
+      var vp = Voice.play;
+      Voice.play = function () {
+        if (Sound.stopAll) Sound.stopAll();
+        return vp.apply(Voice, arguments);
+      };
+      Voice.play.__kidWrapped = true;
+    }
+    if (window.Speak && Speak.arabic && !Speak.arabic.__kidWrapped) {
+      var sa = Speak.arabic;
+      Speak.arabic = function () {
+        if (Sound.stopAll) Sound.stopAll();
+        return sa.apply(Speak, arguments);
+      };
+      Speak.arabic.__kidWrapped = true;
+    }
+  }
+
   function hookSounds() {
+    gate();
     if (!window.Sound || !Sound.sfx) return;
     var good = Sound.sfx.good, bad = Sound.sfx.bad;
     if (good && !good.__kidWrapped) {
