@@ -846,11 +846,11 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 .videos-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 11px; }
 .video-card { display:flex; flex-direction:column; min-width:0; border-radius:17px; overflow:hidden; background:#fffdf7; box-shadow:0 4px 0 var(--line); text-decoration:none; color:var(--ink); }
 .video-card:focus-visible { outline:3px solid var(--coral-d); outline-offset:2px; }
-.video-art { position:relative; aspect-ratio:4/3; flex:none; background:#fffdf7; display:grid; place-items:center; overflow:hidden; }
+.video-art { position:relative; aspect-ratio:16/9; flex:none; background:#fffdf7; display:grid; place-items:center; overflow:hidden; }
 .video-thumb { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; }
 .video-play { color:#713d2a; font-size:23px; }
-.video-time { position:absolute; bottom:6px; left:6px; color:#fff; background:#2f2118; border-radius:6px; padding:1px 6px; font-size:12px; font-weight:900; }
-.video-title { box-sizing:content-box; margin:8px 9px 10px; height:2.9em; font-size:14px; line-height:1.45; font-weight:900; overflow-wrap:anywhere; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; }
+.video-time { position:absolute; top:6px; left:6px; color:#fff; background:#2f2118; border:1px solid rgba(255,255,255,.55); border-radius:7px; padding:1px 7px; font-size:12px; font-weight:900; box-shadow:0 1px 3px rgba(0,0,0,.35); }
+.video-title { box-sizing:content-box; margin:10px 9px 11px; height:2.9em; font-size:14px; line-height:1.45; font-weight:900; overflow-wrap:anywhere; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; }
 .videos-note, .videos-status { font-size:13px; line-height:1.55; color:#58493f; margin:17px 0 0; }
 .videos-status:not([hidden]) { background:#fffdf7; border-radius:16px; padding:16px; }
 
@@ -1147,7 +1147,7 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 /* ---------- حمزة وتسنيم جوّه شاشة اللعب ---------- */
 body.game-mode .play{ padding-bottom:76px }
 body:not(.game-mode) .kid-host{ display:none }
-.kid-host{ position:fixed; left:8px; bottom:8px; z-index:40; display:flex; align-items:flex-end;
+.kid-host{ position:fixed; left:8px; bottom:24px; z-index:40; display:flex; align-items:flex-end;
   justify-content:flex-start; gap:2px; height:auto; margin:0; pointer-events:none }
 .kid-host .kid-svg{ display:block }
 .kid-host.happy .kid-svg{ animation:kidCheer .8s ease }

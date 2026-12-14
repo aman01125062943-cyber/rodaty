@@ -49,8 +49,8 @@
     host.className = 'kid-host';
     var g = (App.state && App.state.grade) || null;
     var easy = (g === 'pre' || g === 'kg1');
-    host.innerHTML = kid({ girl: false, size: 46 }) + kid({ girl: true, size: 40 }) +
-      (easy ? kid({ girl: true, size: 34 }) : '');
+    host.innerHTML = kid({ girl: false, size: 69 }) + kid({ girl: true, size: 60 }) +
+      (easy ? kid({ girl: true, size: 51 }) : '');
     document.body.appendChild(host);
     return host;
   }

@@ -128,10 +128,58 @@
     if (changed) writeDev(s);
   }
 
+  /* ---------- عدّادان اتنين بس: أول ضغطة فين، والوقت لحد أول ضغطة ----------
+     مجهول بالكامل: مفيش أي معرّف، مفيش تخزين، مفيش بيانات عن الطفل أو الجهاز.
+     كل اللي بيتبعت رقم عدّاد واحد في سلة واحدة (أقل من ٣ ثواني، ٣–١٠، ١٠–٣٠،
+     ٣٠–٦٠، أكتر من دقيقة) واسم المكان اللي اتلمس. */
+  var T0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  function secondsSince() {
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    return (now - T0) / 1000;
+  }
+  function waitBucket(sec) {
+    if (!(sec >= 0)) return null;
+    if (sec < 3) return 'under3';
+    if (sec < 10) return '3to10';
+    if (sec < 30) return '10to30';
+    if (sec < 60) return '30to60';
+    return 'over60';
+  }
+  function where(el) {
+    try {
+      if (!el || !el.closest) return 'other';
+      if (el.closest('#btn-back')) return 'back';
+      if (el.closest('#btn-settings, #btn-gear, .gear')) return 'settings';
+      var tab = el.closest('#tabs a');
+      if (tab) return 'tab-' + (tab.getAttribute('data-tab') || 'other');
+      if (el.closest('#next-lesson, .home-cta, .hero-cta, .cta-next')) return 'cta-lesson';
+      if (el.closest('.lv-card')) return 'level-card';
+      if (el.closest('.who-chip, .wc-av')) return 'child-chip';
+      if (el.closest('.quick-row a, .home-quick a')) return 'home-quick';
+      if (el.closest('.screen.home')) return 'home-other';
+      return 'other';
+    } catch (e) { return 'other'; }
+  }
+  var firstTapDone = false;
+  function firstTap(ev) {
+    if (firstTapDone) return;
+    firstTapDone = true;
+    var b = waitBucket(secondsSince());
+    if (b) hit('first-tap-' + b);
+    var target = ev && ev.target;
+    hit('tap-where-' + where(target));
+  }
+
   if (isQA()) return;
   track();
   deviceCounters();
   window.addEventListener('hashchange', track);
+  try {
+    document.addEventListener('pointerdown', firstTap, { capture: true, once: true, passive: true });
+    document.addEventListener('keydown', firstTap, { capture: true, once: true });
+  } catch (e) {
+    document.addEventListener('pointerdown', firstTap, true);
+  }
 })();
 
 /* session + dwell measurement: shared module, configured for the kids app */

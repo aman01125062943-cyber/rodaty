@@ -60,7 +60,8 @@
         img.loading = 'lazy';
         img.decoding = 'async';
         img.addEventListener('error', function () { img.remove(); }, {once:true});
-        img.src = 'https://i.ytimg.com/vi/' + item.id + '/hqdefault.jpg';
+        /* mqdefault نسبة 16:9 من غير الأشرطة السودة اللي في hqdefault */
+        img.src = 'https://i.ytimg.com/vi/' + item.id + '/mqdefault.jpg';
         art.appendChild(img);
         var time = text('span', 'video-time', digits(item.duration));
         time.dir = 'ltr';
