@@ -1186,7 +1186,9 @@ body.game-mode .ball .ball-letter{ font-size:24px; padding:4px 10px }
 /* ---------- كروت الفيديوهات: معالجة واحدة للستة + حالة المشاهدة + المشغّل ---------- */
 .video-card{ cursor:pointer; font-family:inherit; text-align:right; padding:0; border:0 }
 .video-art{ position:relative }
-.va-state{ position:absolute; top:6px; right:6px; font-size:10px; font-weight:900;
+.va-logo{ position:absolute; top:6px; right:6px; font-size:10px; font-weight:900; color:#3D2A00;
+  background:#FFF6DF; border-radius:999px; padding:1px 8px; box-shadow:0 1px 3px rgba(0,0,0,.25) }
+.va-state{ position:absolute; top:6px; left:6px; font-size:10px; font-weight:900;
   border-radius:999px; padding:1px 8px; white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,.3) }
 .va-state.is-new{ background:#FFD23F; color:#3D2A00 }
 .va-state.is-seen{ background:#FFFDF8; color:#2F6B54 }

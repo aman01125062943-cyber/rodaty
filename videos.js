@@ -130,10 +130,14 @@
         img.loading = 'lazy';
         img.decoding = 'async';
         img.addEventListener('error', function () { img.remove(); }, {once:true});
-        /* mqdefault نسبة 16:9 من غير الأشرطة السودة اللي في hqdefault */
-        img.src = 'https://i.ytimg.com/vi/' + item.id + '/mqdefault.jpg';
+        /* صورة موحّدة لكل الحلقات: نفس القص ونفس المقاس — ولو مش موجودة نرجع لصورة يوتيوب */
+        img.src = 'img/thumbs/' + item.id + '.jpg?v=' + (window.ASSET_V || '1');
+        img.addEventListener('error', function () {
+          img.src = 'https://i.ytimg.com/vi/' + item.id + '/mqdefault.jpg';
+        }, {once: true});
         art.appendChild(img);
-        /* شارة الحالة في الركن — الصور نفسها بتاعة يوتيوب ومش بنعدّل فيها */
+        /* شعارنا في ركن واحد لكل الكروت، وشارة الحالة في الركن التاني */
+        art.appendChild(text('span', 'va-logo', 'عالم حمزة'));
         var st = text('span', 'va-state ' + (seen ? 'is-seen' : 'is-new'), seen ? '✔ اتفرجت' : 'جديد');
         art.appendChild(st);
         var time = text('span', 'video-time', digits(item.duration));
