@@ -378,9 +378,6 @@
     }
     s.appendChild(el('h1', 'page-title', '📊 إحصائيات التطبيق'));
     s.appendChild(el('div', 'stats-note', 'من نفس تسجيل الزوار اللي شغال في التطبيق. بيانات مجهولة: مفيش أسماء ولا إيميلات ولا حسابات.'));
-    var body = el('div', 'stats-body');
-    s.appendChild(body);
-
     var tab = 0, alive = true, lastData = null, lastStudents = null, showTests = false;
     var tabs = el('div', 'st-tabs');
     [['الأرقام', 0], ['الطلاب', 1]].forEach(function (pair) {
@@ -391,6 +388,8 @@
       tabs.appendChild(b);
     });
     s.appendChild(tabs);
+    var body = el('div', 'stats-body');
+    s.appendChild(body);
     function paintTabs() {
       Array.prototype.forEach.call(tabs.children, function (c) {
         c.classList.toggle('on', +c.dataset.tab === tab);
