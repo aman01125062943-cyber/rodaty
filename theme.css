@@ -1119,8 +1119,8 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 .catch-fruit.right{ background:#C8F2DF; border-color:#12A57B }
 .catch-fruit.wrong{ background:#FFD9D3; border-color:#D8362A }
 
-/* سهم الرجوع: في RTL المتصفح بيعكس شكل السهم — نمنعه فيفضل بيشاور يمين */
-#btn-back{ unicode-bidi: bidi-override; direction: ltr }
+/* سهم الرجوع: الأيقونة SVG بتشاور شمال — في تطبيق عربي المفروض تشاور يمين */
+#btn-back svg{ transform: scaleX(-1) }
 /* نتيجة اللعبة فوق الكونفيتي */
 .result{ position:relative; z-index:60; padding-top:14px }
 .result h2{ margin-top:10px }
