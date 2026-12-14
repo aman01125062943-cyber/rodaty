@@ -722,8 +722,12 @@ var App = (function () {
     s.appendChild(cast);
     Sound.stop();
     var done = function (action) {
-      if (action === 'again') { Screens.render(Screens.game(key)); }
-      else { go(state.lastBook ? '#/book/' + state.lastBook : '#/games'); }
+      if (action === 'again') { Screens.render(Screens.game(key)); return; }
+      /* جاي من درس؟ نرجع للدرس نفسه بدل قائمة الألعاب */
+      var back = (window.__lessonGame && window.__lessonGame.back) || null;
+      window.__lessonGame = null;
+      if (back) { go(back); return; }
+      go(state.lastBook ? '#/book/' + state.lastBook : '#/games');
     };
     setTimeout(function () { startGame(key, host, done); }, 0);
     var gm = GAME_LIST.filter(function (x) { return x.key === key; })[0];
@@ -861,6 +865,7 @@ var App = (function () {
       case 'roster': view = Screens.roster ? Screens.roster() : Screens.parents(); currentTab = 'parents'; break;
       case 'board': view = Screens.board ? Screens.board() : Screens.home(); currentTab = 'home'; break;
       case 'admin': view = Screens.admin ? Screens.admin() : Screens.parents(); currentTab = 'parents'; break;
+      case 'stats': view = Screens.stats ? Screens.stats() : Screens.parents(); currentTab = 'parents'; break;
       case 'privacy': view = Screens.privacy ? Screens.privacy() : Screens.home(); currentTab = 'parents'; break;
       case 'terms': view = Screens.terms ? Screens.terms() : Screens.home(); currentTab = 'parents'; break;
       case 'cert': view = Screens.cert(); currentTab = 'cert'; break;
@@ -879,7 +884,7 @@ var App = (function () {
     document.body.classList.toggle('game-mode', name === 'game');
     document.body.classList.toggle('videos-mode', name === 'videos');
     document.body.classList.toggle('browse-mode',
-      ['home', 'level', 'subject', 'book', 'games', 'videos', 'dars', 'duel', 'roster', 'quiz', 'board', 'admin'].indexOf(name) >= 0);
+      ['home', 'level', 'subject', 'book', 'games', 'videos', 'dars', 'duel', 'roster', 'quiz', 'board', 'admin', 'stats'].indexOf(name) >= 0);
     window.scrollTo(0, 0); pinTop();
     // التابات
     Array.prototype.forEach.call(document.querySelectorAll('#tabs a'), function (a) {
