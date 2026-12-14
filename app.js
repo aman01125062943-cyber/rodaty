@@ -702,6 +702,23 @@ var App = (function () {
     var s = el('section', 'screen');
     var host = el('div', 'play');
     s.appendChild(host);
+    /* مين في الحلقة دي — صور دايرية من ريندرات الحلقات نفسها */
+    var cast = el('div', 'play-cast');
+    cast.appendChild(el('div', 'cast-t', 'مين في الحلقة دي'));
+    var castRow = el('div', 'cast-row');
+    [['hamza', 'حمزة'], ['sagda', 'سجدة'], ['tasneem', 'تسنيم']].forEach(function (c) {
+      var cell = el('div', 'cast-cell');
+      var av = el('img', 'cast-av');
+      av.src = 'img/' + c[0] + '.png?v=' + (window.ASSET_V || '1');
+      av.alt = '';
+      av.width = 50; av.height = 50;
+      av.loading = 'lazy';
+      cell.appendChild(av);
+      cell.appendChild(el('span', 'cast-n', c[1]));
+      castRow.appendChild(cell);
+    });
+    cast.appendChild(castRow);
+    s.appendChild(cast);
     Sound.stop();
     var done = function (action) {
       if (action === 'again') { Screens.render(Screens.game(key)); }

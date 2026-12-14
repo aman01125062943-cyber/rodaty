@@ -1,5 +1,5 @@
 /* عالم حمزة — Service Worker: أوفلاين كامل */
-const CACHE = 'rodaty-v210';
+const CACHE = 'rodaty-v211';
 const ASSETS = [
   './',
   'index.html',
@@ -17,6 +17,9 @@ const ASSETS = [
   'english.js',
   'pre.js',
   'mic.js',
+  'img/hamza.png',
+  'img/sagda.png',
+  'img/tasneem.png',
   'assets/sfx/ui-click.ogg',
   'assets/sfx/ui-nav.ogg',
   'assets/sfx/ui-star.ogg',

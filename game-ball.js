@@ -38,7 +38,7 @@
       function sayLetter() {
         var key = (window.Voice && Voice.letterKey) ? Voice.letterKey(L.ch) : null;
         if (key && window.Voice && Voice.has && Voice.has(key)) { Voice.play(key); return; }
-        if (window.Say && Say.arabic('حرف ' + L.ch)) return;
+        if (window.Say && typeof Say.arabic === 'function' && Say.arabic('حرف ' + L.ch)) return;
       }
       ball.onclick = function () {
         ball.classList.add('bounce');
