@@ -381,7 +381,7 @@
     var body = el('div', 'stats-body');
     s.appendChild(body);
 
-    var tab = 0, alive = true, lastData = null, lastStudents = null;
+    var tab = 0, alive = true, lastData = null, lastStudents = null, showTests = false;
     var tabs = el('div', 'st-tabs');
     [['الأرقام', 0], ['الطلاب', 1]].forEach(function (pair) {
       var b = el('button', 'st-tab' + (pair[1] === 0 ? ' on' : ''), pair[0]);
@@ -409,10 +409,16 @@
 
     function paintStudentsList(res) {
       body.innerHTML = '';
-      var list = (res && res.students) || [];
-      if (!list.length) {
-        body.appendChild(el('div', 'stats-note', 'لسه مفيش طلاب معرّفين اسمهم. اللي بيلعب من غير اسم بيظهر في تاب «الأرقام» بس.'));
+      var all = (res && res.students) || [];
+      var tests = all.filter(function (x) { return x.is_test; });
+      var list = all.filter(function (x) { return !x.is_test; });
+      if (showTests) list = all;
+      if (!list.length && !tests.length) {
+        body.appendChild(el('div', 'stats-note', 'لسه مفيش طلاب حقيقيين. اللي بيلعب من غير اسم بيظهر في تاب «الأرقام» بس.'));
         return;
+      }
+      if (!list.length) {
+        body.appendChild(el('div', 'stats-note', 'لسه مفيش طلاب حقيقيين. اللي بيلعب من غير اسم بيظهر في تاب «الأرقام» بس.'));
       }
       list.forEach(function (st) {
         body.appendChild(studentRow(st, function () {
@@ -420,6 +426,12 @@
           body.appendChild(studentDetail(st, function () { paintStudentsList(res); }));
         }));
       });
+      if (tests.length) {
+        var tb = el('button', 'stats-toggle', (showTests ? 'اخفي صفوف الاختبار (' : 'اعرض صفوف الاختبار (') + ar(tests.length) + ')');
+        tb.type = 'button';
+        tb.onclick = function () { showTests = !showTests; paintStudentsList(res); };
+        body.appendChild(tb);
+      }
       body.appendChild(el('div', 'stats-foot', 'الترتيب بالأحدث ظهورًا · ' + ar(list.length) + ' طالب'));
     }
 

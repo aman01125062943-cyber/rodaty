@@ -38,6 +38,15 @@
     return { device: device, os: os, browser: browser, screen: (screen.width || 0) + 'x' + (screen.height || 0) };
   }
 
+  /* ?qa=1 = زيارة فحص من عندنا — صف الطالب بيتعلّم «اختبار» ومبيتحسبش في الأرقام */
+  function isTest() {
+    try {
+      if (/[?&]qa=1\b/.test(location.search) || /[?&]qa=1\b/.test(location.hash)) return true;
+      if (sessionStorage.getItem('an_qa') === '1') return true;
+    } catch (e) {}
+    return false;
+  }
+
   function cfg() { return window.APP_ANALYTICS || {}; }
   function touch() {
     var c = cfg();
@@ -46,7 +55,7 @@
     fetch(String(c.url).replace(/\/+$/, '') + '/rest/v1/rpc/student_touch', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'apikey': c.key, 'Authorization': 'Bearer ' + c.key },
-      body: JSON.stringify({ p_id: id(), p_name: name(), p_phone: phone(), p_device: d.device, p_os: d.os, p_browser: d.browser, p_screen: d.screen }),
+      body: JSON.stringify({ p_id: id(), p_name: name(), p_phone: phone(), p_device: d.device, p_os: d.os, p_browser: d.browser, p_screen: d.screen, p_test: isTest() }),
       cache: 'no-store', credentials: 'omit', keepalive: true
     }).catch(function () {});
   }
