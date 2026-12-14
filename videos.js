@@ -45,6 +45,8 @@
       '.vp-overlay.vp-rot .vp-head,.vp-overlay.vp-rot .vp-open{display:none}',
       '.vp-overlay.vp-rot .vp-frame{height:100%;width:100%;margin:0;border-radius:0}',
       '.vp-overlay.vp-rot iframe{height:100%;width:100%}',
+      '.vp-slow{position:absolute;inset-inline:0;bottom:0;background:rgba(0,0,0,.72);color:#fff;font-size:13px;padding:10px 12px;text-align:center}',
+      '.vp-slow a{color:#ffd75e;font-weight:800;text-decoration:underline}',
       '.vp-exit{position:fixed;top:10px;left:10px;z-index:100000;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.62);color:#fff;font-size:20px;font-weight:700;display:none;align-items:center;justify-content:center}',
       '.vp-overlay.vp-rot .vp-exit,.vp-overlay.vp-fs .vp-exit{display:flex}'
     ].join('');
@@ -95,7 +97,9 @@
     box.appendChild(head);
     var frame = el('div', 'vp-frame');
     var ifr = document.createElement('iframe');
-    ifr.src = 'https://www.youtube.com/embed/' + item.id + '?autoplay=1&rel=0&playsinline=1';
+    /* nocookie بيقلّل فحص البوت، و enablejsapi + origin بيخلّوا المشغّل يبعت إشارة «جاهز» */
+    ifr.src = 'https://www.youtube-nocookie.com/embed/' + item.id +
+      '?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
     ifr.title = item.title;
     ifr.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';
     ifr.setAttribute('allowfullscreen', '');
@@ -120,6 +124,7 @@
     overlay.appendChild(exitBtn);
     var shut = function () {
       leaveFullscreen(overlay);
+      if (typeof cleanup === 'function') cleanup();
       overlay.remove();
     };
     exitBtn.onclick = shut;
@@ -129,6 +134,28 @@
     vpStyle();
     /* أول ما الفيديو يفتح: أفقي على طول الشاشة (ولو المتصفح رفض، بيفضل جوه الصفحة عادي) */
     goLandscape(overlay, box);
+    /* لو المشغّل مابلّغش إنه جاهز في ٦ ثواني: رسالة ولينك مباشر بدل شاشة سودة */
+    var ready = false;
+    function onMsg(ev) {
+      try {
+        if (!/youtube(-nocookie)?\.com$/.test(new URL(ev.origin).hostname.replace(/^www\./, ''))) return;
+        var d = typeof ev.data === 'string' ? ev.data : '';
+        if (/onReady|"event":"onReady"|infoDelivery|playerState/.test(d)) ready = true;
+      } catch (e) {}
+    }
+    window.addEventListener('message', onMsg);
+    var wd = setTimeout(function () {
+      if (ready || !document.body.contains(overlay)) return;
+      var fb = el('div', 'vp-slow');
+      fb.appendChild(text('span', null, 'الفيديو مش فاتح؟ '));
+      var a = el('a', null, 'افتحه على يوتيوب');
+      a.href = 'https://www.youtube.com/watch?v=' + item.id;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      fb.appendChild(a);
+      box.appendChild(fb);
+    }, 6000);
+    var cleanup = function () { clearTimeout(wd); window.removeEventListener('message', onMsg); };
     document.addEventListener('fullscreenchange', function onFs() {
       if (!document.fullscreenElement) {
         overlay.classList.remove('vp-fs');
