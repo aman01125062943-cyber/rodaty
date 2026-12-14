@@ -212,6 +212,44 @@
     }
     return { correct: correct, all: all };
   }
+  /* عائلات الحروف اللي شكلها قريب — الطفل ٤ سنين مش بيفرّق بينها،
+     فمينفعش نحط شبيه الحرف المطلوب ولا اتنين من نفس العيلة في نفس الاختيارات. */
+  var FAMILIES = ['اأإآلك', 'بتثني', 'جحخ', 'دذرزو', 'سش', 'صض', 'طظ', 'عغ', 'فق', 'مه'];
+  function familyOf(ch) {
+    for (var i = 0; i < FAMILIES.length; i++) if (FAMILIES[i].indexOf(ch) >= 0) return i;
+    return -1;
+  }
+  function shuffleIn(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  /* اختيارات غلط للحرف المطلوب: من غير شبيهه، ومن غير اتنين من نفس العيلة */
+  function pickDistractors(targetCh, all, count) {
+    var fam = familyOf(targetCh);
+    var pool = shuffleIn((all || []).filter(function (x) { return x && x.ch !== targetCh; }));
+    var used = {};
+    var out = [];
+    var spare = [];
+    pool.forEach(function (x) {
+      var f = familyOf(x.ch);
+      if (f >= 0 && f === fam) return;               /* شبيه الحرف المطلوب */
+      if (f >= 0 && used[f]) { spare.push(x); return; } /* نفس عيلة اختيار اتاخد */
+      if (f >= 0) used[f] = true;
+      out.push(x);
+    });
+    while (out.length < count && spare.length) out.push(spare.shift());
+    if (out.length < count) {
+      pool.forEach(function (x) {
+        if (out.length >= count) return;
+        if (!out.some(function (y) { return y.ch === x.ch; })) out.push(x);
+      });
+    }
+    return out.slice(0, count);
+  }
+
   function numberMax() {
     var n = 0;
     coveredLessons('ar-numbers').forEach(function (x) {
@@ -227,7 +265,8 @@
 
   window.Unlock = {
     canSeeLevel: canSeeLevel, levelsVisible: levelsVisible, gradeIndex: gradeIndex, gradeName: gradeName,
-    letterPool: letterPool, numberMax: numberMax, numCap: numCap,
+    letterPool: letterPool, pickDistractors: pickDistractors, familyOf: familyOf,
+    numberMax: numberMax, numCap: numCap,
     coveredLessons: coveredLessons,
     MAP: MAP, chain: chain, unlocker: unlocker, isOpen: isOpen,
     lessonLock: lessonLock, decorate: decorate, lessonHref: lessonHref,

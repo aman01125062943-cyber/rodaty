@@ -37,7 +37,9 @@
       }
       if (!L || !W) return Game.result(host, 'sling', st.ok, onDone);
 
-      var others = shuffle(P.all.filter(function (x) { return x.ch !== L.ch; })).slice(0, optCount() - 1);
+      var others = (window.Unlock && Unlock.pickDistractors)
+        ? Unlock.pickDistractors(L.ch, P.all, optCount() - 1)
+        : shuffle(P.all.filter(function (x) { return x.ch !== L.ch; })).slice(0, optCount() - 1);
 
       var stage = el('div', 'sling-stage');
       var target = el('div', 'sling-target');

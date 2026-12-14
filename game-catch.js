@@ -36,7 +36,9 @@
 
       var P = pool();
       var target = pick(P.correct);
-      var others = shuffle(P.all.filter(function (x) { return x.ch !== target.ch; })).slice(0, 3);
+      var others = (window.Unlock && Unlock.pickDistractors)
+        ? Unlock.pickDistractors(target.ch, P.all, 3)
+        : shuffle(P.all.filter(function (x) { return x.ch !== target.ch; })).slice(0, 3);
 
       var ask = el('div', 'catch-ask');
       ask.innerHTML = '<span class="ca-e">🧺</span><span class="ca-t">اقطف الحرف</span>' +
