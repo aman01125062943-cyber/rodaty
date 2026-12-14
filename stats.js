@@ -375,18 +375,23 @@
     var btn = document.getElementById('btn-parents');
     if (!btn || btn.__statsWired) return;
     btn.__statsWired = true;
-    var taps = [], WINDOW_MS = 2500, NEED = 5;
+    var taps = [], WINDOW_MS = 2500, NEED = 5, before = null;
     btn.addEventListener('click', function (ev) {
       var now = Date.now();
       taps = taps.filter(function (t) { return now - t < WINDOW_MS; });
+      if (!taps.length) before = location.hash || '#/home';   /* الشاشة اللي إحنا فيها قبل الضغطات */
       taps.push(now);
       if (taps.length >= NEED) {
         taps = [];
         ev.preventDefault();
         ev.stopPropagation();
         try { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); } catch (e) {}
-        if (unlocked()) { App.go('#/stats'); return; }
-        openGate();
+        /* الضغطات مش بتعمل حاجة تانية: نرجّع الشاشة اللي كان عليها قبل ما نفتح القفل */
+        var back = before;
+        setTimeout(function () {
+          try { if (back && location.hash !== back) App.go(back); } catch (e) {}
+          if (unlocked()) App.go('#/stats'); else openGate();
+        }, 0);
       }
     }, true);
   }
