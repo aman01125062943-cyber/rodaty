@@ -13,14 +13,19 @@
       host.innerHTML = '';
       if (st.i >= TOTAL) return Game.result(host, 'build', st.ok, onDone);
       Game.head(host, 'build', st.i + 1, st.ok);
-      var W = words[randInt(0, words.length - 1)];
+      var LG = window.__lessonGame;
+      var useLG = (LG && LG.kind === 'build' && st.i === 0 && LG.data && LG.data.word);
+      var W = useLG
+        ? { w: LG.data.word, e: LG.data.emoji || '🔤', bare: String(LG.data.word).replace(/[\u064B-\u0652]/g, '') }
+        : words[randInt(0, words.length - 1)];
       var letters = W.bare.split('');
       var p = el('div', 'prompt');
       p.appendChild(el('div', 'big-emoji', W.e));
       p.appendChild(el('div', 'q', 'رتّب الحروف وابني الكلمة'));
       var spk = el('button', 'btn sun sm', '🔊 اسمع');
       spk.type = 'button';
-      if (window.Voice) Voice.bind(spk, Voice.wordKey(W.w));
+      if (useLG && LG.data.word_key && window.Voice) Voice.bind(spk, LG.data.word_key);
+      else if (window.Voice) Voice.bind(spk, Voice.wordKey(W.w));
       else spk.style.display = 'none';
       p.appendChild(spk);
       host.appendChild(p);

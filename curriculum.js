@@ -37,7 +37,8 @@ const CURRICULUM = [
         id: 'ar-letters', name: 'عربي — حروف', emoji: '🔤', color: 'coral',
         books: [
           { id: 'kg1-ar-letters', name: 'حروفي الجميلة — المستوى الأول',
-            author: 'دار روان', term: 'سلسلة تعلم معنا', emoji: '📗', color: 'coral', games: [] }
+            author: 'دار روان', term: 'سلسلة تعلم معنا', emoji: '📗', color: 'coral', games: [],
+            lessons: (typeof AR_LESSONS_KG1 !== 'undefined' ? AR_LESSONS_KG1 : []) }
         ]
       },
       {
@@ -878,6 +879,38 @@ const CURRICULUM = [
   /* ---------- صفحة درس الحرف: الحرف → اسمع → قول → تدرّب ---------- */
   var MIC_SVG = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/><path d="M8.5 22h7"/></svg>';
 
+  /* ---------- بلوك «العب الدرس»: بياخد بيانات اللعبة من الدرس نفسه ---------- */
+  function lessonGames(ls, bookId, idx) {
+    var g = ls.game || {};
+    var box = el('div', 'lesson-games');
+    box.appendChild(el('div', 'lg-h', 'العب الدرس'));
+    var row = el('div', 'lg-row');
+    function add(label, cls, run) {
+      var b = el('button', 'lg-btn ' + cls, label);
+      b.type = 'button';
+      b.onclick = run;
+      row.appendChild(b);
+    }
+    var back = '#/dars/' + bookId + '/' + idx;
+    if (g.trace) {
+      add('✍️ اتتبّع ' + g.trace, 'teal', function () { location.hash = '#/trace/' + encodeURIComponent(g.trace); });
+    }
+    if (g.find && g.find.answer && (g.find.choices || []).length) {
+      add('👂 اسمع واختار', 'sun', function () {
+        window.__lessonGame = { kind: 'find', data: g.find, back: back };
+        location.hash = '#/game/find';
+      });
+    }
+    if (g.build && g.build.word) {
+      add('🔤 ابني الكلمة', 'coral', function () {
+        window.__lessonGame = { kind: 'build', data: g.build, back: back };
+        location.hash = '#/game/build';
+      });
+    }
+    box.appendChild(row);
+    return row.children.length ? box : el('div');
+  }
+
   function letterLessonPage(ls, ch, bookId, idx, hostSection) {
     var s = el('section', 'screen letter-page');
     var LW = window.LETTER_WORDS || {};
@@ -1010,6 +1043,7 @@ const CURRICULUM = [
     if (_lch) {
       var lp = letterLessonPage(ls, _lch, bookId, idx, s);
       Array.prototype.slice.call(lp.childNodes).forEach(function (n) { s.appendChild(n); });
+      s.appendChild(lessonGames(ls, bookId, idx));
       return s;
     }
 

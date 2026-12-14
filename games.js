@@ -83,10 +83,18 @@ var Game = (function () {
       host.innerHTML = '';
       if (st.i >= TOTAL) return result(host, 'find', st.ok, onDone);
       head(host, 'find', st.i + 1, st.ok);
-      var target = pool[randInt(0, pool.length - 1)];
+      var LG = window.__lessonGame;
+      var useLG = (LG && LG.kind === 'find' && st.i === 0 && LG.data && LG.data.answer);
+      var target = useLG ? { ch: LG.data.answer } : pool[randInt(0, pool.length - 1)];
       var n = optCount();
-      var others = pickN(pool.filter(function (x) { return x.ch !== target.ch; }), n - 1);
-      var opts = shuffle(others.concat([target]));
+      var others, opts;
+      if (useLG) {
+        others = (LG.data.choices || []).filter(function (c) { return c !== target.ch; }).map(function (c) { return { ch: c }; });
+        opts = shuffle(others.concat([target]));
+      } else {
+        others = pickN(pool.filter(function (x) { return x.ch !== target.ch; }), n - 1);
+        opts = shuffle(others.concat([target]));
+      }
       var p = el('div', 'prompt');
       p.appendChild(el('div', 'q', 'اسمع الحرف واضغط عليه'));
       var W = (window.LETTER_WORDS || {})[target.ch];
@@ -98,8 +106,10 @@ var Game = (function () {
       var spk = el('button', 'btn sun', '🔊 اسمع تاني');
       spk.type = 'button';
       spk.onclick = function () {
+        if (useLG && LG.data.say_key && window.Voice) { Voice.play(LG.data.say_key); return; }
         if (window.Voice && Voice.letterKey(target.ch)) { Voice.play(Voice.letterKey(target.ch)); }
       };
+      if (useLG && LG.data.say_key && window.Voice) { setTimeout(function () { Voice.play(LG.data.say_key); }, 260); }
       p.appendChild(spk);
       host.appendChild(p);
       var grid = el('div', 'opts ' + (n === 2 ? 'two' : n === 3 ? 'three' : 'four'));
