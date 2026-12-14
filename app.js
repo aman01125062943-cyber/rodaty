@@ -576,7 +576,8 @@ var App = (function () {
     var actions = el('div', 'actions');
     var listen = el('button', 'btn teal', '🔊 Listen');
     listen.type = 'button';
-    bindAudio(listen, 'en-letter-' + String(L.ch).toLowerCase());
+    /* الملفات المتسجلة اسمها en-l1-<letter> — الشاشة كانت بتطلب en-letter-<letter> فالصوت ماكانش بيشتغل */
+    bindAudio(listen, 'en-l1-' + String(L.ch).toLowerCase());
     actions.appendChild(listen);
     s.appendChild(actions);
     var p = el('div', 'prompt');
