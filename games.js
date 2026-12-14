@@ -1,4 +1,4 @@
-/* روضتي — الألعاب الثمانية */
+/* عالم حمزة — الألعاب الثمانية */
 
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function pickN(arr, n) { return shuffle(arr).slice(0, n); }

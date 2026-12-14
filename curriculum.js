@@ -1176,7 +1176,7 @@ const CURRICULUM = [
     if (!App.profiles().length) {
       var w = el('div', 'welcome');
       w.appendChild(el('div', 'wc-mascot', App.mascotSVG(132)));
-      w.appendChild(el('h1', 'wc-title', 'أَهْلًا بِيك فِي رَوْضَتِي'));
+      w.appendChild(el('h1', 'wc-title', 'أَهْلًا بِيك فِي عَالَم حَمْزَة'));
       w.appendChild(el('p', 'wc-sub', 'ألعاب وحروف وأرقام لكل الأطفال — من غير حساب ومن غير إعلانات'));
       var startBtn = el('button', 'btn coral wide', 'مين بيلعب؟');
       startBtn.type = 'button';
@@ -1211,6 +1211,17 @@ const CURRICULUM = [
       '<span class="pn-go">▶</span>';
     big.onclick = function () { if (window.Sound) Sound.sfx.tap(); };
     s.appendChild(big);
+
+    /* صف واحد صغير: ألعاب · فيديوهات · لوحة الشطار */
+    var quick = el('div', 'home-quick');
+    [{ h: '#/games', e: '🎮', t: 'ألعاب' },
+     { h: '#/videos', e: '🎬', t: 'فيديوهات' },
+     { h: '#/board', e: '🏅', t: 'اللوحة' }].forEach(function (q) {
+      var a = el('a', 'hq', '<span class="hq-e">' + q.e + '</span><span class="hq-t">' + q.t + '</span>');
+      a.href = q.h;
+      quick.appendChild(a);
+    });
+    s.appendChild(quick);
 
     s.appendChild(whoChip());
 

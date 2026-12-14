@@ -1084,3 +1084,23 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
   background:#FFFDF8; color:#4A3427; box-shadow:0 6px 0 #EFE3CC; cursor:pointer; font-family:inherit }
 .sling-stone.right{ background:#C8F2DF; border-color:#12A57B; color:#0B6B4F }
 .sling-stone.wrong{ background:#FFD9D3; border-color:#D8362A; color:#8E1F16 }
+
+/* ---------- الرئيسية: صف سريع + رتّب القطر ---------- */
+.home-quick{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:10px 0 14px }
+.home-quick .hq{ display:flex; flex-direction:column; align-items:center; gap:4px; text-decoration:none;
+  background:#FFFDF8; border:3px solid #F3E0C8; border-radius:18px; padding:10px 6px; box-shadow:0 5px 0 #EFE3CC }
+.home-quick .hq-e{ font-size:26px; line-height:1 }
+.home-quick .hq-t{ font-weight:900; font-size:13px; color:#4A3427 }
+.train-line{ display:flex; align-items:center; gap:6px; justify-content:center; margin:10px 0 8px; flex-wrap:wrap }
+.train-engine{ font-size:38px; line-height:1 }
+.train-engine.go{ animation:trainGo .8s ease }
+@keyframes trainGo{ 0%,100%{transform:translateX(0)} 50%{transform:translateX(-12px)} }
+.train-slots{ display:flex; gap:6px; min-height:52px; align-items:center }
+.train-q{ text-align:center; font-weight:800; font-size:14px; color:#5B4636; margin-bottom:12px }
+.train-wagons{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px }
+.train-wagon{ font-size:26px; font-weight:900; min-height:70px; border-radius:16px; border:3px solid #F3E0C8;
+  background:#FFFDF8; color:#4A3427; box-shadow:0 6px 0 #EFE3CC; cursor:pointer; font-family:inherit }
+.train-wagon.on-train{ min-height:48px; font-size:22px; box-shadow:0 4px 0 #EFE3CC; border-color:#12A57B; background:#E9F7F1 }
+.train-wagon.used{ opacity:.35 }
+.train-wagon.wrong{ background:#FFD9D3; border-color:#D8362A; color:#8E1F16 }
+.train-wagon.hint{ border-color:#12A57B; box-shadow:0 6px 0 #12A57B }

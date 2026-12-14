@@ -504,7 +504,7 @@
   App.Screens.cert = function () {
     var s = el('section', 'screen');
     var st = App.state;
-    var name = st.name || 'بَطَل رَوْضَتِي';
+    var name = st.name || 'بَطَل عَالَم حَمْزَة';
     var known = Object.keys(st.learned).length;
     var today = new Date();
     var dateStr = today.getDate() + ' / ' + (today.getMonth() + 1) + ' / ' + today.getFullYear();
