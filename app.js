@@ -655,13 +655,13 @@ var App = (function () {
     return s;
   };
 
-  function gameCards(group, keys) {
+  function gameCards(group, keys, hero) {
     var g = el('div', 'game-grid');
     GAME_LIST.filter(function (x) {
       if (keys) return keys.indexOf(x.key) >= 0;
       return x.group === group && x.key !== 'add';
-    }).forEach(function (gm) {
-      var a = el('a', 'game-card ' + gm.color,
+    }).forEach(function (gm, i) {
+      var a = el('a', 'game-card ' + gm.color + (hero && i === 0 ? ' hero' : ''),
         '<span class="g-emoji">' + gm.emoji + '</span><span class="g-name">' + gm.name + '</span><span class="g-desc">' + gm.desc + '</span>');
       a.href = '#/game/' + gm.key;
       g.appendChild(a);
@@ -689,8 +689,8 @@ var App = (function () {
         '<span>اللي بيلعب قبال التاني — كل واحد بدوره واسمه</span></span>';
       s.appendChild(duelCard);
     }
-    s.appendChild(el('h2', 'section-title', '🏃 اجري واقفز'));
-    s.appendChild(gameCards(null, ['platform']));
+    /* أول لعبة مفتوحة: كارت عريض بإيموجي كبير — من غير عنوان مكرر فوقه */
+    s.appendChild(gameCards(null, ['platform'], true));
     s.appendChild(el('h2', 'section-title', '🔢 ألعاب أرقامي'));
     s.appendChild(gameCards('num', ['arq-order', 'arq-before', 'arq-missing', 'arq-compare',
       'arq-addend', 'arq-tens', 'arq-bigger', 'count', 'add', 'train']));
