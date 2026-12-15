@@ -106,6 +106,10 @@
   function bare(ch) { return String(ch || '').replace(/[\u064B-\u0652\u0670]/g, ''); }
   function withAl(ch) { return AL[bare(ch)] || ('الْ' + bare(ch)); }
   /* شكل الحرف من اسمه: «نُون» → ن ، «أَلِف» → أ */
+  /* خريطة الشكل → اسم الحرف (الاختيارات أسماء حروف زي ما اتقرر) */
+  var GLYPH2NAME = {};
+  Object.keys(AL).forEach(function (n) { var g = shapeOf(n); if (g && !GLYPH2NAME[g]) GLYPH2NAME[g] = n; });
+
   function shapeOf(name) {
     var b = bare(name);
     if (/^ا/.test(b) || /^أ/.test(b)) return 'أ';
@@ -149,14 +153,16 @@
       used[i] = 1; picked.push(uniq[i]);
     }
     return picked.map(function (item) {
-      var choices = [item.ch];
-      while (choices.length < 4) {
-        var r = uniq[Math.floor(rnd() * uniq.length)].ch;
-        if (choices.indexOf(r) < 0) choices.push(r);
+      var ans = GLYPH2NAME[item.ch] || item.ch;
+      var choices = [ans];
+      var guard = 0;
+      while (choices.length < 4 && guard++ < 200) {
+        var cand = GLYPH2NAME[uniq[Math.floor(rnd() * uniq.length)].ch];
+        if (cand && choices.indexOf(cand) < 0) choices.push(cand);
       }
       choices.sort(function () { return rnd() - 0.5; });
-      /* شكل الحرف كبير + الاختيارات أسماؤه: «مَا اسْمُ هَذَا الْحَرْف؟» */
-      return { prompt: 'مَا اسْمُ هَذَا الْحَرْف؟', show: shapeOf(item.ch), answer: item.ch, choices: choices, lesson: item.lesson };
+      /* شكل الحرف كبير في النص + الاختيارات أسماء الحروف */
+      return { prompt: 'مَا اسْمُ هَذَا الْحَرْف؟', show: shapeOf(ans), answer: ans, choices: choices, lesson: item.lesson };
     });
   }
 
@@ -258,6 +264,7 @@
         handleDuelEvent(ev);
       });
       ST.code = ST.inv && ST.inv.code;
+      if (ST.code) setTimeout(function () { App.render(); }, 0);
     }
     return s;
   }
