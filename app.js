@@ -866,6 +866,7 @@ var App = (function () {
       case 'board': view = Screens.board ? Screens.board() : Screens.home(); currentTab = 'home'; break;
       case 'admin': view = Screens.admin ? Screens.admin() : Screens.parents(); currentTab = 'parents'; break;
       case 'stats': view = Screens.stats ? Screens.stats() : Screens.parents(); currentTab = 'parents'; break;
+      case 'duel-online': view = Screens['duel-online'] ? Screens['duel-online']() : Screens.home(); currentTab = 'games'; break;
       case 'privacy': view = Screens.privacy ? Screens.privacy() : Screens.home(); currentTab = 'parents'; break;
       case 'terms': view = Screens.terms ? Screens.terms() : Screens.home(); currentTab = 'parents'; break;
       case 'cert': view = Screens.cert(); currentTab = 'cert'; break;
@@ -884,7 +885,7 @@ var App = (function () {
     document.body.classList.toggle('game-mode', name === 'game');
     document.body.classList.toggle('videos-mode', name === 'videos');
     document.body.classList.toggle('browse-mode',
-      ['home', 'level', 'subject', 'book', 'games', 'videos', 'dars', 'duel', 'roster', 'quiz', 'board', 'admin', 'stats'].indexOf(name) >= 0);
+      ['home', 'level', 'subject', 'book', 'games', 'videos', 'dars', 'duel', 'roster', 'quiz', 'board', 'admin', 'stats', 'duel-online'].indexOf(name) >= 0);
     window.scrollTo(0, 0); pinTop();
     // التابات
     Array.prototype.forEach.call(document.querySelectorAll('#tabs a'), function (a) {
