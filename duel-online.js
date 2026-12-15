@@ -330,7 +330,7 @@
       var left = Math.ceil(((ST.at || Date.now()) - Date.now()) / 1000);
       if (left > 0) { big.textContent = String(ar(Math.min(3, left))); return; }
       stop();
-      ST.qs = buildQuestions(TOTAL_Q, seedOf(ST.code));
+      ST.qs = buildQuestions(TOTAL_Q, seedOf(ST.code + '#' + (ST.round || 0)));
       if (!ST.qs.length) {
         if (App.toast) App.toast('مش لاقي أسئلة من مستواك دلوقتي');
         ST.phase = 'pick'; App.go('#/home'); return;
@@ -416,7 +416,12 @@
     s.appendChild(box);
     var again = el('button', 'btn coral wide', 'العب تاني');
     again.type = 'button';
-    again.onclick = function () { ST.qs = buildQuestions(TOTAL_Q, seedOf(ST.code)); ST.my = 0; ST.opp = 0; ST.qi = 0; ST.phase = 'q'; App.render(); };
+    again.onclick = function () {
+      if (!ST.code) { startNewRound(); return; }
+      ST.proposedAt = Date.now() + 3200;
+      DuelService.send('rematch', { from: meMeta(), at: ST.proposedAt });
+      ST.phase = 'rematch-wait'; App.render();
+    };
     s.appendChild(again);
     var home = el('button', 'btn ghost wide', 'رجوع للرئيسية');
     home.type = 'button';
@@ -434,12 +439,49 @@
 
   /* إجابة الخصم بتوصل من الشبكة — بنحدّث النتيجة على الشاشة من غير ما نعيد بناء السؤال */
   function handleDuelEvent(ev) {
-    if (!ev || ev.type !== 'answer') return;
+    if (!ev) return;
+    if (ev.type === 'rematch') {
+      /* الطرف التاني طلب جولة تانية — بنقبل لو إحنا على شاشة النهاية */
+      if (ST.phase !== 'end') return;
+      ST.at = ev.at || Date.now() + 3200;
+      DuelService.send('rematch-ok', { from: meMeta() });
+      startNewRound();
+      return;
+    }
+    if (ev.type === 'rematch-ok') {
+      if (ST.phase !== 'rematch-wait') return;
+      ST.at = ST.proposedAt || Date.now() + 3200;
+      startNewRound();
+      return;
+    }
+    if (ev.type !== 'answer') return;
     if (ev.qi !== ST.qi) return;
     if (ev.correct) ST.opp += 1 + ((ev.ms || 0) < 5000 ? 1 : 0);
     var bs = document.querySelectorAll('.duelo-score b');
     if (bs && bs[1]) { bs[1].textContent = ST.opp === 0 ? 'صفر' : ar(ST.opp); bs[1].className = ST.opp === 0 ? 'zero' : ''; }
     if (ST.oppAnswered) ST.oppAnswered();
+  }
+
+  /* جولة جديدة: نفس الكود، أسئلة جديدة (بذرة الجولة بتتغيّر)، ونتيجة من الصفر */
+  function startNewRound() {
+    stop();
+    ST.round = (ST.round || 0) + 1;
+    ST.my = 0; ST.opp = 0; ST.qi = 0; ST.qs = [];
+    ST.phase = 'count';
+    App.render();
+  }
+
+  function rematchWaitScreen() {
+    style(); stop();
+    var s = el('section', 'screen');
+    s.appendChild(el('h1', 'page-title', 'بنسنّى صاحبك…'));
+    s.appendChild(el('p', 'sub', 'بعتناله طلب جولة تانية.'));
+    setTimeout(function () {
+      if (ST.phase !== 'rematch-wait') return;
+      ST.phase = 'end'; App.render();
+      if (App.toast) App.toast('صاحبك مش موجود');
+    }, 4500);
+    return s;
   }
 
   App.Screens['duel-online'] = function () {
@@ -449,6 +491,7 @@
     if (ST.phase === 'ready') return readyScreen();
     if (ST.phase === 'count') return countScreen();
     if (ST.phase === 'q') return qScreen();
+    if (ST.phase === 'rematch-wait') return rematchWaitScreen();
     if (ST.phase === 'end') return endScreen();
     ST.phase = 'pick';
     return codeScreen();
