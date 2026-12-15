@@ -52,12 +52,15 @@ async function watchDuration(videoId) {
 /* عنوان الكارت: من غير لاحقة القناة عشان يفضل قصير */
 const cleanTitle = (t) => t.replace(/\s*\|\s*عالم حمزة وتسنيم وسجدة\s*$/u, '').trim();
 
-let xml;
-try {
-  xml = await get(FEED);
-} catch (e) {
-  console.error(`feed failed: ${e.message} — keeping the last videos.json`);
-  process.exit(1);
+/* الـfeed ساعات بيرجع 503 مؤقت — بنجرّب ٣ مرات قبل ما نستسلم */
+let xml = '';
+for (let attempt = 1; attempt <= 3; attempt++) {
+  try { xml = await get(FEED); break; }
+  catch (e) {
+    console.error(`feed attempt ${attempt} failed: ${e.message}`);
+    if (attempt === 3) { console.error('keeping the last videos.json'); process.exit(1); }
+    await new Promise((r) => setTimeout(r, attempt * 5000));
+  }
 }
 
 const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([, body]) => {

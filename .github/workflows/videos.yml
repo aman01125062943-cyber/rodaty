@@ -2,7 +2,7 @@ name: videos
 
 on:
   schedule:
-    - cron: '17 5 * * *'   # كل يوم ٥:١٧ صباحًا UTC
+    - cron: '17 5,11,17,23 * * *'   # أربع مرات في اليوم (٥:١٧ · ١١:١٧ · ١٧:١٧ · ٢٣:١٧ UTC)
   workflow_dispatch:
 
 permissions:
@@ -28,4 +28,7 @@ jobs:
           fi
           git add videos.json index.html sw.js
           git commit -m "videos: تحديث حلقات القناة من RSS"
-          git push
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push && break
+            echo "push attempt $i failed, retrying"; sleep 5
+          done
