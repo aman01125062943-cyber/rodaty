@@ -47,7 +47,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   body.add(blob);
 
   const belly = new THREE.Mesh(new THREE.SphereGeometry(0.62, 32, 20), new THREE.MeshStandardMaterial({color:BELLY, roughness:0.7}));
-  belly.position.set(0, -0.28, 0.62); belly.scale.set(1, 0.9, 0.5);
+  belly.position.set(0, -0.36, 0.60); belly.scale.set(1, 0.86, 0.5);
   body.add(belly);
 
   const eyeGeo = new THREE.SphereGeometry(0.17, 24, 18);
@@ -74,7 +74,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
 
   const mouthMat = new THREE.MeshStandardMaterial({color:MOUTH, roughness:0.5});
   const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.038, 10, 24, Math.PI), mouthMat);
-  mouth.position.set(0, -0.16, 0.86); mouth.rotation.z = Math.PI;
+  mouth.position.set(0, -0.05, 0.93); mouth.rotation.z = Math.PI;
   body.add(mouth);
 
   /* الإيد بتتحرك من الكتف (pivot) عشان ترفع لبره زي ما بتشجّع، مش عصاية طالعة من الجناب */
@@ -82,7 +82,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   const arms = [];
   [-1, 1].forEach(s=>{
     const pivot = new THREE.Group();
-    pivot.position.set(s*0.90, 0.10, 0.10);
+    pivot.position.set(s*1.00, 0.04, 0.12);
     const a = new THREE.Mesh(armGeo, skin);
     a.position.y = -0.21;
     pivot.add(a);
@@ -93,7 +93,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   /* فم مفتوح وقت الفرح */
   const openMouth = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 14),
     new THREE.MeshStandardMaterial({color:0x7A1F10, roughness:0.65}));
-  openMouth.position.set(0, -0.19, 0.80); openMouth.scale.set(1, 0.85, 0.45); openMouth.visible = false;
+  openMouth.position.set(0, -0.08, 0.90); openMouth.scale.set(1, 0.85, 0.45); openMouth.visible = false;
   body.add(openMouth);
 
   const footGeo = new THREE.SphereGeometry(0.26, 20, 14);
@@ -175,7 +175,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
       mouthFlip = k;
     }
     arms.forEach(({pivot,s})=>{
-      pivot.rotation.z = -s * (0.16 + Math.max(0, armLift)*2.25 + Math.min(0, armLift)*0.9);
+      pivot.rotation.z = -s * (0.45 + Math.max(0, armLift)*2.0 + Math.min(0, armLift)*0.9);
     });
     eyes.forEach(({e,p,hi})=>{
       const sq = 1 - (1-eyeOpen)*0.75;
@@ -188,7 +188,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     openMouth.scale.set(0.75 + mouthOpen*0.6, 0.5 + mouthOpen*0.7, 0.45);
     mouth.scale.set(mouthScale, mouthScale*(1 - mouthFlip*1.25)*(1 - mouthOpen*0.6), 1);
     mouth.rotation.z = Math.PI + mouthFlip*Math.PI;
-    mouth.position.y = -0.16 + (mouthFlip*-0.02);
+    mouth.position.y = -0.05 + (mouthFlip*-0.02);
     shadow.scale.set(1 - (body.position.y-bob)*0.35, 0.55, 1);
     shadow.material.opacity = 0.10 - (body.position.y-bob)*0.06;
 
