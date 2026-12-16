@@ -6,10 +6,16 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
 #c{display:block;width:100vw;height:100vh}
 #hud{position:fixed;inset-block-start:0;inset-inline:0;display:flex;flex-wrap:nowrap;justify-content:center;gap:7px;padding:10px 8px;font-weight:700;color:#0F4D34;pointer-events:none}
 #hud span{background:#fff;border:1px solid #E4DCC6;border-radius:999px;padding:5px 10px;box-shadow:0 6px 16px -8px rgba(11,59,94,.4);font-size:12.5px;white-space:nowrap}
+#target{position:fixed;inset-block-start:58px;inset-inline:0;display:flex;justify-content:center;pointer-events:none}
+#target div{background:#FFFDF8;border:2px solid #E9D7AE;border-radius:22px;padding:6px 18px 8px;display:flex;align-items:center;gap:10px;
+  box-shadow:0 18px 34px -22px #0B3B5E}
+#target small{font:700 15px system-ui;color:#556459}
+#target b{font-family:'HubAmiri',serif;font-weight:400;font-size:42px;line-height:1;color:#0F4D34}
 #hint{position:fixed;inset-block-end:0;inset-inline:0;text-align:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom));color:#556459;font-size:15px;font-weight:600;pointer-events:none}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud"><span id="round">الجولة 1/5</span><span id="score">⭐ 0</span><span id="fps">--</span></div>
+<div id="target"><div><small>دور على حرف</small><b id="target-letter">بَ</b></div></div>
 <div id="hint">دوس على البالون اللي فيه الحرف</div>
 <script src="../vendor/three.min.js"></script>
 <script>
@@ -55,9 +61,19 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     const t = new THREE.CanvasTexture(cv); t.anisotropy = 4; return t;
   }
 
-  const COLORS = [0xFF8A7A, 0x7FD1FF, 0xFFD37A, 0xB79BFF];
+  const COLORS = [0xE23B22, 0x1573C4, 0xE0A00C, 0x6B3FC4];
   const balloonGeo = new THREE.SphereGeometry(1, 28, 20);
-  const knotGeo = new THREE.ConeGeometry(0.13, 0.22, 12);
+  const knotGeo = new THREE.SphereGeometry(0.105, 16, 12);
+  /* تدرّج رأسي: فاتح فوق وغامق تحت، عشان البالونة تبان مجسّمة وقوية مش مغسولة */
+  const gradCv = document.createElement('canvas'); gradCv.width = 8; gradCv.height = 256;
+  (function(){
+    const g = gradCv.getContext('2d');
+    const lg = g.createLinearGradient(0,0,0,256);
+    lg.addColorStop(0.00,'#ffffff'); lg.addColorStop(0.45,'#f2f2f2');
+    lg.addColorStop(0.78,'#d2d2d2'); lg.addColorStop(1.00,'#a8a8a8');
+    g.fillStyle = lg; g.fillRect(0,0,8,256);
+  })();
+  const gradTex = new THREE.CanvasTexture(gradCv);
   const balloons = [];
 
   /* مقياس البكسل → وحدة عالم، عشان نوزّع بالبكسل على شاشة الموبايل مباشرة */
@@ -76,28 +92,36 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   /* قطر البالونة = 28% من عرض الشاشة */
   const R = (0.28 * innerWidth / pxPerUnit) / 2;
 
-  function makeBalloon(color, slot){
+  function nextLetter(){
+    const used = new Set(balloons.filter(b=>b.visible && !b.userData.dead).map(b=>b.userData.letter));
+    const free = POOL_LETTERS.filter(l=>!used.has(l));
+    const arr = free.length ? free : POOL_LETTERS;
+    return arr[Math.floor(Math.random()*arr.length)];
+  }
+  function makeBalloon(color, slot, ch){
     const grp = new THREE.Group();
-    const mat = new THREE.MeshStandardMaterial({color, roughness:0.66, metalness:0.0});
+    const mat = new THREE.MeshStandardMaterial({color, map:gradTex, roughness:0.52, metalness:0.0});
     const body = new THREE.Mesh(balloonGeo, mat);
     body.scale.set(R, R*1.06, R);
     grp.add(body);
     const knot = new THREE.Mesh(knotGeo, new THREE.MeshStandardMaterial({color, roughness:0.55}));
-    knot.position.y = -R*1.14; knot.rotation.x = Math.PI; grp.add(knot);
+    knot.position.y = -R*1.02; knot.scale.set(1, 0.78, 0.78); grp.add(knot);
     const label = new THREE.Mesh(
       new THREE.PlaneGeometry(R*1.4, R*1.4),
-      new THREE.MeshBasicMaterial({map: letterTexture(POOL_LETTERS[letterIdx++ % POOL_LETTERS.length]), transparent:true, depthWrite:false})
+      new THREE.MeshBasicMaterial({map: letterTexture(ch), transparent:true, depthWrite:false})
     );
     label.position.z = R*1.03; grp.add(label);
     grp.position.set(slot.x, slot.y, slot.z);
-    grp.userData = {dead:false, baseY:slot.y, phase:Math.random()*Math.PI*2, label, spawn:1};
+    grp.userData = {dead:false, baseY:slot.y, phase:Math.random()*Math.PI*2, label, spawn:1, letter:ch, shake:0};
     scene.add(grp);
     balloons.push(grp);
     return grp;
   }
   function setLetter(grp){
     const old = grp.userData.label.material.map;
-    grp.userData.label.material.map = letterTexture(POOL_LETTERS[letterIdx++ % POOL_LETTERS.length]);
+    const ch = nextLetter();
+    grp.userData.letter = ch;
+    grp.userData.label.material.map = letterTexture(ch);
     grp.userData.label.material.needsUpdate = true;
     if(old) old.dispose();
   }
@@ -112,10 +136,23 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     {x: SAFE + half + dPx*0.02,        y: 0.600*innerHeight, z:-0.15},
     {x: innerWidth - SAFE - half - dPx*0.10, y: 0.745*innerHeight, z: 0.10}
   ];
+  const firstLetters = [];
   pxSlots.forEach((s,i)=>{
     const w = pxToWorld(s.x, s.y);
-    makeBalloon(COLORS[i], {x:w.x, y:w.y, z:s.z});
+    const ch = POOL_LETTERS[(i*2) % POOL_LETTERS.length];
+    firstLetters.push(ch);
+    makeBalloon(COLORS[i], {x:w.x, y:w.y, z:s.z}, ch);
   });
+  /* الحرف المطلوب — الطفل لازم يعرف يدوس على إيه */
+  let targetLetter = '';
+  const targetEl = document.getElementById('target-letter');
+  function pickTarget(){
+    const live = balloons.filter(b=>b.visible && !b.userData.dead);
+    if(!live.length) return;
+    targetLetter = live[Math.floor(Math.random()*live.length)].userData.letter;
+    targetEl.textContent = targetLetter;
+  }
+  pickTarget();
 
   /* جزيئات التفقيغ — بركة جاهزة، مفيش إنشاء وقت اللعب */
   const POOL = 24;
@@ -144,7 +181,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
 
   /* تدرّج الأداء التلقائي: بنقيس زمن الإطار بنفسنا وننزل الجودة قبل ما الجهاز يجمّد */
   let tier = 0, particleCap = 14, particlesOn = true;
-  const qEl = document.createElement('span'); qEl.id='tier'; qEl.textContent='جودة 1'; document.getElementById('hud').appendChild(qEl);
+
   const STEPS = [
     ()=>{ particleCap = 6; renderer.setPixelRatio(Math.min(DPR_MAX, 1.5)); },
     ()=>{ particleCap = 4;
@@ -157,7 +194,6 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     if(t <= tier) return;
     for(let k = tier; k < t && k < STEPS.length; k++) STEPS[k]();
     tier = t; window.__tier = t;
-    qEl.textContent = 'جودة ' + (t+1);
     renderer.setSize(innerWidth, innerHeight, false);
     window.__visible = balloons.filter(b=>b.visible).length;
   }
@@ -193,12 +229,14 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     while(obj.parent && !obj.userData.label) obj = obj.parent;
     const grp = obj;
     if(!grp.userData || grp.userData.dead) return;
+    if(grp.userData.letter !== targetLetter){ grp.userData.shake = 0.4; return; }
     grp.userData.dead = true;
     grp.userData.respawn = performance.now() + 1000;
     burst(grp.position.clone(), grp.children[0].material.color.getHex());
     grp.visible = false;
     score++;
     scoreEl.textContent = '⭐ ' + score;
+    pickTarget();
   });
 
   let frames=0, t0=performance.now(), worst=0, last=t0, fpsEl=document.getElementById('fps');
@@ -221,6 +259,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
       b.position.y = u.baseY + Math.sin(now/900 + u.phase)*0.10;
       b.rotation.y = Math.sin(now/1400 + u.phase)*0.26;
       b.rotation.z = Math.sin(now/1100 + u.phase)*0.05;
+      if(u.shake > 0){ u.shake -= dt/1000; b.rotation.z += Math.sin(now/45)*u.shake*0.35; }
     });
     for(let i=0;i<particles.length;i++){
       const p = particles[i];

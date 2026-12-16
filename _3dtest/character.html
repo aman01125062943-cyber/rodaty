@@ -1,0 +1,209 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:system-ui;touch-action:manipulation}
+#c{display:block;width:100vw;height:100vh}
+#bar{position:fixed;inset-block-end:0;inset-inline:0;display:flex;justify-content:center;gap:10px;padding:14px 10px calc(18px + env(safe-area-inset-bottom))}
+#bar button{min-height:56px;min-width:132px;border:0;border-radius:999px;font:700 16px system-ui;color:#0F4D34;background:#fff;
+  box-shadow:0 10px 24px -12px rgba(11,59,94,.55);padding:0 20px}
+#bar button.ok{background:#1A6446;color:#fff}
+#bar button.no{background:#FFF1EE;color:#8A2B18}
+#fps{position:fixed;inset-block-start:12px;inset-inline-start:50%;transform:translateX(-50%);background:#fff;border:1px solid #E4DCC6;
+  border-radius:999px;padding:5px 12px;font:700 12.5px system-ui;color:#0F4D34;white-space:nowrap}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="fps">--</div>
+<div id="bar"><button class="ok" id="b-ok">برافو يا بطل</button><button class="no" id="b-no">حاول تاني</button></div>
+<script src="../vendor/three.min.js"></script>
+<script>
+(async function(){
+  const canvas = document.getElementById('c');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
+  const DPR = Math.min(devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(DPR);
+  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.setClearColor(0xEAF4FD, 1);
+
+  const scene = new THREE.Scene();
+  const FOV = 40;
+  const cam = new THREE.PerspectiveCamera(FOV, innerWidth/innerHeight, 0.1, 100);
+  cam.position.set(0, 0, 10);
+
+  scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xD7E9F8, 1.0));
+  const key = new THREE.DirectionalLight(0xffffff, 0.65); key.position.set(3, 6, 7); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xBFE3FF, 0.35); rim.position.set(-5, -1, 2); scene.add(rim);
+
+  /* ---------- الشخصية: بلوب واحد ودود + عينين + خدود + إيدين + رجلين ---------- */
+  const BODY = 0x36C4A2, BELLY = 0xEAF9F4, CHEEK = 0xFF9C9C, INK = 0x123027, MOUTH = 0x8A2B18;
+
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  root.add(body);
+  scene.add(root);
+
+  const skin = new THREE.MeshStandardMaterial({color:BODY, roughness:0.55, metalness:0.0});
+  const blob = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), skin);
+  blob.scale.set(0.98, 1.0, 0.92);
+  body.add(blob);
+
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.62, 32, 20), new THREE.MeshStandardMaterial({color:BELLY, roughness:0.7}));
+  belly.position.set(0, -0.28, 0.62); belly.scale.set(1, 0.9, 0.5);
+  body.add(belly);
+
+  const eyeGeo = new THREE.SphereGeometry(0.17, 24, 18);
+  const pupilGeo = new THREE.SphereGeometry(0.085, 18, 14);
+  const eyeMat = new THREE.MeshStandardMaterial({color:0xFFFFFF, roughness:0.25});
+  const pupilMat = new THREE.MeshStandardMaterial({color:INK, roughness:0.3});
+  const eyes = [];
+  [-0.33, 0.33].forEach(x=>{
+    const e = new THREE.Mesh(eyeGeo, eyeMat);
+    e.position.set(x, 0.22, 0.80);
+    const p = new THREE.Mesh(pupilGeo, pupilMat);
+    p.position.set(x*1.02, 0.22, 0.93);
+    const hi = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), new THREE.MeshBasicMaterial({color:0xFFFFFF}));
+    hi.position.set(x*1.02 + 0.035, 0.27, 0.985);
+    body.add(e, p, hi);
+    eyes.push({e, p, hi});
+  });
+
+  [-0.62, 0.62].forEach(x=>{
+    const ch = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 14), new THREE.MeshStandardMaterial({color:CHEEK, roughness:0.85, transparent:true, opacity:0.85}));
+    ch.position.set(x, -0.02, 0.74); ch.scale.set(1.15, 0.75, 0.35);
+    body.add(ch);
+  });
+
+  const mouthMat = new THREE.MeshStandardMaterial({color:MOUTH, roughness:0.5});
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.038, 10, 24, Math.PI), mouthMat);
+  mouth.position.set(0, -0.16, 0.86); mouth.rotation.z = Math.PI;
+  body.add(mouth);
+
+  const armGeo = new THREE.CapsuleGeometry(0.10, 0.34, 8, 16);
+  const arms = [];
+  [-1, 1].forEach(s=>{
+    const a = new THREE.Mesh(armGeo, skin);
+    a.position.set(s*0.98, -0.12, 0.1);
+    a.rotation.z = s*0.35;
+    body.add(a);
+    arms.push({m:a, s});
+  });
+
+  const footGeo = new THREE.SphereGeometry(0.26, 20, 14);
+  const feet = [];
+  [-0.38, 0.38].forEach(x=>{
+    const f = new THREE.Mesh(footGeo, skin);
+    f.position.set(x, -1.02, 0.16); f.scale.set(1, 0.55, 1.25);
+    body.add(f); feet.push(f);
+  });
+
+  /* ظل على الأرض */
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.05, 40),
+    new THREE.MeshBasicMaterial({color:0x0B3B5E, transparent:true, opacity:0.10}));
+  shadow.rotation.x = -Math.PI/2; shadow.position.set(0, -1.20, 0.1); shadow.scale.set(1, 0.55, 1);
+  scene.add(shadow);
+
+  /* نجوم الاحتفال — بركة جاهزة */
+  const starMat = new THREE.MeshBasicMaterial({color:0xFFC94D, transparent:true});
+  const stars = [];
+  for(let i=0;i<26;i++){
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), starMat.clone());
+    s.visible = false; s.userData.life = 0; s.userData.v = new THREE.Vector3();
+    scene.add(s); stars.push(s);
+  }
+  function sparkle(){
+    let n = 0;
+    for(const s of stars){
+      if(s.userData.life > 0 || n > 18) continue;
+      n++;
+      s.position.set((Math.random()-0.5)*1.4, 0.2 + Math.random()*0.6, 0.9 + Math.random()*0.5);
+      s.visible = true; s.userData.life = 1.1;
+      s.userData.v.set((Math.random()-0.5)*3.4, 1.4 + Math.random()*2.2, (Math.random()-0.5)*1.4);
+    }
+  }
+
+  /* الحالات: واقف / فرحان / زعلان */
+  let state = 'idle', stateT = 0;
+  window.__setState = (s)=>{ state = s; stateT = 0; if(s === 'celebrate') sparkle(); };
+  document.getElementById('b-ok').onclick = ()=> window.__setState('celebrate');
+  document.getElementById('b-no').onclick = ()=> window.__setState('upset');
+
+  const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+  function pose(t){
+    /* تنفّس: نَفَس كل ~3 ثواني */
+    const br = Math.sin(t*2.1);
+    const bob = Math.sin(t*2.1)*0.02;
+    body.scale.set(1 - br*0.012, 1 + br*0.018, 1 - br*0.008);
+    body.position.y = bob;
+    body.rotation.z = Math.sin(t*0.9)*0.02;
+    body.rotation.x = 0;
+    body.position.x = 0;
+
+    let armLift = 0.35, eyeOpen = 1, mouthScale = 1, mouthFlip = 0;
+    if(state === 'celebrate'){
+      const k = clamp(stateT/0.28, 0, 1);
+      const hop = Math.abs(Math.sin(stateT*7.5)) * (1 - clamp((stateT-1.6)/0.6, 0, 1));
+      body.position.y = bob + hop*0.30;
+      body.rotation.z = Math.sin(stateT*9)*0.06;
+      armLift = 0.35 + k*2.0;
+      eyeOpen = 1 - k*0.35;
+      mouthScale = 1 + k*0.45;
+      mouthFlip = 0;
+    }
+    if(state === 'upset'){
+      const k = clamp(stateT/0.3, 0, 1);
+      body.rotation.x = k*0.16;
+      body.position.y = bob - k*0.06;
+      body.rotation.z = Math.sin(stateT*16)*0.02*k;
+      armLift = 0.35 - k*0.30;
+      eyeOpen = 1 - k*0.55;
+      mouthScale = 0.85;
+      mouthFlip = k;
+    }
+    arms.forEach(({m,s})=>{
+      m.rotation.z = s*(0.35 + armLift*0.0 + (armLift-0.35));
+      m.rotation.x = 0;
+      m.position.y = -0.12 + (armLift > 0.6 ? (armLift-0.35)*0.35 : 0);
+    });
+    eyes.forEach(({e,p,hi})=>{
+      const sq = 1 - (1-eyeOpen)*0.75;
+      e.scale.set(1, sq, 1); p.scale.set(1, sq, 1);
+      p.position.y = 0.22 - (1-eyeOpen)*0.05;
+      hi.position.y = 0.27 - (1-eyeOpen)*0.06;
+      p.position.x = e.position.x*1.02 + Math.sin(t*1.3)*0.012;
+    });
+    mouth.scale.set(mouthScale, mouthScale*(1 - mouthFlip*1.25), 1);
+    mouth.rotation.z = Math.PI + mouthFlip*Math.PI;
+    mouth.position.y = -0.16 + (mouthFlip*-0.02);
+    shadow.scale.set(1 - (body.position.y-bob)*0.35, 0.55, 1);
+    shadow.material.opacity = 0.10 - (body.position.y-bob)*0.06;
+
+    for(const s of stars){
+      if(s.userData.life <= 0) continue;
+      s.position.addScaledVector(s.userData.v, 1/60);
+      s.userData.v.y -= 4.2/60;
+      s.userData.life -= 1/60;
+      s.material.opacity = Math.max(0, s.userData.life/1.1);
+      if(s.userData.life <= 0) s.visible = false;
+    }
+  }
+
+  let last = performance.now(), frames = 0, t0 = last, fpsEl = document.getElementById('fps');
+  function loop(){
+    requestAnimationFrame(loop);
+    const now = performance.now(), dt = Math.min(64, now-last); last = now;
+    const fixed = window.__fixedT;
+    if(fixed != null){ pose(fixed); }
+    else { stateT += dt/1000; pose(now/1000); }
+    renderer.render(scene, cam);
+    frames++;
+    const el = now - t0;
+    if(el > 1000 && fixed == null){
+      const f = Math.round(frames/(el/1000));
+      fpsEl.textContent = f + ' إطار';
+      window.__fps = f; frames = 0; t0 = now;
+    }
+  }
+  requestAnimationFrame(loop);
+  addEventListener('resize', ()=>{ renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix(); });
+  window.__ready = true;
+})();
+</script></body></html>
