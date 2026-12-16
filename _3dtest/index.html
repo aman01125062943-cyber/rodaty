@@ -2,6 +2,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:'HubAmiri';src:url('../assets/fonts/Amiri-400.woff2') format('woff2');font-display:block}
+@font-face{font-family:'HubPlex';src:url('../assets/fonts/IBMPlexSansArabic-400.woff2') format('woff2');font-display:block}
+@font-face{font-family:'HubPlexB';src:url('../assets/fonts/IBMPlexSansArabic-700.woff2') format('woff2');font-display:block}
 html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:system-ui;touch-action:manipulation}
 #c{display:block;width:100vw;height:100vh}
 #hud{position:fixed;inset-block-start:0;inset-inline:0;display:flex;flex-wrap:nowrap;justify-content:center;gap:7px;padding:10px 8px;font-weight:700;color:#0F4D34;pointer-events:none}
@@ -10,10 +12,10 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
 #target div{background:#FFFDF8;border:2px solid #E9D7AE;border-radius:22px;padding:14px 18px 10px;display:flex;align-items:center;gap:10px;
   box-shadow:0 18px 34px -22px #0B3B5E}
 #target small{font:700 15px system-ui;color:#556459}
-#target b{font-family:'HubAmiri',serif;font-weight:400;font-size:38px;line-height:1.45;color:#0F4D34;display:inline-block}
+#target b{font-family:'HubPlexB',system-ui,sans-serif;font-weight:700;font-size:34px;line-height:1.5;color:#0F4D34;display:inline-block}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .lbl{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;
-  font-family:'HubAmiri',serif;font-weight:400;color:#12262E;line-height:1;white-space:nowrap;
+  font-family:'HubPlex',system-ui,sans-serif;font-weight:400;color:#12262E;line-height:1;white-space:nowrap;
   transform:translate(-50%,-50%);will-change:transform}
 #hint{position:fixed;inset-block-end:0;inset-inline:0;text-align:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom));color:#556459;font-size:15px;font-weight:600;pointer-events:none}
 </style></head><body>
@@ -27,7 +29,8 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
 (async function(){
   const POOL_LETTERS = ['بَ','تَ','سَ','مَ','نَ','لَ','حَ','رَ'];
   let letterIdx = 0;
-  await document.fonts.load('64px HubAmiri').catch(()=>{});
+  await document.fonts.load('64px HubPlex').catch(()=>{});
+  await document.fonts.load('700 34px HubPlexB').catch(()=>{});
   await document.fonts.ready.catch(()=>{});
 
   const canvas = document.getElementById('c');
@@ -149,7 +152,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     makeBalloon(COLORS[i], {x:w.x, y:w.y, z:s.z}, ch);
   });
   const calCv = document.createElement('canvas'); const cal = calCv.getContext('2d');
-  cal.font = '100px HubAmiri, serif';
+  cal.font = '100px HubPlex, system-ui, sans-serif';
   function inkHeight(ch){
     const m = cal.measureText(ch);
     return ((m.actualBoundingBoxAscent||70) + (m.actualBoundingBoxDescent||25)) || 100;
