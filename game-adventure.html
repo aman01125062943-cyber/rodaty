@@ -106,7 +106,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
   var score = 0, round = 1, target = '', mistakes = 0, busy = false, mode = 'see';
   function bare(ch){ return ch.replace(/[\u064B-\u0652\u0670]/g,''); }
   function hearLetter(ch){ if(window.Speak) Speak.arabic(bare(ch)); sfx('tick'); }
-  function dots(){ var out=''; for(var i=0;i<ROUNDS;i++) out += (i < score ? '●' : '○'); roundEl.textContent = out; }
+  function dots(){ var out=''; for(var i=ROUNDS-1;i>=0;i--) out += (i < score ? '●' : '○'); roundEl.textContent = out; }
   document.getElementById('hear').onclick = function(){ hearLetter(target); };
   var scoreEl = document.getElementById('stars'), roundEl = document.getElementById('round'),
       targetEl = document.getElementById('target-letter'), fpsEl = document.getElementById('fps');

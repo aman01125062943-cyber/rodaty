@@ -186,9 +186,10 @@
     list.appendChild(g2);
 
     var g3 = el('button', 'gh-game');
-    g3.setAttribute('data-soon', '1');
+
     g3.innerHTML = '<span class="g-ico">🗺️</span><span class="g-t"><span class="g-name">مغامرة الدرس</span>'
-      + '<span class="g-desc">رحلة قصيرة تجمع اللي اتعلمته</span></span><span class="g-stars">قريبًا</span>';
+      + '<span class="g-desc">رحلة قصيرة تجمع اللي اتعلمته</span></span>'
+      + '<span class="g-stars">' + starsText(u.id, l.id, 'adventure') + '</span>';
     g3.onclick = function () {
       location.href = 'game-adventure.html?u=' + encodeURIComponent(u.id) + '&l=' + encodeURIComponent(l.id)
         + '&letters=' + encodeURIComponent(l.letters.join(','));
