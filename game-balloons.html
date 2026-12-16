@@ -225,6 +225,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     targetEl.textContent = target;
     return target;
   }
+  function cullOne(){
+    var alive = balloons.filter(function(b){ return b.visible; });
+    if(alive.length <= 3) return;
+    for(var i = alive.length - 1; i >= 0; i--){
+      if(alive[i].userData.letter !== target){ alive[i].visible = false; alive[i].userData.labelEl.style.display = 'none'; return; }
+    }
+  }
   function dealRound(){
     balloons.forEach(function(b){ if(b.userData.labelEl) b.userData.labelEl.remove(); });
     balloons.length = 0;
@@ -241,8 +248,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     /* ترتيب عشوائي */
     set.sort(function(){ return Math.random()-0.5; });
     set.forEach(function(ch, i){ makeBalloon(i, ch); });
-    if(tier >= 1){ var alive = balloons.filter(function(b){ return b.visible; });
-      if(alive.length > 3) alive[alive.length-1].visible = false; }
+    if(tier >= 1) cullOne();
     roundEl.textContent = 'الجولة ' + round + '/' + ROUNDS;
   }
 
@@ -300,9 +306,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     if(t <= tier) return;
     for(var k = tier; k < t && k < 3; k++){
       if(k === 0){ renderer.setPixelRatio(Math.min(DPR_MAX, 1.5)); }
-      if(k === 1){ var alive = balloons.filter(function(b){return b.visible;});
-                   if(alive.length > 3) alive[alive.length-1].visible = false;
-                   cam.position.z = 11.2; cam.updateProjectionMatrix(); }
+      if(k === 1){ cullOne(); cam.position.z = 11.2; cam.updateProjectionMatrix(); }
       if(k === 2){ particlesOn = false; renderer.setPixelRatio(1); }
     }
     tier = t; window.__tier = t;
