@@ -37,6 +37,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   const BODY = 0x36C4A2, BELLY = 0xEAF9F4, CHEEK = 0xFF9C9C, INK = 0x123027, MOUTH = 0x8A2B18;
 
   const root = new THREE.Group();
+  root.scale.setScalar(1.18);
   const body = new THREE.Group();
   root.add(body);
   scene.add(root);
@@ -82,7 +83,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   const arms = [];
   [-1, 1].forEach(s=>{
     const pivot = new THREE.Group();
-    pivot.position.set(s*0.94, 0.06, 0.12);
+    pivot.position.set(s*1.04, 0.06, 0.14);
     const a = new THREE.Mesh(armGeo, skin);
     a.position.y = -0.25;
     pivot.add(a);
@@ -175,7 +176,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
       mouthFlip = k;
     }
     arms.forEach(({pivot,s})=>{
-      pivot.rotation.z = -s * (0.45 + Math.max(0, armLift)*2.0 + Math.min(0, armLift)*0.9);
+      pivot.rotation.z = -s * (0.85 + Math.max(0, armLift)*1.55 + Math.min(0, armLift)*0.9);
     });
     eyes.forEach(({e,p,hi})=>{
       const sq = 1 - (1-eyeOpen)*0.75;
