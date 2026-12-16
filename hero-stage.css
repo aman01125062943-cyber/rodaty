@@ -17,3 +17,11 @@
 @media (prefers-reduced-motion: reduce){.hs-balloon{animation:none}}
 .hero-stage{width:100%;align-self:stretch;min-height:200px}
 .welcome .hero-stage{max-width:420px}
+/* ===== الرئيسية على الهوية الخضراء #0F4D34 ===== */
+.screen.home{background:linear-gradient(180deg,#EAF4FD 0%,#F7FBFE 45%,#FAF5E6 100%)}
+.screen.home .wc-title,.screen.home .hero-inner h2{color:#0F4D34}
+.screen.home .wc-sub,.screen.home .hero-inner p{color:#556459}
+.screen.home .btn.wc-play{background:#0F4D34;color:#FAF5E6;box-shadow:0 10px 22px rgba(15,77,52,.28)}
+.screen.home .btn.wc-play:active{transform:translateY(1px)}
+.screen.home .wc-who{color:#0F4D34;border-color:#B8893A}
+.screen.home .me-bar{background:#FFFDF8;border:1px solid #E4DCC6}

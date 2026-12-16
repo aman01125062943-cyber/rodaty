@@ -1209,6 +1209,7 @@ const CURRICULUM = [
     var d = el('div', 'hero-stage');
     d.setAttribute('data-hero3d', '1');
     d.setAttribute('data-h', String(h || 300));
+    d.setAttribute('data-chars', JSON.stringify(['hamza','tasneem']));
     d.setAttribute('data-balloons', JSON.stringify(balloons || [
       { side: 'l', text: 'أَهْلًا يَا بَطَل!' },
       { side: 'r', text: 'يَلَّا نِلْعَب وِنِتْعَلِّم!' }

@@ -114,6 +114,7 @@
     var stage = el('div', 'gh-stage');
     stage.setAttribute('data-hero3d', '1');
     stage.setAttribute('data-h', '280');
+    stage.setAttribute('data-chars', JSON.stringify(['tasneem','sajda']));
     stage.setAttribute('data-balloons', JSON.stringify([
       { side: 'l', text: 'نِلْعَب مَع بَعْض!' },
       { side: 'r', text: 'اختَار القِسْم!' }

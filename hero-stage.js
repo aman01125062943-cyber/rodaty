@@ -1,12 +1,16 @@
-/* عالم حمزة — مسرح الشخصيات 3D للصفحة الرئيسية وصفحة الأقسام
-   حمزة وتسنيم مجسّمين بـ buildHamza نفسه اللي في الألعاب (نفس الشخصية في التطبيق كله)
-   الحركة: تنفّس · رمشة · ميل بسيط · تلويح · بالون الكلام بيطلع بحركة */
+/* عالم حمزة — مسرح الشخصيات 3D (حمزة · تسنيم · سجدة)
+   مشهد البيت: أرضية + سجادة + كنبة ووسايد + شباك بستاير + مكتبة خشب
+   الشخصيات من buildHamza نفسه، واقفة على الأرض بظل، وشنطة مدرسية على الضهر
+   الحركة: تنفّس · رمشة · ميل · تلويح · بالون كلام */
 (function () {
   if (!window.THREE || !window.buildHamza) return;
 
   var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var GOLD = 0xB8893A, GREEN = 0x0F4D34, CREAM = 0xFAF5E6, SKY = 0xEAF4FD;
 
-  /* ---------------- أدوات ---------------- */
+  function mat(hex, rough) {
+    return new THREE.MeshStandardMaterial({ color: hex, roughness: rough == null ? 0.92 : rough, metalness: 0 });
+  }
   function recolor(g, map) {
     g.traverse(function (o) {
       if (o.isMesh && o.material && o.material.color) {
@@ -16,63 +20,170 @@
     });
   }
   function findEyes(g) {
-    var out = [];
-    var head = g.parts && g.parts.head;
+    var out = [], head = g.parts && g.parts.head;
     if (!head) return out;
-    head.children.forEach(function (c) {
-      if (c.type === 'Group' && c.children.length >= 4) out.push(c);
-    });
+    head.children.forEach(function (c) { if (c.type === 'Group' && c.children.length >= 4) out.push(c); });
     return out;
   }
   function hideHair(g) {
     var head = g.parts && g.parts.head;
     if (!head) return;
     head.children.slice().forEach(function (c) {
-      if (!c.isMesh) return;
-      var h = c.material && c.material.color ? c.material.color.getHex() : 0;
-      if (h === 0x1D1610) c.visible = false;             /* خصلات الشعر */
+      if (c.isMesh && c.material && c.material.color && c.material.color.getHex() === 0x1D1610) c.visible = false;
     });
   }
 
-  /* تسنيم: نفس الموديل بألوان هدومها + حجاب (من غير أي أصل خارجي) */
-  function buildTasneem() {
-    var g = buildHamza(window.THREE);
-    var THREE = window.THREE;
-    var DRESS = 0xB85C7E, DRESS_D = 0x9C4A68, TROUS = 0x2F4A5C;
-    recolor(g, { 0xD89A3C: DRESS, 0xBE8228: DRESS_D, 0x2A2D3F: TROUS });
-    hideHair(g);
-
-    var head = g.parts.head;
-    var HIJ = new THREE.MeshStandardMaterial({ color: 0x1A6446, roughness: 0.8 });
-    /* قبة الحجاب: كورة مفتوحة من ناحية الوش */
-    var hood = new THREE.Mesh(new THREE.SphereGeometry(0.50, 30, 22, Math.PI * 0.66, Math.PI * 1.68), HIJ);
-    hood.position.set(0, 0.015, -0.035); hood.scale.set(1.05, 1.05, 1.05); hood.castShadow = true;
-    head.add(hood);
-    /* الطرحة على الكتفين */
-    var drapePts = [];
-    for (var i = 0; i <= 10; i++) {
-      var t = i / 10;
-      drapePts.push(new THREE.Vector2(0.26 + 0.20 * Math.sin(t * Math.PI * 0.5), -0.20 - t * 0.70));
-    }
-    var drape = new THREE.Mesh(new THREE.LatheGeometry(drapePts, 26), HIJ);
-    drape.position.set(0, 2.52, -0.05); drape.scale.set(1, 1, 0.9); drape.castShadow = true;
-    g.add(drape);
-    g.parts.eyes = findEyes(g);
-    return g;
+  /* ===== شنطة مدرسية على الضهر (بتتحرك مع الجسم) ===== */
+  function addBackpack(g, bodyHex, strapHex) {
+    var T = window.THREE;
+    var B = mat(bodyHex, 0.85), S = mat(strapHex, 0.7);
+    var bag = new T.Group();
+    var body = new T.Mesh(new T.BoxGeometry(0.50, 0.56, 0.22), B);
+    body.castShadow = true; bag.add(body);
+    var flap = new T.Mesh(new T.BoxGeometry(0.50, 0.20, 0.24), B);
+    flap.position.set(0, 0.24, 0.005); bag.add(flap);
+    var buckle = new T.Mesh(new T.BoxGeometry(0.10, 0.06, 0.03), S);
+    buckle.position.set(0, 0.14, 0.125); bag.add(buckle);
+    [-1, 1].forEach(function (s) {
+      var strap = new T.Mesh(new T.BoxGeometry(0.07, 0.62, 0.05), S);
+      strap.position.set(0.16 * s, 0.02, 0.135); strap.rotation.z = 0.06 * s; bag.add(strap);
+    });
+    bag.position.set(0, 1.52, -0.33);
+    bag.rotation.x = 0.06;
+    g.add(bag);
+    g.parts.bag = bag;
+    return bag;
   }
 
+  /* ===== طرحة (مش هود): مفتوحة من قدام، الشعر باين عند الجبهة، وملفوفة على الرقبة ===== */
+  function addTarha(g, color) {
+    var T = window.THREE;
+    var HIJ = mat(color, 0.82);
+    var head = g.parts.head;
+
+    /* غطاء علوي مايل لورا شوية عشان الجبهة والشعر يبانوا */
+    var top = new T.Mesh(new T.SphereGeometry(0.495, 30, 20, 0, Math.PI * 2, 0, Math.PI * 0.46), HIJ);
+    top.position.set(0, 0.03, -0.02); top.rotation.x = -0.30; top.castShadow = true;
+    head.add(top);
+
+    /* خلف وأجناب: كورة مفتوحة من ناحية الوش (فتحة ١٢٦°) */
+    var back = new T.Mesh(new T.SphereGeometry(0.505, 30, 22, Math.PI * 0.35, Math.PI * 1.30), HIJ);
+    back.position.set(0, 0.0, -0.04); back.scale.set(1.04, 1.05, 1.04); back.castShadow = true;
+    head.add(back);
+
+    /* لفّة الرقبة */
+    var neck = new T.Mesh(new T.TorusGeometry(0.235, 0.085, 10, 24), HIJ);
+    neck.position.set(0, -0.46, -0.02); neck.rotation.x = Math.PI / 2; head.add(neck);
+
+    /* طرحة على الكتفين من ورا */
+    var pts = [];
+    for (var i = 0; i <= 8; i++) {
+      var t = i / 8;
+      pts.push(new T.Vector2(0.30 + 0.16 * Math.sin(t * Math.PI * 0.6), -0.02 - t * 0.62));
+    }
+    var drape = new T.Mesh(new T.LatheGeometry(pts, 26), HIJ);
+    drape.position.set(0, 2.42, -0.10); drape.scale.set(1, 1, 0.88); drape.castShadow = true;
+    g.add(drape);
+  }
+
+  /* ===== الشخصيات ===== */
   function buildHamzaChar() {
     var g = buildHamza(window.THREE);
     g.parts.eyes = findEyes(g);
+    addBackpack(g, GREEN, GOLD);
     return g;
   }
+  function buildTasneemChar() {
+    var g = buildHamza(window.THREE);
+    recolor(g, { 0xD89A3C: 0xB85C7E, 0xBE8228: 0x9C4A68, 0x2A2D3F: 0x2F4A5C });
+    hideHair(g);
+    addTarha(g, 0x1A6446);
+    g.parts.eyes = findEyes(g);
+    addBackpack(g, 0x0F4D34, 0xB8893A);
+    return g;
+  }
+  function buildSajdaChar() {
+    var g = buildHamza(window.THREE);
+    recolor(g, { 0xD89A3C: 0x2F4A5C, 0xBE8228: 0x243A49, 0x2A2D3F: 0x5A4433 });
+    hideHair(g);
+    addTarha(g, 0xB8893A);
+    g.parts.eyes = findEyes(g);
+    addBackpack(g, 0x2F4A5C, 0xE9D7AE);
+    return g;
+  }
+  var BUILDERS = { hamza: buildHamzaChar, tasneem: buildTasneemChar, sajda: buildSajdaChar };
 
-  /* ---------------- المسرح ---------------- */
+  /* ===== المشهد ===== */
+  function buildRoom(scene, T) {
+    /* أرضية */
+    var floor = new T.Mesh(new T.PlaneGeometry(14, 10), mat(CREAM, 0.95));
+    floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 1.5); floor.receiveShadow = true;
+    scene.add(floor);
+
+    /* حيطة */
+    var wall = new T.Mesh(new T.PlaneGeometry(14, 7), mat(SKY, 0.98));
+    wall.position.set(0, 3.0, -2.4); scene.add(wall);
+    var skirting = new T.Mesh(new T.BoxGeometry(14, 0.16, 0.08), mat(0xE4DCC6));
+    skirting.position.set(0, 0.08, -2.36); scene.add(skirting);
+
+    /* سجادة مدوّرة */
+    var rug = new T.Mesh(new T.CircleGeometry(2.05, 44), mat(0xDCEAE1, 0.98));
+    rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.012, 0.55); rug.scale.set(1, 0.62, 1);
+    rug.receiveShadow = true; scene.add(rug);
+    var ring = new T.Mesh(new T.TorusGeometry(2.02, 0.045, 8, 44), mat(GOLD, 0.7));
+    ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.018, 0.55); ring.scale.set(1, 0.62, 1);
+    scene.add(ring);
+
+    /* شباك + ستاير كريمي (شمال) */
+    var win = new T.Group();
+    var pane = new T.Mesh(new T.BoxGeometry(1.5, 1.7, 0.06), mat(0xFFFFFF, 0.4));
+    win.add(pane);
+    var frame = new T.Mesh(new T.BoxGeometry(1.62, 1.82, 0.05), mat(GOLD, 0.8));
+    frame.position.z = -0.03; win.add(frame);
+    [-1, 1].forEach(function (s) {
+      var cur = new T.Mesh(new T.BoxGeometry(0.30, 2.15, 0.10), mat(0xF3E9D2, 0.95));
+      cur.position.set(0.90 * s, -0.1, 0.05); win.add(cur);
+    });
+    var rod = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 2.3, 10), mat(GOLD, 0.6));
+    rod.rotation.z = Math.PI / 2; rod.position.set(0, 0.95, 0.06); win.add(rod);
+    win.position.set(-1.55, 2.35, -2.3); scene.add(win);
+
+    /* مكتبة خشب (يمين) */
+    var shelf = new T.Group();
+    var back = new T.Mesh(new T.BoxGeometry(1.15, 1.9, 0.10), mat(0x8B5E3C, 0.9));
+    shelf.add(back);
+    for (var i = 0; i < 4; i++) {
+      var board = new T.Mesh(new T.BoxGeometry(1.15, 0.06, 0.34), mat(0x7A5133, 0.9));
+      board.position.set(0, -0.9 + i * 0.6, 0.16); shelf.add(board);
+      for (var j = 0; j < 4; j++) {
+        var cols = [GOLD, GREEN, 0xB85C7E, 0x9CCBF5];
+        var book = new T.Mesh(new T.BoxGeometry(0.10 + (j % 2) * 0.03, 0.34, 0.24), mat(cols[(i + j) % 4], 0.9));
+        book.position.set(-0.40 + j * 0.22, -0.72 + i * 0.6, 0.20); shelf.add(book);
+      }
+    }
+    shelf.position.set(1.62, 2.05, -2.25); scene.add(shelf);
+
+    /* كنبة رمادي فاتح + وسايد صفرا (ورا الشخصيات) */
+    var sofa = new T.Group();
+    var seat = new T.Mesh(new T.BoxGeometry(2.3, 0.34, 0.72), mat(0xD8DED9, 0.95));
+    seat.position.y = 0.62; sofa.add(seat);
+    var backRest = new T.Mesh(new T.BoxGeometry(2.3, 0.78, 0.22), mat(0xCDD5CF, 0.95));
+    backRest.position.set(0, 1.05, -0.34); sofa.add(backRest);
+    [-1, 1].forEach(function (s) {
+      var arm = new T.Mesh(new T.BoxGeometry(0.22, 0.52, 0.72), mat(0xC5CDC7, 0.95));
+      arm.position.set(1.15 * s, 0.80, 0); sofa.add(arm);
+      var cush = new T.Mesh(new T.BoxGeometry(0.42, 0.42, 0.14), mat(0xE9D7AE, 0.9));
+      cush.position.set(0.62 * s, 1.02, -0.20); cush.rotation.z = 0.12 * s; sofa.add(cush);
+    });
+    sofa.position.set(0, 0, -1.35); scene.add(sofa);
+  }
+
+  /* ===== المسرح ===== */
   function mount(host, opt) {
     if (!host || host.getAttribute('data-hs') === '1') return null;
     opt = opt || {};
     host.setAttribute('data-hs', '1');
-    var THREE = window.THREE;
+    var T = window.THREE;
 
     var W = host.clientWidth || 390, H = opt.height || Math.round(W * 0.86);
     host.style.position = 'relative';
@@ -80,45 +191,50 @@
     host.style.overflow = 'hidden';
     host.style.borderRadius = '34px';
 
-    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    var renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(W, H);
-    renderer.shadowMap.enabled = false;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.outputColorSpace = T.SRGBColorSpace;
     renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
     host.appendChild(renderer.domElement);
 
-    var scene = new THREE.Scene();
-    var cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 60);
-    cam.position.set(0, 1.62, 7.4);
-    cam.lookAt(0, 1.45, 0);
+    var scene = new T.Scene();
+    scene.background = new T.Color(SKY);
+    var cam = new T.PerspectiveCamera(32, W / H, 0.1, 60);
+    cam.position.set(0, 2.05, 8.4);
+    cam.lookAt(0, 1.35, 0);
 
-    scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xBFD9EE, 0.62));
-    var key = new THREE.DirectionalLight(0xFFFFFF, 0.95); key.position.set(2.2, 5.2, 4.4); scene.add(key);
-    var fill = new THREE.DirectionalLight(0xEAF4FD, 0.35); fill.position.set(-3, 2.4, 3); scene.add(fill);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    scene.add(new T.HemisphereLight(0xFFFFFF, 0xD8E4DA, 0.56));
+    var key = new T.DirectionalLight(0xFFFFFF, 0.82);
+    key.position.set(2.6, 6.2, 5.0);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.left = -4; key.shadow.camera.right = 4;
+    key.shadow.camera.top = 5; key.shadow.camera.bottom = -1;
+    key.shadow.camera.near = 1; key.shadow.camera.far = 20;
+    key.shadow.bias = -0.0012;
+    scene.add(key);
+    var fill = new T.DirectionalLight(0xEAF4FD, 0.34); fill.position.set(-3, 2.4, 3); scene.add(fill);
 
+    buildRoom(scene, T);
+
+    var names = opt.chars || ['hamza', 'tasneem'];
+    var xs = names.length > 2 ? [-1.35, 0, 1.35] : [-0.95, 0.95];
+    var scl = W < 520 ? 0.86 : 0.95;
     var chars = [];
-    var isMobile = W < 520;
-    var xs = isMobile ? [-0.98, 0.98] : [-1.35, 1.35];
-    var scl = isMobile ? 0.92 : 1.05;
+    names.forEach(function (n, i) {
+      var g = (BUILDERS[n] || buildHamzaChar)();
+      g.position.set(xs[i], 0.02, i === 0 ? 0.45 : 0.35);
+      g.rotation.y = (i === 0 ? 0.20 : -0.20);
+      g.scale.setScalar(scl);
+      g.traverse(function (o) { if (o.isMesh) { o.castShadow = true; } });
+      scene.add(g);
+      chars.push({ g: g, ph: i * 1.7, waveAt: 1.2 + i * 1.6, side: i === 0 ? -1 : 1 });
+    });
 
-    var hamza = buildHamzaChar();
-    hamza.position.set(xs[0], 0, 0);
-    hamza.rotation.y = 0.22;
-    hamza.scale.setScalar(scl);
-    scene.add(hamza);
-    chars.push({ g: hamza, ph: 0, waveAt: 1.2, side: -1 });
-
-    var tasneem = buildTasneem();
-    tasneem.position.set(xs[1], 0, 0.1);
-    tasneem.rotation.y = -0.22;
-    tasneem.scale.setScalar(scl);
-    scene.add(tasneem);
-    chars.push({ g: tasneem, ph: 2.1, waveAt: 2.9, side: 1 });
-
-    /* بالونات الكلام (HTML فوق الكانفس) */
-    var balloons = opt.balloons || [];
-    balloons.forEach(function (b, i) {
+    (opt.balloons || []).forEach(function (b, i) {
       var d = document.createElement('div');
       d.className = 'hs-balloon hs-' + (b.side || (i ? 'r' : 'l'));
       d.textContent = b.text;
@@ -126,34 +242,25 @@
       host.appendChild(d);
     });
 
-    /* ---------------- الحركة ---------------- */
     var t0 = performance.now(), frames = 0, acc = 0, tier = 0;
     function tick(now) {
       var dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
       var t = now / 1000;
-
       chars.forEach(function (c) {
         var g = c.g, p = c.ph;
-        /* تنفّس */
         var br = Math.sin(t * 1.5 + p) * 0.012;
         if (g.parts.torso) g.parts.torso.scale.set(1 + br * 0.6, 1 + br, 1 + br * 0.6);
-        g.position.y = Math.sin(t * 1.5 + p) * 0.022;
-        /* ميل بسيط */
-        g.rotation.z = Math.sin(t * 0.9 + p) * 0.028;
-        g.rotation.y = (c.side < 0 ? 0.22 : -0.22) + Math.sin(t * 0.7 + p) * 0.05;
-        /* رمشة: كل ~2.6s */
+        g.position.y = 0.02 + Math.sin(t * 1.5 + p) * 0.018;
+        g.rotation.z = Math.sin(t * 0.9 + p) * 0.026;
+        g.rotation.y = (c.side < 0 ? 0.20 : -0.20) + Math.sin(t * 0.7 + p) * 0.045;
         var bl = (t + p) % 2.6;
         var closed = bl < 0.11 ? 1 - Math.abs(bl - 0.055) / 0.055 : 0;
         (g.parts.eyes || []).forEach(function (e) { e.scale.y = 1 - 0.9 * closed; });
-        /* تلويح */
         var arms = g.parts.arms || [];
         if (arms.length) {
-          var wt = (t - c.waveAt) % 7.5;
-          var waving = wt > 0 && wt < 1.7;
-          var s = c.side;
-          var arm = arms[s < 0 ? 1 : 0];
-          var elbow = (g.parts.elbows || [])[s < 0 ? 1 : 0];
-          if (waving) {
+          var wt = (t - c.waveAt) % 7.5, s = c.side, idx = s < 0 ? 1 : 0;
+          var arm = arms[idx], elbow = (g.parts.elbows || [])[idx];
+          if (wt > 0 && wt < 1.7) {
             var k = Math.min(1, wt / 0.25) * Math.min(1, (1.7 - wt) / 0.25);
             arm.rotation.z = (0.13 * s) - s * (1.45 * k);
             arm.rotation.x = -0.05 * k;
@@ -165,52 +272,43 @@
           }
         }
       });
-
       renderer.render(scene, cam);
       frames++;
-      if (frames > 30) { /* تخفيف تلقائي لو الجهاز بطيء */
-        acc += dt;
-        if (frames % 30 === 0) {
-          var avg = (acc / 30) * 1000; acc = 0;
-          if (avg > 30 && tier < 2) { tier++; renderer.setPixelRatio(1); }
-        }
+      if (frames > 30 && frames % 30 === 0) {
+        acc += dt * 30;
+        var avg = (acc / 30) * 1000; acc = 0;
+        if (avg > 30 && tier < 2) { tier++; renderer.setPixelRatio(1); renderer.shadowMap.enabled = tier < 2; }
       }
       requestAnimationFrame(tick);
     }
+    if (REDUCED) renderer.render(scene, cam); else requestAnimationFrame(tick);
 
-    if (REDUCED) { renderer.render(scene, cam); }
-    else requestAnimationFrame(tick);
-
-    var ro = function () {
-      var w = host.clientWidth || W;
-      var h = opt.height || Math.round(w * 0.86);
+    window.addEventListener('resize', function () {
+      var w = host.clientWidth || W, h = opt.height || Math.round(w * 0.86);
       host.style.height = h + 'px';
-      cam.aspect = w / h; cam.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      cam.aspect = w / h; cam.updateProjectionMatrix(); renderer.setSize(w, h);
       renderer.render(scene, cam);
-    };
-    window.addEventListener('resize', ro);
+    });
 
     return { scene: scene, renderer: renderer, chars: chars };
   }
 
-  /* تركيب تلقائي على الصفحة الرئيسية (SPA) وصفحة الأقسام */
   function autoMount() {
     var hosts = document.querySelectorAll('[data-hero3d]');
     for (var i = 0; i < hosts.length; i++) {
       var h = hosts[i];
       if (h.getAttribute('data-hs') === '1') continue;
-      var b = [];
+      var b = [], c = null;
       try { b = JSON.parse(h.getAttribute('data-balloons') || '[]'); } catch (e) { b = []; }
-      mount(h, { balloons: b, height: parseInt(h.getAttribute('data-h') || '0', 10) || 0 });
+      try { c = JSON.parse(h.getAttribute('data-chars') || 'null'); } catch (e) { c = null; }
+      mount(h, { balloons: b, chars: c || undefined, height: parseInt(h.getAttribute('data-h') || '0', 10) || 0 });
     }
   }
   window.HeroStage = { mount: mount, autoMount: autoMount };
+  window.HeroChars = BUILDERS;
 
   if (document.readyState !== 'loading') autoMount();
   else document.addEventListener('DOMContentLoaded', autoMount);
   var app = document.getElementById('app');
-  if (app && window.MutationObserver) {
-    new MutationObserver(function () { autoMount(); }).observe(app, { childList: true, subtree: true });
-  }
+  if (app && window.MutationObserver) new MutationObserver(autoMount).observe(app, { childList: true, subtree: true });
 })();
