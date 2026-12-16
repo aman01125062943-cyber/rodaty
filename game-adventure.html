@@ -1,0 +1,401 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#EAF4FD">
+<title>مغامرة الدرس — عالم حمزة</title>
+<link rel="stylesheet" href="tokens.css?v=245">
+<style>
+@font-face{font-family:'HubAmiri';src:url('assets/fonts/Amiri-400.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'HubAmiriB';src:url('assets/fonts/Amiri-700.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'HubPlex';src:url('assets/fonts/IBMPlexSansArabic-400.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'HubPlexB';src:url('assets/fonts/IBMPlexSansArabic-700.woff2') format('woff2');font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-family:'HubPlex',system-ui,sans-serif;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none}
+#c{display:block;width:100vw;height:100vh}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;
+  font-family:'HubPlex',system-ui,sans-serif;font-weight:400;color:#12262E;line-height:1;white-space:nowrap;
+  transform:translate(-50%,-50%);will-change:transform}
+
+#hud{position:fixed;inset-block-start:calc(8px + env(safe-area-inset-top));inset-inline:8px;display:flex;flex-wrap:nowrap;
+  justify-content:center;gap:7px;pointer-events:none}
+#hud span{background:#fff;border:1px solid var(--rh-line);border-radius:var(--rh-r-pill);padding:5px 11px;
+  box-shadow:0 6px 16px -8px rgba(11,59,94,.35);font-size:12.5px;font-weight:700;color:var(--rh-green);white-space:nowrap}
+#target{position:fixed;inset-block-start:calc(52px + env(safe-area-inset-top));inset-inline:0;display:flex;justify-content:center;pointer-events:none}
+#target div{background:var(--rh-paper);border:2px solid var(--rh-gold-2);border-radius:22px;padding:12px 18px 10px;
+  display:flex;align-items:center;gap:10px;box-shadow:0 18px 34px -22px var(--rh-navy)}
+#target small{font-size:15px;font-weight:700;color:var(--rh-muted)}
+#target b{font-family:'HubPlexB',system-ui,sans-serif;font-size:34px;line-height:1.45;color:var(--rh-green);display:inline-block}
+#hear{min-height:52px;min-width:52px;border:0;border-radius:50%;background:var(--rh-green-2);color:#fff;font-size:22px;box-shadow:var(--rh-sh-btn)}
+#hint{position:fixed;inset-block-end:calc(10px + env(safe-area-inset-bottom));inset-inline:0;text-align:center;
+  color:var(--rh-muted);font-size:14px;font-weight:600;pointer-events:none}
+#back{position:fixed;inset-block-start:calc(10px + env(safe-area-inset-top));inset-inline-start:10px;z-index:6;
+  min-height:40px;min-width:44px;border:0;border-radius:var(--rh-r-pill);background:#fff;color:var(--rh-green);
+  font:700 18px/1 'HubPlex',system-ui;box-shadow:0 6px 16px -8px rgba(11,59,94,.4)}
+
+#win{position:fixed;inset:0;display:none;place-items:center;background:#0B3B5E66;padding:20px;z-index:20}
+#win.on{display:grid}
+#win .card{background:var(--rh-paper);border-radius:var(--rh-r-panel);padding:24px 20px;text-align:center;width:100%;max-width:330px;
+  box-shadow:var(--rh-sh-panel)}
+#win h2{margin:0 0 6px;font-family:'HubAmiriB',serif;font-size:30px;color:var(--rh-green)}
+#win p{margin:0 0 8px;color:var(--rh-muted);font-weight:700}
+#win .stars{font-size:38px;color:var(--rh-gold);margin:6px 0 14px;letter-spacing:4px}
+#win button{display:block;width:100%;min-height:52px;border:0;border-radius:var(--rh-r-btn);font:700 17px 'HubPlex',system-ui;
+  color:#fff;background:var(--rh-green-2);margin-top:10px;box-shadow:var(--rh-sh-btn)}
+#win button.alt{background:var(--rh-gold);color:#2A1D06;box-shadow:0 3px 0 #8A6626}
+</style>
+</head><body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+<div id="hud"><span id="round">○○○○○</span><span id="stars">⭐ 0</span><span id="fps">--</span></div>
+<div id="target"><div><small id="asklbl">دور على حرف</small><b id="target-letter">—</b></div>
+<button id="hear" aria-label="اسمع تاني">🔊</button></div>
+<button id="back" aria-label="رجوع">↩</button>
+<div id="hint">دوس على البالون اللي فيه الحرف المطلوب</div>
+<div id="win"><div class="card">
+  <h2 id="wt">مبروك يا بطل!</h2><p id="wp">خلصت المغامرة</p><div class="stars" id="ws">⭐⭐⭐</div>
+  <button id="again">العَب تاني</button><button class="alt" id="hub">الألعاب</button>
+</div></div>
+<script src="vendor/three.min.js"></script>
+<script src="hamza-model.js?v=17"></script>
+<script src="audio.js"></script>
+<script src="speak.js"></script>
+<script src="voice.js"></script>
+<script src="praise.js"></script>
+<script>
+(function(){
+  'use strict';
+  var Q = new URLSearchParams(location.search);
+  var LETTERS = (Q.get('letters') || 'بَ,تَ,سَ,نَ,مَ,لَ,حَ,رَ').split(',').map(function(s){return s.trim();}).filter(Boolean);
+  var ROUNDS = 5;
+
+  /* ===== الجمل اللي هتتسجل: بنجرّب الكليب الأول، ولو مش موجود بننطق بالنظام، ولو مفيش نطق عربي بنسكت =====
+     تحط الملف في assets/sounds/line-<key>.mp3 ويشتغل تلقائي من غير أي تعديل كود. */
+  var LINES = {
+    bravo:     { key:'line-bravo',      text:'برافو يا بطل' },
+    ahsant:    { key:'line-ahsant',     text:'أحسنت' },
+    qarrab:    { key:'line-qarrab',     text:'قربت' },
+    tryagain:  { key:'line-tryagain',   text:'حاول تاني' },
+    letsplay:  { key:'line-letsplay',   text:'يلا نلعب' },
+    listen:    { key:'line-listen',     text:'اسمع كويس' },
+    shater:    { key:'line-shater',     text:'شاطر يا بطل' },
+    onelft:    { key:'line-oneleft',    text:'باقي جولة واحدة' },
+    lessondone:{ key:'line-lessondone', text:'خلصت الدرس' },
+    allstars:  { key:'line-allstars',   text:'جبت كل النجوم' },
+    unitdone:  { key:'line-unitdone',   text:'مبروك خلصت الوحدة' },
+    opennext:  { key:'line-opennext',   text:'افتح الدرس الجديد' }
+  };
+  var clips = {};
+  function sayLine(id, after){
+    var L = LINES[id]; var done = after || function(){};
+    if(!L) return done();
+    var a = clips[L.key] || (clips[L.key] = new Audio('assets/sounds/' + L.key + '.mp3'));
+    a.onended = done;
+    a.onerror = function(){ if(window.Speak) Speak.arabic(L.text); setTimeout(done, 900); };
+    try {
+      var pr = a.play();
+      if(pr && pr.catch) pr.catch(function(){ if(window.Speak) Speak.arabic(L.text); setTimeout(done, 900); });
+    } catch(e){ if(window.Speak) Speak.arabic(L.text); setTimeout(done, 900); }
+  }
+  window.__lines = Object.keys(LINES);
+
+  function sfx(name){ try { if(window.Sound && Sound.sfx && Sound.sfx[name]) Sound.sfx[name](); } catch(e){} }
+
+  /* ===== حالة اللعبة ===== */
+  var score = 0, round = 1, target = '', mistakes = 0, busy = false, mode = 'see';
+  function bare(ch){ return ch.replace(/[\u064B-\u0652\u0670]/g,''); }
+  function hearLetter(ch){ if(window.Speak) Speak.arabic(bare(ch)); sfx('tick'); }
+  function dots(){ var out=''; for(var i=0;i<ROUNDS;i++) out += (i < score ? '●' : '○'); roundEl.textContent = out; }
+  document.getElementById('hear').onclick = function(){ hearLetter(target); };
+  var scoreEl = document.getElementById('stars'), roundEl = document.getElementById('round'),
+      targetEl = document.getElementById('target-letter'), fpsEl = document.getElementById('fps');
+
+  /* ===== Three.js ===== */
+  var canvas = document.getElementById('c');
+  var renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true, alpha:false});
+  var DPR_MAX = Math.min(devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(DPR_MAX);
+  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.setClearColor(0xEAF4FD, 1);
+
+  var scene = new THREE.Scene();
+  var FOV = 42;
+  var cam = new THREE.PerspectiveCamera(FOV, innerWidth/innerHeight, 0.1, 100);
+  cam.position.set(0, 0, 10);
+
+  scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xDCEBFA, 0.95));
+  var key = new THREE.DirectionalLight(0xffffff, 0.6); key.position.set(2.5, 5, 6); scene.add(key);
+  var rim = new THREE.DirectionalLight(0xBFE3FF, 0.28); rim.position.set(-5, -2, 3); scene.add(rim);
+
+  var vh = 2 * Math.tan((FOV*Math.PI/180)/2) * cam.position.z;
+  var vw = vh * (innerWidth/innerHeight);
+  var ppu = innerHeight / vh;                       /* بكسل لكل وحدة عالم */
+  function pxToWorld(px, py){ return { x:(px - innerWidth/2)/ppu, y:(innerHeight/2 - py)/ppu }; }
+  var R = (0.26 * innerWidth / ppu) / 2;            /* نصف قطر البالونة = 13% من العرض */
+
+  /* تدرّج بيغمّق قاع البالونة */
+  var gradCv = document.createElement('canvas'); gradCv.width = 8; gradCv.height = 256;
+  (function(){ var g = gradCv.getContext('2d');
+    var lg = g.createLinearGradient(0,0,0,256);
+    lg.addColorStop(0,'#ffffff'); lg.addColorStop(.45,'#f2f2f2'); lg.addColorStop(.78,'#d2d2d2'); lg.addColorStop(1,'#a8a8a8');
+    g.fillStyle = lg; g.fillRect(0,0,8,256); })();
+  var gradTex = new THREE.CanvasTexture(gradCv);
+
+  var COLORS = [0xE23B22, 0x1573C4, 0xE0A00C, 0x6B3FC4, 0x1F9E6A];
+  var balloonGeo = new THREE.SphereGeometry(1, 28, 20);
+  var knotGeo = new THREE.SphereGeometry(0.105, 16, 12);
+  var labelWrap = document.getElementById('labels');
+  var balloons = [];
+
+  var calCv = document.createElement('canvas'), cal = calCv.getContext('2d');
+  cal.font = '100px HubPlex, system-ui, sans-serif';
+  function inkH(ch){ var m = cal.measureText(ch);
+    return ((m.actualBoundingBoxAscent||70) + (m.actualBoundingBoxDescent||25)) || 100; }
+  function inkW(ch){ var m = cal.measureText(ch);
+    return ((m.actualBoundingBoxLeft||0) + (m.actualBoundingBoxRight||0) || m.width) || 100; }
+
+  var projV = new THREE.Vector3(), projE = new THREE.Vector3();
+  function placeLabel(b){
+    var el = b.userData.labelEl;
+    if(!el) return;
+    if(b.userData.dead || !b.visible){ el.style.display = 'none'; return; }
+    el.style.display = 'flex';
+    projV.copy(b.position).project(cam);
+    var sx = (projV.x*0.5+0.5)*innerWidth, sy = (-projV.y*0.5+0.5)*innerHeight;
+    projE.set(b.position.x + R, b.position.y, b.position.z).project(cam);
+    var rpx = Math.abs(((projE.x*0.5+0.5)*innerWidth) - sx);
+    var fs = (rpx*0.8) * 100 / inkH(b.userData.letter);
+    var maxW = rpx*1.28, wAt = inkW(b.userData.letter) * fs / 100;
+    if(wAt > maxW) fs = fs * maxW / wAt;
+    el.style.fontSize = fs.toFixed(1) + 'px';
+    el.style.transform = 'translate(-50%,-50%) translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)';
+    b.userData.sx = sx; b.userData.sy = sy;
+  }
+
+  /* مواضع بالبكسل — مسافة أمان 24px وفراغ 24px بين البالونات، وفوق منطقة الشخصية */
+  var SLOTS = [[76,180],[222,215],[315,335],[95,380],[235,480]];
+  function makeBalloon(i, ch){
+    var grp = new THREE.Group();
+    var mat = new THREE.MeshStandardMaterial({color:COLORS[i%COLORS.length], map:gradTex, roughness:0.52, metalness:0});
+    var spin = new THREE.Group();
+    var body = new THREE.Mesh(balloonGeo, mat);
+    body.scale.set(R, R*1.06, R);
+    spin.add(body);
+    var knot = new THREE.Mesh(knotGeo, new THREE.MeshStandardMaterial({color:COLORS[i%COLORS.length], roughness:0.55}));
+    knot.position.y = -R*1.02; knot.scale.set(1,0.78,0.78); spin.add(knot);
+    grp.add(spin);
+    var w = pxToWorld(SLOTS[i][0], SLOTS[i][1]);
+    grp.position.set(w.x, w.y, (i%2 ? 0.2 : -0.2));
+    var el = document.createElement('div'); el.className = 'lbl'; el.textContent = ch; labelWrap.appendChild(el);
+    grp.userData = {letter:ch, labelEl:el, spin:spin, baseY:w.y, phase:Math.random()*Math.PI*2, dead:false, shake:0};
+    scene.add(grp); balloons.push(grp);
+    return grp;
+  }
+
+  /* ===== الشخصية: موديل حمزة الحقيقي من التطبيق ===== */
+  var hero = null, heroState = 'idle', heroT = 0;
+  try {
+    hero = buildHamza(THREE, {});
+    var hs = 0.72;
+    hero.scale.setScalar(hs);
+    hero.position.set(0, -3.50, 0.4);
+    hero.rotation.y = 0.12;
+    scene.add(hero);
+  } catch(e) { hero = null; }
+
+  /* نجوم الفرح */
+  var stars3 = [];
+  for(var si=0; si<22; si++){
+    var st = new THREE.Mesh(new THREE.SphereGeometry(0.05,8,6), new THREE.MeshBasicMaterial({color:0xE9C766, transparent:true}));
+    st.visible = false; st.userData.life = 0; st.userData.v = new THREE.Vector3();
+    scene.add(st); stars3.push(st);
+  }
+  function sparkle(){
+    var n = 0;
+    stars3.forEach(function(s){
+      if(s.userData.life > 0 || n > 16) return; n++;
+      s.position.set((Math.random()-0.5)*1.5, -1.4 + Math.random()*0.8, 0.6 + Math.random()*0.4);
+      s.visible = true; s.userData.life = 1.1;
+      s.userData.v.set((Math.random()-0.5)*3.2, 1.4 + Math.random()*1.8, (Math.random()-0.5)*1.0);
+    });
+  }
+
+  function heroSet(s){ heroState = s; heroT = 0; if(s === 'celebrate') sparkle(); }
+
+  /* ===== الجولات ===== */
+  function pickTarget(){
+    var pool = LETTERS.slice();
+    if(!pool.length) pool = ['بَ'];
+    target = pool[Math.floor(Math.random()*pool.length)];
+    return target;
+  }
+  function cullOne(){
+    var alive = balloons.filter(function(b){ return b.visible; });
+    if(alive.length <= 3) return;
+    for(var i = alive.length - 1; i >= 0; i--){
+      if(alive[i].userData.letter !== target){ alive[i].visible = false; alive[i].userData.labelEl.style.display = 'none'; return; }
+    }
+  }
+  function dealRound(){
+    balloons.forEach(function(b){ if(b.userData.labelEl) b.userData.labelEl.remove(); });
+    balloons.length = 0;
+    mode = (round % 2 === 1) ? 'see' : 'hear';
+    var askEl = document.getElementById('asklbl'), hearBtn = document.getElementById('hear');
+    var t = pickTarget();
+    if(mode === 'see'){ targetEl.textContent = target; askEl.textContent = 'دور على حرف'; hearBtn.style.display = 'none'; }
+    else { targetEl.textContent = '؟'; askEl.textContent = 'اسمع الحرف'; hearBtn.style.display = ''; setTimeout(function(){ hearLetter(target); }, 550); }
+    var others = LETTERS.filter(function(l){ return l !== t; });
+    var set = [t];
+    while(set.length < 5){
+      var c = others.length ? others[Math.floor(Math.random()*others.length)] : 'بَ';
+      if(set.indexOf(c) < 0) set.push(c);
+      else if(others.length < 4) set.push(c + '');
+      if(set.length >= 5) break;
+      if(others.length < 4 && set.length < 5){ set.push(['سَ','نَ','حَ','رَ'][set.length % 4]); }
+    }
+    /* ترتيب عشوائي */
+    set.sort(function(){ return Math.random()-0.5; });
+    set.forEach(function(ch, i){ makeBalloon(i, ch); });
+    if(tier >= 1) cullOne();
+    dots();
+  }
+
+  var ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+  canvas.addEventListener('pointerdown', function(e){
+    sfx('tap');
+    ptr.x = (e.clientX/innerWidth)*2 - 1;
+    ptr.y = -(e.clientY/innerHeight)*2 + 1;
+    ray.setFromCamera(ptr, cam);
+    var hits = ray.intersectObjects(balloons.filter(function(b){ return !b.userData.dead; }), true);
+    if(!hits.length) return;
+    var obj = hits[0].object;
+    while(obj.parent && !obj.userData.labelEl) obj = obj.parent;
+    var b = obj;
+    if(!b.userData || b.userData.dead || busy) return;
+
+    if(b.userData.letter !== target){
+      b.userData.shake = 0.4;
+      mistakes++;
+      sfx('softWrong');
+      heroSet('upset');
+      sayLine(mistakes > 1 ? 'tryagain' : 'qarrab');
+      return;
+    }
+    busy = true;
+    b.userData.dead = true; b.visible = false; b.userData.labelEl.style.display = 'none';
+    score++; scoreEl.textContent = '⭐ ' + score;
+    sfx('pop'); setTimeout(function(){ sfx('correct'); }, 90);
+    heroSet('celebrate');
+    hearLetter(b.userData.letter);
+    if(score === ROUNDS - 1) sayLine('onelft');
+    else if(score < 3) sayLine(score === 1 ? 'bravo' : 'ahsant');
+    setTimeout(function(){
+      busy = false;
+      if(score >= ROUNDS){ finish(); return; }
+      round++; dealRound();
+      heroSet('idle');
+    }, 1200);
+  });
+
+  function finish(){
+    sfx('win');
+    roundEl.textContent = '●●●●●';
+    document.getElementById('ws').textContent = mistakes === 0 ? '⭐⭐⭐' : (mistakes <= 2 ? '⭐⭐' : '⭐');
+    document.getElementById('wp').textContent = mistakes === 0 ? 'خلصت من غير ولا غلطة' : ('خلصت بـ' + mistakes + ' محاولة زيادة');
+    document.getElementById('win').classList.add('on');
+    sayLine(mistakes === 0 ? 'allstars' : 'lessondone');
+  }
+  document.getElementById('again').onclick = function(){ location.reload(); };
+  document.getElementById('hub').onclick = function(){ location.href = 'games-hub.html'; };
+  document.getElementById('back').onclick = function(){ location.href = 'games-hub.html'; };
+
+  /* ===== تدرّج الأداء التلقائي ===== */
+  var tier = 0, particleCap = 14, particlesOn = true;
+  function setTier(t){
+    if(t <= tier) return;
+    for(var k = tier; k < t && k < 3; k++){
+      if(k === 0){ renderer.setPixelRatio(Math.min(DPR_MAX, 1.5)); }
+      if(k === 1){ cullOne(); cam.position.z = 11.2; cam.updateProjectionMatrix(); }
+      if(k === 2){ particlesOn = false; renderer.setPixelRatio(1); }
+    }
+    tier = t; window.__tier = t;
+    renderer.setSize(innerWidth, innerHeight, false);
+  }
+
+  /* ===== الحلقة ===== */
+  var last = performance.now(), frames = 0, t0 = last, qAcc = 0, qN = 0;
+  function loop(){
+    requestAnimationFrame(loop);
+    var now = performance.now(), dt = Math.min(64, now - last); last = now;
+    heroT += dt/1000;
+
+    balloons.forEach(function(b){
+      var u = b.userData;
+      if(u.dead) return;
+      u.spin.rotation.y = Math.sin(now/1400 + u.phase)*0.24;
+      u.spin.rotation.z = Math.sin(now/1100 + u.phase)*0.05;
+      b.position.y = u.baseY + Math.sin(now/900 + u.phase)*0.10;
+      if(u.shake > 0){ u.shake -= dt/1000; b.rotation.z = Math.sin(now/45)*u.shake*0.35; } else { b.rotation.z = 0; }
+    });
+    balloons.forEach(placeLabel);
+
+    if(hero){
+      var br = Math.sin(now/480);
+      if(heroState === 'celebrate'){
+        var k = Math.min(1, heroT/0.25);
+        hero.position.y = -3.50 + Math.abs(Math.sin(heroT*7.2))*0.30*(1 - Math.min(1, Math.max(0,(heroT-1.2)/0.6)));
+        hero.rotation.z = Math.sin(heroT*9)*0.05;
+        hero.scale.set(0.72*(1 + br*0.01), 0.72*(1 + k*0.02), 0.72);
+      } else if(heroState === 'upset'){
+        var k2 = Math.min(1, heroT/0.3);
+        hero.rotation.x = k2*0.16;
+        hero.rotation.z = Math.sin(heroT*17)*0.02*k2;
+        hero.position.y = -3.50 - k2*0.05;
+      } else {
+        hero.rotation.x = 0; hero.rotation.z = 0;
+        hero.position.y = -3.50 + br*0.012;
+      }
+      if(hero.parts && hero.parts.head) hero.parts.head.rotation.y = Math.sin(now/1500)*0.12;
+      var tx = -1.15 + (score/Math.max(1,ROUNDS))*2.30;
+      hero.position.x += (tx - hero.position.x)*Math.min(1, dt/380);
+    }
+
+    stars3.forEach(function(s){
+      if(s.userData.life <= 0) return;
+      s.position.addScaledVector(s.userData.v, dt/1000);
+      s.userData.v.y -= 4.0*dt/1000;
+      s.userData.life -= dt/1000;
+      s.material.opacity = Math.max(0, s.userData.life/1.1);
+      if(s.userData.life <= 0) s.visible = false;
+    });
+
+    renderer.render(scene, cam);
+
+    frames++; qAcc += dt; qN++;
+    if(qN >= 30){
+      var avg = qAcc/qN; window.__avgFrame = Math.round(avg*10)/10;
+      qAcc = 0; qN = 0;
+      if(avg > 45) setTier(2); else if(avg > 30) setTier(1);
+    }
+    var el = now - t0;
+    if(el > 1000){ fpsEl.textContent = Math.round(frames/(el/1000)) + ' إطار'; frames = 0; t0 = now; }
+  }
+
+  addEventListener('resize', function(){
+    renderer.setSize(innerWidth, innerHeight, false);
+    cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix();
+  });
+
+  dealRound();
+  if(window.Speak) Speak.arabic('يلا نلعب');
+  requestAnimationFrame(loop);
+
+  window.__dbg = function(){
+    return { score:score, round:round, target:target, mistakes:mistakes, tier:tier,
+             hero:!!hero, heroState:heroState,
+             balloons: balloons.map(function(b){ return { letter:b.userData.letter, sx:Math.round(b.userData.sx||0), sy:Math.round(b.userData.sy||0), dead:b.userData.dead, visible:b.visible }; }) };
+  };
+  window.__ready = true;
+})();
+</script></body></html>
