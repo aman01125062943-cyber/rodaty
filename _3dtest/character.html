@@ -185,7 +185,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
       hop = Math.abs(Math.sin(stateT*7.2)) * (1 - clamp((stateT-1.5)/0.7, 0, 1));
       armAngle = 0.42 + k*1.55;
       eyeOpen = 1 - k*0.35;
-      browTilt = -k*0.22; browY = 0.50 + k*0.05;
+      browTilt = 0; browY = 0.50 + k*0.06;
       mouthMode = 'open';
       body.rotation.z = Math.sin(stateT*9)*0.05;
     }
