@@ -454,6 +454,14 @@
     nextRound();
   }
 
+  /* صوت خفيف لكل زرار وكارت (مش البالونات والكرات، لهم أصواتهم) */
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('button,a,.gh-unit,.gh-lesson,.gh-game') : null;
+    if (!t) return;
+    if (t.classList && (t.classList.contains('balloon') || t.classList.contains('fish'))) return;
+    sfxTap();
+  }, true);
+
   /* ===== تشغيل ===== */
   paintStars();
   screenUnits();
