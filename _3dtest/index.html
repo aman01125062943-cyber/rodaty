@@ -64,6 +64,11 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   const vh = 2 * Math.tan((FOV*Math.PI/180)/2) * cam.position.z;
   const vw = vh * (innerWidth/innerHeight);
   const pxPerUnit = innerHeight / vh;
+  function pxToWorldNow(px, py){
+    const vhNow = 2*Math.tan((FOV*Math.PI/180)/2)*cam.position.z;
+    const ppu = innerHeight/vhNow;
+    return {x:(px-innerWidth/2)/ppu, y:(innerHeight/2-py)/ppu, ppu};
+  }
   const pxToWorld = (px, py) => ({
     x: (px - innerWidth/2) / pxPerUnit,
     y: (innerHeight/2 - py) / pxPerUnit
@@ -121,6 +126,22 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     m.visible = false; m.userData.life = 0; m.userData.v = new THREE.Vector3();
     scene.add(m); particles.push(m);
   }
+  /* إعادة توزيع البالونات الظاهرة على الكادر كله (عشان ميبقاش فيه نص الشاشة فاضي لو قلّلنا العدد) */
+  function relayout(n){
+    const live = balloons.filter(b=>b.visible);
+    const ppu = pxToWorldNow(0,0).ppu;
+    const halfPx = R * ppu;
+    const SAFE = 24;
+    const L = SAFE + halfPx + 6, Rt = innerWidth - SAFE - halfPx - 6;
+    const Y = {3:[0.30,0.50,0.72], 4:[0.245,0.395,0.600,0.745]}[n] || [0.30,0.50,0.72];
+    const X = {3:[L, Rt, L], 4:[L, Rt, L, Rt]}[n] || [L, Rt, L];
+    live.forEach((b,i)=>{
+      const w = pxToWorldNow(X[i%X.length], Y[i%Y.length]*innerHeight);
+      b.position.x = w.x; b.position.y = w.y; b.userData.baseY = w.y;
+    });
+  }
+  window.__relayout = relayout;
+
   /* تدرّج الأداء التلقائي: بنقيس زمن الإطار بنفسنا وننزل الجودة قبل ما الجهاز يجمّد */
   let tier = 0, particleCap = 14, particlesOn = true;
   const qEl = document.createElement('span'); qEl.id='tier'; qEl.textContent='جودة 1'; document.getElementById('hud').appendChild(qEl);
@@ -129,7 +150,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     ()=>{ particleCap = 4;
           const alive = balloons.filter(b=>b.visible);
           if(alive.length > 3) alive[alive.length-1].visible = false;
-          cam.position.z = 11.2; cam.updateProjectionMatrix(); },
+          cam.position.z = 11.2; cam.updateProjectionMatrix(); relayout(3); },
     ()=>{ particlesOn = false; renderer.setPixelRatio(1); }
   ];
   function setTier(t){
