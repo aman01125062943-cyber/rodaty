@@ -30,92 +30,122 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   cam.position.set(0, 0, 10);
 
   scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xD7E9F8, 1.0));
-  const key = new THREE.DirectionalLight(0xffffff, 0.65); key.position.set(3, 6, 7); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xBFE3FF, 0.35); rim.position.set(-5, -1, 2); scene.add(rim);
+  const key = new THREE.DirectionalLight(0xffffff, 0.62); key.position.set(3, 6, 7); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xBFE3FF, 0.34); rim.position.set(-5, -1, 2); scene.add(rim);
 
-  /* ---------- الشخصية: بلوب واحد ودود + عينين + خدود + إيدين + رجلين ---------- */
-  const BODY = 0x36C4A2, BELLY = 0xEAF9F4, CHEEK = 0xFF9C9C, INK = 0x123027, MOUTH = 0x8A2B18;
+  /* ---------- هوية التطبيق ---------- */
+  const GREEN = 0x1A6446, GREEN_DK = 0x0F4D34, GOLD = 0xB8893A, CREAM = 0xFAF5E6,
+        CHEEK = 0xF29A9A, INK = 0x14261E, MOUTH_IN = 0x5E1509;
 
   const root = new THREE.Group();
-  root.scale.setScalar(1.18);
+  root.scale.setScalar(1.12);
   const body = new THREE.Group();
   root.add(body);
   scene.add(root);
 
-  const skin = new THREE.MeshStandardMaterial({color:BODY, roughness:0.55, metalness:0.0});
+  const skin = new THREE.MeshStandardMaterial({color:GREEN, roughness:0.5, metalness:0.0});
   const blob = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), skin);
-  blob.scale.set(0.98, 1.0, 0.92);
+  blob.scale.set(0.96, 1.02, 0.92);
   body.add(blob);
 
-  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.62, 32, 20), new THREE.MeshStandardMaterial({color:BELLY, roughness:0.7}));
-  belly.position.set(0, -0.36, 0.60); belly.scale.set(1, 0.86, 0.5);
+  /* بطن كريمي صغير (مش مريلة) */
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.40, 28, 18),
+    new THREE.MeshStandardMaterial({color:CREAM, roughness:0.72}));
+  belly.position.set(0, -0.36, 0.72); belly.scale.set(1, 0.92, 0.38);
   body.add(belly);
 
-  const eyeGeo = new THREE.SphereGeometry(0.17, 24, 18);
-  const pupilGeo = new THREE.SphereGeometry(0.085, 18, 14);
+  /* نجمة ذهبية صغيرة على الصدر — لمسة الهوية */
+  (function star(){
+    const sh = new THREE.Shape();
+    const R1 = 0.13, R2 = 0.055;
+    for(let i=0;i<10;i++){
+      const a = -Math.PI/2 + i*Math.PI/5;
+      const r = i%2 ? R2 : R1;
+      const x = Math.cos(a)*r, y = Math.sin(a)*r;
+      i ? sh.lineTo(x,y) : sh.moveTo(x,y);
+    }
+    sh.closePath();
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(sh),
+      new THREE.MeshStandardMaterial({color:GOLD, roughness:0.35, metalness:0.25, side:THREE.DoubleSide}));
+    m.position.set(0, -0.14, 0.92);
+    body.add(m);
+  })();
+
+  /* عينين + بؤبؤ + لمعة */
   const eyeMat = new THREE.MeshStandardMaterial({color:0xFFFFFF, roughness:0.25});
   const pupilMat = new THREE.MeshStandardMaterial({color:INK, roughness:0.3});
   const eyes = [];
-  [-0.33, 0.33].forEach(x=>{
-    const e = new THREE.Mesh(eyeGeo, eyeMat);
-    e.position.set(x, 0.22, 0.80);
-    const p = new THREE.Mesh(pupilGeo, pupilMat);
-    p.position.set(x*1.02, 0.22, 0.93);
-    const hi = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), new THREE.MeshBasicMaterial({color:0xFFFFFF}));
-    hi.position.set(x*1.02 + 0.035, 0.27, 0.985);
+  [-0.30, 0.30].forEach(x=>{
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.145, 22, 16), eyeMat);
+    e.position.set(x, 0.26, 0.80);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.072, 16, 12), pupilMat);
+    p.position.set(x*1.02, 0.26, 0.90);
+    const hi = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 6), new THREE.MeshBasicMaterial({color:0xFFFFFF}));
+    hi.position.set(x*1.02 + 0.03, 0.30, 0.945);
     body.add(e, p, hi);
-    eyes.push({e, p, hi});
+    eyes.push({e, p, hi, x});
   });
 
-  [-0.62, 0.62].forEach(x=>{
-    const ch = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 14), new THREE.MeshStandardMaterial({color:CHEEK, roughness:0.85, transparent:true, opacity:0.85}));
-    ch.position.set(x, -0.02, 0.74); ch.scale.set(1.15, 0.75, 0.35);
+  /* حواجب — اللي بتفرّق بين الفرح والزعل */
+  const brows = [];
+  [-0.30, 0.30].forEach(x=>{
+    const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.030, 0.15, 6, 12), pupilMat);
+    b.position.set(x, 0.50, 0.83);
+    body.add(b);
+    brows.push({m:b, x});
+  });
+
+  /* خدود وردية صغيرة */
+  [-0.60, 0.60].forEach(x=>{
+    const ch = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12),
+      new THREE.MeshStandardMaterial({color:CHEEK, roughness:0.85, transparent:true, opacity:0.8}));
+    ch.position.set(x, -0.02, 0.76); ch.scale.set(1.15, 0.7, 0.3);
     body.add(ch);
   });
 
-  const mouthMat = new THREE.MeshStandardMaterial({color:MOUTH, roughness:0.5});
-  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.038, 10, 24, Math.PI), mouthMat);
-  mouth.position.set(0, -0.05, 0.93); mouth.rotation.z = Math.PI;
+  /* فم صغير متحكم فيه */
+  const mouthMat = new THREE.MeshStandardMaterial({color:MOUTH_IN, roughness:0.5});
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.030, 10, 22, Math.PI), mouthMat);
+  mouth.position.set(0, 0.00, 0.93); mouth.rotation.z = Math.PI;
   body.add(mouth);
 
-  /* الإيد بتتحرك من الكتف (pivot) عشان ترفع لبره زي ما بتشجّع، مش عصاية طالعة من الجناب */
-  const armGeo = new THREE.CapsuleGeometry(0.125, 0.34, 8, 16);
+  const openMouth = new THREE.Mesh(new THREE.SphereGeometry(0.12, 18, 12), mouthMat);
+  openMouth.position.set(0, -0.02, 0.92); openMouth.scale.set(1.15, 0.62, 0.2);
+  openMouth.visible = false;
+  body.add(openMouth);
+
+  /* دراعات حقيقية من الكتف */
+  const armGeo = new THREE.CapsuleGeometry(0.072, 0.36, 8, 14);
   const arms = [];
   [-1, 1].forEach(s=>{
     const pivot = new THREE.Group();
-    pivot.position.set(s*1.04, 0.06, 0.14);
+    pivot.position.set(s*0.86, 0.06, 0.10);
     const a = new THREE.Mesh(armGeo, skin);
-    a.position.y = -0.25;
-    pivot.add(a);
+    a.position.y = -0.24;
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 10), skin);
+    hand.position.y = -0.44;
+    pivot.add(a, hand);
     body.add(pivot);
     arms.push({pivot, s});
   });
 
-  /* فم مفتوح وقت الفرح */
-  const openMouth = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 14),
-    new THREE.MeshStandardMaterial({color:0x5E1509, roughness:0.7}));
-  openMouth.position.set(0, -0.13, 0.95); openMouth.scale.set(1, 0.6, 0.22); openMouth.visible = false;
-  body.add(openMouth);
-
-  const footGeo = new THREE.SphereGeometry(0.26, 20, 14);
-  const feet = [];
-  [-0.38, 0.38].forEach(x=>{
-    const f = new THREE.Mesh(footGeo, skin);
-    f.position.set(x, -1.02, 0.16); f.scale.set(1, 0.55, 1.25);
-    body.add(f); feet.push(f);
+  /* رجلين */
+  [-0.36, 0.36].forEach(x=>{
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 12), skin);
+    f.position.set(x, -1.02, 0.14); f.scale.set(1, 0.55, 1.2);
+    body.add(f);
   });
 
-  /* ظل على الأرض */
-  const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.05, 40),
-    new THREE.MeshBasicMaterial({color:0x0B3B5E, transparent:true, opacity:0.10}));
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.02, 40),
+    new THREE.MeshBasicMaterial({color:GREEN_DK, transparent:true, opacity:0.10}));
   shadow.rotation.x = -Math.PI/2; shadow.position.set(0, -1.20, 0.1); shadow.scale.set(1, 0.55, 1);
   scene.add(shadow);
 
-  /* نجوم الاحتفال — بركة جاهزة */
-  const starMat = new THREE.MeshBasicMaterial({color:0xFFC94D, transparent:true});
+  /* نجوم ذهبية وقت الفرح */
   const stars = [];
   for(let i=0;i<26;i++){
-    const s = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), starMat.clone());
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6),
+      new THREE.MeshBasicMaterial({color:0xE9C766, transparent:true}));
     s.visible = false; s.userData.life = 0; s.userData.v = new THREE.Vector3();
     scene.add(s); stars.push(s);
   }
@@ -124,80 +154,84 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     for(const s of stars){
       if(s.userData.life > 0 || n > 18) continue;
       n++;
-      s.position.set((Math.random()-0.5)*1.4, 0.2 + Math.random()*0.6, 0.9 + Math.random()*0.5);
+      s.position.set((Math.random()-0.5)*1.5, 0.1 + Math.random()*0.7, 0.9 + Math.random()*0.5);
       s.visible = true; s.userData.life = 1.1;
-      s.userData.v.set((Math.random()-0.5)*3.4, 1.4 + Math.random()*2.2, (Math.random()-0.5)*1.4);
+      s.userData.v.set((Math.random()-0.5)*3.2, 1.3 + Math.random()*2.0, (Math.random()-0.5)*1.2);
     }
   }
 
-  /* الحالات: واقف / فرحان / زعلان */
   let state = 'idle', stateT = 0;
   window.__setState = (s)=>{ state = s; stateT = 0; if(s === 'celebrate') sparkle(); };
-  /* إطار محدد بالظبط — للتصوير: بنمرّر الوقت والحالة فمفيش أي عشوائية في اللقطات */
+  document.getElementById('b-ok').onclick = ()=> window.__setState('celebrate');
+  document.getElementById('b-no').onclick = ()=> window.__setState('upset');
   window.__renderAt = (t, st, startT)=>{
     document.getElementById('fps').style.display = 'none';
     state = st; stateT = Math.max(0, t - startT); pose(t); renderer.render(scene, cam);
   };
-  document.getElementById('b-ok').onclick = ()=> window.__setState('celebrate');
-  document.getElementById('b-no').onclick = ()=> window.__setState('upset');
 
   const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
   function pose(t){
-    /* تنفّس: نَفَس كل ~3 ثواني */
     const br = Math.sin(t*2.1);
-    const bob = Math.sin(t*2.1)*0.02;
     body.scale.set(1 - br*0.012, 1 + br*0.018, 1 - br*0.008);
-    body.position.y = bob;
-    body.rotation.z = Math.sin(t*0.9)*0.02;
-    body.rotation.x = 0;
-    body.position.x = 0;
+    body.position.set(0, Math.sin(t*2.1)*0.02, 0);
+    body.rotation.set(0, 0, Math.sin(t*0.9)*0.015);
 
-    let armLift = 0, eyeOpen = 1, mouthScale = 1, mouthFlip = 0, mouthOpen = 0;
+    let armAngle = 0.75, eyeOpen = 1, browTilt = 0.0, browY = 0.50, mouthMode = 'smile', mouthFlip = 0, hop = 0;
+
     if(state === 'celebrate'){
-      const k = clamp(stateT/0.28, 0, 1);
-      const hop = Math.abs(Math.sin(stateT*7.5)) * (1 - clamp((stateT-1.6)/0.6, 0, 1));
-      body.position.y = bob + hop*0.30;
-      body.rotation.z = Math.sin(stateT*9)*0.06;
-      armLift = k;
-      eyeOpen = 1 - k*0.45;
-      mouthScale = 1 + k*0.25;
-      mouthOpen = k;
-      mouthFlip = 0;
+      const k = clamp(stateT/0.26, 0, 1);
+      hop = Math.abs(Math.sin(stateT*7.2)) * (1 - clamp((stateT-1.5)/0.7, 0, 1));
+      armAngle = 0.75 + k*1.35;
+      eyeOpen = 1 - k*0.35;
+      browTilt = -k*0.22; browY = 0.50 + k*0.05;
+      mouthMode = 'open';
+      body.rotation.z = Math.sin(stateT*9)*0.05;
     }
     if(state === 'upset'){
       const k = clamp(stateT/0.3, 0, 1);
-      body.rotation.x = k*0.16;
-      body.position.y = bob - k*0.06;
-      body.rotation.z = Math.sin(stateT*16)*0.02*k;
-      armLift = -0.18*k;
-      eyeOpen = 1 - k*0.6;
-      mouthScale = 0.8;
-      mouthOpen = 0;
-      mouthFlip = k;
+      armAngle = 0.75 - k*0.25;
+      eyeOpen = 1 - k*0.62;
+      browTilt = k*0.55; browY = 0.50 - k*0.05;
+      mouthMode = 'frown'; mouthFlip = k;
+      body.rotation.x = k*0.20;
+      body.position.y -= k*0.10;
+      body.rotation.z = Math.sin(stateT*17)*0.02*k;
     }
-    arms.forEach(({pivot,s})=>{
-      pivot.rotation.z = -s * (0.85 + Math.max(0, armLift)*1.10 + Math.min(0, armLift)*0.9);
-    });
-    eyes.forEach(({e,p,hi})=>{
-      const sq = 1 - (1-eyeOpen)*0.75;
+
+    body.position.y += hop*0.34;
+
+    arms.forEach(({pivot,s})=>{ pivot.rotation.z = -s*armAngle; });
+    eyes.forEach(({e,p,hi,x})=>{
+      const sq = 1 - (1-eyeOpen)*0.8;
       e.scale.set(1, sq, 1); p.scale.set(1, sq, 1);
-      p.position.y = 0.22 - (1-eyeOpen)*0.05;
-      hi.position.y = 0.27 - (1-eyeOpen)*0.06;
-      p.position.x = e.position.x*1.02 + Math.sin(t*1.3)*0.012;
+      p.position.y = 0.26 - (1-eyeOpen)*0.045;
+      hi.position.y = 0.30 - (1-eyeOpen)*0.05;
+      p.position.x = x*1.02 + Math.sin(t*1.2)*0.010;
     });
-    openMouth.visible = mouthOpen > 0.02;
-    openMouth.scale.set(1.05 + mouthOpen*0.45, 0.30 + mouthOpen*0.22, 0.18);
-    mouth.visible = mouthOpen < 0.3;
-    mouth.scale.set(mouthScale, mouthScale*(1 - mouthFlip*1.25), 1);
-    mouth.rotation.z = Math.PI + mouthFlip*Math.PI;
-    mouth.position.y = -0.05 + (mouthFlip*-0.02);
-    shadow.scale.set(1 - (body.position.y-bob)*0.35, 0.55, 1);
-    shadow.material.opacity = 0.10 - (body.position.y-bob)*0.06;
+    brows.forEach(({m,x})=>{
+      m.position.y = browY;
+      m.rotation.z = (x < 0 ? 1 : -1) * browTilt + Math.sin(t*1.1)*0.02;
+    });
+
+    const open = mouthMode === 'open';
+    openMouth.visible = open;
+    mouth.visible = !open;
+    if(open){
+      const k = clamp(stateT/0.26, 0, 1);
+      openMouth.scale.set(1.0 + k*0.25, 0.55 + k*0.35, 0.2);
+    } else {
+      mouth.rotation.z = Math.PI + mouthFlip*Math.PI;
+      mouth.position.y = 0.00 - mouthFlip*0.03;
+      mouth.scale.set(1, 1 - mouthFlip*0.35, 1);
+    }
+
+    shadow.scale.set(1 - hop*0.35, 0.55, 1);
+    shadow.material.opacity = 0.10 - hop*0.06;
 
     for(const s of stars){
       if(s.userData.life <= 0) continue;
       s.position.addScaledVector(s.userData.v, 1/60);
-      s.userData.v.y -= 4.2/60;
+      s.userData.v.y -= 4.0/60;
       s.userData.life -= 1/60;
       s.material.opacity = Math.max(0, s.userData.life/1.1);
       if(s.userData.life <= 0) s.visible = false;
@@ -208,13 +242,12 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   function loop(){
     requestAnimationFrame(loop);
     const now = performance.now(), dt = Math.min(64, now-last); last = now;
-    const fixed = window.__fixedT;
-    if(fixed != null){ pose(fixed); }
+    if(window.__fixedT != null){ pose(window.__fixedT); }
     else { stateT += dt/1000; pose(now/1000); }
     renderer.render(scene, cam);
     frames++;
     const el = now - t0;
-    if(el > 1000 && fixed == null){
+    if(el > 1000 && window.__fixedT == null){
       const f = Math.round(frames/(el/1000));
       fpsEl.textContent = f + ' إطار';
       window.__fps = f; frames = 0; t0 = now;

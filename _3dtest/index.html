@@ -157,6 +157,10 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     const m = cal.measureText(ch);
     return ((m.actualBoundingBoxAscent||70) + (m.actualBoundingBoxDescent||25)) || 100;
   }
+  function inkWidth(ch){
+    const m = cal.measureText(ch);
+    return ((m.actualBoundingBoxLeft||0) + (m.actualBoundingBoxRight||0) || m.width) || 100;
+  }
   const projV = new THREE.Vector3(), projE = new THREE.Vector3();
   function placeLabel(b){
     const el = b.userData.labelEl;
@@ -169,7 +173,11 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     projE.set(b.position.x + R, b.position.y, b.position.z).project(cam);
     const rpx = Math.abs(((projE.x*0.5+0.5)*innerWidth) - sx);
     const inkPx = rpx * 0.8;
-    const fs = inkPx * 100 / inkHeight(b.userData.letter);
+    let fs = inkPx * 100 / inkHeight(b.userData.letter);
+    /* الحروف العريضة (س، ش، ص) تتصغّر شوية عشان متلمسش حرف البالونة */
+    const maxW = rpx * 1.28;
+    const wAt = inkWidth(b.userData.letter) * fs / 100;
+    if(wAt > maxW) fs = fs * maxW / wAt;
     el.style.fontSize = fs.toFixed(1) + 'px';
     el.style.transform = `translate(-50%,-50%) translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`;
     el.dataset.rpx = rpx.toFixed(1);
