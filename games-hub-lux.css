@@ -40,3 +40,12 @@ body{background:var(--rh-sky);color:var(--rh-ink);font-family:var(--rh-f-ui)}
 .result-card .r-again{background:linear-gradient(160deg,var(--rh-green),var(--rh-green-2));color:var(--rh-cream);box-shadow:var(--rh-sh-btn);border-radius:var(--rh-r-btn);transition:transform var(--rh-m-tap) var(--rh-ease)}
 .result-card .r-back{background:var(--rh-cream);color:var(--rh-green);border:1px solid var(--rh-line);border-radius:var(--rh-r-btn);transition:transform var(--rh-m-tap) var(--rh-ease)}
 .result-card .r-again:active,.result-card .r-back:active{transform:translateY(1px)}
+
+/* كارت الوحدة: أيقونة موحّدة، شارة عدد، سطر وصف واحد، طول موحّد */
+.gh-unit{position:relative;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:var(--rh-sp-2);padding:var(--rh-sp-5) var(--rh-sp-4) var(--rh-sp-4)}
+.gh-unit .u-badge{position:absolute;inset-inline-start:var(--rh-sp-3);inset-block-start:var(--rh-sp-3);font-size:11px;font-weight:700;color:var(--rh-green);background:var(--rh-cream);border:1px solid var(--rh-gold-2);border-radius:var(--rh-r-pill);padding:2px 8px}
+.gh-unit .u-emoji{color:var(--rh-green);display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--rh-r-btn);background:rgba(15,77,52,.06);margin-block-start:var(--rh-sp-3)}
+.gh-unit .u-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.6}
+.gh-unit .u-bar{margin-block-start:auto}
+/* ملعب البالونات: استخدام كامل للمساحة + حجم لمس أكبر */
+.balloon{width:84px;height:104px;font-size:34px}

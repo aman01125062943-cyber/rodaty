@@ -8,37 +8,37 @@
 
   /* ===== المحتوى: وحدات ودروس ===== */
   var UNITS = [
-    { id: 'letters', emoji: '🔤', name: 'الحروف', sub: '٢٨ حرفًا', color: '#3FA9F5',
+    { id: 'letters', icon: 'letters', emoji: '🔤', name: 'الحروف', sub: '٢٨ حرفًا', color: '#3FA9F5',
       lessons: [
         { id: 'l1', title: 'حروفي الأولى', letters: ['أَ','بَ','تَ','ثَ','جَ','حَ'] },
         { id: 'l2', title: 'حروف الحلق',   letters: ['خَ','عَ','غَ','حَ','هَ'] },
         { id: 'l3', title: 'الحروف المتشابهة', letters: ['بَ','تَ','ثَ','نَ','يَ'] }
       ] },
-    { id: 'harakat', emoji: '〰️', name: 'الحركات', sub: 'فتحة · كسرة · ضمة', color: '#FF6B4A',
+    { id: 'harakat', icon: 'harakat', emoji: '〰️', name: 'الحركات', sub: 'فتحة · كسرة · ضمة', color: '#FF6B4A',
       lessons: [
         { id: 'h1', title: 'الفتحة', letters: ['بَ','تَ','سَ','مَ','نَ'] },
         { id: 'h2', title: 'الكسرة', letters: ['بِ','تِ','سِ','مِ','نِ'] },
         { id: 'h3', title: 'الضمة',  letters: ['بُ','تُ','سُ','مُ','نُ'] }
       ] },
-    { id: 'madd', emoji: '➰', name: 'المدود', sub: 'مد بالألف والواو', color: '#8B5CF6',
+    { id: 'madd', icon: 'madd', emoji: '➰', name: 'المدود', sub: 'مد بالألف والواو', color: '#8B5CF6',
       lessons: [
         { id: 'm1', title: 'مد الألف', letters: ['بَا','تَا','سَا','مَا'] },
         { id: 'm2', title: 'مد الواو', letters: ['بُو','تُو','سُو','مُو'] }
       ] },
-    { id: 'sukun', emoji: '⭕', name: 'السكون', sub: 'حرف ساكن', color: '#2FBF9B',
+    { id: 'sukun', icon: 'sukun', emoji: '⭕', name: 'السكون', sub: 'حرف ساكن', color: '#2FBF9B',
       lessons: [
         { id: 's1', title: 'السكون', letters: ['بْ','تْ','سْ','مْ','نْ'] }
       ] },
-    { id: 'tanween', emoji: '✳️', name: 'التنوين', sub: 'تنوين بالفتح والضم', color: '#E0A82E',
+    { id: 'tanween', icon: 'tanween', emoji: '✳️', name: 'التنوين', sub: 'تنوين بالفتح والضم', color: '#E0A82E',
       lessons: [
         { id: 't1', title: 'تنوين الفتح', letters: ['بًا','تًا','سًا'] },
         { id: 't2', title: 'تنوين الضم',  letters: ['بٌ','تٌ','سٌ'] }
       ] },
-    { id: 'shadda', emoji: '🔥', name: 'الشدة', sub: 'حرف مشدد', color: '#C0392B',
+    { id: 'shadda', icon: 'shadda', emoji: '🔥', name: 'الشدة', sub: 'حرف مشدد', color: '#C0392B',
       lessons: [
         { id: 'sh1', title: 'الشدة', letters: ['بَّ','تَّ','نَّ','مَّ'] }
       ] },
-    { id: 'wasl', emoji: '🌊', name: 'الوصل والوقف', sub: 'أل التعريف', color: '#1F7A8C',
+    { id: 'wasl', icon: 'wasl', emoji: '🌊', name: 'الوصل والوقف', sub: 'أل التعريف', color: '#1F7A8C',
       lessons: [
         { id: 'w1', title: 'ال التعريف', letters: ['الْبَ','التْ','السْ'] }
       ] }
@@ -88,6 +88,21 @@
 
   var app = document.getElementById('ghApp');
 
+
+  /* ===== طقم أيقونات واحد (SVG، خط 1.75، لون الهوية) ===== */
+  var ICON = {
+    letters: '<rect x="4" y="4.5" width="16" height="15" rx="3.5"/><circle cx="8.6" cy="12" r="1.15" fill="currentColor" stroke="none"/><path d="M13.2 8.6v6.8"/>',
+    harakat: '<path d="M6.5 14.2q5.5-6.4 11 0"/><path d="M4.5 18.4h15"/>',
+    madd: '<path d="M4 12h13"/><path d="M14.2 8.4 18 12l-3.8 3.6"/><circle cx="20" cy="12" r="1.1" fill="currentColor" stroke="none"/>',
+    sukun: '<circle cx="12" cy="12.6" r="6.2"/><path d="M12 4.6v2.6"/>',
+    tanween: '<path d="M8.2 8.4 10 12.4"/><path d="M14 8.4 15.8 12.4"/><path d="M4.5 17.6h15"/>',
+    shadda: '<path d="M6 14.6q3-6.4 6 0q3-6.4 6 0"/><path d="M4.5 18.4h15"/>',
+    wasl: '<path d="M8 4.6v14.8"/><path d="M16 4.6v14.8"/><circle cx="12" cy="12" r="1.9"/>'
+  };
+  function icon(name) {
+    return '<svg class="gh-ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON[name] || '') + '</svg>';
+  }
+
   /* ===== شاشة ١: الأقسام ===== */
   function screenUnits() {
     state.unit = null; state.lesson = null;
@@ -101,9 +116,10 @@
     UNITS.forEach(function (u) {
       var done = u.lessons.filter(function (l) { return (store[u.id + '/' + l.id] || 0) > 0; }).length;
       var b = el('button', 'gh-unit');
-      b.innerHTML = '<span class="u-emoji">' + u.emoji + '</span>'
+      b.innerHTML = '<span class="u-badge">' + arNum(u.lessons.length) + ' دروس</span>'
+        + '<span class="u-emoji">' + icon(u.icon || 'letters') + '</span>'
         + '<span class="u-name">' + u.name + '</span>'
-        + '<span class="u-sub">' + u.sub + ' · ' + arNum(u.lessons.length) + ' دروس</span>'
+        + '<span class="u-sub">' + u.sub + '</span>'
         + '<span class="u-bar"><i style="width:' + Math.round(100 * done / u.lessons.length) + '%"></i></span>';
       b.onclick = function () { state.unit = u; screenLessons(); };
       grid.appendChild(b);
@@ -253,16 +269,17 @@
       opts.forEach(function (op, idx) {
         var b = el('div', 'balloon', op);
         b.style.background = 'radial-gradient(circle at 32% 28%, #fff8, transparent 42%), ' + colors[idx % colors.length];
-        var x = 8 + idx * 22 + Math.random() * 8;
+        var x = 4 + idx * 24 + Math.random() * 10;
         b.style.left = x + '%';
         field.appendChild(b);
         var dur = 5200 + Math.random() * 1600;
-        var delay = idx * 420;
+        var delay = idx * 220;
+        b._off = Math.random() * 0.55; /* يبدأ نص الملعب مش كله من تحت */
         b.style.animation = 'none';
         var start = null;
         function step(ts) {
           if (start === null) start = ts;
-          var t = (ts - start - delay) / dur;
+          var t = (((ts - start - delay) / dur) + (b._off || 0)) % 1;
           if (t < 0) { requestAnimationFrame(step); return; }
           var h = field.clientHeight || 420;
           /* البالونة تبدأ من تحت الشاشة (y=0 مع bottom:-120px) وتطلع لفوق لحد ما تخرج */
