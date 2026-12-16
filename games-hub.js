@@ -184,6 +184,30 @@
     return s ? '⭐ ' + arNum(s) : 'لسه';
   }
 
+
+  /* ===== أصوات التغذية الراجعة (صح / غلط) — مولّدة، مفيش ملفات ===== */
+  var AC = null;
+  function ac() {
+    if (AC) return AC;
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+    return AC;
+  }
+  function tone(freq, dur, type, delay, vol) {
+    var c = ac(); if (!c) return;
+    try {
+      var t0 = c.currentTime + (delay || 0);
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.16, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+    } catch (e) {}
+  }
+  function sfxRight() { tone(680, 0.09, 'sine', 0, 0.15); tone(920, 0.13, 'sine', 0.085, 0.13); }
+  function sfxWrong() { tone(210, 0.13, 'triangle', 0, 0.14); tone(150, 0.17, 'triangle', 0.11, 0.13); }
+  function sfxTap() { tone(520, 0.06, 'sine', 0, 0.09); }
+
   /* ===== اللعبة: البالونات ===== */
   var ROUNDS = 5;
 
@@ -255,12 +279,14 @@
             cancelAnimationFrame(b._raf);
             b.classList.add('pop');
             score++;
+            sfxRight();
             scoreLbl.textContent = '⭐ ' + arNum(score);
             dots.children[round].classList.add('on');
             round++;
             setTimeout(nextRound, 380);
           } else {
             b.classList.add('wrong');
+            sfxWrong();
             setTimeout(function () { b.classList.remove('wrong'); }, 320);
           }
         };
@@ -387,14 +413,17 @@
             cancelAnimationFrame(it._raf);
             it.classList.add('caught');
             score++;
+            sfxRight();
+            sfxRight();
             scoreLbl.textContent = '⭐ ' + arNum(score);
             dots.children[round].classList.add('on');
             round++;
             setTimeout(nextRound, 420);
           } else {
             it.classList.add('wrong');
+            sfxWrong();
             setTimeout(function () { it.classList.remove('wrong'); }, 320);
-            speak();
+            setTimeout(speak, 260);
           }
         };
       });

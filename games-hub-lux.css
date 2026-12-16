@@ -1,0 +1,42 @@
+/* ===== تطبيق نظام التصميم على قسم الحروف والحركات ===== */
+body{background:var(--rh-sky);color:var(--rh-ink);font-family:var(--rh-f-ui)}
+.gh-hero h2{font-family:var(--rh-f-display);font-size:var(--rh-t-h2);line-height:var(--rh-lh-h2);color:var(--rh-navy);font-weight:700}
+.gh-hero p{font-size:var(--rh-t-body);line-height:var(--rh-lh-body);color:var(--rh-blue-ink);font-weight:500}
+.gh-units,.gh-lessons,.gh-games{gap:var(--rh-sp-3)}
+.gh-unit,.gh-lesson,.gh-game{
+  background:var(--rh-white);border:1px solid var(--rh-line);border-radius:var(--rh-r-card);
+  box-shadow:var(--rh-sh-card);padding:var(--rh-sp-4);
+  transition:transform var(--rh-m-hover) var(--rh-ease),box-shadow var(--rh-m-hover) var(--rh-ease),border-color var(--rh-m-hover) var(--rh-ease)
+}
+.gh-unit:active,.gh-lesson:active,.gh-game:active{transform:translateY(1px) scale(.995)}
+.gh-unit:hover,.gh-lesson:hover,.gh-game:hover{border-color:var(--rh-gold-2);box-shadow:var(--rh-sh-card),0 0 0 1px rgba(184,137,58,.18)}
+.gh-unit .u-name{font-size:var(--rh-t-body);font-weight:700;color:var(--rh-green)}
+.gh-unit .u-sub,.gh-lesson .l-meta{font-size:var(--rh-t-cap);color:var(--rh-muted)}
+.gh-lesson .l-title,.gh-game .g-name{font-size:var(--rh-t-body);font-weight:700;color:var(--rh-ink)}
+.gh-game .g-desc{font-size:var(--rh-t-cap);color:var(--rh-muted);line-height:var(--rh-lh-body)}
+.gh-lesson .l-num{
+  background:linear-gradient(160deg,var(--rh-green),var(--rh-green-2));color:var(--rh-gold-2);
+  border-radius:var(--rh-r-btn);font-family:var(--rh-f-ui);font-weight:700;
+  box-shadow:var(--rh-sh-btn)
+}
+.gh-unit .u-bar{background:rgba(15,77,52,.10);border-radius:var(--rh-r-pill)}
+.gh-unit .u-bar i{background:linear-gradient(90deg,var(--rh-ok),var(--rh-gold));border-radius:var(--rh-r-pill)}
+.gh-toast{background:var(--rh-green);color:var(--rh-cream);border-radius:var(--rh-r-btn);box-shadow:var(--rh-sh-card)}
+/* شاشة اللعب */
+.play{background:var(--rh-sky)}
+.play-top{background:transparent}
+.play-top .p-round{color:var(--rh-navy)}
+.play-top .p-score{background:var(--rh-white);color:var(--rh-green);box-shadow:var(--rh-sh-card)}
+.play-ask{color:var(--rh-green)}
+.p-hear{background:linear-gradient(160deg,var(--rh-green),var(--rh-green-2));color:var(--rh-cream);box-shadow:var(--rh-sh-btn);border-radius:var(--rh-r-pill)}
+.play-dots i{background:rgba(15,77,52,.14)}
+.play-dots i.on{background:var(--rh-ok);box-shadow:0 0 0 3px rgba(47,163,107,.18)}
+/* النتيجة */
+.result{background:rgba(11,59,94,.42);backdrop-filter:blur(2px)}
+.result-card{background:var(--rh-paper);border-radius:var(--rh-r-panel);box-shadow:var(--rh-sh-panel);padding:var(--rh-sp-6) var(--rh-sp-5)}
+.result-card h3{font-family:var(--rh-f-display);font-size:var(--rh-t-h2);color:var(--rh-green)}
+.result-card .r-stars{color:var(--rh-sun)}
+.result-card .r-line{color:var(--rh-ink)}
+.result-card .r-again{background:linear-gradient(160deg,var(--rh-green),var(--rh-green-2));color:var(--rh-cream);box-shadow:var(--rh-sh-btn);border-radius:var(--rh-r-btn);transition:transform var(--rh-m-tap) var(--rh-ease)}
+.result-card .r-back{background:var(--rh-cream);color:var(--rh-green);border:1px solid var(--rh-line);border-radius:var(--rh-r-btn);transition:transform var(--rh-m-tap) var(--rh-ease)}
+.result-card .r-again:active,.result-card .r-back:active{transform:translateY(1px)}

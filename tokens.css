@@ -1,0 +1,35 @@
+/* عالم حمزة — نظام التصميم (قيم مقيسة من هوية بلسان عربي البصرية، والأصول كلها بتاعتنا) */
+:root{
+  --rh-green:#0F4D34; --rh-green-2:#1A6446;
+  --rh-gold:#B8893A; --rh-gold-2:#E9D7AE;
+  --rh-cream:#FAF5E6; --rh-paper:#FFFDF8; --rh-white:#FFFFFF;
+  --rh-ink:#1F2D24; --rh-muted:#556459; --rh-muted-raw:#6B7A70; --rh-line:#E4DCC6;
+  --rh-tap:44px;
+  --rh-sky:#EAF4FD; --rh-sky-head:#9CCBF5; --rh-navy:#0B3B5E; --rh-blue-ink:#24597F;
+  --rh-red:#C0392B; --rh-ok:#2FA36B; --rh-bad:#D9534F; --rh-sun:#F2B632;
+  --rh-r-panel:34px; --rh-r-card:24px; --rh-r-btn:14px; --rh-r-pill:999px;
+  --rh-sh-panel:0 30px 60px -38px #0B3B5E;
+  --rh-sh-card:0 1px 2px rgba(15,40,28,.05),0 4px 10px -2px rgba(15,40,28,.06),0 14px 30px -14px rgba(15,40,28,.14);
+  --rh-sh-btn:0 3px 0 rgba(6,40,27,.55),0 10px 18px -8px rgba(15,77,52,.55);
+  --rh-sh-soft:0 5px 0 rgba(15,77,52,.14);
+  --rh-ring:0 0 0 4px #F2BE3A;
+  --rh-sp-1:4px; --rh-sp-2:8px; --rh-sp-3:12px; --rh-sp-4:16px; --rh-sp-5:22px; --rh-sp-6:26px; --rh-sp-7:34px;
+  --rh-f-display:'HubAmiri','Amiri','Scheherazade New',serif;
+  --rh-f-ui:'HubPlex','IBM Plex Sans Arabic',system-ui,'Segoe UI',Tahoma,sans-serif;
+  --rh-t-h1:41px; --rh-t-h2:25px; --rh-t-body:16px; --rh-t-cap:13px;
+  --rh-lh-h1:1.25; --rh-lh-h2:1.4; --rh-lh-body:1.5;
+  --rh-m-tap:120ms; --rh-m-hover:200ms; --rh-m-enter:500ms;
+  --rh-ease:cubic-bezier(.2,.7,.2,1); --rh-ease-spring:cubic-bezier(.3,1.4,.5,1);
+}
+
+/* أحجام اللمس: مفيش عنصر تفاعلي أقل من 44×44 */
+.rh-tap, button, a[role="button"], .gh-unit, .gh-lesson, .gh-game, .p-hear, .p-close, .r-again, .r-back{min-height:var(--rh-tap)}
+.rh-tap-sm{min-height:var(--rh-tap);min-width:var(--rh-tap)}
+/* تباين: --rh-muted (#556459) يعدّي AA على الكريمي والورقي والسماوي (5.75 / 6.16 / 5.62) */
+/* الحركة: كل مدة ≤ 0.5s، والارتداد يتوقف مع prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;scroll-behavior:auto !important;
+  }
+}
