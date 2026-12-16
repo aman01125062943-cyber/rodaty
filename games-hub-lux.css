@@ -54,3 +54,8 @@ body{background:var(--rh-sky);color:var(--rh-ink);font-family:var(--rh-f-ui)}
 @keyframes bob{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-10px) rotate(1.5deg)}}
 .balloon{transition:filter var(--rh-m-hover) var(--rh-ease)}
 .balloon:active{filter:brightness(1.15)}
+
+/* كارت اللعبة: الاسم فوق والوصف تحته (كانوا على سطر واحد) */
+.gh-game .g-t{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start}
+.gh-game .g-name{display:block;line-height:1.35}
+.gh-game .g-desc{display:block;line-height:1.45;margin-top:0}
