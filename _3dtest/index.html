@@ -124,19 +124,21 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   /* تدرّج الأداء التلقائي: بنقيس زمن الإطار بنفسنا وننزل الجودة قبل ما الجهاز يجمّد */
   let tier = 0, particleCap = 14, particlesOn = true;
   const qEl = document.createElement('span'); qEl.id='tier'; qEl.textContent='جودة 1'; document.getElementById('hud').appendChild(qEl);
+  const STEPS = [
+    ()=>{ particleCap = 6; renderer.setPixelRatio(Math.min(DPR_MAX, 1.5)); },
+    ()=>{ particleCap = 4;
+          const alive = balloons.filter(b=>b.visible);
+          if(alive.length > 3) alive[alive.length-1].visible = false;
+          cam.position.z = 11.2; cam.updateProjectionMatrix(); },
+    ()=>{ particlesOn = false; renderer.setPixelRatio(1); }
+  ];
   function setTier(t){
     if(t <= tier) return;
+    for(let k = tier; k < t && k < STEPS.length; k++) STEPS[k]();
     tier = t; window.__tier = t;
-    if(t === 1){ particleCap = 6; renderer.setPixelRatio(Math.min(DPR_MAX, 1.5)); }
-    if(t === 2){
-      particleCap = 4;
-      const alive = balloons.filter(b=>b.visible);
-      if(alive.length > 3) alive[alive.length-1].visible = false;
-      cam.position.z = 11.2; cam.updateProjectionMatrix();
-    }
-    if(t === 3){ particlesOn = false; renderer.setPixelRatio(1); balloons.forEach(b=>{ b.rotation.y *= 0.5; }); }
     qEl.textContent = 'جودة ' + (t+1);
     renderer.setSize(innerWidth, innerHeight, false);
+    window.__visible = balloons.filter(b=>b.visible).length;
   }
   window.__tier = 0;
 
