@@ -21,7 +21,8 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
 
   const canvas = document.getElementById('c');
   const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const DPR_MAX = Math.min(devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(DPR_MAX);
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.setClearColor(0xEAF4FD, 1);
 
@@ -120,9 +121,29 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     m.visible = false; m.userData.life = 0; m.userData.v = new THREE.Vector3();
     scene.add(m); particles.push(m);
   }
+  /* تدرّج الأداء التلقائي: بنقيس زمن الإطار بنفسنا وننزل الجودة قبل ما الجهاز يجمّد */
+  let tier = 0, particleCap = 14, particlesOn = true;
+  const qEl = document.createElement('span'); qEl.id='tier'; qEl.textContent='جودة 1'; document.getElementById('hud').appendChild(qEl);
+  function setTier(t){
+    if(t <= tier) return;
+    tier = t; window.__tier = t;
+    if(t === 1){ particleCap = 6; renderer.setPixelRatio(Math.min(DPR_MAX, 1.5)); }
+    if(t === 2){
+      particleCap = 4;
+      const alive = balloons.filter(b=>b.visible);
+      if(alive.length > 3) alive[alive.length-1].visible = false;
+      cam.position.z = 11.2; cam.updateProjectionMatrix();
+    }
+    if(t === 3){ particlesOn = false; renderer.setPixelRatio(1); balloons.forEach(b=>{ b.rotation.y *= 0.5; }); }
+    qEl.textContent = 'جودة ' + (t+1);
+    renderer.setSize(innerWidth, innerHeight, false);
+  }
+  window.__tier = 0;
+
   function burst(pos, color){
     let n = 0;
-    for(let i=0;i<particles.length && n<14;i++){
+    if(!particlesOn) return;
+    for(let i=0;i<particles.length && n<particleCap;i++){
       const m = particles[i];
       if(m.userData.life > 0) continue;
       n++;
@@ -158,6 +179,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   });
 
   let frames=0, t0=performance.now(), worst=0, last=t0, fpsEl=document.getElementById('fps');
+  let qAcc=0, qN=0;
   function loop(ts){
     requestAnimationFrame(loop);
     const now = performance.now(), dt = now-last; last = now;
@@ -189,7 +211,15 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     }
     renderer.render(scene, cam);
     frames++;
+    qAcc += dt; qN++;
     const el = now - t0;
+    if(qN >= 30){
+      const avg = qAcc / qN; window.__avgFrame = Math.round(avg*10)/10;
+      qAcc = 0; qN = 0;
+      if(avg > 45) setTier(3);
+      else if(avg > 30) setTier(2);
+      else if(avg > 22) setTier(1);
+    }
     if(el > 1000){
       const f = Math.round(frames/(el/1000));
       fpsEl.textContent = f + ' إطار';
