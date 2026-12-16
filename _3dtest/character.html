@@ -50,10 +50,11 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   body.add(blob);
 
   /* بقعة كريمي صغيرة جداً تحت الصدر — لمسة لون بس، مش مريلة ولا فم */
-  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 14),
-    new THREE.MeshStandardMaterial({color:CREAM, roughness:0.72}));
-  belly.position.set(0, -0.66, 0.80); belly.scale.set(1, 0.7, 0.3);
-  body.add(belly);
+  /* حزام كريمي رفيع تحت الصدر — لمسة لون من الهوية */
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.045, 10, 40, Math.PI*1.1),
+    new THREE.MeshStandardMaterial({color:CREAM, roughness:0.6}));
+  belt.position.set(0, -0.52, 0.02); belt.rotation.set(Math.PI/2, 0, 0); belt.scale.set(1, 0.88, 1);
+  body.add(belt);
 
   /* نجمة ذهبية صغيرة على الصدر — لمسة الهوية */
   (function star(){
@@ -90,8 +91,8 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   /* حواجب — اللي بتفرّق بين الفرح والزعل */
   const brows = [];
   [-0.30, 0.30].forEach(x=>{
-    const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.030, 0.15, 6, 12), pupilMat);
-    b.position.set(x, 0.50, 0.83);
+    const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.028, 0.12, 6, 12), pupilMat);
+    b.position.set(x, 0.50, 0.86); b.rotation.z = Math.PI/2;
     body.add(b);
     brows.push({m:b, x});
   });
@@ -116,15 +117,15 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   body.add(openMouth);
 
   /* دراعات حقيقية من الكتف */
-  const armGeo = new THREE.CapsuleGeometry(0.072, 0.36, 8, 14);
+  const armGeo = new THREE.CapsuleGeometry(0.075, 0.44, 8, 14);
   const arms = [];
   [-1, 1].forEach(s=>{
     const pivot = new THREE.Group();
-    pivot.position.set(s*0.86, 0.06, 0.10);
+    pivot.position.set(s*1.00, 0.08, 0.10);
     const a = new THREE.Mesh(armGeo, skin);
-    a.position.y = -0.24;
+    a.position.y = -0.28;
     const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 10), skin);
-    hand.position.y = -0.44;
+    hand.position.y = -0.52;
     pivot.add(a, hand);
     body.add(pivot);
     arms.push({pivot, s});
@@ -140,7 +141,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.02, 40),
     new THREE.MeshBasicMaterial({color:GREEN_DK, transparent:true, opacity:0.10}));
   shadow.rotation.x = -Math.PI/2; shadow.position.set(0, -1.20, 0.1); shadow.scale.set(1, 0.55, 1);
-  scene.add(shadow);
+  root.add(shadow);
 
   /* نجوم ذهبية وقت الفرح */
   const stars = [];
@@ -177,12 +178,12 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     body.position.set(0, Math.sin(t*2.1)*0.02, 0);
     body.rotation.set(0, 0, Math.sin(t*0.9)*0.015);
 
-    let armAngle = 0.75, eyeOpen = 1, browTilt = 0.0, browY = 0.50, mouthMode = 'smile', mouthFlip = 0, hop = 0;
+    let armAngle = 0.42, eyeOpen = 1, browTilt = 0.0, browY = 0.50, mouthMode = 'smile', mouthFlip = 0, hop = 0;
 
     if(state === 'celebrate'){
       const k = clamp(stateT/0.26, 0, 1);
       hop = Math.abs(Math.sin(stateT*7.2)) * (1 - clamp((stateT-1.5)/0.7, 0, 1));
-      armAngle = 0.75 + k*1.35;
+      armAngle = 0.42 + k*1.55;
       eyeOpen = 1 - k*0.35;
       browTilt = -k*0.22; browY = 0.50 + k*0.05;
       mouthMode = 'open';
@@ -190,7 +191,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     }
     if(state === 'upset'){
       const k = clamp(stateT/0.3, 0, 1);
-      armAngle = 0.75 - k*0.25;
+      armAngle = 0.42 - k*0.20;
       eyeOpen = 1 - k*0.62;
       browTilt = k*0.55; browY = 0.50 - k*0.05;
       mouthMode = 'frown'; mouthFlip = k;
@@ -211,7 +212,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     });
     brows.forEach(({m,x})=>{
       m.position.y = browY;
-      m.rotation.z = (x < 0 ? -1 : 1) * browTilt + Math.sin(t*1.1)*0.02;
+      m.rotation.z = Math.PI/2 + (x < 0 ? -1 : 1) * browTilt + Math.sin(t*1.1)*0.02;
     });
 
     const open = mouthMode === 'open';
