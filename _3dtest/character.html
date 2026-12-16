@@ -124,7 +124,10 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   let state = 'idle', stateT = 0;
   window.__setState = (s)=>{ state = s; stateT = 0; if(s === 'celebrate') sparkle(); };
   /* إطار محدد بالظبط — للتصوير: بنمرّر الوقت والحالة فمفيش أي عشوائية في اللقطات */
-  window.__renderAt = (t, st, startT)=>{ state = st; stateT = Math.max(0, t - startT); pose(t); renderer.render(scene, cam); };
+  window.__renderAt = (t, st, startT)=>{
+    document.getElementById('fps').style.display = 'none';
+    state = st; stateT = Math.max(0, t - startT); pose(t); renderer.render(scene, cam);
+  };
   document.getElementById('b-ok').onclick = ()=> window.__setState('celebrate');
   document.getElementById('b-no').onclick = ()=> window.__setState('upset');
 
