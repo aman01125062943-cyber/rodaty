@@ -117,15 +117,15 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   body.add(openMouth);
 
   /* دراعات حقيقية من الكتف */
-  const armGeo = new THREE.CapsuleGeometry(0.075, 0.44, 8, 14);
+  const armGeo = new THREE.CapsuleGeometry(0.082, 0.58, 8, 14);
   const arms = [];
   [-1, 1].forEach(s=>{
     const pivot = new THREE.Group();
-    pivot.position.set(s*1.00, 0.08, 0.10);
+    pivot.position.set(s*0.98, 0.14, 0.10);
     const a = new THREE.Mesh(armGeo, skin);
-    a.position.y = -0.28;
+    a.position.y = -0.34;
     const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 10), skin);
-    hand.position.y = -0.52;
+    hand.position.y = -0.66;
     pivot.add(a, hand);
     body.add(pivot);
     arms.push({pivot, s});
