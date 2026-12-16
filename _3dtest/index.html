@@ -4,12 +4,12 @@
 @font-face{font-family:'HubAmiri';src:url('../assets/fonts/Amiri-400.woff2') format('woff2');font-display:block}
 html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:system-ui;touch-action:manipulation}
 #c{display:block;width:100vw;height:100vh}
-#hud{position:fixed;inset-block-start:0;inset-inline:0;display:flex;justify-content:center;gap:12px;padding:14px;font-weight:700;color:#0F4D34;pointer-events:none}
-#hud span{background:#fff;border:1px solid #E4DCC6;border-radius:999px;padding:6px 14px;box-shadow:0 6px 16px -8px rgba(11,59,94,.4);font-size:15px}
+#hud{position:fixed;inset-block-start:0;inset-inline:0;display:flex;flex-wrap:nowrap;justify-content:center;gap:7px;padding:10px 8px;font-weight:700;color:#0F4D34;pointer-events:none}
+#hud span{background:#fff;border:1px solid #E4DCC6;border-radius:999px;padding:5px 10px;box-shadow:0 6px 16px -8px rgba(11,59,94,.4);font-size:12.5px;white-space:nowrap}
 #hint{position:fixed;inset-block-end:0;inset-inline:0;text-align:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom));color:#556459;font-size:15px;font-weight:600;pointer-events:none}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="hud"><span id="round">الجولة 1 من 5</span><span id="score">⭐ 0</span><span id="fps">--</span></div>
+<div id="hud"><span id="round">الجولة 1/5</span><span id="score">⭐ 0</span><span id="fps">--</span></div>
 <div id="hint">دوس على البالون اللي فيه الحرف</div>
 <script src="../vendor/three.min.js"></script>
 <script>
@@ -102,10 +102,10 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   const dPx = 2*R*pxPerUnit;                       /* قطر البالونة بالبكسل */
   const half = dPx/2;
   const pxSlots = [
-    {x: SAFE + half + dPx*0.10,        y: 0.255*innerHeight, z: 0.00},
-    {x: innerWidth - SAFE - half - dPx*0.02, y: 0.365*innerHeight, z: 0.25},
-    {x: SAFE + half + dPx*0.02,        y: 0.585*innerHeight, z:-0.15},
-    {x: innerWidth - SAFE - half - dPx*0.10, y: 0.700*innerHeight, z: 0.10}
+    {x: SAFE + half + dPx*0.10,        y: 0.245*innerHeight, z: 0.00},
+    {x: innerWidth - SAFE - half - dPx*0.02, y: 0.395*innerHeight, z: 0.25},
+    {x: SAFE + half + dPx*0.02,        y: 0.600*innerHeight, z:-0.15},
+    {x: innerWidth - SAFE - half - dPx*0.10, y: 0.745*innerHeight, z: 0.10}
   ];
   pxSlots.forEach((s,i)=>{
     const w = pxToWorld(s.x, s.y);
