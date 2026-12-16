@@ -38,7 +38,8 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
         CHEEK = 0xF29A9A, INK = 0x14261E, MOUTH_IN = 0x5E1509;
 
   const root = new THREE.Group();
-  root.scale.setScalar(1.12);
+  root.scale.setScalar(0.82);
+  root.position.y = 0.30;
   const body = new THREE.Group();
   root.add(body);
   scene.add(root);
@@ -48,16 +49,16 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   blob.scale.set(0.96, 1.02, 0.92);
   body.add(blob);
 
-  /* بطن كريمي صغير (مش مريلة) */
-  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.40, 28, 18),
+  /* بقعة كريمي صغيرة جداً تحت الصدر — لمسة لون بس، مش مريلة ولا فم */
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 14),
     new THREE.MeshStandardMaterial({color:CREAM, roughness:0.72}));
-  belly.position.set(0, -0.36, 0.72); belly.scale.set(1, 0.92, 0.38);
+  belly.position.set(0, -0.66, 0.80); belly.scale.set(1, 0.7, 0.3);
   body.add(belly);
 
   /* نجمة ذهبية صغيرة على الصدر — لمسة الهوية */
   (function star(){
     const sh = new THREE.Shape();
-    const R1 = 0.13, R2 = 0.055;
+    const R1 = 0.095, R2 = 0.040;
     for(let i=0;i<10;i++){
       const a = -Math.PI/2 + i*Math.PI/5;
       const r = i%2 ? R2 : R1;
@@ -67,7 +68,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     sh.closePath();
     const m = new THREE.Mesh(new THREE.ShapeGeometry(sh),
       new THREE.MeshStandardMaterial({color:GOLD, roughness:0.35, metalness:0.25, side:THREE.DoubleSide}));
-    m.position.set(0, -0.14, 0.92);
+    m.position.set(0, -0.36, 0.94);
     body.add(m);
   })();
 
@@ -106,11 +107,11 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   /* فم صغير متحكم فيه */
   const mouthMat = new THREE.MeshStandardMaterial({color:MOUTH_IN, roughness:0.5});
   const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.030, 10, 22, Math.PI), mouthMat);
-  mouth.position.set(0, 0.00, 0.93); mouth.rotation.z = Math.PI;
+  mouth.position.set(0, -0.04, 0.95); mouth.rotation.z = Math.PI;
   body.add(mouth);
 
   const openMouth = new THREE.Mesh(new THREE.SphereGeometry(0.12, 18, 12), mouthMat);
-  openMouth.position.set(0, -0.02, 0.92); openMouth.scale.set(1.15, 0.62, 0.2);
+  openMouth.position.set(0, -0.06, 0.95); openMouth.scale.set(1.15, 0.62, 0.2);
   openMouth.visible = false;
   body.add(openMouth);
 
@@ -210,7 +211,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     });
     brows.forEach(({m,x})=>{
       m.position.y = browY;
-      m.rotation.z = (x < 0 ? 1 : -1) * browTilt + Math.sin(t*1.1)*0.02;
+      m.rotation.z = (x < 0 ? -1 : 1) * browTilt + Math.sin(t*1.1)*0.02;
     });
 
     const open = mouthMode === 'open';
@@ -221,7 +222,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
       openMouth.scale.set(1.0 + k*0.25, 0.55 + k*0.35, 0.2);
     } else {
       mouth.rotation.z = Math.PI + mouthFlip*Math.PI;
-      mouth.position.y = 0.00 - mouthFlip*0.03;
+      mouth.position.y = -0.04 - mouthFlip*0.03;
       mouth.scale.set(1, 1 - mouthFlip*0.35, 1);
     }
 
