@@ -11,10 +11,15 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   box-shadow:0 18px 34px -22px #0B3B5E}
 #target small{font:700 15px system-ui;color:#556459}
 #target b{font-family:'HubAmiri',serif;font-weight:400;font-size:38px;line-height:1.45;color:#0F4D34;display:inline-block}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;
+  font-family:'HubAmiri',serif;font-weight:400;color:#12262E;line-height:1;white-space:nowrap;
+  transform:translate(-50%,-50%);will-change:transform}
 #hint{position:fixed;inset-block-end:0;inset-inline:0;text-align:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom));color:#556459;font-size:15px;font-weight:600;pointer-events:none}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud"><span id="round">الجولة 1/5</span><span id="score">⭐ 0</span><span id="fps">--</span></div>
+<div id="labels"></div>
 <div id="target"><div><small>دور على حرف</small><b id="target-letter">بَ</b></div></div>
 <div id="hint">دوس على البالون اللي فيه الحرف</div>
 <script src="../vendor/three.min.js"></script>
@@ -75,6 +80,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   })();
   const gradTex = new THREE.CanvasTexture(gradCv);
   const balloons = [];
+  const labelWrap = document.getElementById('labels');
 
   /* مقياس البكسل → وحدة عالم، عشان نوزّع بالبكسل على شاشة الموبايل مباشرة */
   const vh = 2 * Math.tan((FOV*Math.PI/180)/2) * cam.position.z;
@@ -108,24 +114,21 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     const knot = new THREE.Mesh(knotGeo, new THREE.MeshStandardMaterial({color, roughness:0.55}));
     knot.position.y = -R*1.02; knot.scale.set(1, 0.78, 0.78); spin.add(knot);
     grp.add(spin);
-    const label = new THREE.Mesh(
-      new THREE.PlaneGeometry(R*1.4, R*1.4),
-      new THREE.MeshBasicMaterial({map: letterTexture(ch), transparent:true, depthWrite:false})
-    );
-    label.position.z = R*1.03; grp.add(label);
+    /* الحرف في HTML فوق الكانفس: مستقيم 100% مهما دار البالون، ومقروء على أي شاشة */
+    const labelEl = document.createElement('div');
+    labelEl.className = 'lbl';
+    labelEl.textContent = ch;
+    labelWrap.appendChild(labelEl);
     grp.position.set(slot.x, slot.y, slot.z);
-    grp.userData = {dead:false, baseY:slot.y, phase:Math.random()*Math.PI*2, label, spin, spawn:1, letter:ch, shake:0};
+    grp.userData = {dead:false, baseY:slot.y, phase:Math.random()*Math.PI*2, labelEl, spin, spawn:1, letter:ch, shake:0};
     scene.add(grp);
     balloons.push(grp);
     return grp;
   }
   function setLetter(grp){
-    const old = grp.userData.label.material.map;
     const ch = nextLetter();
     grp.userData.letter = ch;
-    grp.userData.label.material.map = letterTexture(ch);
-    grp.userData.label.material.needsUpdate = true;
-    if(old) old.dispose();
+    grp.userData.labelEl.textContent = ch;
   }
 
   /* توزيع متدرّج على كل الكادر، مسافة أمان 24px من كل حرف، ومفيش فراغ كبير في النص */
@@ -145,6 +148,38 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     firstLetters.push(ch);
     makeBalloon(COLORS[i], {x:w.x, y:w.y, z:s.z}, ch);
   });
+  const calCv = document.createElement('canvas'); const cal = calCv.getContext('2d');
+  cal.font = '100px HubAmiri, serif';
+  function inkHeight(ch){
+    const m = cal.measureText(ch);
+    return ((m.actualBoundingBoxAscent||70) + (m.actualBoundingBoxDescent||25)) || 100;
+  }
+  const projV = new THREE.Vector3(), projE = new THREE.Vector3();
+  function placeLabel(b){
+    const el = b.userData.labelEl;
+    if(!el) return;
+    if(b.userData.dead){ el.style.display = 'none'; return; }
+    el.style.display = 'flex';
+    projV.copy(b.position).project(cam);
+    const sx = (projV.x*0.5+0.5)*innerWidth;
+    const sy = (-projV.y*0.5+0.5)*innerHeight;
+    projE.set(b.position.x + R, b.position.y, b.position.z).project(cam);
+    const rpx = Math.abs(((projE.x*0.5+0.5)*innerWidth) - sx);
+    const inkPx = rpx * 0.8;
+    const fs = inkPx * 100 / inkHeight(b.userData.letter);
+    el.style.fontSize = fs.toFixed(1) + 'px';
+    el.style.transform = `translate(-50%,-50%) translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`;
+    el.dataset.rpx = rpx.toFixed(1);
+  }
+  window.__dbg = ()=> balloons.map(b=>({
+    letter: b.userData.letter,
+    dead: b.userData.dead,
+    groupRot: [ +b.rotation.x.toFixed(3), +b.rotation.y.toFixed(3), +b.rotation.z.toFixed(3) ],
+    labelTransform: getComputedStyle(b.userData.labelEl).transform,
+    labelRect: (()=>{ const r = b.userData.labelEl.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]; })(),
+    ballPx: (()=>{ const v = b.position.clone().project(cam); return [Math.round((v.x*0.5+0.5)*innerWidth), Math.round((-v.y*0.5+0.5)*innerHeight)]; })()
+  }));
+
   /* الحرف المطلوب — الطفل لازم يعرف يدوس على إيه */
   let targetLetter = '';
   const targetEl = document.getElementById('target-letter');
@@ -273,6 +308,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
       p.material.opacity = Math.max(0, p.userData.life/0.9);
       p.scale.setScalar(0.6 + p.userData.life);
     }
+    balloons.forEach(placeLabel);
     renderer.render(scene, cam);
     frames++;
     qAcc += dt; qN++;
