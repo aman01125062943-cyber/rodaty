@@ -179,7 +179,10 @@
     g2.innerHTML = '<span class="g-ico">🎣</span><span class="g-t"><span class="g-name">صيد الصوت</span>'
       + '<span class="g-desc">اسمع الحرف واصطد اللي يشبهه</span></span>'
       + '<span class="g-stars">' + starsText(u.id, l.id, 'sound') + '</span>';
-    g2.onclick = function () { playSound(); };
+    g2.onclick = function () {
+      location.href = 'game-sound.html?u=' + encodeURIComponent(u.id) + '&l=' + encodeURIComponent(l.id)
+        + '&letters=' + encodeURIComponent(l.letters.join(','));
+    };
     list.appendChild(g2);
 
     var g3 = el('button', 'gh-game');
