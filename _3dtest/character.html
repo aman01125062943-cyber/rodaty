@@ -112,7 +112,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   body.add(mouth);
 
   const openMouth = new THREE.Mesh(new THREE.SphereGeometry(0.12, 18, 12), mouthMat);
-  openMouth.position.set(0, -0.06, 0.95); openMouth.scale.set(1.15, 0.62, 0.2);
+  openMouth.position.set(0, -0.06, 0.95); openMouth.scale.set(1.45, 0.42, 0.18);
   openMouth.visible = false;
   body.add(openMouth);
 
@@ -212,7 +212,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     });
     brows.forEach(({m,x})=>{
       m.position.y = browY;
-      m.rotation.z = Math.PI/2 + (x < 0 ? -1 : 1) * browTilt + Math.sin(t*1.1)*0.02;
+      m.rotation.z = Math.PI/2 + (x < 0 ? 1 : -1) * browTilt + Math.sin(t*1.1)*0.02;
     });
 
     const open = mouthMode === 'open';
@@ -220,7 +220,8 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     mouth.visible = !open;
     if(open){
       const k = clamp(stateT/0.26, 0, 1);
-      openMouth.scale.set(1.0 + k*0.25, 0.55 + k*0.35, 0.2);
+      openMouth.scale.set(1.45 + k*0.25, 0.42 + k*0.18, 0.18);
+      openMouth.position.y = -0.06 - k*0.02;
     } else {
       mouth.rotation.z = Math.PI + mouthFlip*Math.PI;
       mouth.position.y = -0.04 - mouthFlip*0.03;
