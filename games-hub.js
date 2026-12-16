@@ -108,7 +108,6 @@
     state.unit = null; state.lesson = null;
     app.innerHTML = '';
     var hero = el('div', 'gh-hero');
-    hero.appendChild(el('h2', null, 'أقسام الألعاب التعليمية'));
     hero.appendChild(el('p', null, 'اختار قسمًا، وبعدها درسًا، والعب ألعابه. كل لعبة تخلّصها بتجيب نجوم.'));
     app.appendChild(hero);
 
@@ -266,34 +265,28 @@
       ask.innerHTML = 'اضرب البالونة اللي عليها <b>' + target + '</b>';
 
       var colors = ['#FF8A7A', '#7FD1FF', '#FFD37A', '#B79BFF'];
+      /* شبكة آمنة: هامش 24px من كل ناحية و24px بين البالونات — مفيش قص ومفيش تداخل */
+      var fw = field.clientWidth || 360, fh = field.clientHeight || 500;
+      var M = 24, GAP = 24, BW = 84, BH = 104;
+      var cols = 2, rows = Math.ceil(opts.length / cols);
+      var cellW = (fw - 2 * M - (cols - 1) * GAP) / cols;
+      var cellH = (fh - 2 * M - (rows - 1) * GAP) / rows;
       opts.forEach(function (op, idx) {
         var b = el('div', 'balloon', op);
+        var c = idx % cols, r = Math.floor(idx / cols);
+        var x = M + c * (cellW + GAP) + Math.max(0, (cellW - BW) / 2);
+        var y = M + r * (cellH + GAP) + Math.max(0, (cellH - BH) / 2);
+        b.style.left = Math.round(x) + 'px';
+        b.style.top = Math.round(y) + 'px';
+        b.style.bottom = 'auto';
         b.style.background = 'radial-gradient(circle at 32% 28%, #fff8, transparent 42%), ' + colors[idx % colors.length];
-        var x = 4 + idx * 24 + Math.random() * 10;
-        b.style.left = x + '%';
+        b.style.animation = 'bob 2.8s ease-in-out ' + (idx * 0.3) + 's infinite alternate';
         field.appendChild(b);
-        var dur = 5200 + Math.random() * 1600;
-        var delay = idx * 220;
-        b._off = Math.random() * 0.55; /* يبدأ نص الملعب مش كله من تحت */
-        b.style.animation = 'none';
-        var start = null;
-        function step(ts) {
-          if (start === null) start = ts;
-          var t = (((ts - start - delay) / dur) + (b._off || 0)) % 1;
-          if (t < 0) { requestAnimationFrame(step); return; }
-          var h = field.clientHeight || 420;
-          /* البالونة تبدأ من تحت الشاشة (y=0 مع bottom:-120px) وتطلع لفوق لحد ما تخرج */
-          var y = -(h + 140) * t;
-          b.style.transform = 'translateY(' + y + 'px)';
-          if (t < 1 && !b._dead) { b._raf = requestAnimationFrame(step); }
-        }
-        b._raf = requestAnimationFrame(step);
 
         b.onclick = function () {
           if (locked || b._dead) return;
           if (op === target) {
             locked = true; b._dead = true;
-            cancelAnimationFrame(b._raf);
             b.classList.add('pop');
             score++;
             sfxRight();
