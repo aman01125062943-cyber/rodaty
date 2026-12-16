@@ -111,6 +111,16 @@
     hero.appendChild(el('p', null, 'اختار قسمًا، وبعدها درسًا، والعب ألعابه. كل لعبة تخلّصها بتجيب نجوم.'));
     app.appendChild(hero);
 
+    var stage = el('div', 'gh-stage');
+    stage.setAttribute('data-hero3d', '1');
+    stage.setAttribute('data-h', '280');
+    stage.setAttribute('data-balloons', JSON.stringify([
+      { side: 'l', text: 'نِلْعَب مَع بَعْض!' },
+      { side: 'r', text: 'اختَار القِسْم!' }
+    ]));
+    app.appendChild(stage);
+    if (window.HeroStage) setTimeout(function () { window.HeroStage.autoMount(); }, 0);
+
     var grid = el('div', 'gh-units');
     UNITS.forEach(function (u) {
       var done = u.lessons.filter(function (l) { return (store[u.id + '/' + l.id] || 0) > 0; }).length;

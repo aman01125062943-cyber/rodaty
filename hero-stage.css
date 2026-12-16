@@ -1,0 +1,19 @@
+/* بالونات الكلام فوق مسرح الشخصيات */
+[data-hero3d]{position:relative;border-radius:34px;background:linear-gradient(180deg,#EAF4FD 0%,#F7FBFE 55%,#FAF5E6 100%);overflow:hidden}
+.hs-balloon{
+  position:absolute;top:14px;z-index:3;max-width:47%;
+  background:#FFFDF8;color:#1F2D24;border:1px solid #E4DCC6;border-radius:22px;
+  padding:10px 14px;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;
+  font-size:14px;font-weight:700;line-height:1.45;box-shadow:0 10px 22px rgba(8,37,28,.13);
+  animation:hsPop .5s cubic-bezier(.2,1.3,.4,1) both;
+}
+.hs-balloon::after{
+  content:"";position:absolute;bottom:-7px;width:14px;height:14px;background:#FFFDF8;
+  border-right:1px solid #E4DCC6;border-bottom:1px solid #E4DCC6;transform:rotate(45deg);
+}
+.hs-l{left:4%}.hs-l::after{left:22px}
+.hs-r{right:4%}.hs-r::after{right:22px}
+@keyframes hsPop{from{opacity:0;transform:translateY(10px) scale(.86)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.hs-balloon{animation:none}}
+.hero-stage{width:100%;align-self:stretch;min-height:200px}
+.welcome .hero-stage{max-width:420px}

@@ -282,8 +282,14 @@ var App = (function () {
     var hello = state.name ? 'أَهْلًا يَا ' + state.name + '!' : 'أَهْلًا يَا بَطَل!';
     hero.appendChild(el('div', 'hero-inner',
       '<h2>' + hello + '</h2><p>إيه اللي هنلعبه النهاردة؟</p>'));
-    var m = el('div', 'mascot', mascotSVG(104));
-    hero.appendChild(m);
+    var st = el('div', 'hero-stage');
+    st.setAttribute('data-hero3d', '1');
+    st.setAttribute('data-h', '300');
+    st.setAttribute('data-balloons', JSON.stringify([
+      { side: 'l', text: 'أَهْلًا يَا بَطَل!' },
+      { side: 'r', text: 'يَلَّا نِلْعَب وِنِتْعَلِّم!' }
+    ]));
+    hero.appendChild(st);
     s.appendChild(hero);
 
     var g = el('div', 'tile-grid');

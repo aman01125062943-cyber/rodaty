@@ -59,3 +59,6 @@ body{background:var(--rh-sky);color:var(--rh-ink);font-family:var(--rh-f-ui)}
 .gh-game .g-t{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start}
 .gh-game .g-name{display:block;line-height:1.35}
 .gh-game .g-desc{display:block;line-height:1.45;margin-top:0}
+
+/* مسرح الشخصيات في صفحة الأقسام */
+.gh-stage{margin:6px 0 14px}

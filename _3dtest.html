@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#EAF4FD}canvas{display:block}</style></head>
+<body><script src="vendor/three.min.js"></script><script>
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(50,390/844,0.1,100); cam.position.z=6;
+const rn=new THREE.WebGLRenderer({antialias:true}); rn.setSize(390,844); rn.setPixelRatio(1); document.body.appendChild(rn.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,0.85));
+const d=new THREE.DirectionalLight(0xffffff,1.1); d.position.set(3,4,5); scene.add(d);
+const geo=new THREE.SphereGeometry(0.9,24,18);
+const mat=new THREE.MeshStandardMaterial({color:0xFF8A7A,roughness:0.35,metalness:0.05});
+const balls=[];
+for(let i=0;i<6;i++){const m=new THREE.Mesh(geo,mat.clone()); m.position.set((i%3-1)*1.6, (Math.floor(i/3)-0.5)*1.8, -0.5+i*0.2); scene.add(m); balls.push(m);}
+let frames=0, t0=performance.now(), worst=0, last=t0;
+function loop(){requestAnimationFrame(loop); const now=performance.now(); const dt=now-last; last=now; if(dt>worst) worst=dt;
+ balls.forEach((b,i)=>{b.rotation.y+=0.02; b.rotation.x+=0.008;});
+ rn.render(scene,cam); frames++;
+ if(now-t0>3000){ window.__fps=Math.round(frames/((now-t0)/1000)); window.__worst=Math.round(worst); }
+}
+loop();
+window.__gl = rn.getContext().getParameter(rn.getContext().VERSION);
+</script></body></html>

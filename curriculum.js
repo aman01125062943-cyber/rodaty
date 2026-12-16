@@ -1204,14 +1204,28 @@ const CURRICULUM = [
     return { kind: 'ابدأ من هنا', title: 'حروفي', emoji: '🔤', sub: 'اختار درس', color: 'coral', href: '#/ar' };
   }
 
+  /* مسرح الشخصيات 3D (حمزة وتسنيم) + بالونات كلام */
+  function heroStage(h, balloons) {
+    var d = el('div', 'hero-stage');
+    d.setAttribute('data-hero3d', '1');
+    d.setAttribute('data-h', String(h || 300));
+    d.setAttribute('data-balloons', JSON.stringify(balloons || [
+      { side: 'l', text: 'أَهْلًا يَا بَطَل!' },
+      { side: 'r', text: 'يَلَّا نِلْعَب وِنِتْعَلِّم!' }
+    ]));
+    if (window.HeroStage) setTimeout(function () { window.HeroStage.autoMount(); }, 0);
+    return d;
+  }
+  window.heroStageEl = heroStage;
+
   S.home = function () {
     var s = el('section', 'screen home');
     /* لسه مفيش طفل: شاشة ترحيب نضيفة من غير أي محتوى */
     if (!App.profiles().length) {
       var w = el('div', 'welcome');
-      w.appendChild(el('div', 'wc-mascot', App.mascotSVG(132)));
       w.appendChild(el('h1', 'wc-title', 'أَهْلًا بِيك فِي عَالَم حَمْزَة'));
       w.appendChild(el('p', 'wc-sub', 'ألعاب وحروف وأرقام لكل الأطفال — من غير حساب ومن غير إعلانات'));
+      w.appendChild(heroStage(300));
       var playBtn = el('button', 'btn coral wide wc-play', 'يلا نلعب ▶');
       playBtn.type = 'button';
       playBtn.setAttribute('aria-label', 'ابدأ اللعب على طول من غير تسجيل');
@@ -1238,6 +1252,7 @@ const CURRICULUM = [
     var hero = el('div', 'hero');
     var hello = state.name ? 'أَهْلًا يَا ' + state.name + '!' : 'أَهْلًا يَا بَطَل!';
     hero.appendChild(el('div', 'hero-inner', '<h2>' + hello + '</h2><p>يلا نكمّل من حيث ما وقفنا</p>'));
+    hero.appendChild(heroStage(280));
     hero.appendChild(el('div', 'mascot', App.mascotSVG(104)));
     s.appendChild(hero);
 
