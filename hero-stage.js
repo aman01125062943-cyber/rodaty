@@ -67,7 +67,7 @@
     head.add(top);
 
     /* خلف وأجناب: كورة مفتوحة من ناحية الوش (فتحة ١٢٦°) */
-    var back = new T.Mesh(new T.SphereGeometry(0.505, 30, 22, Math.PI * 0.35, Math.PI * 1.30), HIJ);
+    var back = new T.Mesh(new T.SphereGeometry(0.505, 30, 22, Math.PI * 0.85, Math.PI * 1.30), HIJ);
     back.position.set(0, 0.0, -0.04); back.scale.set(1.04, 1.05, 1.04); back.castShadow = true;
     head.add(back);
 
