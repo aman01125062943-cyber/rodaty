@@ -7,7 +7,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
 #hud{position:fixed;inset-block-start:0;inset-inline:0;display:flex;flex-wrap:nowrap;justify-content:center;gap:7px;padding:10px 8px;font-weight:700;color:#0F4D34;pointer-events:none}
 #hud span{background:#fff;border:1px solid #E4DCC6;border-radius:999px;padding:5px 10px;box-shadow:0 6px 16px -8px rgba(11,59,94,.4);font-size:12.5px;white-space:nowrap}
 #target{position:fixed;inset-block-start:58px;inset-inline:0;display:flex;justify-content:center;pointer-events:none}
-#target div{background:#FFFDF8;border:2px solid #E9D7AE;border-radius:22px;padding:10px 18px 10px;display:flex;align-items:center;gap:10px;
+#target div{background:#FFFDF8;border:2px solid #E9D7AE;border-radius:22px;padding:14px 18px 10px;display:flex;align-items:center;gap:10px;
   box-shadow:0 18px 34px -22px #0B3B5E}
 #target small{font:700 15px system-ui;color:#556459}
 #target b{font-family:'HubAmiri',serif;font-weight:400;font-size:38px;line-height:1.45;color:#0F4D34;display:inline-block}
@@ -158,7 +158,7 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   function placeLabel(b){
     const el = b.userData.labelEl;
     if(!el) return;
-    if(b.userData.dead){ el.style.display = 'none'; return; }
+    if(b.userData.dead || !b.visible){ el.style.display = 'none'; return; }
     el.style.display = 'flex';
     projV.copy(b.position).project(cam);
     const sx = (projV.x*0.5+0.5)*innerWidth;
