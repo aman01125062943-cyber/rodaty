@@ -676,6 +676,12 @@ var App = (function () {
       : '';
     s.appendChild(el('h1', 'page-title', '🎮 ألعاب حرة'));
     s.appendChild(el('p', 'sub', 'كل لعبة بتتفتح بعد درسها' + (lvName ? ' — ' + lvName : '') + '. «اجري واقفز» و«الذاكرة» مفتوحين دايمًا.'));
+    /* قسم الحروف والحركات — الألعاب التعليمية الجديدة (games-hub) */
+    var hubCard = document.createElement('a');
+    hubCard.className = 'hub-card';
+    hubCard.href = 'games-hub.html';
+    hubCard.innerHTML = '<span class="hub-card-emoji">🎈</span><span class="hub-card-txt"><b>الحروف والحركات</b><small>7 وحدات · 13 درساً · بالونات وصيد وذاكرة</small></span><span class="hub-card-go">ابدأ ➜</span>';
+    s.appendChild(hubCard);
     /* كل الألعاب لكل المستويات — مفيش شاشة ألعاب فاضية أبدًا */
     if (App.profiles().length > 1) {
       var quizCard = el('a', 'duel-banner quiz-banner');

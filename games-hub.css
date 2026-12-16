@@ -1,0 +1,164 @@
+/* أقسام الألعاب التعليمية — عالم حمزة */
+:root{
+  --ink:#12231C; --paper:#FFFDF6; --cream:#F6EEDC;
+  --green:#0E3B2E; --green2:#17594A; --gold:#C79E4E; --gold2:#E9C877;
+  --coral:#FF6B4A; --sky:#3FA9F5; --violet:#8B5CF6; --mint:#2FBF9B;
+  --r:18px; --shadow:0 10px 26px rgba(14,59,46,.16);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Segoe UI',Tahoma,system-ui,sans-serif;
+  background:radial-gradient(1200px 600px at 50% -10%,#17594A 0%,#0E3B2E 55%,#08251C 100%);
+  color:var(--ink); min-height:100vh; padding-bottom:calc(18px + env(safe-area-inset-bottom));
+}
+.gh-top{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+  padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+  background:rgba(8,37,28,.92);backdrop-filter:blur(8px);color:#F6F1E4;
+}
+.gh-top h1{font-size:16px;margin:0;flex:1;text-align:center;font-weight:700}
+.gh-back{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;text-decoration:none;
+  background:rgba(255,255,255,.12);color:#F6F1E4;font-size:17px;transform:scaleX(-1)
+}
+.gh-stars{font-size:13px;background:rgba(255,255,255,.10);padding:6px 10px;border-radius:999px;white-space:nowrap}
+
+main{max-width:640px;margin:0 auto;padding:14px 12px 0}
+
+/* ===== شاشة الأقسام ===== */
+.gh-hero{
+  background:linear-gradient(160deg,#FFFDF6,#F6EEDC);border-radius:22px;padding:16px 16px 14px;
+  box-shadow:var(--shadow);margin-bottom:14px
+}
+.gh-hero h2{margin:0 0 4px;font-size:19px;color:var(--green)}
+.gh-hero p{margin:0;font-size:13px;color:#5B6B62;line-height:1.6}
+.gh-units{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (min-width:520px){ .gh-units{grid-template-columns:1fr 1fr 1fr} }
+.gh-unit{
+  background:var(--paper);border-radius:var(--r);padding:13px 12px;border:1px solid rgba(18,35,28,.08);
+  box-shadow:0 6px 16px rgba(8,37,28,.10);text-align:start;font:inherit;color:inherit;cursor:pointer;
+  display:flex;flex-direction:column;gap:6px;transition:transform .12s ease
+}
+.gh-unit:active{transform:scale(.97)}
+.gh-unit .u-emoji{font-size:24px;line-height:1}
+.gh-unit .u-name{font-size:15px;font-weight:700;color:var(--green)}
+.gh-unit .u-sub{font-size:11.5px;color:#6B7C73}
+.gh-unit .u-bar{height:6px;border-radius:99px;background:rgba(18,35,28,.08);overflow:hidden}
+.gh-unit .u-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--gold));width:0}
+
+/* ===== شاشة الدروس ===== */
+.gh-lessons{display:flex;flex-direction:column;gap:10px}
+.gh-lesson{
+  background:var(--paper);border-radius:var(--r);padding:13px;display:flex;align-items:center;gap:12px;
+  border:1px solid rgba(18,35,28,.08);box-shadow:0 6px 16px rgba(8,37,28,.10);cursor:pointer;font:inherit;color:inherit;text-align:start
+}
+.gh-lesson .l-num{
+  width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(160deg,var(--green2),var(--green));color:#F6F1E4;font-weight:700;font-size:15px
+}
+.gh-lesson .l-body{flex:1;min-width:0}
+.gh-lesson .l-title{font-size:15px;font-weight:700;color:var(--green);margin-bottom:2px}
+.gh-lesson .l-meta{font-size:11.5px;color:#6B7C73}
+.gh-lesson .l-go{font-size:18px;color:var(--gold)}
+
+/* ===== شاشة ألعاب الدرس ===== */
+.gh-games{display:flex;flex-direction:column;gap:10px}
+.gh-game{
+  background:var(--paper);border-radius:var(--r);padding:14px;display:flex;align-items:center;gap:12px;
+  border:1px solid rgba(18,35,28,.08);box-shadow:0 6px 16px rgba(8,37,28,.10);cursor:pointer;font:inherit;color:inherit;text-align:start
+}
+.gh-game .g-ico{
+  width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;flex:0 0 auto;
+  background:linear-gradient(160deg,#FFE9C9,#F7D79B)
+}
+.gh-game .g-t{flex:1;min-width:0}
+.gh-game .g-name{font-size:15px;font-weight:700;color:var(--green)}
+.gh-game .g-desc{font-size:11.5px;color:#6B7C73;margin-top:2px}
+.gh-game .g-stars{font-size:12px;color:#B8860B;white-space:nowrap}
+.gh-game[data-soon="1"]{opacity:.62}
+
+/* ===== شاشة اللعب (بالونات) ===== */
+.play{position:fixed;inset:0;background:linear-gradient(180deg,#BFE9FF 0%,#E8F7FF 45%,#FFFDF6 100%);display:flex;flex-direction:column;z-index:40}
+.play-top{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;color:#0E3B2E}
+.play-top .p-close{width:36px;height:36px;border-radius:11px;border:0;background:rgba(14,59,46,.10);font-size:16px;cursor:pointer}
+.play-top .p-round{flex:1;text-align:center;font-size:14px;font-weight:700}
+.play-top .p-score{font-size:13px;font-weight:700;background:rgba(199,158,78,.22);padding:5px 9px;border-radius:999px}
+.play-ask{text-align:center;font-size:15px;color:#134E3E;padding:0 16px 6px;font-weight:700}
+.play-ask b{font-size:26px;color:#C0392B;display:inline-block;margin:0 6px}
+.field{position:relative;flex:1;overflow:hidden}
+.balloon{
+  position:absolute;bottom:-120px;width:74px;height:92px;border-radius:50% 50% 46% 46%;
+  display:grid;place-items:center;font-size:26px;font-weight:700;color:#123;
+  box-shadow:inset -8px -10px 18px rgba(0,0,0,.10),0 6px 14px rgba(0,0,0,.10);
+  cursor:pointer;will-change:transform;user-select:none
+}
+.balloon::after{
+  content:'';position:absolute;bottom:-16px;left:50%;width:2px;height:16px;background:rgba(0,0,0,.22);transform:translateX(-50%)
+}
+.balloon.pop{animation:pop .28s ease forwards}
+@keyframes pop{to{transform:scale(1.5);opacity:0}}
+.balloon.wrong{animation:shake .3s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.play-dots{display:flex;gap:6px;justify-content:center;padding:8px 0 calc(10px + env(safe-area-inset-bottom))}
+.play-dots i{width:12px;height:12px;border-radius:99px;background:rgba(14,59,46,.20)}
+.play-dots i.on{background:#2FBF9B}
+
+/* ===== النتيجة ===== */
+.result{position:fixed;inset:0;display:grid;place-items:center;background:rgba(8,37,28,.55);z-index:60;padding:20px}
+.result-card{background:var(--paper);border-radius:24px;padding:22px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.result-card .r-emoji{font-size:46px}
+.result-card h3{margin:6px 0 4px;font-size:20px;color:var(--green)}
+.result-card .r-stars{font-size:30px;letter-spacing:4px;color:#E0A82E;margin:6px 0}
+.result-card .r-line{font-size:19px;font-weight:700;color:#20463A;margin-bottom:14px;line-height:1.7}
+.result-card .r-btns{display:flex;gap:8px}
+.result-card button{flex:1;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:700;cursor:pointer}
+.result-card .r-again{background:linear-gradient(160deg,#17594A,#0E3B2E);color:#F6F1E4}
+.result-card .r-back{background:rgba(14,59,46,.10);color:var(--green)}
+.gh-toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;
+  background:rgba(14,59,46,.95);color:#F6F1E4;padding:10px 16px;border-radius:999px;font-size:13px;
+  transition:all .25s ease;z-index:80;pointer-events:none
+}
+.gh-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== خط الحروف والأرقام: عربي صحيح وعلامات في مكانها ===== */
+@font-face{font-family:'HubAmiri';src:url('assets/fonts/Amiri-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'HubAmiri';src:url('assets/fonts/Amiri-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'HubPlex';src:url('assets/fonts/IBMPlexSansArabic-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'HubPlex';src:url('assets/fonts/IBMPlexSansArabic-400.woff2') format('woff2');font-weight:400;font-display:swap}
+/* الحروف في Amiri عشان العلامات تقعد في مكانها، والأرقام في Plex أوضح للقراءة */
+.play-ask b,.balloon{font-family:'HubAmiri','Segoe UI',Tahoma,sans-serif}
+.play-top .p-round,.play-top .p-score,.result-card .r-line,.gh-lesson .l-num,.gh-unit .u-sub,.gh-lesson .l-meta{
+  font-family:'HubPlex','Segoe UI',Tahoma,sans-serif;
+  font-variant-numeric:normal;
+}
+.play-ask b{font-size:30px;line-height:1.4;padding:0 4px}
+.balloon{font-size:30px;line-height:1}
+.play-top .p-round{font-size:20px;letter-spacing:.5px}
+.play-top .p-score{font-size:16px}
+
+/* ===== لعبة صيد الصوت ===== */
+.field.sea{background:linear-gradient(#BFE9F8 0%,#E8F7FF 55%,#CFF0E4 100%);overflow:hidden}
+.fish{
+  position:absolute;left:-110px;width:84px;height:84px;border:0;border-radius:50% 50% 46% 46%;
+  display:grid;place-items:center;font-size:32px;font-weight:700;color:#123;cursor:pointer;
+  font-family:'HubAmiri','Segoe UI',Tahoma,sans-serif;
+  box-shadow:inset -8px -10px 18px rgba(0,0,0,.10),0 6px 14px rgba(0,0,0,.12);
+  will-change:transform;user-select:none
+}
+.fish::after{content:'';position:absolute;inset:-7px;border-radius:inherit;border:3px dashed rgba(255,255,255,.6);opacity:.75;pointer-events:none}
+.fish.caught{opacity:0;filter:brightness(1.7);transition:opacity .35s ease,filter .35s ease}
+.fish.wrong{animation:wrongFlash .34s ease}
+@keyframes wrongFlash{
+  0%,100%{box-shadow:inset -8px -10px 18px rgba(0,0,0,.10),0 6px 14px rgba(0,0,0,.12)}
+  50%{box-shadow:0 0 0 7px rgba(214,69,69,.55),inset -8px -10px 18px rgba(0,0,0,.10)}
+}
+.p-hear{
+  border:0;border-radius:999px;padding:9px 16px;font:inherit;font-size:15px;font-weight:700;
+  background:linear-gradient(160deg,#17594A,#0E3B2E);color:#F6F1E4;cursor:pointer;margin-inline-end:8px
+}
+.p-hear:active{transform:scale(.97)}
+.ask-txt{display:inline-block;vertical-align:middle;font-size:15px}
+/* البالونة الغلط: وميض بدل ما تتحرك من مكانها */
+.balloon.wrong{animation:wrongFlash .34s ease}
