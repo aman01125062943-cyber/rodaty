@@ -2,17 +2,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:'HubAmiri';src:url('../assets/fonts/Amiri-400.woff2') format('woff2');font-display:block}
-html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:system-ui}
+html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:system-ui;touch-action:manipulation}
 #c{display:block;width:100vw;height:100vh}
-#hud{position:fixed;inset-block-start:0;inset-inline:0;display:flex;justify-content:center;gap:14px;padding:14px;font-weight:700;color:#0F4D34}
-#hud span{background:#fff;border:1px solid #E4DCC6;border-radius:999px;padding:6px 14px;box-shadow:0 6px 16px -8px rgba(11,59,94,.4)}
+#hud{position:fixed;inset-block-start:0;inset-inline:0;display:flex;justify-content:center;gap:12px;padding:14px;font-weight:700;color:#0F4D34;pointer-events:none}
+#hud span{background:#fff;border:1px solid #E4DCC6;border-radius:999px;padding:6px 14px;box-shadow:0 6px 16px -8px rgba(11,59,94,.4);font-size:15px}
+#hint{position:fixed;inset-block-end:0;inset-inline:0;text-align:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom));color:#556459;font-size:15px;font-weight:600;pointer-events:none}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud"><span id="round">الجولة 1 من 5</span><span id="score">⭐ 0</span><span id="fps">--</span></div>
+<div id="hint">دوس على البالون اللي فيه الحرف</div>
 <script src="../vendor/three.min.js"></script>
 <script>
 (async function(){
-  const LETTERS = ['بَ','تَ','سَ','مَ'];
+  const POOL_LETTERS = ['بَ','تَ','سَ','مَ','نَ','لَ','حَ','رَ'];
+  let letterIdx = 0;
   await document.fonts.load('64px HubAmiri').catch(()=>{});
   await document.fonts.ready.catch(()=>{});
 
@@ -23,66 +26,97 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   renderer.setClearColor(0xEAF4FD, 1);
 
   const scene = new THREE.Scene();
-  const cam = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, 0.1, 100);
+  const FOV = 42;
+  const cam = new THREE.PerspectiveCamera(FOV, innerWidth/innerHeight, 0.1, 100);
   cam.position.set(0, 0, 10);
 
   scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xDCEBFA, 0.95));
-  const key = new THREE.DirectionalLight(0xffffff, 0.62); key.position.set(2.5, 5, 6); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xBFE3FF, 0.30); rim.position.set(-5, -2, 3); scene.add(rim);
+  const key = new THREE.DirectionalLight(0xffffff, 0.55); key.position.set(2.5, 5, 6); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xBFE3FF, 0.28); rim.position.set(-5, -2, 3); scene.add(rim);
 
+  /* الحرف: نقيس حبر الرسم بالبكسل ونوسّطه، عشان الحركات (الفتحة) متزحلقش الحرف */
   function letterTexture(ch){
     const s = 256, cv = document.createElement('canvas'); cv.width = cv.height = s;
     const g = cv.getContext('2d');
-    g.fillStyle = '#12261E'; g.textAlign='center'; g.textBaseline='middle';
-    g.font = '150px HubAmiri, serif';
-    g.fillText(ch, s/2, s/2 + 8);
+    const fs = 150;
+    g.font = fs + 'px HubAmiri, serif';
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.fillStyle = '#12261E';
+    const m = g.measureText(ch);
+    const asc = m.actualBoundingBoxAscent || fs*0.7;
+    const desc = m.actualBoundingBoxDescent || fs*0.25;
+    const inkH = Math.max(1, asc + desc);
+    const inkW = Math.max(1, (m.actualBoundingBoxLeft||0) + (m.actualBoundingBoxRight||0) || m.width);
+    const scale = Math.min((s*0.57)/inkH, (s*0.72)/inkW);
+    g.setTransform(scale,0,0,scale,0,0);
+    const cx = (s/2)/scale, cy = (s/2)/scale;
+    g.fillText(ch, cx, cy + (asc - desc)/2);
     const t = new THREE.CanvasTexture(cv); t.anisotropy = 4; return t;
   }
 
   const COLORS = [0xFF8A7A, 0x7FD1FF, 0xFFD37A, 0xB79BFF];
   const balloonGeo = new THREE.SphereGeometry(1, 28, 20);
-  const knotGeo = new THREE.ConeGeometry(0.16, 0.28, 12);
+  const knotGeo = new THREE.ConeGeometry(0.13, 0.22, 12);
   const balloons = [];
 
-  function makeBalloon(ch, color, pos){
+  /* مقياس البكسل → وحدة عالم، عشان نوزّع بالبكسل على شاشة الموبايل مباشرة */
+  const vh = 2 * Math.tan((FOV*Math.PI/180)/2) * cam.position.z;
+  const vw = vh * (innerWidth/innerHeight);
+  const pxPerUnit = innerHeight / vh;
+  const pxToWorld = (px, py) => ({
+    x: (px - innerWidth/2) / pxPerUnit,
+    y: (innerHeight/2 - py) / pxPerUnit
+  });
+  /* قطر البالونة = 28% من عرض الشاشة */
+  const R = (0.28 * innerWidth / pxPerUnit) / 2;
+
+  function makeBalloon(color, slot){
     const grp = new THREE.Group();
-    const mat = new THREE.MeshStandardMaterial({color, roughness:0.62, metalness:0.0});
+    const mat = new THREE.MeshStandardMaterial({color, roughness:0.66, metalness:0.0});
     const body = new THREE.Mesh(balloonGeo, mat);
     body.scale.set(R, R*1.06, R);
     grp.add(body);
-    const knot = new THREE.Mesh(knotGeo, new THREE.MeshStandardMaterial({color, roughness:0.5}));
-    knot.position.y = -R*1.22; knot.rotation.x = Math.PI; grp.add(knot);
-    const tex = letterTexture(ch);
-    const label = new THREE.Mesh(new THREE.PlaneGeometry(R*0.8, R*0.8), new THREE.MeshBasicMaterial({map:tex, transparent:true}));
+    const knot = new THREE.Mesh(knotGeo, new THREE.MeshStandardMaterial({color, roughness:0.55}));
+    knot.position.y = -R*1.14; knot.rotation.x = Math.PI; grp.add(knot);
+    const label = new THREE.Mesh(
+      new THREE.PlaneGeometry(R*1.4, R*1.4),
+      new THREE.MeshBasicMaterial({map: letterTexture(POOL_LETTERS[letterIdx++ % POOL_LETTERS.length]), transparent:true, depthWrite:false})
+    );
     label.position.z = R*1.03; grp.add(label);
-    grp.position.set(pos.x, pos.y, pos.z);
-    grp.userData = {ch, dead:false, baseY:pos.y, phase:Math.random()*Math.PI*2};
+    grp.position.set(slot.x, slot.y, slot.z);
+    grp.userData = {dead:false, baseY:slot.y, phase:Math.random()*Math.PI*2, label, spawn:1};
     scene.add(grp);
     balloons.push(grp);
     return grp;
   }
+  function setLetter(grp){
+    const old = grp.userData.label.material.map;
+    grp.userData.label.material.map = letterTexture(POOL_LETTERS[letterIdx++ % POOL_LETTERS.length]);
+    grp.userData.label.material.needsUpdate = true;
+    if(old) old.dispose();
+  }
 
-  /* توزيع بيتحسب على نسبة الشاشة عشان مفيش بالونة تخرج بره الكادر */
-  const vh = 2 * Math.tan((42*Math.PI/180)/2) * cam.position.z;
-  const vw = vh * (innerWidth/innerHeight);
-  /* قطر البالونة = 28% من عرض الشاشة، وشبكة 2×2 بفراغ واضح */
-  const R = (0.28 * vw) / 2;
-  const GAP = R * 0.55;
-  const W = R + GAP/2 + R/2;           /* مركز العمود */
-  const H = Math.min((vh/2) - R*1.15 - 0.25, 2.4);
-  const slots = [
-    {x:-W, y: H}, {x: W, y: H},
-    {x:-W, y:-H}, {x: W, y:-H}
+  /* توزيع متدرّج على كل الكادر، مسافة أمان 24px من كل حرف، ومفيش فراغ كبير في النص */
+  const SAFE = 24;
+  const dPx = 2*R*pxPerUnit;                       /* قطر البالونة بالبكسل */
+  const half = dPx/2;
+  const pxSlots = [
+    {x: SAFE + half + dPx*0.10,        y: 0.255*innerHeight, z: 0.00},
+    {x: innerWidth - SAFE - half - dPx*0.02, y: 0.365*innerHeight, z: 0.25},
+    {x: SAFE + half + dPx*0.02,        y: 0.585*innerHeight, z:-0.15},
+    {x: innerWidth - SAFE - half - dPx*0.10, y: 0.700*innerHeight, z: 0.10}
   ];
-  slots.forEach((s,i)=> makeBalloon(LETTERS[i], COLORS[i], {x:s.x, y:s.y, z:(i%2? 0.2 : -0.2)}));
+  pxSlots.forEach((s,i)=>{
+    const w = pxToWorld(s.x, s.y);
+    makeBalloon(COLORS[i], {x:w.x, y:w.y, z:s.z});
+  });
 
-  /* جزيئات التفقيغ — بركة جاهزة، مفيش إنشاء وقت اللعب (ده اللي كان بيجمّد اللحظة) */
+  /* جزيئات التفقيغ — بركة جاهزة، مفيش إنشاء وقت اللعب */
   const POOL = 24;
   const pGeo = new THREE.SphereGeometry(0.09, 8, 6);
-  const pMat = new THREE.MeshBasicMaterial({color:0xffffff, transparent:true});
   const particles = [];
   for(let i=0;i<POOL;i++){
-    const m = new THREE.Mesh(pGeo, pMat.clone());
+    const m = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({color:0xffffff, transparent:true}));
     m.visible = false; m.userData.life = 0; m.userData.v = new THREE.Vector3();
     scene.add(m); particles.push(m);
   }
@@ -104,19 +138,23 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   const ray = new THREE.Raycaster();
   const ptr = new THREE.Vector2();
   let score = 0;
+  const scoreEl = document.getElementById('score');
   canvas.addEventListener('pointerdown', (e)=>{
     ptr.x = (e.clientX/innerWidth)*2-1;
     ptr.y = -(e.clientY/innerHeight)*2+1;
     ray.setFromCamera(ptr, cam);
     const hits = ray.intersectObjects(balloons.filter(b=>!b.userData.dead), true);
     if(!hits.length) return;
-    let obj = hits[0].object; while(obj.parent && !obj.userData.ch) obj = obj.parent;
-    if(!obj.userData.ch || obj.userData.dead) return;
-    obj.userData.dead = true;
-    burst(obj.position.clone(), obj.children[0].material.color.getHex());
-    obj.visible = false;
+    let obj = hits[0].object;
+    while(obj.parent && !obj.userData.label) obj = obj.parent;
+    const grp = obj;
+    if(!grp.userData || grp.userData.dead) return;
+    grp.userData.dead = true;
+    grp.userData.respawn = performance.now() + 1000;
+    burst(grp.position.clone(), grp.children[0].material.color.getHex());
+    grp.visible = false;
     score++;
-    document.getElementById('score').textContent = '⭐ ' + score;
+    scoreEl.textContent = '⭐ ' + score;
   });
 
   let frames=0, t0=performance.now(), worst=0, last=t0, fpsEl=document.getElementById('fps');
@@ -125,10 +163,19 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     const now = performance.now(), dt = now-last; last = now;
     if(dt > worst) worst = dt;
     balloons.forEach(b=>{
-      if(b.userData.dead) return;
-      b.position.y = b.userData.baseY + Math.sin(now/900 + b.userData.phase)*0.12;
-      b.rotation.y = Math.sin(now/1400 + b.userData.phase)*0.28;
-      b.rotation.z = Math.sin(now/1100 + b.userData.phase)*0.06;
+      const u = b.userData;
+      if(u.dead){
+        if(u.respawn && now > u.respawn){ u.dead = false; u.respawn = 0; u.spawn = 0; setLetter(b); b.visible = true; }
+        return;
+      }
+      if(u.spawn < 1){
+        u.spawn = Math.min(1, u.spawn + dt/260);
+        const s = 0.35 + 0.65*u.spawn;
+        b.scale.setScalar(s);
+      }
+      b.position.y = u.baseY + Math.sin(now/900 + u.phase)*0.10;
+      b.rotation.y = Math.sin(now/1400 + u.phase)*0.26;
+      b.rotation.z = Math.sin(now/1100 + u.phase)*0.05;
     });
     for(let i=0;i<particles.length;i++){
       const p = particles[i];
@@ -143,7 +190,12 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
     renderer.render(scene, cam);
     frames++;
     const el = now - t0;
-    if(el > 1000){ const f = Math.round(frames/(el/1000)); fpsEl.textContent = f+' إطار'; window.__fps = f; window.__worst = Math.round(worst); frames = 0; t0 = now; worst = 0; }
+    if(el > 1000){
+      const f = Math.round(frames/(el/1000));
+      fpsEl.textContent = f + ' إطار';
+      window.__fps = f; window.__worst = Math.round(worst);
+      frames = 0; t0 = now; worst = 0;
+    }
   }
   requestAnimationFrame(loop);
   addEventListener('resize', ()=>{ renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix(); });
