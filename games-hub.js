@@ -169,7 +169,10 @@
     g1.innerHTML = '<span class="g-ico">🎈</span><span class="g-t"><span class="g-name">البالونات</span>'
       + '<span class="g-desc">اضرب البالونة اللي عليها الحرف المطلوب</span></span>'
       + '<span class="g-stars">' + starsText(u.id, l.id, 'balloons') + '</span>';
-    g1.onclick = function () { playBalloons(); };
+    g1.onclick = function () {
+      location.href = 'game-balloons.html?u=' + encodeURIComponent(u.id) + '&l=' + encodeURIComponent(l.id)
+        + '&letters=' + encodeURIComponent(l.letters.join(','));
+    };
     list.appendChild(g1);
 
     var g2 = el('button', 'gh-game');
