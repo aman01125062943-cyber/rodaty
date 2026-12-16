@@ -147,9 +147,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     var body = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), mat);
     body.scale.set(1.0, 0.72, 0.58);
     g.add(body);
-    var tail = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.5, 4), mat);
-    tail.position.set(-1.05, 0, 0); tail.rotation.z = Math.PI/2; tail.scale.set(1, 1, 0.5);
+    var tail = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.36, 3), mat);
+    tail.position.set(-0.88, 0, 0); tail.rotation.z = Math.PI/2; tail.scale.set(1, 1, 0.45);
     g.add(tail);
+    var fin = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), mat);
+    fin.position.set(0.05, 0.42, 0); fin.scale.set(1.4, 0.55, 0.35);
+    g.add(fin);
     var eyeW = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), new THREE.MeshStandardMaterial({color:0xFFFFFF, roughness:0.25}));
     eyeW.position.set(0.55, 0.18, 0.42); g.add(eyeW);
     var eyeP = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), new THREE.MeshStandardMaterial({color:0x14261E, roughness:0.3}));
