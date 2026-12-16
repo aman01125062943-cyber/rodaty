@@ -7,10 +7,10 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
 #hud{position:fixed;inset-block-start:0;inset-inline:0;display:flex;flex-wrap:nowrap;justify-content:center;gap:7px;padding:10px 8px;font-weight:700;color:#0F4D34;pointer-events:none}
 #hud span{background:#fff;border:1px solid #E4DCC6;border-radius:999px;padding:5px 10px;box-shadow:0 6px 16px -8px rgba(11,59,94,.4);font-size:12.5px;white-space:nowrap}
 #target{position:fixed;inset-block-start:58px;inset-inline:0;display:flex;justify-content:center;pointer-events:none}
-#target div{background:#FFFDF8;border:2px solid #E9D7AE;border-radius:22px;padding:6px 18px 8px;display:flex;align-items:center;gap:10px;
+#target div{background:#FFFDF8;border:2px solid #E9D7AE;border-radius:22px;padding:10px 18px 10px;display:flex;align-items:center;gap:10px;
   box-shadow:0 18px 34px -22px #0B3B5E}
 #target small{font:700 15px system-ui;color:#556459}
-#target b{font-family:'HubAmiri',serif;font-weight:400;font-size:42px;line-height:1;color:#0F4D34}
+#target b{font-family:'HubAmiri',serif;font-weight:400;font-size:38px;line-height:1.45;color:#0F4D34;display:inline-block}
 #hint{position:fixed;inset-block-end:0;inset-inline:0;text-align:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom));color:#556459;font-size:15px;font-weight:600;pointer-events:none}
 </style></head><body>
 <canvas id="c"></canvas>
@@ -101,18 +101,20 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
   function makeBalloon(color, slot, ch){
     const grp = new THREE.Group();
     const mat = new THREE.MeshStandardMaterial({color, map:gradTex, roughness:0.52, metalness:0.0});
+    const spin = new THREE.Group();
     const body = new THREE.Mesh(balloonGeo, mat);
     body.scale.set(R, R*1.06, R);
-    grp.add(body);
+    spin.add(body);
     const knot = new THREE.Mesh(knotGeo, new THREE.MeshStandardMaterial({color, roughness:0.55}));
-    knot.position.y = -R*1.02; knot.scale.set(1, 0.78, 0.78); grp.add(knot);
+    knot.position.y = -R*1.02; knot.scale.set(1, 0.78, 0.78); spin.add(knot);
+    grp.add(spin);
     const label = new THREE.Mesh(
       new THREE.PlaneGeometry(R*1.4, R*1.4),
       new THREE.MeshBasicMaterial({map: letterTexture(ch), transparent:true, depthWrite:false})
     );
     label.position.z = R*1.03; grp.add(label);
     grp.position.set(slot.x, slot.y, slot.z);
-    grp.userData = {dead:false, baseY:slot.y, phase:Math.random()*Math.PI*2, label, spawn:1, letter:ch, shake:0};
+    grp.userData = {dead:false, baseY:slot.y, phase:Math.random()*Math.PI*2, label, spin, spawn:1, letter:ch, shake:0};
     scene.add(grp);
     balloons.push(grp);
     return grp;
@@ -257,9 +259,9 @@ html,body{margin:0;height:100%;background:#EAF4FD;overflow:hidden;font-family:sy
         b.scale.setScalar(s);
       }
       b.position.y = u.baseY + Math.sin(now/900 + u.phase)*0.10;
-      b.rotation.y = Math.sin(now/1400 + u.phase)*0.26;
-      b.rotation.z = Math.sin(now/1100 + u.phase)*0.05;
-      if(u.shake > 0){ u.shake -= dt/1000; b.rotation.z += Math.sin(now/45)*u.shake*0.35; }
+      u.spin.rotation.y = Math.sin(now/1400 + u.phase)*0.26;
+      u.spin.rotation.z = Math.sin(now/1100 + u.phase)*0.05;
+      if(u.shake > 0){ u.shake -= dt/1000; b.rotation.z = Math.sin(now/45)*u.shake*0.35; }
     });
     for(let i=0;i<particles.length;i++){
       const p = particles[i];
