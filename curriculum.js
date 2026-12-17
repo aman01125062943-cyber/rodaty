@@ -882,6 +882,19 @@ const CURRICULUM = [
   /* ---------- بلوك «العب الدرس»: بياخد بيانات اللعبة من الدرس نفسه ---------- */
   function lessonGames(ls, bookId, idx) {
     var g = ls.game || {};
+    /* درس رقم إنجليزي: بنك أرقام كامل للعبة «اسمع واختار» */
+    (function () {
+      var mn = String(ls.title || '').match(/^Number\s*(\d+)/);
+      if (!mn) return;
+      var num = parseInt(mn[1], 10);
+      var poolN = [];
+      for (var z = 1; z <= 10; z++) poolN.push(String(z));
+      var g4 = {};
+      for (var k4 in g) if (Object.prototype.hasOwnProperty.call(g, k4)) g4[k4] = g[k4];
+      if (!g4.find || !g4.find.answer) g4.find = { answer: String(num), choices: poolN, numPool: poolN };
+      g = g4;
+    })();
+
     /* درس حرف إنجليزي: نفس المحرّك ببيانات إنجليزية */
     (function () {
       var mm = String(ls.title || '').match(/^Letter\s*([A-Za-z])/);

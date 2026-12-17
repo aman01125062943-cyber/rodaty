@@ -85,7 +85,9 @@ var Game = (function () {
       head(host, 'find', st.i + 1, st.ok);
       var LG = window.__lessonGame;
       var useLG = (LG && LG.kind === 'find' && st.i === 0 && LG.data && LG.data.answer);
-      var target = useLG ? { ch: LG.data.answer } : pool[randInt(0, pool.length - 1)];
+      /* درس أرقام (إنجليزي): بنك أرقام لكل الجولات، مش جولة واحدة */
+      var LGnum = (LG && LG.kind === 'find' && LG.data && LG.data.numPool && LG.data.numPool.length) ? LG.data.numPool : null;
+      var target = useLG ? { ch: LG.data.answer } : (LGnum ? { ch: LGnum[randInt(0, LGnum.length - 1)] } : pool[randInt(0, pool.length - 1)]);
       /* الصوت بيتحمّل قبل ما الاختيارات تظهر — عشان يبدأ مع ظهورها مش بعده */
       var lk = (window.Voice && Voice.letterKey) ? Voice.letterKey(target.ch) : null;
       var built = false;
@@ -94,7 +96,10 @@ var Game = (function () {
       var n = optCount();
       var others, opts;
       if (useLG) {
-        others = (LG.data.choices || []).filter(function (c) { return c !== target.ch; }).map(function (c) { return { ch: c }; });
+        others = (LG.data.choices || []).filter(function (c) { return c !== target.ch; }).slice(0, Math.max(1, n - 1)).map(function (c) { return { ch: c }; });
+        opts = shuffle(others.concat([target]));
+      } else if (LGnum) {
+        others = pickN(LGnum.filter(function (c) { return c !== target.ch; }).map(function (c) { return { ch: c }; }), Math.min(3, LGnum.length - 1));
         opts = shuffle(others.concat([target]));
       } else {
         others = pickN(pool.filter(function (x) { return x.ch !== target.ch; }), n - 1);
@@ -112,6 +117,7 @@ var Game = (function () {
       spk.type = 'button';
       spk.onclick = function () {
         if (useLG && LG.data.say_key && window.Voice) { Voice.play(LG.data.say_key); return; }
+        if (LGnum && window.Voice && Voice.play) { try { Voice.play('num-' + target.ch); return; } catch (e) {} }
         if (window.Voice && Voice.letterKey(target.ch)) { Voice.play(Voice.letterKey(target.ch)); }
       };
       if (useLG && LG.data.say_key && window.Voice) { setTimeout(function () { Voice.play(LG.data.say_key); }, 260); }
