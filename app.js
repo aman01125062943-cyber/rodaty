@@ -858,9 +858,26 @@ var App = (function () {
     else location.hash = hash;
   }
 
+  /* أي تنقّل: كل صوت شغال يتوقف ويرجع من أوله */
+  function stopAllAudio() {
+    try { if (window.HeroVoice && HeroVoice.stop) HeroVoice.stop(); } catch (e) {}
+    try { if (window.Voice && Voice.stop) Voice.stop(); } catch (e) {}
+    try { if (window.Sound && Sound.stop) Sound.stop(); } catch (e) {}
+    try {
+      var as = document.querySelectorAll('audio');
+      for (var i = 0; i < as.length; i++) { try { as[i].pause(); as[i].currentTime = 0; } catch (e) {} }
+    } catch (e) {}
+  }
+  window.__playingAudio = function () {
+    var as = document.querySelectorAll('audio'), n = 0;
+    for (var i = 0; i < as.length; i++) if (!as[i].paused && as[i].currentTime > 0) n++;
+    return n;
+  };
+
   function render() {
     var p = parse();
     var name = p[0] || 'home';
+    stopAllAudio();
     var view;
     switch (name) {
       case '': case 'home': view = Screens.home(); currentTab = 'home'; break;
@@ -871,6 +888,8 @@ var App = (function () {
       case 'en': view = p[1] != null ? Screens.enLetter(p[1]) : Screens.en(); currentTab = 'en'; break;
       case 'unit': view = Screens.unit(p[1]); currentTab = 'home'; break;
       case 'lesson': view = Screens.lesson(p[1], p[2]); currentTab = 'home'; break;
+      case 'sections': view = Screens.sections ? Screens.sections() : Screens.games(); currentTab = 'games'; break;
+      case 'section': view = Screens.section ? Screens.section(p[1]) : Screens.games(); currentTab = 'games'; break;
       case 'games': view = Screens.games(); currentTab = 'games'; break;
       case 'duel': view = Screens.duel ? Screens.duel() : Screens.home(); currentTab = 'games'; break;
       case 'quiz': view = Screens.quiz ? Screens.quiz() : Screens.home(); currentTab = 'games'; break;
@@ -908,6 +927,8 @@ var App = (function () {
     app.appendChild(view);
     /* كروت الألعاب المقفولة: بتقول اسم الدرس اللي بيفتحها وبتوّدي عليه */
     if (window.Unlock && Unlock.decorate) { try { Unlock.decorate(app); } catch (e) {} }
+    /* ترحيب حمزة وتسنيم: يبدأ من الأول كل مرة ترجع للرئيسية */
+    if ((name === 'home' || name === '') && window.HeroVoice && HeroVoice.start) { try { HeroVoice.start(); } catch (e) {} }
     /* حمزة وتسنيم جوّه شاشة اللعب */
     if (name === 'game' && window.Characters) {
       /* بوابة الصوت بس — الشخصيات المرسومة اتشالت من شاشة اللعب (شكلها ماكانش لايق) */

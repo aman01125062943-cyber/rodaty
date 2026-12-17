@@ -53,15 +53,40 @@ const Voice = (function () {
         }
         try {
           stop();
-          var a = new Audio(BASE + key + '.mp3');
+          /* نفس العنصر يتعاد استخدامه لو الكليب متحمّل قبل كده (warm) */
+          var a = warmCache[key] || new Audio(BASE + key + '.mp3');
           a.preload = 'auto';
+          try { a.currentTime = 0; } catch (e) {}
           current = a;
+          a.addEventListener('playing', function () {
+            if (window.__avLog) window.__avLog.push({ ev: 'playing', key: key, t: Math.round(performance.now()*10)/10, ct: Math.round(a.currentTime*1000)/1000 });
+            if (opts.onStart) { try { opts.onStart(); } catch (e) {} }
+          }, { once: true });
           a.onended = function () { finish(true); };
           a.onerror = function () { finish(false); };
           var pr = a.play();
           /* لو التشغيل اتقطع (AbortError من stop() بتاع كليب تاني) السلسلة تكمّل مش تقف */
           if (pr && pr.catch) pr.catch(function () { finish(false); });
         } catch (e) { finish(false); }
+      });
+    });
+  }
+
+  /* تحميل كليب قبل ما نعرض الفقاعة: عشان الصوت يبدأ في نفس لحظة الظهور */
+  var warmCache = {};
+  function warm(key) {
+    return loadIndex().then(function (ix) {
+      if (!ix[key]) return false;
+      var a = warmCache[key];
+      if (!a) { try { a = new Audio(BASE + key + '.mp3'); a.preload = 'auto'; a.load(); } catch (e) { return false; } warmCache[key] = a; }
+      if (a.readyState >= 2) return true;
+      return new Promise(function (res) {
+        var done = false;
+        function fin(v) { if (done) return; done = true; res(v); }
+        a.addEventListener('canplay', function () { fin(true); }, { once: true });
+        a.addEventListener('canplaythrough', function () { fin(true); }, { once: true });
+        a.addEventListener('error', function () { fin(false); }, { once: true });
+        setTimeout(function () { fin(a.readyState >= 2); }, 2500);
       });
     });
   }
@@ -116,7 +141,7 @@ const Voice = (function () {
   /* مفتاح كلمة: من غير تشكيل */
   function wordKey(w) { return 'word-' + String(w || '').replace(/[\u064B-\u0652\u0670]/g, ''); }
 
-  return { loadIndex: loadIndex, play: play, seq: seq, stop: stop, bind: bind, has: has, letterKey: letterKey, wordKey: wordKey, KEY: KEY };
+  return { loadIndex: loadIndex, play: play, warm: warm, seq: seq, stop: stop, bind: bind, has: has, letterKey: letterKey, wordKey: wordKey, KEY: KEY };
 })();
 
 /* const at top level is not a window property — expose it for the app code */

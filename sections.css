@@ -1,0 +1,69 @@
+/* ---------- شاشة الأقسام + كروت الألعاب ---------- */
+.sec-screen { padding-bottom: 8px; }
+
+.sec-head { display: flex; flex-direction: column; gap: 4px; padding: 18px 16px 14px; }
+.sec-head--inner { flex-direction: row; align-items: center; gap: 12px; }
+.sec-head h1 { margin: 0; font-family: Amiri, serif; font-size: 26px; line-height: 1.25; color: var(--green, #0F4D34); }
+.sec-head p { margin: 0; font-size: 14px; color: #6B7A70; }
+.sec-head--inner .sc-badge { margin-inline-start: auto; }
+
+.sec-back {
+  width: 38px; height: 38px; flex: none; border-radius: 50%; background: #fff;
+  display: grid; place-items: center; text-decoration: none; color: var(--green, #0F4D34);
+  font-size: 22px; line-height: 1; box-shadow: 0 2px 8px rgba(15, 77, 52, .12);
+}
+
+/* كروت الغلاف */
+.sec-list { display: flex; flex-direction: column; gap: 16px; padding: 0 16px; }
+.sec-cover {
+  display: block; text-decoration: none; background: #fff; border-radius: 22px;
+  overflow: hidden; box-shadow: 0 6px 18px rgba(15, 77, 52, .10);
+}
+.sec-cover .sc-img { display: block; width: 100%; aspect-ratio: 16 / 10; height: auto; object-fit: cover; background: #F3EEE0; }
+.sec-cover .sc-body { display: flex; align-items: center; gap: 12px; padding: 14px 16px 16px; }
+.sec-cover .sc-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sc-title { font-family: Amiri, serif; font-size: 22px; line-height: 1.25; color: var(--green, #0F4D34); }
+.sc-sub { font-size: 14px; color: #6B7A70; }
+.sc-badge {
+  margin-inline-start: auto; background: #F1E7CE; color: #8A5A14; border-radius: 999px;
+  padding: 6px 12px; font-size: 13px; font-weight: 700; white-space: nowrap;
+}
+
+/* شبكة كروت الألعاب جوه القسم */
+.sec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 16px; }
+.sec-card {
+  display: block; text-decoration: none; background: #fff; border-radius: 22px;
+  overflow: hidden; box-shadow: 0 4px 14px rgba(15, 77, 52, .09); position: relative;
+}
+.sec-card .sc-thumb { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #F3EEE0; }
+.sec-card .sc-thumb--emoji {
+  display: grid; place-items: center; width: 100%; aspect-ratio: 1 / 1;
+  font-size: 46px; background: #F3EEE0;
+}
+.sec-card .g-name { display: block; padding: 12px 12px 0; font-weight: 700; font-size: 15px; line-height: 1.3; color: var(--ink, #1F2D24); }
+.sec-card .g-desc { display: block; padding: 4px 12px 14px; font-size: 12.5px; line-height: 1.35; color: #6B7A70; }
+.sec-card .g-lock { font-size: 12px; margin-inline-start: 4px; }
+.sec-card.locked { opacity: .74; }
+
+.sec-foot { padding: 16px 16px 24px; text-align: center; }
+.sec-foot a {
+  display: inline-block; text-decoration: none; color: var(--green, #0F4D34);
+  background: #fff; border: 1.5px solid rgba(15, 77, 52, .18); border-radius: 999px;
+  padding: 11px 20px; font-size: 14px; font-weight: 700;
+}
+
+/* درس واحد بألعابه */
+.lesson-hero {
+  display: flex; align-items: center; gap: 14px; text-decoration: none;
+  margin: 0 16px 16px; padding: 16px; border-radius: 22px; background: #fff;
+  box-shadow: 0 6px 18px rgba(15, 77, 52, .10);
+}
+.lh-emoji { font-size: 40px; line-height: 1; flex: none; }
+.lh-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.lh-title { font-family: Amiri, serif; font-size: 21px; line-height: 1.25; color: var(--green, #0F4D34); }
+.lh-sub { font-size: 13.5px; line-height: 1.4; color: #6B7A70; }
+.lh-go { margin-inline-start: auto; font-size: 26px; color: #B8893A; line-height: 1; }
+.sec-sub-title { margin: 0; padding: 0 16px 10px; font-size: 15px; font-weight: 700; color: #6B7A70; }
+.sec-soon { margin: 0 16px; padding: 22px 18px; border-radius: 22px; background: #fff; text-align: center; box-shadow: 0 4px 14px rgba(15, 77, 52, .09); }
+.sec-soon b { font-family: Amiri, serif; font-size: 22px; color: var(--green, #0F4D34); }
+.sec-soon p { margin: 6px 0 0; font-size: 14px; color: #6B7A70; }

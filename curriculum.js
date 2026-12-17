@@ -1279,9 +1279,10 @@ const CURRICULUM = [
 
     /* صف واحد صغير: ألعاب · فيديوهات · لوحة الشطار */
     var quick = el('div', 'home-quick');
-    [{ h: '#/games', e: '🎮', t: 'ألعاب' },
-     { h: '#/videos', e: '🎬', t: 'فيديوهات' },
-     { h: '#/board', e: '🏅', t: 'اللوحة' }].forEach(function (q) {
+    [{ h: '#/sections', e: '🧩', t: 'الأقسام' },
+     { h: '#/level/' + (state.curLevel || 'kg1'), e: '📚', t: 'الكتب' },
+     { h: next.href, e: '✏️', t: 'الدروس' },
+     { h: '#/videos', e: '🎬', t: 'فيديوهات' }].forEach(function (q) {
       var a = el('a', 'hq', '<span class="hq-e">' + q.e + '</span><span class="hq-t">' + q.t + '</span>');
       a.href = q.h;
       quick.appendChild(a);

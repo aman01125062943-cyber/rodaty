@@ -77,7 +77,7 @@
     host.innerHTML = '';
     var top = el('div', 'play-top');
     top.appendChild(el('div', 'round', '🃏 الذاكرة'));
-    var movesEl = el('div', 'round', 'محاولات: 0');
+    var movesEl = el('div', 'round', 'محاولات: ' + App.arNum(0));
     top.appendChild(movesEl);
     host.appendChild(top);
 
@@ -105,7 +105,7 @@
         if (c.kind === 'letter') Say(['g-harf', window.Voice ? Voice.letterKey(c.face) : null]);
         if (!st.first) { st.first = b; return; }
         st.moves++;
-        movesEl.textContent = 'محاولات: ' + st.moves;
+        movesEl.textContent = 'محاولات: ' + App.arNum(st.moves);
         if (st.first.dataset.id === b.dataset.id) {
           st.first.classList.add('done'); b.classList.add('done');
           st.first = null; st.found++;
