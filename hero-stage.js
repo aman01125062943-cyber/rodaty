@@ -188,6 +188,13 @@
     }
     function layout(w, h) {
       /* خط أرض واحد للكل + ٢٤ بكسل هامش فوق وتحت، ومن غير قص */
+      /* اللوجو: حجمه من ارتفاع المسرح، و٨px من فوق و٨px من تحت على الأقل */
+      var logoEl = host.querySelector('.hs-logo');
+      if (logoEl) {
+        var lh = Math.max(40, Math.min(Math.round(h - 16), Math.round(h * 0.46)));
+        logoEl.style.height = lh + 'px';
+        logoEl.style.top = '8px';
+      }
       var MARGIN = 24;
       /* مكان كارت الاسم تحت الأقدام: ٢px فراغ + ١٩px كارت + ٨px من حافة المسرح */
       var TAGSPACE = 29;

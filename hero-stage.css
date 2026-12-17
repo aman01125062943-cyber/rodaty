@@ -110,8 +110,8 @@ body.home-mode { overflow: hidden; }
 
 /* لوجو «دار أقور» ورا العرايس (بدل يافطة «اقرأ») */
 .hs-logo {
-  position: absolute; top: 1%; left: 50%; right: auto; transform: translateX(-50%);
-  height: 46%; width: auto; max-height: 128px; z-index: 2;
+  position: absolute; top: 8px; left: 50%; right: auto; transform: translateX(-50%);
+  height: 46%; width: auto; max-height: calc(100% - 16px); z-index: 2;
   pointer-events: none; filter: drop-shadow(0 3px 6px rgba(122, 62, 18, .10));
 }
 /* كارت المرحلة تحت كل شخصية */
