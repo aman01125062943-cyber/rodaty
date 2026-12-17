@@ -495,7 +495,7 @@
       shuffle(opts).forEach(function (x) {
         var b = el('button', 'tool-btn', x.emoji);
         b.type = 'button';
-        b.style.cssText = 'width:88px;height:88px;border-radius:20px;border:4px solid #E9D3AE;background:#FFFDF8;font-size:44px;line-height:1;box-shadow:0 4px 10px rgba(0,0,0,.10)';
+        b.style.cssText = "width:88px;height:88px;border-radius:20px;border:4px solid #E9D3AE;background:#FFFDF8;font-size:44px;line-height:1;box-shadow:0 4px 10px rgba(0,0,0,.10);font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji','Twemoji Mozilla',sans-serif";
         b.setAttribute('aria-label', x.label || '');
         b.onclick = function () {
           if (x.name === d.answer) {
