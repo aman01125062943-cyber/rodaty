@@ -893,7 +893,8 @@ const CURRICULUM = [
 
     /* درس دين وآداب: لعبة «اختار الصح» من سؤال الدرس */
     (function () {
-      var Q = (window.ADAB_QUIZ || {})[String(ls.id || '')];
+      var Qz = window.ADAB_QUIZ || {};
+      var Q = Qz[String(ls.id || '')] || Qz[String(ls.id || '').replace(/^kg[0-9]+-/, '')];
       if (!Q) return;
       var gq2 = {};
       for (var kq2 in g) if (Object.prototype.hasOwnProperty.call(g, kq2)) gq2[kq2] = g[kq2];
