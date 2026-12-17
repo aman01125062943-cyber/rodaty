@@ -106,7 +106,8 @@ var Game = (function () {
         opts = shuffle(others.concat([target]));
       }
       var p = el('div', 'prompt');
-      p.appendChild(el('div', 'q', 'اسمع الحرف واضغط عليه'));
+      var isNum = !!LGnum || /^\d+$/.test(String((LG && LG.data && LG.data.answer) || ''));
+      p.appendChild(el('div', 'q', isNum ? 'اسمع الرقم واضغط عليه' : 'اسمع الحرف واضغط عليه'));
       var W = (window.LETTER_WORDS || {})[target.ch];
       if (W) {
         var pic = el('div', 'prompt-pic');
