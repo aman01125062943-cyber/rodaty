@@ -12,7 +12,7 @@
     return 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36);
   }
   var FRIENDS = [
-    { id: 'f1', name: 'يوسف', emoji: '🦁', online: true, sub: 'فاضل ٣ نجوم للهدف' },
+    { id: 'f1', name: 'تسنيم', emoji: '🦁', online: true, sub: 'فاضل ٣ نجوم للهدف' },
     { id: 'f2', name: 'مريم', emoji: '🐼', online: true, sub: 'لعبت النهارده ١٢ دقيقة' },
     { id: 'f3', name: 'آدم', emoji: '🦊', online: false, sub: 'آخر ظهور امبارح' }
   ];
