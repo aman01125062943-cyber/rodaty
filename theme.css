@@ -1386,12 +1386,12 @@ body.praising .steps-dots{ opacity:0; transition:opacity .15s }
 /* خطوة الكتابة: كل حاجة تبان من غير سكرول، والزرار تحت الكانفس مش فوقه */
 .writing-step .pre-ill{ max-width:170px; margin:4px auto 6px }
 .writing-step .tp-note{ display:none }          /* تعليمة واحدة بس */
-.writing-step .tp-canvas{ height:25vh; min-height:170px }
+.writing-step .tp-canvas{ height:40vh; min-height:170px; max-height:360px }
 .writing-step .tp-card{ margin:6px 0 8px; padding:10px }
 /* الزرار يفضل ملزوق تحت الكارت ومسنود على آخر الشاشة — مفيش فراغ في النص */
-.writing-step .steps-next{ position:static; margin-top:auto }
+.writing-step .steps-next{ position:static; margin-top:6px }
 .writing-step .steps-body{ overflow:visible }
-body.dars-mode .letter-page.writing-step > .steps{ padding-bottom:0; height:calc(100dvh - 84px); min-height:0 }
+body.dars-mode .letter-page.writing-step > .steps{ padding-bottom:0; height:auto; min-height:0 }
 
 @media (max-height:700px){
   /* 360: صورة صغيرة تفضل موجودة + كانفس أصغر عشان مفيش سكرول */
