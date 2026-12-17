@@ -25,7 +25,7 @@ const EN_ALPHABET = [
   { ch: 'U', snd: '/ʌ/', w: [['umbrella', '☂️'], ['uniform', "<svg viewBox='0 0 64 64' width='40' height='40' aria-hidden='true' style='vertical-align:middle'><path d='M20 12l12 6 12-6 12 10-6 8-4-3v27H18V27l-4 3-6-8z' fill='#5B8DEF' stroke='#3D6BC4' stroke-width='2'/><g stroke='#DDE8FF' stroke-width='1.4'><path d='M18 30h28'/><path d='M18 40h28'/><path d='M18 50h28'/><path d='M28 20v30'/><path d='M38 20v30'/></g></svg>"]] },
   { ch: 'V', snd: '/v/', w: [['van', '🚐'], ['violin', '🎻']] },
   { ch: 'W', snd: '/w/', w: [['watch', '⌚'], ['water', '💧']] },
-  { ch: 'X', snd: '/ks/', w: [['box', '📦'], ['six', '6️⃣']] },
+  { ch: 'X', snd: '/ks/', w: [['xylophone', '🎼'], ['box', '📦']] },
   { ch: 'Y', snd: '/j/', w: [['yo-yo', '🪀'], ['yogurt', '🥣']] },
   { ch: 'Z', snd: '/z/', w: [['zebra', '🦓'], ['zipper', "<svg viewBox='0 0 64 64' width='40' height='40' aria-hidden='true' style='vertical-align:middle'><rect x='16' y='8' width='10' height='34' rx='3' fill='#4A6FA5'/><rect x='38' y='8' width='10' height='34' rx='3' fill='#4A6FA5'/><g fill='#C8CCD8'><rect x='25' y='10' width='6' height='5' rx='1'/><rect x='33' y='10' width='6' height='5' rx='1'/><rect x='25' y='18' width='6' height='5' rx='1'/><rect x='33' y='18' width='6' height='5' rx='1'/><rect x='25' y='26' width='6' height='5' rx='1'/><rect x='33' y='26' width='6' height='5' rx='1'/><rect x='25' y='34' width='6' height='5' rx='1'/><rect x='33' y='34' width='6' height='5' rx='1'/></g><rect x='24' y='40' width='16' height='8' rx='3' fill='#3C4354'/><path d='M32 48v6' stroke='#3C4354' stroke-width='4'/><circle cx='32' cy='56' r='4.5' fill='#3C4354'/></svg>"]] }
 ];

@@ -882,6 +882,45 @@ const CURRICULUM = [
   /* ---------- بلوك «العب الدرس»: بياخد بيانات اللعبة من الدرس نفسه ---------- */
   function lessonGames(ls, bookId, idx) {
     var g = ls.game || {};
+    /* درس حرف إنجليزي: نفس المحرّك ببيانات إنجليزية */
+    (function () {
+      var mm = String(ls.title || '').match(/^Letter\s*([A-Za-z])/);
+      if (!mm) return;
+      var ec = mm[1].toUpperCase();
+      var CONF2 = ['OQ', 'IL', 'PR', 'MW', 'CG', 'EF', 'UV'];
+      function fam(c) { for (var z = 0; z < CONF2.length; z++) { if (CONF2[z].indexOf(c) >= 0) return z; } return -1; }
+      var taught = [];
+      try {
+        var chn2 = (window.Unlock && Unlock.chain) ? (Unlock.chain('en-letters') || []) : [];
+        for (var z2 = 0; z2 < chn2.length; z2++) {
+          if (chn2[z2].lesson && chn2[z2].lesson.id === ls.id) break;
+          var m2 = /^Letter\s*([A-Za-z])/.exec((chn2[z2].lesson && chn2[z2].lesson.title) || '');
+          if (m2) taught.push(m2[1].toUpperCase());
+        }
+      } catch (e) {}
+      var want = taught.length >= 3 ? 4 : (taught.length >= 1 ? 3 : 2);
+      var used = {}; used[fam(ec)] = 1;
+      var picks = [];
+      var src = taught.concat(['B', 'F', 'G', 'J', 'L', 'O', 'Q', 'U', 'V', 'W', 'X', 'Y', 'Z', 'A', 'C', 'D', 'E', 'H', 'I', 'K', 'M', 'N', 'P', 'R', 'S', 'T']);
+      for (var z3 = 0; z3 < src.length && picks.length < want - 1; z3++) {
+        var c2 = src[z3];
+        if (!c2 || c2 === ec || picks.indexOf(c2) >= 0) continue;
+        var f2 = fam(c2);
+        if (f2 >= 0 && used[f2]) continue;
+        picks.push(c2); if (f2 >= 0) used[f2] = 1;
+      }
+      var g3 = {};
+      for (var k3 in g) if (Object.prototype.hasOwnProperty.call(g, k3)) g3[k3] = g[k3];
+      if (!g3.trace) g3.trace = ec;
+      if (!g3.find || !g3.find.answer) g3.find = { answer: ec, choices: [ec].concat(picks) };
+      if (!g3.build) {
+        var wl = null;
+        try { wl = (typeof EN_ALPHABET !== 'undefined' ? EN_ALPHABET : []).filter(function (x) { return x.ch === ec; })[0]; } catch (e) {}
+        if (wl && wl.w && wl.w[0] && wl.w[0][0]) g3.build = { word: wl.w[0][0] };
+      }
+      g = g3;
+    })();
+
     /* درس حرف: لو مفيش ألعاب متسجلة، نبنيها من الحرف نفسه على المحرّك الموجود */
     (function () {
       var ch = String(ls.title || '').replace(/^حرف\s*/, '').replace(/^Letter\s*([A-Za-z]).*/, '$1').trim().charAt(0);
