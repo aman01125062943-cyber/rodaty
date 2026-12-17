@@ -351,14 +351,9 @@ const CURRICULUM = [
     head.appendChild(el('div', 'sh-name', 'سورة ' + name));
     head.appendChild(el('div', 'sh-meta', ayahWord(found.ayahs.length) + ' · ' + arNum(found.n)));
 
-    var listen = el('button', 'btn teal wide', '🔊 اسمع السورة كاملة');
-    listen.type = 'button';
-    if (window.SuraAudio) { SuraAudio.bind(listen, found.n); } else { listen.style.display = 'none'; }
-    head.appendChild(listen);
-
     var repeat = el('button', 'btn sun wide', '🎧 اسمع وكرّر آية آية');
     repeat.type = 'button';
-    if (!window.SuraAudio) repeat.style.display = 'none';
+    repeat.style.display = 'none';
     head.appendChild(repeat);
     var repHint = el('div', 'rep-hint', '');
     head.appendChild(repHint);
@@ -366,7 +361,6 @@ const CURRICULUM = [
     nextBtn.type = 'button';
     nextBtn.style.display = 'none';
     head.appendChild(nextBtn);
-    head.appendChild(el('div', 'sh-reciter', 'القارئ: ' + (window.SuraAudio ? SuraAudio.reciter : '')));
     s.appendChild(head);
 
     var box = el('div', 'ayahs');
@@ -374,13 +368,6 @@ const CURRICULUM = [
       var line = el('div', 'ayah');
       line.appendChild(el('span', 'ay-t', txt));
       line.appendChild(el('span', 'ay-n', arNum(i + 1)));
-      if (window.SuraAudio) {
-        var pb = el('button', 'ay-play', '🔊');
-        pb.type = 'button';
-        pb.setAttribute('aria-label', 'اسمع الآية');
-        SuraAudio.bindAyah(pb, found.n, i + 1);
-        line.appendChild(pb);
-      }
       box.appendChild(line);
     });
     s.appendChild(box);
@@ -450,7 +437,7 @@ const CURRICULUM = [
       else { testing = false; }
       render();
     };
-    s.appendChild(el('p', 'sub ay-src', 'النص بالرسم العثماني — المصدر: Quran.com API (نسخة uthmani). الصوت: محمود خليل الحصري (مرتل) من everyayah.com — بثّ من المصدر، ومفيش أي تعديل على النص.'));
+    s.appendChild(el('p', 'sub ay-src', 'النص بالرسم العثماني — المصدر: Quran.com API (نسخة uthmani)، ومفيش أي تعديل على النص. الصوت لسه مش متضاف.'));
     return s;
   };
 
@@ -581,14 +568,8 @@ const CURRICULUM = [
       var v = el('div', 'blk ' + (b.t === 'verse' ? 'blk-verse' : 'blk-hadith'));
       if (b.ref) v.appendChild(el('div', 'blk-ref', b.ref));
       v.appendChild(el('div', 'blk-txt', b.x));
-      if (aud && window.SuraAudio) {
-        var pb = el('button', 'ay-play ay-play-blk', '🔊 اسمع الآية');
-        pb.type = 'button';
-        SuraAudio.bindAyah(pb, aud.sura, aud.ayah);
-        v.appendChild(pb);
-      } else {
-        v.appendChild(sayBtn(b.x));
-      }
+      /* نص قرآني: مفيش صوت ومفيش TTS — الصوت بيتضاف بس من مصدر مرخّص أو تسجيل أمين */
+      if (b.t !== 'verse') v.appendChild(sayBtn(b.x));
       return v;
     }
     if (b.t === 'lines') {
@@ -910,6 +891,20 @@ const CURRICULUM = [
       g = g8;
     })();
 
+    /* درس سورة (قرآن): لعبة «رتّب كلمات الآية» — من غير صوت خالص */
+    (function () {
+      var mq = String(ls.title || '').match(/^سورة\s+(.+)$/);
+      if (!mq) return;
+      var nmQ = mq[1].trim();
+      var S = window.SURAHS || {};
+      var sd = S[nmQ] || S[String(ls.ref || '').replace(/^سورة\s+/, '').trim()] || null;
+      if (!sd || !sd.ayahs || !sd.ayahs.length) return;
+      var g9 = {};
+      for (var k9 in g) if (Object.prototype.hasOwnProperty.call(g, k9)) g9[k9] = g[k9];
+      g9.verse = { name: nmQ, ayahs: sd.ayahs };
+      g = g9;
+    })();
+
     /* درس شكل (تمهيدي): لعبة «دوس على الشكل» */
     (function () {
       var ms = String(ls.title || '').match(/^شكل\s*(.+)$/);
@@ -1081,6 +1076,12 @@ const CURRICULUM = [
       add('🎨 دوس على اللون', 'purple', function () {
         window.__lessonGame = { kind: 'colors', data: g.colors, back: back };
         location.hash = '#/game/colors';
+      });
+    }
+    if (g.verse && g.verse.ayahs && g.verse.ayahs.length) {
+      add('📖 رتّب كلمات الآية', 'teal', function () {
+        window.__lessonGame = { kind: 'verse', data: g.verse, back: back };
+        location.hash = '#/game/verse';
       });
     }
     if (g.build && g.build.word) {

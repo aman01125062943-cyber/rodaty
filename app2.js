@@ -370,6 +370,7 @@
     var dlBtn = el('button', 'btn sun sm', 'نزّل');
     dlBtn.type = 'button';
     dlBtn.style.marginTop = '8px';
+    if (!window.SuraAudio) { dlNote.style.display = 'none'; dlBtn.style.display = 'none'; }
     dlBtn.onclick = function () {
       if (!window.SuraAudio) return;
       var nums = [];

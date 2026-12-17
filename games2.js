@@ -359,6 +359,63 @@
     round();
   }
 
+  /* سورة (تمهيدي/قرآن): رتّب كلمات الآية — من غير أي صوت قرآن */
+  function gameVerse(host, onDone) {
+    var LG = window.__lessonGame;
+    var data = (LG && LG.kind === 'verse' && LG.data) ? LG.data : null;
+    var AY = (data && data.ayahs) ? data.ayahs.slice() : [];
+    var pool = AY.filter(function (a) { var w = String(a).split(/\s+/).filter(Boolean); return w.length >= 3 && w.length <= 6; });
+    if (!pool.length && AY.length) pool = [String(AY[0]).split(/\s+/).slice(0, 4).join(' ')];
+    if (!pool.length) pool = ['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ'];
+    var TOTAL5 = 5, st = { i: 0, ok: 0 };
+    function round() {
+      host.innerHTML = '';
+      if (st.i >= TOTAL5) return Game.result(host, 'verse', st.ok, onDone);
+      Game.head(host, 'verse', st.i + 1, st.ok);
+      var cur = pool[randInt(0, pool.length - 1)];
+      var words = String(cur).split(/\s+/).filter(Boolean);
+      var p = el('div', 'prompt');
+      p.appendChild(el('div', 'q', 'رتّب كلمات الآية'));
+      host.appendChild(p);
+      var line = el('div', 'verse-line');
+      line.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;min-height:64px;padding:10px 8px;border-bottom:3px dashed #E9D3AE;margin:0 6px 14px;direction:rtl';
+      host.appendChild(line);
+      var grid = el('div', 'verse-opts');
+      grid.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 6px';
+      host.appendChild(grid);
+      var next = 0;
+      shuffle(words.map(function (w, k) { return { w: w, k: k }; })).forEach(function (it) {
+        var b = el('button', 'opt verse-w', it.w);
+        b.type = 'button';
+        b.style.cssText = 'min-height:52px;padding:8px 14px;font-size:26px;line-height:1.5;font-family:inherit;border-radius:14px;border:3px solid #E9D3AE;background:#FFFDF8;box-shadow:0 3px 8px rgba(0,0,0,.08);direction:rtl';
+        b.onclick = function () {
+          if (b.disabled) return;
+          if (it.k === next) {
+            b.disabled = true; b.style.visibility = 'hidden';
+            var chip = el('span', 'verse-chip', it.w);
+            chip.style.cssText = 'font-size:26px;line-height:1.5;background:#EAF6EF;border:3px solid #BFE3CE;border-radius:14px;padding:8px 14px;direction:rtl';
+            line.appendChild(chip);
+            if (window.Sound && Sound.sfx && Sound.sfx.pop) Sound.sfx.pop();
+            next++;
+            if (next === words.length) {
+              st.ok++;
+              if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good();
+              if (window.confetti) confetti(8);
+              st.i++;
+              setTimeout(round, 900);
+            }
+          } else {
+            b.style.borderColor = '#E8A0A0';
+            if (window.Sound && Sound.sfx && Sound.sfx.bad) Sound.sfx.bad();
+            setTimeout(function () { b.style.borderColor = '#E9D3AE'; }, 600);
+          }
+        };
+        grid.appendChild(b);
+      });
+    }
+    round();
+  }
+
   window.startGame = function (key, host, onDone) {
     switch (key) {
       case 'find': return Game.find(host, onDone);
@@ -369,6 +426,7 @@
       case 'memory': return gameMemory(host, onDone);
       case 'order': return gameOrder(host, onDone);
       case 'read': return gameRead(host, onDone);
+      case 'verse': return gameVerse(host, onDone);
       case 'colors': return gameColors(host, onDone);
       case 'shapes': return gameShapes(host, onDone);
       case 'tools': return gameTools(host, onDone);

@@ -226,6 +226,7 @@ const GAME_LIST = [
   { key: 'first',  group: 'letters', name: 'أول حرف',      desc: 'إيه أول حرف في الكلمة؟', emoji: '🔤', color: 'teal' },
   { key: 'build',  group: 'letters', name: 'ابني الكلمة',  desc: 'رتّب الحروف وابني الكلمة', emoji: '🧱', color: 'coral' },
   { key: 'read',   group: 'letters', name: 'اقرأ واختار',  desc: 'اقرأ الكلمة واختار صورتها', emoji: '📖', color: 'purple' },
+  { key: 'verse',  group: 'letters', name: 'رتّب الآية',   desc: 'رتّب كلمات الآية بالترتيب', emoji: '📖', color: 'teal' },
   { key: 'memory', group: 'letters', name: 'الذاكرة',      desc: 'لاقي الأزواج المتشابهة', emoji: '🃏', color: 'teal' },
   { key: 'order',  group: 'letters', name: 'رتّب الحروف',  desc: 'رتّب الأرقام والحروف', emoji: '📶', color: 'sun' },
   { key: 'count',  group: 'letters', name: 'عُدّ واختار',  desc: 'عُدّ الصور واختار الرقم', emoji: '🧮', color: 'purple' },
