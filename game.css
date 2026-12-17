@@ -101,6 +101,8 @@
 .mascot-band .mascot-bubble.show{ opacity:1; transform:none }
 
 body.game-mode #mascot-host{ display:none }
+/* طفل واحد بس في شاشة اللعب: حمزة 3D اللي جوّه اللعبة نفسها */
+body.game-mode .kid-host{ display:none }
 body:not(.game-mode){ padding-bottom:170px }
 
 /* شبكة إرشادية في عمود الآحاد والعشرات */

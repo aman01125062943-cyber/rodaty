@@ -568,9 +568,11 @@ function drawItems(){
   }
 }
 
+/* حمزة نفسه — نفس صورة الموديل 3D القديم (شيت أمين)، مش رسم مسطح */
+var HAMZA_IMG=new Image(); HAMZA_IMG.src='assets/puppet/school/hamza.png';
 function drawHamza(){
   var x=P.x-camX+16, y=GROUND_Y-camY+P.y;
-  var h=P.h, u=h/46;
+  var h=P.h, u=h/46, CS=1.5;
   var hipY=y-40*u, shY=y-64*u, headY=y-83*u, headR=18.5*u;
   var sq=P.sq, inv=1/sq;
   ctx.save();
@@ -579,11 +581,23 @@ function drawHamza(){
   ctx.translate(-x, -y);
 
   var skin='#B87349', hair='#201812', sweat='#D89A3C', pants='#2A2D3F';
-  var p=P.walk, CS=1.5;
+  var p=P.walk;
 
   /* ظل */
   ctx.fillStyle='rgba(0,0,0,0.16)';
   ctx.beginPath(); ctx.ellipse(x, y+2, 20*inv, 6*inv, 0, 0, 6.3); ctx.fill();
+
+  if(HAMZA_IMG.complete && HAMZA_IMG.naturalWidth){
+    var cellH=67*u*(1024/999), cellW=cellH*768/1024;
+    var bob=-Math.abs(Math.sin(P.walk*Math.PI*2))*2.6*u;
+    var tilt=Math.sin(P.walk*Math.PI*4)*0.03;
+    ctx.save();
+    ctx.translate(x, y+bob); ctx.rotate(tilt);
+    ctx.drawImage(HAMZA_IMG,0,0,768,1024,-cellW/2,-cellH,cellW,cellH);
+    ctx.restore();
+    ctx.restore();
+    return;
+  }
 
   /* أرجل بـIK */
   function leg(ph, col){
