@@ -198,7 +198,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     var knot = new THREE.Mesh(knotGeo, new THREE.MeshStandardMaterial({color:COLORS[i%COLORS.length], roughness:0.55}));
     knot.position.y = -R*1.02; knot.scale.set(1,0.78,0.78); spin.add(knot);
     grp.add(spin);
-    var w = pxToWorld(SLOTS[i][0], SLOTS[i][1]);
+    var w = pxToWorld(SLOTS[i][0], Math.max(SLOTS[i][1], 268));   /* ما يبدأش فوق الحد الأعلى */
     grp.position.set(w.x, w.y, (i%2 ? 0.2 : -0.2));
     var el = document.createElement('div'); el.className = 'lbl'; el.textContent = ch; labelWrap.appendChild(el);
     grp.userData = {letter:ch, labelEl:el, spin:spin, baseY:w.y, phase:Math.random()*Math.PI*2, dead:false, shake:0};
