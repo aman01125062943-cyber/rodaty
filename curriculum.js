@@ -895,6 +895,20 @@ const CURRICULUM = [
       g = g5;
     })();
 
+    /* درس شكل (تمهيدي): لعبة «دوس على الشكل» */
+    (function () {
+      var ms = String(ls.title || '').match(/^شكل\s*(.+)$/);
+      if (!ms) return;
+      var EM = { 'دَايْرَة': '⭕', 'مُرَبَّع': '🟥', 'مُثَلَّث': '🔺', 'نَجْمَة': '⭐' };
+      var nm = ms[1].trim();
+      if (!EM[nm]) return;
+      var poolS = Object.keys(EM).map(function (k) { return { name: k, e: EM[k] }; });
+      var g7 = {};
+      for (var k7 in g) if (Object.prototype.hasOwnProperty.call(g, k7)) g7[k7] = g[k7];
+      g7.shapes = { name: nm, pool: poolS };
+      g = g7;
+    })();
+
     /* درس لون (تمهيدي): لعبة «دوس على اللون» */
     (function () {
       var mc = String(ls.title || '').match(/^لون\s*(.+)$/);
@@ -1034,6 +1048,12 @@ const CURRICULUM = [
       add('👂 اسمع واختار', 'sun', function () {
         window.__lessonGame = { kind: 'find', data: g.find, back: back };
         location.hash = '#/game/find';
+      });
+    }
+    if (g.shapes && g.shapes.name) {
+      add('🔺 دوس على الشكل', 'teal', function () {
+        window.__lessonGame = { kind: 'shapes', data: g.shapes, back: back };
+        location.hash = '#/game/shapes';
       });
     }
     if (g.colors && g.colors.name) {
