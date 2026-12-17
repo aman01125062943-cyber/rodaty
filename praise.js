@@ -108,11 +108,10 @@ const Praise = (function () {
     var name = childName();
     var i = pick();
     var text = praiseSet()[i].replace('{name}', name || 'بَطَل');
-    toast(text);
     /* الصوت: كليب بالاسم لو موجود، وإلا صوت الجهاز العربي، وإلا الكليب العام */
     var key = clipKey(i, name);
     /* شخصية المستوى بتظهر مع المدح (الفرعين: التوست والإنلاين) */
-    try { if (window.LevelKid) LevelKid.show({ n: i + 1 }); } catch (e) {}
+    try { if (window.LevelKid) LevelKid.show({ n: i + 1, text: text }); } catch (e) {}
     /* الكليب بيتشغّل من هنا، والانتقال بيستنى نهايته الحقيقية */
     return waitForPraise(key, text, i);
   }

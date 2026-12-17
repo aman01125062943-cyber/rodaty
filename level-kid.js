@@ -9,7 +9,7 @@
   };
   var VOICE = { pre: 'tasneem', kg1: 'sagda', kg2: 'hamza' };
   var USE_CHARACTER_VOICE = false;   /* لما تسجيلات الأصوات توصل: true */
-  var box = null, hideT = null;
+  var box = null, bub = null, hideT = null;
 
   function level() {
     /* ١) الدرس المفتوح نفسه هو الأدق (المسار فيه مستوى الدرس) */
@@ -44,12 +44,37 @@
     }
   }
   function ensure() {
+    if (!bub) {
+      bub = document.createElement('div');
+      bub.className = 'lk-bubble';
+      bub.setAttribute('role', 'status');
+      document.body.appendChild(bub);
+    }
     if (box) return box;
     box = document.createElement('img');
     box.className = 'level-kid';
     box.alt = ''; box.setAttribute('aria-hidden', 'true');
     document.body.appendChild(box);
     return box;
+  }
+  /* الفقاعة بتتحط جنب الشخصية — مش توست عائم في الشاشة */
+  function placeBubble() {
+    if (!box || !bub) return;
+    var r = box.getBoundingClientRect();
+    var vw = window.innerWidth;
+    if (vw < 380) {
+      bub.classList.add('on-side');
+      var h = bub.offsetHeight || 40;
+      bub.style.left = Math.round(r.right + 8) + 'px';
+      bub.style.top = Math.round(r.top + r.height / 2 - h / 2) + 'px';
+      bub.style.bottom = 'auto';
+    } else {
+      bub.classList.remove('on-side');
+      var hh = bub.offsetHeight || 44;
+      bub.style.left = Math.round(r.left) + 'px';
+      bub.style.top = Math.round(r.top - hh - 10) + 'px';
+      bub.style.bottom = 'auto';
+    }
   }
   function show(opts) {
     var lv = level(), el = ensure();
@@ -59,11 +84,16 @@
       var idx = (opts && opts.n) || 1;
       try { if (window.Voice) Voice.play('praise-' + idx + '-' + VOICE[lv]); } catch (e) {}
     }
+    if (bub) { bub.textContent = (opts && opts.text) || ''; bub.classList.add('is-on'); }
     el.classList.add('is-on');
+    setTimeout(placeBubble, 20);
     clearTimeout(hideT);
-    hideT = setTimeout(function () { el.classList.remove('is-on'); }, 3000);
+    hideT = setTimeout(function () {
+      el.classList.remove('is-on');
+      if (bub) bub.classList.remove('is-on');
+    }, 3000);
   }
-  function hide() { if (box) box.classList.remove('is-on'); clearTimeout(hideT); }
+  function hide() { if (box) box.classList.remove('is-on'); if (bub) bub.classList.remove('is-on'); clearTimeout(hideT); }
 
   /* في الألعاب: حضور صغير ثابت في الحافة، وما بيلمسش أي زرار (pointer-events:none) */
   function park() {
