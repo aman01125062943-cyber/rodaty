@@ -1386,16 +1386,20 @@ body.praising .steps-dots{ opacity:0; transition:opacity .15s }
 /* خطوة الكتابة: كل حاجة تبان من غير سكرول، والزرار تحت الكانفس مش فوقه */
 .writing-step .pre-ill{ max-width:170px; margin:4px auto 6px }
 .writing-step .tp-note{ display:none }          /* تعليمة واحدة بس */
-.writing-step .tp-canvas{ height:172px }
+.writing-step .tp-canvas{ height:25vh; min-height:170px }
 .writing-step .tp-card{ margin:6px 0 8px; padding:10px }
-.writing-step .steps-next{ position:static; margin-top:6px }
+/* الزرار يفضل ملزوق تحت الكارت ومسنود على آخر الشاشة — مفيش فراغ في النص */
+.writing-step .steps-next{ position:static; margin-top:auto }
 .writing-step .steps-body{ overflow:visible }
-body.dars-mode .letter-page.writing-step > .steps{ padding-bottom:0; height:auto; min-height:0 }
+body.dars-mode .letter-page.writing-step > .steps{ padding-bottom:0; height:calc(100dvh - 84px); min-height:0 }
 
 @media (max-height:700px){
-  .writing-step .pre-ill{ display:none }
-  .writing-step .tp-canvas{ height:150px }
+  /* 360: صورة صغيرة تفضل موجودة + كانفس أصغر عشان مفيش سكرول */
+  .writing-step .pre-ill{ display:block; max-width:64px; margin:0 auto 4px }
+  .writing-step .tp-canvas{ height:112px; min-height:0 }
+  .writing-step .tp-head{ display:none }
   .writing-step .step-h{ margin:2px 0 4px }
+  .writing-step .steps-dots{ margin:4px 0 6px }
 }
 
 /* شاشة الدرس: الحشو السفلي على قد التاب بار بالظبط — مش ١٢٤px زيادة */
