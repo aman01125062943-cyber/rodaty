@@ -86,7 +86,9 @@
       b.style.cssText = 'flex:1 1 96px;min-width:96px;text-align:center;border-radius:16px;padding:10px 6px;background:' + (pct >= 100 ? '#EAF6EF' : '#FFFDF8') + ';border:3px solid ' + (pct >= 100 ? '#8FCFA6' : '#E9D3AE');
       b.appendChild(el('div', null, lv.emoji));
       b.appendChild(el('div', null, lv.name));
-      b.appendChild(el('div', null, pct >= 100 ? 'وسام كامل' : '\u200F' + arNum(pct) + '٪'));
+      var bp = el('div', null, pct >= 100 ? 'وسام كامل 🎉' : (pct > 0 ? 'شغّال' : 'لسه ما بدأتش'));
+      bp.style.cssText = 'font-weight:900;font-size:13px;color:#4A3A2A';
+      b.appendChild(bp);
       badges.appendChild(b);
     });
     c3.appendChild(badges);
@@ -108,8 +110,8 @@
       c.style.borderInlineStart = '6px solid ' + (pct >= 100 ? '#8FCFA6' : (isNow ? '#FF6A3D' : '#E9D3AE'));
       var top = el('div', 'prog-top');
       top.appendChild(el('div', 'prog-t', lv.emoji + ' ' + lv.name));
-      var pn = el('div', 'prog-n', '\u200F' + arNum(pct) + '٪');
-      pn.style.cssText = 'font-size:17px;font-weight:900';
+      var pn = el('div', 'prog-n', pct >= 100 ? 'خلصت 🎉' : (pct > 0 ? 'شغّال' : 'لسه ما بدأتش'));
+      pn.style.cssText = 'font-size:14px;font-weight:900;background:#FFF3DC;border:2px solid #E9D3AE;border-radius:12px;padding:3px 10px;color:#4A3A2A';
       top.appendChild(pn);
       c.appendChild(top);
       var bar = el('div', 'prog-bar');
@@ -117,8 +119,21 @@
       fill.style.width = pct + '%';
       bar.appendChild(fill);
       c.appendChild(bar);
-      var cnt = el('p', 'sub', '\u200F' + arNum(lv.done) + ' من ' + arNum(lv.total) + ' درس خلصتهم' + (isNow ? ' — إنت هنا' : (pct >= 100 ? ' — المحطة كاملة 🎉' : '')));
-      cnt.style.cssText = 'font-size:16px;font-weight:900;color:#4A3A2A;letter-spacing:.3px;margin:6px 0 0';
+      /* العدّاد بأرقام في بُيوت لوحدها عشان الرقم ما يتلخبطش في العرض */
+      var cnt = el('div', null, '');
+      cnt.style.cssText = 'display:flex;align-items:center;gap:6px;justify-content:flex-start;flex-wrap:wrap;margin:8px 0 0;font-size:15px;font-weight:900;color:#4A3A2A';
+      var pill = function (t) {
+        var q = el('span', null, arNum(t));
+        q.style.cssText = 'display:inline-block;min-width:34px;text-align:center;background:#FFF3DC;border:2px solid #E9D3AE;border-radius:10px;padding:2px 8px;font-size:17px;font-weight:900;color:#4A3A2A';
+        return q;
+      };
+      cnt.appendChild(el('span', null, 'خلصت'));
+      cnt.appendChild(pill(lv.done));
+      cnt.appendChild(el('span', null, 'من'));
+      cnt.appendChild(pill(lv.total));
+      cnt.appendChild(el('span', null, 'درس'));
+      if (isNow) cnt.appendChild(el('span', null, '— إنت هنا'));
+      else if (pct >= 100) cnt.appendChild(el('span', null, '— المحطة كاملة 🎉'));
       c.appendChild(cnt);
       var go = el('button', 'btn teal wide', isNow ? 'كمّل من هنا' : 'افتح المحطة');
       go.type = 'button';
