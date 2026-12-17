@@ -1245,3 +1245,15 @@ body.game-mode .ball .ball-letter{ font-size:24px; padding:4px 10px }
   #topbar{ max-width:1040px; margin-inline:auto; border-radius:0 0 22px 22px }
   .welcome{ padding-block:26px }
 }
+
+/* ---------- صورة الدرس التمهيدي (كتاب الأطفال) ---------- */
+.pre-ill{
+  margin:12px auto 16px; padding:0; width:100%; max-width:560px;
+  border-radius:20px; overflow:hidden; background:#F7EFE1;
+  box-shadow:0 8px 22px rgba(60,40,20,.18), 0 0 0 1px rgba(60,40,20,.08);
+  line-height:0;
+}
+.pre-ill img{ display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover }
+@media (max-width:480px){
+  .pre-ill{ border-radius:16px; margin:10px auto 14px }
+}

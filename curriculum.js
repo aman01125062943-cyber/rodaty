@@ -624,6 +624,20 @@ const CURRICULUM = [
   }
 
 
+  /* صورة الدرس التمهيدي — صورة واحدة لكل درس، باسم الدرس نفسه (pre-let-0 … pre-sur-5) */
+  function preIll(ls) {
+    var fig = el('figure', 'pre-ill');
+    var img = el('img');
+    img.src = 'img/pre/' + ls.id + '.webp';
+    img.alt = ls.title;
+    img.setAttribute('width', '1200');
+    img.setAttribute('height', '900');
+    img.setAttribute('loading', 'lazy');
+    img.setAttribute('decoding', 'async');
+    fig.appendChild(img);
+    return fig;
+  }
+
   /* زخرفة هندسية بسيطة (نجمة ثمانية) — ملهاش أي معنى رمزي */
   var ORNAMENT = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">' +
     '<path d="M12 2l2.4 5.1 5.1 2.4-5.1 2.4L12 17l-2.4-5.1L4.5 9.5l5.1-2.4z" fill="none" stroke="currentColor" stroke-width="1.5"/>' +
@@ -1342,6 +1356,9 @@ const CURRICULUM = [
       { label: bk.name, href: '#/book/' + bk.id },
       { label: ls.title }
     ]));
+
+    /* صورة الدرس التمهيدي: بتظهر مع درسها بالظبط، فوق الشرح */
+    if (/^pre-/.test(ls.id)) s.appendChild(preIll(ls));
 
     /* درس حرف؟ صفحة الحرف ليها تخطيطها الخاص: الحرف → اسمع → قول → تدرّب */
     var _lch = lessonLetter(ls);
