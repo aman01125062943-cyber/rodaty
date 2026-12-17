@@ -1532,7 +1532,11 @@ const CURRICULUM = [
       var nodes = (_sw && _sw.querySelectorAll) ? _sw.querySelectorAll('.step-node') : null;
       var lastNode = nodes && nodes.length ? nodes[nodes.length - 1] : null;
       /* أول حاجة في آخر خطوة: الطفل يشوف اللعبة قبل زرار «العب الأول» */
-      if (gEl && lastNode) lastNode.insertBefore(gEl, lastNode.firstChild); else s.appendChild(gEl);
+      if (gEl && lastNode) {
+        var _h = lastNode.querySelector ? lastNode.querySelector('.step-h') : null;
+        if (_h && _h.nextSibling) lastNode.insertBefore(gEl, _h.nextSibling);
+        else lastNode.insertBefore(gEl, lastNode.firstChild);
+      } else s.appendChild(gEl);
       return s;
     }
 
