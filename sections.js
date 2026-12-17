@@ -56,6 +56,14 @@
   /* ---------- صفحة الأقسام ---------- */
   var GROUPS = [
     {
+      title: 'المراحل', emoji: '🎒', sub: 'كل مرحلة بعالمها',
+      cards: [
+        { id: 'pre', title: 'تمهيدي', sub: 'الأصغر — حروف وأرقام أولى', emoji: '🧸', tint: 'coral', thumb: 'assets/puppet/school/sajda-512.webp', href: 'LEVEL:pre', kind: 'level' },
+        { id: 'kg1', title: 'المستوى الأول', sub: 'حروفي الجميلة وأرقامي', emoji: '1️⃣', tint: 'teal', thumb: 'assets/puppet/school/tasneem-340.webp', href: 'LEVEL:kg1', kind: 'level' },
+        { id: 'kg2', title: 'المستوى الثاني', sub: 'التنوين والقراءة', emoji: '2️⃣', tint: 'purple', thumb: 'assets/puppet/school/hamza-340.webp', href: 'LEVEL:kg2', kind: 'level' }
+      ]
+    },
+    {
       title: 'اللغة العربية', emoji: '📗', sub: 'الحروف والحركات والكتب والدروس',
       cards: [
         { id: 'letters', title: 'الحروف والحركات', sub: 'أصوات وأشكال الحروف', emoji: '🔤', tint: 'coral', thumb: 'img/sec/find.webp', kind: 'letters' },
@@ -69,16 +77,9 @@
         { id: 'numbers', title: 'الأرقام', sub: 'من ١٠ إلى ما بعد العشرة', emoji: '🔢', tint: 'purple', kind: 'numbers' },
         { id: 'nbooks', title: 'كتب الأرقام', sub: 'كتب الحساب والعدّ', emoji: '🧮', tint: 'green', href: 'NBOOKS', kind: 'nbooks' }
       ]
-    },
-    {
-      title: 'المراحل', emoji: '🎒', sub: 'كل مرحلة بعالمها',
-      cards: [
-        { id: 'pre', title: 'تمهيدي', sub: 'الأصغر — حروف وأرقام أولى', emoji: '🧸', tint: 'coral', href: 'LEVEL:pre', kind: 'level' },
-        { id: 'kg1', title: 'المستوى الأول', sub: 'حروفي الجميلة وأرقامي', emoji: '1️⃣', tint: 'teal', href: 'LEVEL:kg1', kind: 'level' },
-        { id: 'kg2', title: 'المستوى الثاني', sub: 'التنوين والقراءة', emoji: '2️⃣', tint: 'purple', href: 'LEVEL:kg2', kind: 'level' }
-      ]
     }
   ];
+;
 
   function chainPre(id) { return chain(id).filter(function (e) { return e.level === 'pre'; }); }
   function badgeFor(card) {
