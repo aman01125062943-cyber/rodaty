@@ -17,7 +17,7 @@
     var s = sfx();
     if (first) {
       first = false;
-      play('line-hi' + s, function () { play('line-comelearn' + s, function () { busy = false; }); });
+      play('line-hi' + s, function () { setTimeout(function () { play('line-comelearn' + s, function () { busy = false; }); }, 300); });
     } else {
       play('line-tap' + ((i++ % 3) + 1) + s, function () { busy = false; });
     }
