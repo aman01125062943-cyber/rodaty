@@ -3,9 +3,9 @@
    والناتج dataURL بيتخزن على الجهاز. */
 (function () {
   var ORT_URL = 'assets/ort/ort.min.js';
-  var MODEL_URL = 'assets/models/face_portrait.onnx';
-  var SIZE = 384;            /* مقاس التحويل: ٣.٩ ثانية مقاسة على wasm بخيط واحد */
-  var MAX_MS = 5000;         /* سقف زمني: بعده نرجع للصورة في إطار مزخرف */
+  var MODEL_URL = 'assets/models/face_paint_512_v2.onnx';
+  var SIZE = 512;            /* face_paint_512: الجودة الأعلى، ~٧ ثواني على wasm بخيط واحد */
+  var MAX_MS = 8000;         /* سقف زمني (قرار أمين): بعده نرجع للصورة في إطار مزخرف */
   var MIN_DIM = 160;         /* أصغر مقاس مقبول للصورة */
   var MIN_SHARP = 120;       /* أدنى حد للحدّة (تباين لابلاس) — مقاس عند ٣٨٤ */
 
