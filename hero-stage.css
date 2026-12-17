@@ -30,3 +30,19 @@
 .hs-pup{position:absolute;z-index:2;pointer-events:none}
 .hs-pup-shadow{position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);border-radius:50%;
   background:radial-gradient(ellipse at center,rgba(24,36,29,.46) 0%,rgba(24,36,29,.26) 46%,rgba(24,36,29,.10) 68%,rgba(24,36,29,0) 78%)}
+
+/* ===== طبقة خلفية بتطفو ورا الشخصيات (CSS بس — مفيش صور جديدة) ===== */
+.hero-fx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;border-radius:inherit}
+.hero-fx i{position:absolute;display:block;opacity:.5;will-change:transform}
+.hero-fx .fx-b{width:34px;height:26px;border-radius:4px;background:linear-gradient(160deg,#B8893A,#8E6A2B);
+  box-shadow:inset -3px 0 0 rgba(255,255,255,.35)}
+.hero-fx .fx-s{width:12px;height:12px;background:#E9C766;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.hero-fx .fx-c{width:16px;height:16px;border-radius:50%;background:rgba(15,77,52,.22)}
+.hero-fx .fx-1{left:6%;top:38%;animation:fxFloat 8s ease-in-out infinite}
+.hero-fx .fx-2{left:16%;top:22%;animation:fxFloat 9.5s ease-in-out infinite .6s}
+.hero-fx .fx-3{right:12%;top:30%;animation:fxFloat 7.5s ease-in-out infinite 1.2s}
+.hero-fx .fx-4{right:5%;top:52%;animation:fxFloat 10s ease-in-out infinite .3s}
+.hero-fx .fx-5{left:30%;top:14%;animation:fxFloat 8.8s ease-in-out infinite 1.8s}
+.hero-fx .fx-6{right:26%;top:62%;animation:fxFloat 9.2s ease-in-out infinite .9s}
+@keyframes fxFloat{0%,100%{transform:translate3d(0,0,0) rotate(-4deg)}50%{transform:translate3d(0,-14px,0) rotate(6deg)}}
+@media (prefers-reduced-motion: reduce){.hero-fx i{animation:none}}
