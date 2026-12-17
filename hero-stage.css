@@ -65,3 +65,9 @@
 .screen.home .hero p{ font-size:14px !important; }
 /* التاب بار ثابت ارتفاعه ٧٢ بكسل — الرئيسية تاخد مساحة تحته عشان آخر كارت يبان كامل */
 .screen.home{ padding-bottom:calc(96px + env(safe-area-inset-bottom)) !important; }
+
+/* صف المداخل: ٢×٢ بدل ٣+سطر مكسور (طلب أمين) */
+.home-quick{ grid-template-columns:repeat(2,1fr) !important; }
+/* كارت الاسم: يقصّر على قد محتواه ويتوسّط بدل الفراغ اللي سابه العدّاد */
+.me-bar{ justify-content:center !important; width:max-content !important; max-width:100% !important; margin-inline:auto !important; }
+.me-bar .mb-name{ flex:0 1 auto !important; text-align:center !important; }
