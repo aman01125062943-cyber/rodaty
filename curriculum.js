@@ -888,8 +888,9 @@ const CURRICULUM = [
       if (!ch || !/^[\u0621-\u064A]$/.test(ch)) return;
       /* اختيار الخيارات الغلط: ممنوع حرف شبيه في الرسم، ومن الحروف اللي اتدرست قبله،
          وفي أول ٥ دروس نختار الأبعد شكلًا، وبعدها نقرّب التشابه تدريجيًا */
-      var CONF = ['اأإآ', 'بتث', 'جحخ', 'دذ', 'رز', 'سش', 'صض', 'طظ', 'عغ', 'فق'];
-      function groupOf(c) { for (var q = 0; q < CONF.length; q++) { if (CONF[q].indexOf(c) >= 0) return q; } return -1; }
+      var CONF = ['اأإآ', 'بتثني', 'جحخعغ', 'دذ', 'رز', 'سش', 'صض', 'طظ', 'فق', 'كلمهو'];
+      function bare(c) { return String(c || '').replace(/[\u0640\u064B-\u0652\u0670]/g, '').charAt(0); }
+      function groupOf(c) { c = bare(c); for (var q = 0; q < CONF.length; q++) { if (CONF[q].indexOf(c) >= 0) return q; } return -1; }
       var pool = (typeof AR_LETTERS !== 'undefined' && AR_LETTERS ? AR_LETTERS : []).map(function (x) { return x.ch; }).filter(function (c) { return c && c !== ch && groupOf(c) !== groupOf(ch) && groupOf(c) !== -2; });
       /* الحروف اللي قبل الدرس ده في السلسلة */
       var taught = [];
@@ -911,10 +912,16 @@ const CURRICULUM = [
       /* تنقية نهائية: نشيل أي خيار شبيه في الرسم بالحرف المطلوب (أ/ا · ب/ت/ث …) */
       if (g2.find && g2.find.answer && (g2.find.choices || []).length) {
         var gA = groupOf(g2.find.answer);
-        var keep = g2.find.choices.filter(function (c) { return c !== g2.find.answer && groupOf(c) !== gA; });
-        var need = 3 - keep.length;
-        for (var q3 = 0; q3 < pool.length && need > 0; q3++) {
-          if (keep.indexOf(pool[q3]) < 0) { keep.push(pool[q3]); need--; }
+        var used = {}; used[gA] = 1;
+        var keep = [];
+        var cand = (g2.find.choices || []).concat(pool);
+        for (var q3 = 0; q3 < cand.length && keep.length < 3; q3++) {
+          var cc = cand[q3];
+          if (!cc || cc === g2.find.answer || keep.indexOf(cc) >= 0) continue;
+          var gq = groupOf(cc);
+          if (gq >= 0 && used[gq]) continue;      /* مفيش اتنين من نفس العيلة في سؤال واحد */
+          keep.push(cc);
+          if (gq >= 0) used[gq] = 1;
         }
         g2.find = { answer: g2.find.answer, choices: [g2.find.answer].concat(keep.slice(0, 3)) };
       }
