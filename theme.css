@@ -1384,9 +1384,9 @@ body.praising .steps-dots{ opacity:0; transition:opacity .15s }
 .lk-bubble.on-bottom::after{ bottom:auto; top:-7px; left:22px; border-top:0; border-bottom:8px solid #FFFDF7 }
 
 /* خطوة الكتابة: كل حاجة تبان من غير سكرول، والزرار تحت الكانفس مش فوقه */
-.writing-step .pre-ill{ max-width:190px; margin:6px auto 8px }
+.writing-step .pre-ill{ max-width:170px; margin:4px auto 6px }
 .writing-step .tp-note{ display:none }          /* تعليمة واحدة بس */
-.writing-step .tp-canvas{ height:190px }
+.writing-step .tp-canvas{ height:172px }
 .writing-step .tp-card{ margin:6px 0 8px; padding:10px }
 .writing-step .steps-next{ position:static; margin-top:6px }
 .writing-step .steps-body{ overflow:visible }
