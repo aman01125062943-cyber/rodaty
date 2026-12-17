@@ -345,7 +345,26 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
       if(u.dead) return;
       u.spin.rotation.y = Math.sin(now/1400 + u.phase)*0.24;
       u.spin.rotation.z = Math.sin(now/1100 + u.phase)*0.05;
-      b.position.y = u.baseY + Math.sin(now/900 + u.phase)*0.10;
+      /* صعود مستمر + تمايل أفقي — مقاس من المرجع: ٩٥–١٦٠ بكسل/ثانية و±١٤ بكسل */
+      if(u.risePx === undefined) u.risePx = 95 + Math.random()*65;
+      if(u.baseX === undefined) u.baseX = b.position.x;
+      /* الشريط المسموح: تحت سطر المطلوب وفوق راس العروسة */
+      var topY = pxToWorld(0, 96).y, botY = pxToWorld(0, innerHeight - 300).y;
+      b.position.y += (u.risePx / ppu) * (dt/1000);
+      b.position.x = u.baseX + Math.sin(now/1250 + u.phase) * (14 / ppu);
+      if(b.position.y > topY){
+        b.position.y = botY;
+        /* x جديد بعيد عن باقي البالونات */
+        var bestX = u.baseX, bestD = -1;
+        for(var tr=0; tr<6; tr++){
+          var cx = pxToWorld(70 + Math.random()*Math.max(40, innerWidth-140), 0).x, dmin = 1e9;
+          balloons.forEach(function(o){ if(o === b || o.userData.dead || !o.visible) return;
+            dmin = Math.min(dmin, Math.abs(o.position.x - cx)); });
+          if(dmin > bestD){ bestD = dmin; bestX = cx; }
+        }
+        u.baseX = bestX;
+        u.phase = Math.random()*Math.PI*2;
+      }
       if(u.shake > 0){ u.shake -= dt/1000; b.rotation.z = Math.sin(now/45)*u.shake*0.35; } else { b.rotation.z = 0; }
     });
     balloons.forEach(placeLabel);
