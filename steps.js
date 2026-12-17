@@ -14,7 +14,7 @@
     var wrap = el('div', 'steps');
     var bar = el('div', 'steps-dots');
     var body = el('div', 'steps-body');
-    var next = el('button', 'btn coral wide steps-next', 'التالي ←');
+    var next = el('button', 'btn sun wide steps-next', 'التالي ←');
     next.type = 'button';
     var storeKey = opts.storeKey || null;
     var done = steps.map(function (st, i) { return !!(st.done || (opts.doneUpTo && opts.doneUpTo > i)); });

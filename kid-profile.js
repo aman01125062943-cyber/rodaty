@@ -22,9 +22,8 @@
   function get() {
     var o = read();
     if (!o) return null;
-    if (o.who === 'custom' && o.img) {
-      return { who: 'custom', charName: 'صورتي', img: o.img, color: '#FFD34E', name: String(o.name || '').trim() };
-    }
+    /* رفع صورة الطفل اتشال بقرار أمين — أي بروفايل قديم بـ«صورتي» بيرجع لحمزة */
+    if (o.who === 'custom') { o = { who: 'hamza', name: o.name }; }
     var ch = CHARS.filter(function (c) { return c.id === o.who; })[0] || CHARS[0];
     return { who: ch.id, charName: ch.name, img: ch.img, color: ch.color, name: String(o.name || '').trim() };
   }
@@ -99,7 +98,7 @@
 
     var preview = el('div', 'kid-prev');
     preview.style.cssText = 'display:none;margin-top:12px;text-align:center';
-    wrap.appendChild(upBox);
+    /* مفيش رفع صورة في البروفايل */
 
     upBtn.onclick = function () { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); file.click(); };
 
