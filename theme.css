@@ -1281,7 +1281,15 @@ body.game-mode .ball .ball-letter{ font-size:24px; padding:4px 10px }
 }
 .mg-arrow.is-on{ display:block }
 .mg-arrow svg{ width:100%; height:100%; display:block }
-.mg-arrow-skip{ top:-52px; width:46px; height:46px; margin-left:-23px }
+/* سهم زرار «كمّل من غير المايك»: جوه الزرار على الشمال وبيشاور لليمين
+   — كده مابيغطّيش رسالة «المايك مقفول» اللي فوقه */
+.mg-arrow-skip{
+  top:50%; left:12px; margin-top:-19px; margin-left:0;
+  width:38px; height:38px;
+  animation:mgBobR 1.05s ease-in-out infinite;
+}
+.mg-arrow-skip svg{ transform:rotate(-90deg) }
+@keyframes mgBobR{ 0%,100%{ transform:translateX(0) } 50%{ transform:translateX(-8px) } }
 @keyframes mgBob{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-12px) } }
 @media (prefers-reduced-motion: reduce){
   .mg-arrow{ animation:none !important }
