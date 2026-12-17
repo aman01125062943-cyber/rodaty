@@ -8,11 +8,14 @@
 
   /* ===== المحتوى: وحدات ودروس ===== */
   var UNITS = [
-    { id: 'letters', icon: 'letters', emoji: '🔤', name: 'الحروف', sub: '١٤ من ٢٨ حرفًا', color: '#3FA9F5',
+    { id: 'letters', icon: 'letters', emoji: '🔤', name: 'الحروف', sub: '٢٨ حرفًا', color: '#3FA9F5',
       lessons: [
         { id: 'l1', title: 'حروفي الأولى', letters: ['أَ','بَ','تَ','ثَ','جَ','حَ'] },
         { id: 'l2', title: 'حروف الحلق',   letters: ['خَ','عَ','غَ','حَ','هَ'] },
-        { id: 'l3', title: 'الحروف المتشابهة', letters: ['بَ','تَ','ثَ','نَ','يَ'] }
+        { id: 'l3', title: 'الحروف المتشابهة', letters: ['بَ','تَ','ثَ','نَ','يَ'] },
+        { id: 'l4', title: 'حروف بتنزل تحت السطر', letters: ['دَ','ذَ','رَ','زَ','وَ'] },
+        { id: 'l5', title: 'الحروف المفخّمة', letters: ['صَ','ضَ','طَ','ظَ','قَ'] },
+        { id: 'l6', title: 'آخر الحروف', letters: ['شَ','فَ','كَ','لَ','سَ','مَ'] }
       ] },
     { id: 'harakat', icon: 'harakat', emoji: '〰️', name: 'الحركات', sub: 'فتحة · كسرة · ضمة', color: '#FF6B4A',
       lessons: [
