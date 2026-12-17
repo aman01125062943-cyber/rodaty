@@ -891,6 +891,16 @@ const CURRICULUM = [
       g = g8;
     })();
 
+    /* درس دين وآداب: لعبة «اختار الصح» من سؤال الدرس */
+    (function () {
+      var Q = (window.ADAB_QUIZ || {})[String(ls.id || '')];
+      if (!Q) return;
+      var gq2 = {};
+      for (var kq2 in g) if (Object.prototype.hasOwnProperty.call(g, kq2)) gq2[kq2] = g[kq2];
+      gq2.quiz = Q;
+      g = gq2;
+    })();
+
     /* درس سورة (قرآن): لعبة «رتّب كلمات الآية» — من غير صوت خالص */
     (function () {
       var mq = String(ls.title || '').match(/^سورة\s+(.+)$/);
@@ -1076,6 +1086,12 @@ const CURRICULUM = [
       add('🎨 دوس على اللون', 'purple', function () {
         window.__lessonGame = { kind: 'colors', data: g.colors, back: back };
         location.hash = '#/game/colors';
+      });
+    }
+    if (g.quiz && g.quiz.q && g.quiz.right) {
+      add('✅ اختار الصح', 'green', function () {
+        window.__lessonGame = { kind: 'quiz', data: g.quiz, back: back };
+        location.hash = '#/game/quiz';
       });
     }
     if (g.verse && g.verse.ayahs && g.verse.ayahs.length) {

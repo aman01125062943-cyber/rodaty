@@ -416,6 +416,54 @@
     round();
   }
 
+  /* آداب/دين: اختار الصح — سؤال واحد من نص الدرس */
+  function gameQuiz(host, onDone) {
+    var LG = window.__lessonGame;
+    var d = (LG && LG.kind === 'quiz' && LG.data) ? LG.data : null;
+    if (!d || !d.q || !d.right) return onDone && onDone('back');
+    var done = false;
+    host.innerHTML = '';
+    var top = el('div', 'play-top');
+    top.appendChild(el('div', 'round', '✅ اختار الصح'));
+    host.appendChild(top);
+    var p = el('div', 'prompt');
+    p.appendChild(el('div', 'q', d.q));
+    host.appendChild(p);
+    var grid = el('div', 'opts quiz-opts');
+    grid.style.cssText = 'display:flex;flex-direction:column;gap:12px;padding:0 12px;max-width:560px;margin:0 auto';
+    var opts = shuffle([{ t: d.right, ok: true }].concat((d.wrong || []).map(function (w) { return { t: w, ok: false }; })));
+    opts.forEach(function (o) {
+      var b = el('button', 'opt quiz-opt', o.t);
+      b.type = 'button';
+      b.style.cssText = 'min-height:62px;padding:12px 16px;font-size:23px;line-height:1.6;font-family:inherit;border-radius:16px;border:3px solid #E9D3AE;background:#FFFDF8;text-align:center;direction:rtl;box-shadow:0 3px 8px rgba(0,0,0,.07)';
+      b.onclick = function () {
+        if (done) return;
+        if (o.ok) {
+          done = true;
+          b.style.borderColor = '#8FCFA6'; b.style.background = '#EAF6EF';
+          if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good();
+          if (window.confetti) confetti(8);
+          var res = el('div', 'result');
+          res.appendChild(el('div', 'big', '🏆'));
+          res.appendChild(el('h2', null, 'صح!'));
+          var row = el('div');
+          row.style.cssText = 'display:flex;gap:10px;justify-content:center';
+          var back = el('button', 'btn teal', '✅ تمام');
+          back.type = 'button';
+          back.onclick = function () { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); if (onDone) onDone('back'); };
+          row.appendChild(back); res.appendChild(row);
+          setTimeout(function () { host.appendChild(res); }, 500);
+        } else {
+          b.style.borderColor = '#E8A0A0';
+          if (window.Sound && Sound.sfx && Sound.sfx.bad) Sound.sfx.bad();
+          setTimeout(function () { b.style.borderColor = '#E9D3AE'; }, 600);
+        }
+      };
+      grid.appendChild(b);
+    });
+    host.appendChild(grid);
+  }
+
   window.startGame = function (key, host, onDone) {
     switch (key) {
       case 'find': return Game.find(host, onDone);
@@ -427,6 +475,7 @@
       case 'order': return gameOrder(host, onDone);
       case 'read': return gameRead(host, onDone);
       case 'verse': return gameVerse(host, onDone);
+      case 'quiz': return gameQuiz(host, onDone);
       case 'colors': return gameColors(host, onDone);
       case 'shapes': return gameShapes(host, onDone);
       case 'tools': return gameTools(host, onDone);
