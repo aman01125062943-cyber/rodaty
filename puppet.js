@@ -48,6 +48,9 @@
 
     var sway = REDUCED ? 0 : Math.sin(now / 470) * 0.005;
     var bob = REDUCED ? 0 : Math.sin(now / 560) * (0.003 * bb.h);
+    /* قفزة اللمس: ٠.٥ ث، ارتفاع ١٢٪ من طول الشخصية — باينة من غير ما تحرّك الصفحة */
+    var hopAge = (now - st.hop) / 1000;
+    if (!REDUCED && hopAge >= 0 && hopAge < 0.5) bob -= Math.sin(Math.PI * hopAge / 0.5) * (0.12 * bb.h);
 
     g.setTransform(k, 0, 0, k, -st.bx * k, -st.by * k);
     var pcx = bb.x + bb.w / 2, pcy = bb.y + bb.h;
@@ -106,9 +109,14 @@
     list.push(st);
     if (!loop && !REDUCED) loop = requestAnimationFrame(tick);
 
-    el.addEventListener('pointerdown', function (e) { e.stopPropagation(); wave(st); });
+    el.addEventListener('pointerdown', function (e) {
+      e.stopPropagation();
+      st.hop = performance.now();
+      wave(st);
+      try { document.dispatchEvent(new CustomEvent('puppettap', { detail: { name: key, el: el } })); } catch (err) {}
+    });
     el.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wave(st); }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); st.hop = performance.now(); wave(st); try { document.dispatchEvent(new CustomEvent('puppettap', { detail: { name: key, el: el } })); } catch (err) {} }
     });
 
     function size(H) {
@@ -123,7 +131,7 @@
     }
     size(300);
 
-    return { el: el, size: size, name: key, wave: function () { wave(st); } };
+    return { el: el, size: size, name: key, wave: function () { wave(st); }, hop: function () { st.hop = performance.now(); } };
   }
 
   var byEl = new WeakMap();

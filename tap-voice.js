@@ -1,0 +1,25 @@
+/* لمس العروسة = كلام. أول لمسة بعد فتح التطبيق: تحية + تعالى نتعلم (متتاليتين).
+   بعد كده tap1/2/3 بالتناوب. صوت واحد بس في أي لحظة. */
+(function () {
+  var first = true, i = 0, busy = false;
+  function sfx() { return (window.PlayerVoice && PlayerVoice.girl()) ? '_girl' : '_boy'; }
+  function play(key, after) {
+    var done = after || function () {};
+    if (!window.Voice || !Voice.play) return done();
+    try {
+      var pr = Voice.play(key, { onEnd: done });
+      if (pr && pr.then) pr.then(function (ok) { if (ok !== true) done(); });
+    } catch (e) { done(); }
+  }
+  document.addEventListener('puppettap', function () {
+    if (busy) return;
+    busy = true;
+    var s = sfx();
+    if (first) {
+      first = false;
+      play('line-hi' + s, function () { play('line-comelearn' + s, function () { busy = false; }); });
+    } else {
+      play('line-tap' + ((i++ % 3) + 1) + s, function () { busy = false; });
+    }
+  });
+})();
