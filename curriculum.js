@@ -1054,6 +1054,73 @@ const CURRICULUM = [
       }
       g = g2;
     })();
+
+    /* تمهيدي: لعبة تانية لكل نوع درس — ألوان/أشكال/مهارات (دوس على الحاجة) وسور (كمّل الآية) */
+    (function () {
+      var pid = String(ls.id || '');
+      if (pid.indexOf('pre-') !== 0) return;
+      var kindP = String(ls.kind || '');
+      var nameP = String(ls.title || '').replace(/^(?:لون|شكل|حرف|رقم)\s*/, '').trim();
+      var COLOR_ITEMS = {
+        'أَحْمَر': [['🍎', 'تُفَّاح'], ['🍓', 'فَرَاوْلَة'], ['🚗', 'عَرَبِيَّة']],
+        'أَزْرَق': [['💧', 'مَيَّة'], ['🐳', 'حُوت'], ['🫐', 'تُوت']],
+        'أَصْفَر': [['🌻', 'شَمْس'], ['🍌', 'مَوْز'], ['⭐', 'نَجْمَة']],
+        'أَخْضَر': [['🌳', 'شَجَرَة'], ['🥒', 'خِيَار'], ['🐸', 'ضِفْدَع']],
+        'أَبْيَض': [['🤍', 'قَلْب'], ['🥛', 'لَبَن'], ['☁️', 'سَحَاب']],
+        'أَسْوَد': [['🖤', 'قَلْب'], ['🌑', 'قَمَر'], ['🐈', 'قِطَّة']]
+      };
+      var SHAPE_ITEMS = {
+        'دَايْرَة': [['⚽', 'كُرَة'], ['🕐', 'سَاعَة'], ['🍪', 'بِسْكوت']],
+        'مُرَبَّع': [['📦', 'كَرْتُون'], ['🧇', 'وافِل'], ['🟥', 'مُرَبَّع']],
+        'مُثَلَّث': [['🔺', 'مُثَلَّث'], ['🍕', 'بِيتْزا'], ['⛰️', 'جَبَل']],
+        'نَجْمَة': [['⭐', 'نَجْمَة'], ['🌟', 'نَجْمَة'], ['✨', 'نَجْمَة']]
+      };
+      var SKILL_Q = {
+        'إمساك القلم': ['إيه اللي بنكتب بيه؟', '✏️'],
+        'الخط المستقيم': ['إيه اللي بنعمل بيه خط مستقيم؟', '📏'],
+        'الخط المايل': ['إيه اللي شكله خط مايل؟', '↗️'],
+        'الدواير': ['إيه اللي شكله دايرة؟', '⭕'],
+        'القص بالمقص': ['إيه اللي بنقص بيه؟', '✂️'],
+        'اللزق والتلوين': ['إيه اللي بنلوّن بيه؟', '🖍️']
+      };
+      var gp = {};
+      for (var kp in g) if (Object.prototype.hasOwnProperty.call(g, kp)) gp[kp] = g[kp];
+      if (kindP === 'لون' && COLOR_ITEMS[nameP]) {
+        var cpool = [];
+        for (var cn in COLOR_ITEMS) {
+          if (!Object.prototype.hasOwnProperty.call(COLOR_ITEMS, cn)) continue;
+          COLOR_ITEMS[cn].forEach(function (it) { cpool.push({ name: cn, emoji: it[0], label: it[1] }); });
+        }
+        gp.items = { q: 'دوس على الحاجة لونها ' + nameP, answer: nameP, pool: cpool };
+        g = gp;
+        return;
+      }
+      if (kindP === 'شكل' && SHAPE_ITEMS[nameP]) {
+        var spool = [];
+        for (var sn in SHAPE_ITEMS) {
+          if (!Object.prototype.hasOwnProperty.call(SHAPE_ITEMS, sn)) continue;
+          SHAPE_ITEMS[sn].forEach(function (it) { spool.push({ name: sn, emoji: it[0], label: it[1] }); });
+        }
+        gp.items = { q: 'دوس على الحاجة اللي شكلها ' + nameP, answer: nameP, pool: spool };
+        g = gp;
+        return;
+      }
+      if (kindP === 'مهارة يد' && SKILL_Q[nameP]) {
+        var tpool = Object.keys(SKILL_Q).map(function (k) { return { name: k, emoji: SKILL_Q[k][1], label: k }; });
+        gp.items = { q: SKILL_Q[nameP][0], answer: nameP, pool: tpool };
+        g = gp;
+        return;
+      }
+      if (kindP === 'سورة') {
+        var mq2 = String(ls.title || '').match(/^سورة\s+(.+)$/);
+        var nm2 = mq2 ? mq2[1].trim() : '';
+        var S2 = (window.SURAHS || {})[nm2];
+        if (S2 && S2.ayahs && S2.ayahs.length) gp.next = { name: nm2, ayahs: S2.ayahs };
+        g = gp;
+        return;
+      }
+    })();
+
     var box = el('div', 'lesson-games');
     box.appendChild(el('div', 'lg-h', 'العب الدرس'));
     var row = el('div', 'lg-row');
@@ -1064,6 +1131,18 @@ const CURRICULUM = [
       row.appendChild(b);
     }
     var back = '#/dars/' + bookId + '/' + idx;
+    if (g.items && g.items.q) {
+      add('🖐️ دوس على الحاجة', 'sun', function () {
+        window.__lessonGame = { kind: 'items', data: g.items, back: back };
+        location.hash = '#/game/items';
+      });
+    }
+    if (g.next && g.next.ayahs) {
+      add('🧠 كمّل الآية', 'teal', function () {
+        window.__lessonGame = { kind: 'next', data: g.next, back: back };
+        location.hash = '#/game/next';
+      });
+    }
     if (g.trace) {
       add('✍️ اتتبّع ' + g.trace, 'teal', function () { location.hash = '#/trace/' + encodeURIComponent(g.trace); });
     }

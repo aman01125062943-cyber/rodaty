@@ -464,6 +464,118 @@
     host.appendChild(grid);
   }
 
+
+  /* تمهيدي: دوس على الحاجة — اختار الحاجة الصح من الإيموجي */
+  function gameItems(host, onDone) {
+    var LG = window.__lessonGame;
+    var d = (LG && LG.kind === 'items' && LG.data) ? LG.data : null;
+    var pool = (d && d.pool) ? d.pool.slice() : [];
+    if (!d || !d.answer || pool.length < 2) return onDone && onDone('back');
+    var TOTALI = 5, st = { i: 0, ok: 0 };
+    function round() {
+      host.innerHTML = '';
+      if (st.i >= TOTALI) return Game.result(host, 'items', st.ok, onDone);
+      Game.head(host, 'items', st.i + 1, st.ok);
+      var p = el('div', 'prompt');
+      p.appendChild(el('div', 'q', d.q));
+      host.appendChild(p);
+      var grid = el('div', 'opts four');
+      grid.style.cssText = 'display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:0 10px;max-width:520px;margin:0 auto';
+      host.appendChild(grid);
+      var rights = pool.filter(function (x) { return x.name === d.answer; });
+      var others = pool.filter(function (x) { return x.name !== d.answer; });
+      var opts = [rights[randInt(0, rights.length - 1)]];
+      var seen = {}; seen[d.answer] = 1;
+      var guard = 0;
+      while (opts.length < 4 && others.length && guard++ < 60) {
+        var o = others[randInt(0, others.length - 1)];
+        if (!o || seen[o.name]) continue;
+        seen[o.name] = 1; opts.push(o);
+      }
+      shuffle(opts).forEach(function (x) {
+        var b = el('button', 'tool-btn', x.emoji);
+        b.type = 'button';
+        b.style.cssText = 'width:88px;height:88px;border-radius:20px;border:4px solid #E9D3AE;background:#FFFDF8;font-size:44px;line-height:1;box-shadow:0 4px 10px rgba(0,0,0,.10)';
+        b.setAttribute('aria-label', x.label || '');
+        b.onclick = function () {
+          if (x.name === d.answer) {
+            st.ok++;
+            if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good();
+            if (window.confetti) confetti(6);
+          } else if (window.Sound && Sound.sfx && Sound.sfx.bad) Sound.sfx.bad();
+          st.i++; setTimeout(round, 340);
+        };
+        grid.appendChild(b);
+      });
+    }
+    round();
+  }
+
+  /* سورة: كمّل الآية — اختار الكلمة اللي بعد كده (حفظ، من غير صوت قرآن) */
+  function gameNext(host, onDone) {
+    var LG = window.__lessonGame;
+    var d = (LG && LG.kind === 'next' && LG.data) ? LG.data : null;
+    var AY = (d && d.ayahs) ? d.ayahs.map(String) : [];
+    var lines = AY.map(function (a) { return a.split(/\s+/).filter(Boolean); }).filter(function (w) { return w.length >= 4; });
+    if (!lines.length) return onDone && onDone('back');
+    var allWords = [];
+    lines.forEach(function (w) { allWords = allWords.concat(w); });
+    var TOTALN = 5, st = { i: 0, ok: 0 };
+    function round() {
+      host.innerHTML = '';
+      if (st.i >= TOTALN) return Game.result(host, 'next', st.ok, onDone);
+      Game.head(host, 'next', st.i + 1, st.ok);
+      var words = lines[randInt(0, lines.length - 1)];
+      var cut = randInt(2, words.length - 1);
+      var p = el('div', 'prompt');
+      p.appendChild(el('div', 'q', 'كمّل الآية — إيه الكلمة اللي بعد كده؟'));
+      host.appendChild(p);
+      var line = el('div', 'verse-line');
+      line.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;min-height:64px;padding:10px 8px;border-bottom:3px dashed #E9D3AE;margin:0 6px 14px;direction:rtl';
+      words.slice(0, cut).forEach(function (w) {
+        var chip = el('span', 'verse-chip', w);
+        chip.style.cssText = 'font-size:26px;line-height:1.5;background:#F6F1E7;border:3px solid #E9D3AE;border-radius:14px;padding:8px 14px;direction:rtl';
+        line.appendChild(chip);
+      });
+      var blank = el('span', 'verse-blank', '؟');
+      blank.style.cssText = 'font-size:26px;line-height:1.5;background:#FFF8E6;border:3px dashed #E8C66A;border-radius:14px;padding:8px 18px;direction:rtl;color:#9A7B2E';
+      line.appendChild(blank);
+      host.appendChild(line);
+      var grid = el('div', 'verse-opts');
+      grid.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:0 6px';
+      host.appendChild(grid);
+      var right = words[cut];
+      var opts = [right];
+      var guard = 0;
+      while (opts.length < 3 && guard++ < 80) {
+        var w2 = allWords[randInt(0, allWords.length - 1)];
+        if (!w2 || opts.indexOf(w2) >= 0) continue;
+        opts.push(w2);
+      }
+      shuffle(opts).forEach(function (w) {
+        var b = el('button', 'opt verse-w', w);
+        b.type = 'button';
+        b.style.cssText = 'min-height:52px;padding:8px 16px;font-size:26px;line-height:1.5;font-family:inherit;border-radius:14px;border:3px solid #E9D3AE;background:#FFFDF8;box-shadow:0 3px 8px rgba(0,0,0,.08);direction:rtl';
+        b.onclick = function () {
+          if (b.disabled) return;
+          if (w === right) {
+            st.ok++;
+            b.style.borderColor = '#8FCFA6'; b.style.background = '#EAF6EF';
+            if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good();
+            if (window.confetti) confetti(6);
+            st.i++; setTimeout(round, 800);
+          } else {
+            b.style.borderColor = '#E8A0A0';
+            if (window.Sound && Sound.sfx && Sound.sfx.bad) Sound.sfx.bad();
+            setTimeout(function () { b.style.borderColor = '#E9D3AE'; }, 600);
+          }
+        };
+        grid.appendChild(b);
+      });
+    }
+    round();
+  }
+
   window.startGame = function (key, host, onDone) {
     switch (key) {
       case 'find': return Game.find(host, onDone);
@@ -479,6 +591,8 @@
       case 'colors': return gameColors(host, onDone);
       case 'shapes': return gameShapes(host, onDone);
       case 'tools': return gameTools(host, onDone);
+      case 'items': return gameItems(host, onDone);
+      case 'next': return gameNext(host, onDone);
       case 'platform': return window.startPlatform(host, onDone);
     }
   };
