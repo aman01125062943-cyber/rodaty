@@ -900,6 +900,12 @@ var App = (function () {
       case 'duel': view = Screens.duel ? Screens.duel() : Screens.home(); currentTab = 'games'; break;
       case 'quiz': view = Screens.quiz ? Screens.quiz() : Screens.home(); currentTab = 'games'; break;
       case 'videos': view = Screens.videos ? Screens.videos() : Screens.home(); currentTab = 'videos'; break;
+      case 'hikayat':
+        view = Screens.hikayat
+          ? (p[2] != null ? Screens.hikayatScene(p[1], p[2])
+            : (p[1] ? Screens.hikayatEp(p[1]) : Screens.hikayat()))
+          : Screens.home();
+        currentTab = 'videos'; break;
       case 'level': view = Screens.level ? Screens.level(p[1]) : Screens.home(); currentTab = 'home'; break;
       case 'subject': view = Screens.subject ? Screens.subject(p[1], p[2]) : Screens.home(); currentTab = 'home'; break;
       case 'book': view = Screens.book ? Screens.book(p[1]) : Screens.home(); currentTab = 'home'; break;
