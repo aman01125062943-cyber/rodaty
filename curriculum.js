@@ -1211,7 +1211,9 @@ const CURRICULUM = [
     var d = el('div', 'hero-stage');
     d.setAttribute('data-hero3d', '1');
     /* ارتفاع المشهد نسبي لشاشة الجهاز — يملأ الشاشة بدل ما يتكدس في النص */
-    var hh = Math.max(200, Math.min(252, Math.round((window.innerHeight || 800) * 0.285)));
+    var vh = window.innerHeight || 800;
+    /* شاشات الموبايل القصيرة: المسرح ياخد اللي فاضل بس، مش نسبة ثابتة */
+    var hh = Math.max(92, Math.min(252, Math.round(vh <= 780 ? vh - 548 : vh * 0.285)));
     d.setAttribute("data-h", String(hh));
     d.setAttribute('data-chars', JSON.stringify(['hamza','sagda','tasneem']));
     d.setAttribute('data-balloons', JSON.stringify(balloons || [

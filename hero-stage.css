@@ -16,7 +16,7 @@
 .hs-r{right:4%}.hs-r::after{right:22px}
 @keyframes hsPop{from{opacity:0;transform:translateY(10px) scale(.86)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.hs-balloon{animation:none}}
-.hero-stage{width:100%;height:clamp(200px,30vh,252px);align-self:stretch;min-height:200px;overflow:hidden}
+.hero-stage{width:100%;height:clamp(96px,calc(100vh - 520px),252px);align-self:stretch;min-height:0;overflow:hidden}
 .welcome .hero-stage{max-width:none}
 /* ===== الرئيسية على الهوية الخضراء #0F4D34 ===== */
 .screen.home{background:linear-gradient(180deg,#EAF4FD 0%,#F7FBFE 45%,#FAF5E6 100%)}
@@ -130,3 +130,18 @@ body.home-mode { overflow: hidden; }
 
 /* عدّاد النجوم واحد بس — اللي في الهيدر. اللي في الكارت اتشال */
 .who-stars { display: none !important; }
+
+/* موبايلات قصيرة (٧٢٠×١٢٨٠ و٧٢٠×١٤٤٠): نضغط البلوكات عشان الرئيسية تفضل شاشة واحدة */
+@media (max-height: 780px) {
+  body.home-mode .hero-inner h2 { font-size: 20px !important; margin: 0 !important; }
+  body.home-mode .hero-inner p { display: none !important; }
+  body.home-mode .hero { padding-top: 6px !important; }
+  body.home-mode .play-now { padding-top: 6px !important; padding-bottom: 6px !important; margin-top: 10px !important; }
+  body.home-mode .play-now .pn-t { font-size: 20px !important; }
+  body.home-mode .play-now .pn-sub { font-size: 11px !important; }
+  body.home-mode .home-quick { margin-top: 8px !important; }
+  body.home-mode .home-quick .hq { padding: 6px 3px !important; gap: 2px !important; }
+  body.home-mode .home-quick .hq-e { font-size: 19px !important; }
+  body.home-mode .who { margin-top: 8px !important; padding: 5px 10px !important; }
+  body.home-mode .duelo-card { margin-top: 8px !important; padding: 6px 10px !important; }
+}
