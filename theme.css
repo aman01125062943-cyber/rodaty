@@ -737,7 +737,7 @@ body.game-mode #app{ min-height:calc(100vh - 78px) }
 .step-note{ font:700 16px/1.5 Tajawal,system-ui,sans-serif; color:#A08A76; text-align:center; padding:8px 0 }
 .steps-next{ margin-top:6px }
 /* مفيش عنصر يتدفن تحت الزرار الثابت: مساحة تحته بمقدار ارتفاعه + ١٦ */
-.steps{ padding-bottom:110px }
+.steps{ padding-bottom:145px }
 
 /* لمس مريح لأزرار الآيات + لمعة على زرار السماع */
 .ay-play{ min-height:44px; padding:10px 14px; display:inline-flex; align-items:center; justify-content:center }
