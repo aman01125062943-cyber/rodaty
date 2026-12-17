@@ -30,7 +30,7 @@ const CURRICULUM = [
     ]
   },
   {
-    id: 'kg1', name: 'المستوى الأول', short: 'KG1', en: 'KG1', emoji: '🎒', color: 'teal',
+    id: 'kg1', name: 'KG1', short: 'KG1', en: 'KG1', emoji: '🎒', color: 'teal',
     tagline: 'خمس كتب — حروفي وأرقامي وآدابي',
     subjects: [
       {
@@ -93,7 +93,7 @@ const CURRICULUM = [
     ]
   },
   {
-    id: 'kg2', name: 'المستوى الثاني', short: 'KG2', en: 'KG2', emoji: '🎒', color: 'coral',
+    id: 'kg2', name: 'KG2', short: 'KG2', en: 'KG2', emoji: '🎒', color: 'coral',
     tagline: 'سبعة كتب — وأرقامي ٢ جاهز بألعابه',
     subjects: [
       {
@@ -895,6 +895,20 @@ const CURRICULUM = [
       g = g5;
     })();
 
+    /* درس لون (تمهيدي): لعبة «دوس على اللون» */
+    (function () {
+      var mc = String(ls.title || '').match(/^لون\s*(.+)$/);
+      if (!mc) return;
+      var HEX = { 'أَحْمَر': '#E8453C', 'أَزْرَق': '#2D7FF9', 'أَصْفَر': '#F5C518', 'أَخْضَر': '#35A85B', 'أَبْيَض': '#FFFFFF', 'أَسْوَد': '#1B1B1B' };
+      var name = mc[1].trim();
+      if (!HEX[name]) return;
+      var pool = Object.keys(HEX).map(function (k) { return { name: k, hex: HEX[k] }; });
+      var g6 = {};
+      for (var k6 in g) if (Object.prototype.hasOwnProperty.call(g, k6)) g6[k6] = g[k6];
+      g6.colors = { name: name, pool: pool };
+      g = g6;
+    })();
+
     /* درس رقم إنجليزي: بنك أرقام كامل للعبة «اسمع واختار» */
     (function () {
       var mn = String(ls.title || '').match(/^(?:Number|رقم)\s*([0-9٠-٩]+)/);
@@ -1020,6 +1034,12 @@ const CURRICULUM = [
       add('👂 اسمع واختار', 'sun', function () {
         window.__lessonGame = { kind: 'find', data: g.find, back: back };
         location.hash = '#/game/find';
+      });
+    }
+    if (g.colors && g.colors.name) {
+      add('🎨 دوس على اللون', 'purple', function () {
+        window.__lessonGame = { kind: 'colors', data: g.colors, back: back };
+        location.hash = '#/game/colors';
       });
     }
     if (g.build && g.build.word) {
@@ -1496,8 +1516,8 @@ const CURRICULUM = [
     var s = el('section', 'screen');
     /* هوية المرحلة لصاحبها */
     var OWN = { pre: { name: 'عالم سجدة', img: 'img/sagda.png', line: 'مرحلة سجدة — الأصغر في البيت' },
-                kg1: { name: 'عالم تسنيم', img: 'img/tasneem.png', line: 'مرحلة تسنيم — المستوى الأول' },
-                kg2: { name: 'عالم حمزة', img: 'img/hamza.png', line: 'مرحلة حمزة — المستوى الثاني' } }[lv.id] || null;
+                kg1: { name: 'عالم تسنيم', img: 'img/tasneem.png', line: 'مرحلة تسنيم — KG1' },
+                kg2: { name: 'عالم حمزة', img: 'img/hamza.png', line: 'مرحلة حمزة — KG2' } }[lv.id] || null;
     s.appendChild(crumbs([{ label: 'عالم حمزة', href: '#/home' }, { label: OWN ? OWN.name : lv.name }]));
     if (OWN) {
       var ownerBox = el('div', 'lv-owner');

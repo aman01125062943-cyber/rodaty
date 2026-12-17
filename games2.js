@@ -236,6 +236,54 @@
     round();
   }
 
+  /* لعبة الألوان (تمهيدي): اسمع اللون واضغط على الدايرة الصح */
+  function gameColors(host, onDone) {
+    var LG = window.__lessonGame;
+    var data = (LG && LG.kind === 'colors' && LG.data) ? LG.data : null;
+    var COLORS = data && data.pool && data.pool.length ? data.pool : [
+      { name: 'أَحْمَر', hex: '#E8453C' }, { name: 'أَزْرَق', hex: '#2D7FF9' },
+      { name: 'أَصْفَر', hex: '#F5C518' }, { name: 'أَخْضَر', hex: '#35A85B' },
+      { name: 'أَبْيَض', hex: '#FFFFFF' }, { name: 'أَسْوَد', hex: '#1B1B1B' }
+    ];
+    var TOTAL = 5, st = { i: 0, ok: 0 };
+    var cur = null;
+    function round() {
+      host.innerHTML = '';
+      if (st.i >= TOTAL) return Game.result(host, 'colors', st.ok, onDone);
+      Game.head(host, 'colors', st.i + 1, st.ok);
+      cur = COLORS[randInt(0, COLORS.length - 1)];
+      var p = el('div', 'prompt');
+      p.appendChild(el('div', 'q', 'دوس على اللون ' + cur.name));
+      var spk = el('button', 'btn sun', '🔊 اسمع تاني');
+      spk.type = 'button';
+      spk.onclick = function () { sayColor(cur); };
+      p.appendChild(spk);
+      host.appendChild(p);
+      var grid = el('div', 'opts four');
+      var opts = shuffle(COLORS.slice()).slice(0, 4);
+      if (!opts.some(function (c) { return c.name === cur.name; })) opts[0] = cur;
+      shuffle(opts).forEach(function (c) {
+        var b = el('button', 'color-swatch');
+        b.type = 'button';
+        b.style.cssText = 'width:74px;height:74px;border-radius:50%;border:4px solid #E9D3AE;background:' + c.hex + ';margin:6px;box-shadow:0 4px 10px rgba(0,0,0,.12)';
+        b.setAttribute('aria-label', c.name);
+        b.onclick = function () {
+          if (c.name === cur.name) { st.ok++; if (window.Sound) Sound.sfx.good(); }
+          else if (window.Sound) Sound.sfx.bad && Sound.sfx.bad();
+          st.i++; setTimeout(round, 320);
+        };
+        grid.appendChild(b);
+      });
+      host.appendChild(grid);
+      setTimeout(function () { sayColor(cur); }, 220);
+    }
+    function sayColor(c) {
+      if (window.Voice && window.PRE_COLOR_KEY) { try { Voice.play(PRE_COLOR_KEY(c.name)); return; } catch (e) {} }
+      if (window.Voice && Voice.play && c.key) { try { Voice.play(c.key); } catch (e) {} }
+    }
+    round();
+  }
+
   window.startGame = function (key, host, onDone) {
     switch (key) {
       case 'find': return Game.find(host, onDone);
@@ -246,6 +294,7 @@
       case 'memory': return gameMemory(host, onDone);
       case 'order': return gameOrder(host, onDone);
       case 'read': return gameRead(host, onDone);
+      case 'colors': return gameColors(host, onDone);
       case 'platform': return window.startPlatform(host, onDone);
     }
   };
