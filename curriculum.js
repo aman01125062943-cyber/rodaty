@@ -1210,7 +1210,9 @@ const CURRICULUM = [
   function heroStage(h, balloons) {
     var d = el('div', 'hero-stage');
     d.setAttribute('data-hero3d', '1');
-    d.setAttribute('data-h', String(h || 300));
+    /* ارتفاع المشهد نسبي لشاشة الجهاز — يملأ الشاشة بدل ما يتكدس في النص */
+    var hh = Math.max(260, Math.min(560, Math.round((window.innerHeight || 800) * 0.46)));
+    d.setAttribute('data-h', String(h || hh));
     d.setAttribute('data-chars', JSON.stringify(['hamza','girl']));
     d.setAttribute('data-balloons', JSON.stringify(balloons || [
       { side: 'l', text: (window.PlayerVoice && PlayerVoice.girl()) ? 'أَهْلًا يَا بَطَلَة!' : 'أَهْلًا يَا بَطَل!' },
