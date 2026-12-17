@@ -62,7 +62,9 @@
     var c1 = card();
     var t1 = el('div', 'prog-top');
     t1.appendChild(el('div', 'prog-t', '⭐ نجومي'));
-    t1.appendChild(el('div', 'prog-n', arNum(stars)));
+    var sn = el('div', 'prog-n', arNum(stars));
+    sn.style.cssText = 'min-width:44px;text-align:center;background:#FFF3DC;border:2px solid #E9D3AE;border-radius:12px;padding:2px 10px;font-size:18px;font-weight:900;color:#4A3A2A';
+    t1.appendChild(sn);
     c1.appendChild(t1);
     c1.appendChild(el('p', 'sub', stars ? 'كل لعبة خلصتها بتزيد نجومك.' : 'لسه مفيش نجوم — العب أول لعبة وهتلاقي نجمة هنا.'));
     s.appendChild(c1);
