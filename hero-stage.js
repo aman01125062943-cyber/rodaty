@@ -196,7 +196,7 @@
         o.wrap.style.height = Hpx + 'px';
         o.wrap.style.left = Math.round(feet.x - pw / 2) + 'px';
         /* ننزلهم شوية لتحت عشان الهامش فوق الراس وتحت الرجل يبقى متساوي (٦–٨٪) */
-        o.wrap.style.top = Math.round(feet.y - Hpx + h * 0.17) + 'px';
+        o.wrap.style.top = Math.round(feet.y - Hpx + h * 0.20) + 'px';
         o.sh.style.width = Math.round(pw * 0.82) + 'px';
         o.sh.style.height = Math.round(pw * 0.20) + 'px';
         o._left = Math.round(feet.x - pw / 2); o._pw = pw;
