@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
 #c{display:block;width:100vw;height:100vh}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .lbl{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;
-  font-family:'HubPlex',system-ui,sans-serif;font-weight:400;color:#12262E;line-height:1;white-space:nowrap;
+  font-family:'HubPlex',system-ui,sans-serif;font-weight:700;color:#12262E;line-height:1;white-space:nowrap;
   transform:translate(-50%,-50%);will-change:transform}
 
 #hud{position:fixed;inset-block-start:calc(8px + env(safe-area-inset-top));inset-inline:8px;display:flex;flex-wrap:nowrap;
@@ -178,7 +178,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     var sx = (projV.x*0.5+0.5)*innerWidth, sy = (-projV.y*0.5+0.5)*innerHeight;
     projE.set(b.position.x + R, b.position.y, b.position.z).project(cam);
     var rpx = Math.abs(((projE.x*0.5+0.5)*innerWidth) - sx);
-    var fs = (rpx*0.8) * 100 / inkH(b.userData.letter);
+    var fs = (rpx*0.8) * 100 / inkH(b.userData.letter) * 1.10;   /* أكبر ١٠٪ عشان التشكيل يبان */
     var maxW = rpx*1.28, wAt = inkW(b.userData.letter) * fs / 100;
     if(wAt > maxW) fs = fs * maxW / wAt;
     el.style.fontSize = fs.toFixed(1) + 'px';
