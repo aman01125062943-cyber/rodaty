@@ -543,12 +543,13 @@ body.browse-mode #mascot-host{ display:none }
 
 /* ---------- تشجيع باسم الطفل ---------- */
 .praise-toast{
-  position:fixed; left:50%; top:14%; transform:translate(-50%,-10px) scale(.9);
-  background:var(--coral); color:#fff; font-family:inherit; font-weight:900; font-size:20px;
-  padding:12px 22px; border-radius:999px; box-shadow:0 6px 0 var(--coral-d);
-  opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; z-index:60;
-  white-space:nowrap; max-width:92vw; overflow:hidden; text-overflow:ellipsis;
+  position:fixed; left:50%; top:6px; transform:translate(-50%,-10px) scale(.9);
+  background:#12A08A; color:#fff; font-family:inherit; font-weight:900; font-size:17px;
+  padding:8px 16px; border-radius:999px; box-shadow:0 5px 0 #0B7565, 0 8px 20px rgba(0,0,0,.20);
+  opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; z-index:200;
+  white-space:nowrap; max-width:calc(100vw - 24px); overflow:hidden; text-overflow:ellipsis;
 }
+@media (max-width:379px){ .praise-toast{ font-size:15px; padding:7px 12px } }
 .praise-toast.is-on{ opacity:1; transform:translate(-50%,0) scale(1) }
 
 /* ---------- صفحة درس الحرف ---------- */
