@@ -6,6 +6,7 @@
   var SKIN = '#B87349', HAIR = '#201812', CREAM = '#F6E7CF';
 
   function kid(opts) {
+    return ''; /* الشكل القديم اتشال */
     var girl = opts.girl;
     return '' +
       '<svg class="kid-svg" viewBox="0 0 120 150" width="' + opts.size + '" height="' + (opts.size * 1.25) + '" aria-hidden="true">' +
@@ -37,32 +38,29 @@
       '</svg>';
   }
 
-  var host = null;
+  /* العرايس الـSVG القديمة اتشالت خلاص. مكانها دلوقتي عروسة 2D واحدة
+     (نفس بتاعة المشهد) بترد فعل لما الطفل يجاوب: صح = الراس ترفع والدراع تطلع،
+     غلط = الراس تميل لتحت. بتتحرك بنفس حركة puppet.css. */
+  var host = null, pup = null;
   function mount(root) {
-    var scope = root || document;
-    var play = scope.querySelector('.screen') || scope.querySelector('.play');
-    if (!play) return null;
     var old = document.getElementById('kid-host');
     if (old) old.remove();
+    host = null; pup = null;
+    if (!window.Puppet) return null;
     host = document.createElement('div');
     host.id = 'kid-host';
     host.className = 'kid-host';
-    var g = (App.state && App.state.grade) || null;
-    var easy = (g === 'pre' || g === 'kg1');
-    host.innerHTML = kid({ girl: false, size: 69 }) + kid({ girl: true, size: 60 }) +
-      (easy ? kid({ girl: true, size: 51 }) : '');
+    pup = window.Puppet.create('hamza');
+    host.appendChild(pup.el);
     document.body.appendChild(host);
+    try { pup.size(112); } catch (e) {}
     return host;
   }
 
   function react(mood) {
-    var h = document.getElementById('kid-host');
-    if (!h) { mount(document); h = document.getElementById('kid-host'); }
-    if (!h) return;
-    h.classList.remove('happy', 'sad');
-    void h.offsetWidth;
-    h.classList.add(mood === 'sad' ? 'sad' : 'happy');
-    setTimeout(function () { h.classList.remove('happy', 'sad'); }, 900);
+    if (!pup || !document.getElementById('kid-host')) mount(document);
+    if (!pup || !window.Puppet) return;
+    window.Puppet.react(pup.el, mood === 'sad' ? 'bad' : 'good');
   }
 
   /* بنلفّ أصوات اللعبة: صح = فرح، غلط = هدوء */
@@ -98,6 +96,7 @@
 
   function hookSounds() {
     gate();
+    try { mount(document); } catch (e) {}
     if (!window.Sound || !Sound.sfx) return;
     var good = Sound.sfx.good, bad = Sound.sfx.bad;
     if (good && !good.__kidWrapped) {

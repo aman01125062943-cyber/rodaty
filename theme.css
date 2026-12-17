@@ -1161,11 +1161,10 @@ body.videos-mode::after{ display:none }
 .pair-card.matched{ background:#C8F2DF; border-color:#12A57B; box-shadow:0 6px 0 #12A57B }
 
 /* ---------- حمزة وتسنيم جوّه شاشة اللعب ---------- */
-.kid-host{ position:fixed; left:8px; bottom:24px; z-index:40; display:flex; align-items:flex-end;
-  justify-content:flex-start; gap:2px; height:auto; margin:0; pointer-events:none }
-.kid-host .kid-svg{ display:block }
-.kid-host.happy .kid-svg{ animation:kidCheer .8s ease }
-.kid-host.sad .kid-svg{ animation:kidSad .8s ease }
+.kid-host{ position:fixed; left:10px; bottom:calc(92px + env(safe-area-inset-bottom)); z-index:40;
+  display:flex; align-items:flex-end; justify-content:flex-start; gap:2px; height:auto; margin:0; pointer-events:none }
+.kid-host .pp{ filter:drop-shadow(0 6px 10px rgba(24,36,29,.18)) }
+body:not(.game-mode) .kid-host{ display:none }
 @keyframes kidCheer{ 0%,100%{transform:translateY(0) rotate(0)} 30%{transform:translateY(-10px) rotate(-6deg)} 60%{transform:translateY(-4px) rotate(5deg)} }
 @keyframes kidSad{ 0%,100%{transform:translateY(0)} 40%{transform:translateY(3px) rotate(2deg)} }
 
