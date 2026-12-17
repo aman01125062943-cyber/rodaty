@@ -118,7 +118,7 @@
       '<p>مرتبة في مجموعات: افتح ما تحتاجه من هنا.</p></div>';
     GROUPS.forEach(function (g) {
       h += '<div class="sec-group"><div class="sg-head"><span class="sg-e" aria-hidden="true">' + g.emoji + '</span>' +
-        '<div class="sg-t"><b>' + g.title + '</b><small>' + g.sub + '</small></div></div><div class="sg-grid">';
+        '<div class="sg-t"><b>' + g.title + '</b><small>' + g.sub + '</small></div></div><div class="sg-grid' + (g.title === 'المراحل' ? ' sg-grid--lv' : '') + '">';
       g.cards.forEach(function (c) {
         var img = c.thumb
           ? '<img class="sc-img" src="' + c.thumb + '" alt="" width="300" height="300" loading="lazy" decoding="async">'
