@@ -123,49 +123,23 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   /* ===== رسم حمزة (فيكتور مسطح) ===== */
   function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
     ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+  /* الشخصية: أصل الشيت الجديد — رجّة جري + ميل، بدل الرسم الفيكتور القديم */
+  var HAMZA_IMG = new Image(); HAMZA_IMG.src = 'assets/puppet/school/hamza.png';
   function drawHamza(px,py,s,legP,armP,sq){
     var sy=sq, sx=1/Math.sqrt(sy);
     ctx.save(); ctx.translate(px,py); ctx.scale(sx, sy); ctx.scale(s,s);
     /* ظل */
     ctx.globalAlpha=0.18; ctx.fillStyle='#2A2118'; ctx.beginPath(); ctx.ellipse(0,0,26,7,0,0,7); ctx.fill(); ctx.globalAlpha=1;
-    /* رجلين */
-    var lp=Math.sin(legP)*0.55;
-    [-1,1].forEach(function(sd,i){
-      ctx.save(); ctx.translate(sd*7,-30); ctx.rotate(lp*(i?1:-1));
-      ctx.fillStyle='#2A2D3F'; rr(-6,0,12,26,6); ctx.fill();
-      ctx.fillStyle='#B87349'; rr(-7,24,15,9,4); ctx.fill();
+    if(HAMZA_IMG.complete && HAMZA_IMG.naturalWidth){
+      var H = 104;                          /* طول الشخصية بالوحدات — نفس طول الرسم القديم */
+      var cellH = H * 1024 / 999, cellW = cellH * 768 / 1024;
+      var bob  = -Math.abs(Math.sin(legP)) * 3.0;   /* رجّة الجري */
+      var tilt = Math.sin(legP * 2) * 0.035;        /* ميل خفيف مع الخطوة */
+      ctx.save();
+      ctx.translate(0, bob); ctx.rotate(tilt);
+      ctx.drawImage(HAMZA_IMG, 0, 0, 768, 1024, -cellW/2, -cellH, cellW, cellH);
       ctx.restore();
-    });
-    /* جسم */
-    ctx.fillStyle='#D89A3C'; rr(-17,-62,34,36,12); ctx.fill();
-    /* دراعات */
-    var ap=Math.sin(armP)*0.5;
-    [-1,1].forEach(function(sd,i){
-      ctx.save(); ctx.translate(sd*17,-56); ctx.rotate(ap*(i?-1:1)-0.15*sd);
-      ctx.fillStyle='#C0842C'; rr(-5,0,10,24,5); ctx.fill();
-      ctx.fillStyle='#B87349'; ctx.beginPath(); ctx.arc(0,26,5.5,0,7); ctx.fill();
-      ctx.restore();
-    });
-    /* راس */
-    ctx.fillStyle='#B87349'; ctx.beginPath(); ctx.arc(0,-84,21,0,7); ctx.fill();
-    /* شعر */
-    ctx.fillStyle='#1D1610';
-    ctx.beginPath(); ctx.arc(0,-88,21,Math.PI*1.06,Math.PI*1.94); ctx.fill();
-    [[-13,-96,7],[0,-101,8],[13,-96,7],[-18,-88,6],[18,-88,6]].forEach(function(c){
-      ctx.beginPath(); ctx.arc(c[0],c[1],c[2],0,7); ctx.fill(); });
-    /* عيون */
-    [-8,8].forEach(function(dx){
-      ctx.fillStyle='#FFFDF7'; ctx.beginPath(); ctx.arc(dx,-84,5.4,0,7); ctx.fill();
-      ctx.fillStyle='#4A2E17'; ctx.beginPath(); ctx.arc(dx,-84,3.6,0,7); ctx.fill();
-      ctx.fillStyle='#140D08'; ctx.beginPath(); ctx.arc(dx,-84,1.7,0,7); ctx.fill();
-      ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(dx-1.4,-85.6,1.1,0,7); ctx.fill();
-    });
-    /* حواجب + بق */
-    ctx.strokeStyle='#1D1610'; ctx.lineWidth=1.8; ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(-12,-92); ctx.lineTo(-4,-92.5); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(4,-92.5); ctx.lineTo(12,-92); ctx.stroke();
-    ctx.strokeStyle='#8E4B3A'; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.arc(0,-77,5,0.25,Math.PI-0.25); ctx.stroke();
+    }
     ctx.restore();
   }
 

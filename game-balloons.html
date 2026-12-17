@@ -44,6 +44,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
 #win button{display:block;width:100%;min-height:52px;border:0;border-radius:var(--rh-r-btn);font:700 17px 'HubPlex',system-ui;
   color:#fff;background:var(--rh-green-2);margin-top:10px;box-shadow:var(--rh-sh-btn)}
 #win button.alt{background:var(--rh-gold);color:#2A1D06;box-shadow:0 3px 0 #8A6626}
+
+  .wrong-line{position:fixed;left:50%;transform:translate(-50%,-8px);top:196px;z-index:6;
+    background:#FFF7EC;color:#8A3B1E;border:1px solid rgba(184,137,58,.35);border-radius:999px;
+    padding:8px 16px;font:700 15px Tajawal,system-ui;box-shadow:0 6px 16px rgba(90,70,40,.14);
+    opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;white-space:nowrap}
+  .wrong-line.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head><body>
 <canvas id="c"></canvas>
@@ -102,6 +108,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
   window.__lines = Object.keys(LINES);
 
   function sfx(name){ try { if(window.Sound && Sound.sfx && Sound.sfx[name]) Sound.sfx[name](); } catch(e){} }
+
+  /* سطر مكتوب لما الطفل يغلط — الصوت لوحده بيضيع لو مفيش سماعات */
+  var hintEl = null, hintT = null;
+  function showHint(msg){
+    if(!hintEl){ hintEl = document.createElement('div'); hintEl.className = 'wrong-line'; hintEl.setAttribute('role','status'); document.body.appendChild(hintEl); }
+    hintEl.textContent = msg || 'استمع كويس وجرّب تاني';
+    hintEl.classList.add('on');
+    clearTimeout(hintT);
+    hintT = setTimeout(function(){ hintEl.classList.remove('on'); }, 1500);
+  }
 
   /* ===== حالة اللعبة ===== */
   var score = 0, round = 1, target = '', mistakes = 0, busy = false;
@@ -290,6 +306,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
       mistakes++;
       sfx('softWrong');
       heroSet('upset');
+      showHint(mistakes > 1 ? 'جرّب تاني، إحنا كلنا بنغلط' : 'استمع كويس وجرّب تاني');
       sayLine(mistakes > 1 ? 'tryagain' : 'qarrab');
       return;
     }
@@ -350,20 +367,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
       if(u.risePx === undefined) u.risePx = (95 + Math.random()*65) * 1.03;
       if(u.baseX === undefined) u.baseX = b.position.x;
       /* الشريط المسموح: تحت سطر المطلوب وفوق راس العروسة */
-      var topY = pxToWorld(0, 96).y, botY = pxToWorld(0, innerHeight - 300).y;
+      var topY = pxToWorld(0, 262).y, botY = pxToWorld(0, innerHeight - 300).y;
       b.position.y += (u.risePx / ppu) * (dt/1000);
       b.position.x = u.baseX + Math.sin(now/1250 + u.phase) * (14 / ppu);
       if(b.position.y > topY){
-        b.position.y = botY;
-        /* x جديد بعيد عن باقي البالونات */
-        var bestX = u.baseX, bestD = -1;
-        for(var tr=0; tr<6; tr++){
-          var cx = pxToWorld(70 + Math.random()*Math.max(40, innerWidth-140), 0).x, dmin = 1e9;
-          balloons.forEach(function(o){ if(o === b || o.userData.dead || !o.visible) return;
-            dmin = Math.min(dmin, Math.abs(o.position.x - cx)); });
-          if(dmin > bestD){ bestD = dmin; bestX = cx; }
-        }
-        u.baseX = bestX;
+        /* نزّلهم بارتفاعات مختلفة عشان ما يتراكبوش وهم داخلين من تحت */
+        b.position.y = botY - (Math.random()*120)/ppu;
+        /* مسار جديد من المسارات الخمسة اللي مش مستخدمة — عشان البالونات ما تتراكبش */
+        var used = {};
+        balloons.forEach(function(o){ if(o === b || o.userData.dead || !o.visible) return; used[Math.round(o.userData.baseX*1000)] = 1; });
+        var free = [70, 165, 260, 340].map(function(px){ return pxToWorld(px, 0).x; })
+                        .filter(function(x){ return !used[Math.round(x*1000)]; });
+        u.baseX = free.length ? free[Math.floor(Math.random()*free.length)] : u.baseX;
         u.phase = Math.random()*Math.PI*2;
       }
       if(u.shake > 0){ u.shake -= dt/1000; b.rotation.z = Math.sin(now/45)*u.shake*0.35; } else { b.rotation.z = 0; }
