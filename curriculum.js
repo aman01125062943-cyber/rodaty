@@ -1443,9 +1443,9 @@ const CURRICULUM = [
       if (stepsWrap && stepsWrap.__finish) stepsWrap.__finish();
       doneBtn.click();
     });
-    step3.appendChild(skipWrapL);
-    /* مخرج واضح دايمًا: لو المايك مش متاح أو الطفل مش عايز يتكلم، الطريق ده ظاهر مش مستخبي */
+    /* مخرج واضح دايمًا وفوق: لو المايك مش متاح أو الطفل مش عايز يتكلم، الطريق ده ظاهر مش مستخبي */
     skipWrapL.style.display = '';
+    step3.appendChild(skipWrapL);
     var guideL = attachMicGuide(micWrapL, skipWrapL, ch, ls.id);
     /* المايك اتقفل أو مش موجود: الزرار يتفتح تلقائيًا بدل ما الطفل يقف مكانه */
     document.addEventListener('micblocked', function () {
