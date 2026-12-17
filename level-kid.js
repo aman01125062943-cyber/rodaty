@@ -57,24 +57,57 @@
     document.body.appendChild(box);
     return box;
   }
-  /* الفقاعة بتتحط جنب الشخصية — مش توست عائم في الشاشة */
+  /* الفقاعة بتتحط جنب الشخصية في أول مكان فاضي فعلًا — مش توست عائم */
+  function blockers() {
+    var sel = ['.steps-next', '.mic-round', '.mic-skip', '#tabs', 'header', '.mic-card', '.blk-kid', '.sa-ch', '.pre-ill'];
+    var out = [];
+    sel.forEach(function (q) {
+      Array.prototype.forEach.call(document.querySelectorAll(q), function (e) {
+        if (!e.offsetParent && q !== 'header') return;
+        var r = e.getBoundingClientRect();
+        if (r.width > 4 && r.height > 4) out.push(r);
+      });
+    });
+    return out;
+  }
+  function hits(r, list) {
+    for (var i = 0; i < list.length; i++) {
+      var b = list[i];
+      var ox = Math.min(r.right, b.right) - Math.max(r.left, b.left);
+      var oy = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top);
+      if (ox > 2 && oy > 2) return true;
+    }
+    return false;
+  }
   function placeBubble() {
     if (!box || !bub) return;
     var r = box.getBoundingClientRect();
-    var vw = window.innerWidth;
-    if (vw < 380) {
-      bub.classList.add('on-side');
-      var h = bub.offsetHeight || 40;
-      bub.style.left = Math.round(r.right + 8) + 'px';
-      bub.style.top = Math.round(r.top + r.height / 2 - h / 2) + 'px';
-      bub.style.bottom = 'auto';
-    } else {
-      bub.classList.remove('on-side');
-      var hh = bub.offsetHeight || 44;
-      bub.style.left = Math.round(r.left) + 'px';
-      bub.style.top = Math.round(r.top - hh - 10) + 'px';
-      bub.style.bottom = 'auto';
+    var vw = window.innerWidth, vh = window.innerHeight;
+    bub.classList.remove('on-side', 'on-top', 'on-bottom');
+    bub.style.left = '0px'; bub.style.top = '0px'; bub.style.bottom = 'auto';
+    var bw = bub.offsetWidth, bh = bub.offsetHeight || 34;
+    var list = blockers();
+    var cands = [
+      { cls: 'on-top',    left: r.left,            top: r.top - bh - 10 },
+      { cls: 'on-side',   left: r.right + 10,      top: r.top + r.height / 2 - bh / 2 },
+      { cls: 'on-bottom', left: r.left,            top: r.bottom + 10 },
+      { cls: 'on-side',   left: r.right + 10,      top: r.bottom - bh - 6 }
+    ];
+    for (var i = 0; i < cands.length; i++) {
+      var c = cands[i];
+      var box4 = { left: c.left, top: c.top, right: c.left + bw, bottom: c.top + bh, width: bw, height: bh };
+      var inView = box4.left >= 4 && box4.right <= vw - 4 && box4.top >= 4 && box4.bottom <= vh - 4;
+      if (inView && !hits(box4, list)) {
+        bub.classList.add(c.cls);
+        bub.style.left = Math.round(c.left) + 'px';
+        bub.style.top = Math.round(c.top) + 'px';
+        return;
+      }
     }
+    /* مفيش مكان فاضي: نجرب فوق برضه (أحسن من مفيش) */
+    bub.classList.add('on-top');
+    bub.style.left = Math.round(Math.max(4, Math.min(r.left, vw - bw - 4))) + 'px';
+    bub.style.top = Math.round(Math.max(4, r.top - bh - 10)) + 'px';
   }
   function show(opts) {
     var lv = level(), el = ensure();

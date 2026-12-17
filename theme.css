@@ -1381,3 +1381,4 @@ body.praising .steps-dots{ opacity:0; transition:opacity .15s }
   border-left:7px solid transparent; border-right:7px solid transparent; border-top:8px solid #FFFDF7 }
 .lk-bubble.on-side::after{ bottom:auto; top:50%; left:-7px; margin-top:-7px; border-top:7px solid transparent;
   border-bottom:7px solid transparent; border-right:8px solid #FFFDF7; border-left:0 }
+.lk-bubble.on-bottom::after{ bottom:auto; top:-7px; left:22px; border-top:0; border-bottom:8px solid #FFFDF7 }
