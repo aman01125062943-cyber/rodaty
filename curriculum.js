@@ -897,15 +897,17 @@ const CURRICULUM = [
 
     /* درس رقم إنجليزي: بنك أرقام كامل للعبة «اسمع واختار» */
     (function () {
-      var mn = String(ls.title || '').match(/^Number\s*(\d+)/);
+      var mn = String(ls.title || '').match(/^(?:Number|رقم)\s*([0-9٠-٩]+)/);
       if (!mn) return;
-      var num = parseInt(mn[1], 10);
+      var isAr = /[٠-٩]/.test(mn[1]);
+      var num = parseInt(mn[1].replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), 10);
+      if (!num) return;
       var poolN = [];
       var topN = Math.max(10, num);
-      for (var z = 1; z <= topN; z++) poolN.push(String(z));
+      for (var z = 1; z <= topN; z++) poolN.push(isAr ? App.arNum(z) : String(z));
       var g4 = {};
       for (var k4 in g) if (Object.prototype.hasOwnProperty.call(g, k4)) g4[k4] = g[k4];
-      if (!g4.find || !g4.find.answer) g4.find = { answer: String(num), choices: poolN, numPool: poolN };
+      if (!g4.find || !g4.find.answer) g4.find = { answer: isAr ? App.arNum(num) : String(num), choices: poolN, numPool: poolN };
       g = g4;
     })();
 
