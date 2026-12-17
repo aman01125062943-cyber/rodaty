@@ -885,11 +885,13 @@ const CURRICULUM = [
     /* درس كلمة إنجليزية شائعة: لعبة «ابني الكلمة» من الكلمة نفسها */
     (function () {
       if (!/^en-word-/.test(String(ls.id || ''))) return;
-      var wEN = String(ls.title || '').split('·')[0].trim();
+      var parts5 = String(ls.title || '').split('·');
+      var wEN = (parts5[0] || '').trim();
+      var wAR = (parts5[1] || '').trim();
       if (!wEN) return;
       var g5 = {};
       for (var k5 in g) if (Object.prototype.hasOwnProperty.call(g, k5)) g5[k5] = g[k5];
-      if (!g5.build || !g5.build.word) g5.build = { word: wEN };
+      if (!g5.build || !g5.build.word) g5.build = { word: wEN, emoji: wAR || '💬' };
       g = g5;
     })();
 
