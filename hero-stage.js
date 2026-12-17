@@ -104,7 +104,6 @@
   function buildHamzaChar() {
     var g = buildHamza(window.THREE);
     g.parts.eyes = findEyes(g);
-    fixShoulders(g);
     addBackpack(g, GREEN, GOLD);
     return g;
   }
@@ -114,17 +113,15 @@
     hideHair(g);
     addTarha(g, 0x1A6446);
     g.parts.eyes = findEyes(g);
-    fixShoulders(g);
     addBackpack(g, 0x0F4D34, 0xB8893A);
     return g;
   }
   function buildSajdaChar() {
     var g = buildHamza(window.THREE);
-    recolor(g, { 0xD89A3C: 0x2F4A5C, 0xBE8228: 0x243A49, 0x2A2D3F: 0x5A4433 });
+    recolor(g, { 0xD89A3C: 0xE9D7AE, 0xBE8228: 0xD3BC8C, 0x2A2D3F: 0x2F4A5C });
     hideHair(g);
-    addTarha(g, 0xB8893A);
+    addTarha(g, 0xB85C7E);
     g.parts.eyes = findEyes(g);
-    fixShoulders(g);
     addBackpack(g, 0x2F4A5C, 0xE9D7AE);
     return g;
   }
@@ -138,27 +135,33 @@
     scene.add(floor);
 
     /* حيطة */
-    var wall = new T.Mesh(new T.PlaneGeometry(14, 7), mat(SKY, 0.98));
+    var wall = new T.Mesh(new T.PlaneGeometry(16, 8), mat(0xDCEBF7, 0.98));
     wall.position.set(0, 3.0, -2.4); scene.add(wall);
     var skirting = new T.Mesh(new T.BoxGeometry(14, 0.16, 0.08), mat(0xE4DCC6));
     skirting.position.set(0, 0.08, -2.36); scene.add(skirting);
 
     /* سجادة مدوّرة */
-    var rug = new T.Mesh(new T.CircleGeometry(2.05, 44), mat(0xDCEAE1, 0.98));
-    rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.012, 0.55); rug.scale.set(1, 0.62, 1);
-    rug.receiveShadow = true; scene.add(rug);
-    var ring = new T.Mesh(new T.TorusGeometry(2.02, 0.045, 8, 44), mat(GOLD, 0.7));
-    ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.018, 0.55); ring.scale.set(1, 0.62, 1);
-    scene.add(ring);
+    var rug = new T.Mesh(new T.CylinderGeometry(2.05, 2.05, 0.07, 48), mat(0xCFE3D6, 0.98));
+    rug.position.set(0, 0.035, 0.55); rug.scale.set(1, 1, 0.66);
+    rug.receiveShadow = true; rug.castShadow = true; scene.add(rug);
+    var border = new T.Mesh(new T.TorusGeometry(1.97, 0.065, 10, 52), mat(GOLD, 0.62));
+    border.rotation.x = -Math.PI / 2; border.position.set(0, 0.075, 0.55); border.scale.set(1, 0.66, 1);
+    scene.add(border);
+    var inner = new T.Mesh(new T.CylinderGeometry(1.15, 1.15, 0.012, 40), mat(0xE9D7AE, 0.9));
+    inner.position.set(0, 0.075, 0.55); inner.scale.set(1, 1, 0.66); scene.add(inner);
 
     /* شباك + ستاير كريمي (شمال) */
     var win = new T.Group();
-    var pane = new T.Mesh(new T.BoxGeometry(1.5, 1.7, 0.06), mat(0xFFFFFF, 0.4));
+    var pane = new T.Mesh(new T.BoxGeometry(1.5, 1.7, 0.06), mat(0x9CCBF5, 0.25));
     win.add(pane);
-    var frame = new T.Mesh(new T.BoxGeometry(1.62, 1.82, 0.05), mat(GOLD, 0.8));
-    frame.position.z = -0.03; win.add(frame);
+    var frame = new T.Mesh(new T.BoxGeometry(1.68, 1.88, 0.07), mat(0x7A5133, 0.85));
+    frame.position.z = -0.05; win.add(frame);
+    var mullV = new T.Mesh(new T.BoxGeometry(0.08, 1.70, 0.09), mat(0x7A5133, 0.85));
+    mullV.position.z = 0.02; win.add(mullV);
+    var mullH = new T.Mesh(new T.BoxGeometry(1.50, 0.08, 0.09), mat(0x7A5133, 0.85));
+    mullH.position.set(0, 0.22, 0.02); win.add(mullH);
     [-1, 1].forEach(function (s) {
-      var cur = new T.Mesh(new T.BoxGeometry(0.30, 2.15, 0.10), mat(0xF3E9D2, 0.95));
+      var cur = new T.Mesh(new T.BoxGeometry(0.34, 2.25, 0.12), mat(0xEFE0BE, 0.95));
       cur.position.set(0.90 * s, -0.1, 0.05); win.add(cur);
     });
     var rod = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 2.3, 10), mat(GOLD, 0.6));
@@ -167,10 +170,10 @@
 
     /* مكتبة خشب (يمين) */
     var shelf = new T.Group();
-    var back = new T.Mesh(new T.BoxGeometry(1.15, 1.9, 0.10), mat(0x8B5E3C, 0.9));
+    var back = new T.Mesh(new T.BoxGeometry(1.25, 2.0, 0.12), mat(0x6B4423, 0.9));
     shelf.add(back);
     for (var i = 0; i < 4; i++) {
-      var board = new T.Mesh(new T.BoxGeometry(1.15, 0.06, 0.34), mat(0x7A5133, 0.9));
+      var board = new T.Mesh(new T.BoxGeometry(1.25, 0.08, 0.38), mat(0x5A3A1E, 0.9));
       board.position.set(0, -0.9 + i * 0.6, 0.16); shelf.add(board);
       for (var j = 0; j < 4; j++) {
         var cols = [GOLD, GREEN, 0xB85C7E, 0x9CCBF5];
@@ -219,8 +222,8 @@
 
     var scene = new T.Scene();
     scene.background = new T.Color(SKY);
-    var cam = new T.PerspectiveCamera(32, W / H, 0.1, 60);
-    cam.position.set(0, 2.05, 8.4);
+    var cam = new T.PerspectiveCamera(30, W / H, 0.1, 60);
+    cam.position.set(0, 2.25, 9.9);
     cam.lookAt(0, 1.35, 0);
 
     scene.add(new T.HemisphereLight(0xFFFFFF, 0xD8E4DA, 0.56));
@@ -243,8 +246,8 @@
     var chars = [];
     names.forEach(function (n, i) {
       var g = (BUILDERS[n] || buildHamzaChar)();
-      g.position.set(xs[i], 0.02, i === 0 ? 0.45 : 0.35);
-      g.rotation.y = (i === 0 ? 0.20 : -0.20);
+      g.position.set(xs[i], 0.07, i === 0 ? 0.55 : 0.45);
+      g.rotation.y = (i === 0 ? 0.62 : -0.62);
       g.scale.setScalar(scl);
       g.traverse(function (o) { if (o.isMesh) { o.castShadow = true; } });
       scene.add(g);
@@ -267,9 +270,9 @@
         var g = c.g, p = c.ph;
         var br = Math.sin(t * 1.5 + p) * 0.012;
         if (g.parts.torso) g.parts.torso.scale.set(1 + br * 0.6, 1 + br, 1 + br * 0.6);
-        g.position.y = 0.02 + Math.sin(t * 1.5 + p) * 0.018;
+        g.position.y = 0.07 + Math.sin(t * 1.5 + p) * 0.018;
         g.rotation.z = Math.sin(t * 0.9 + p) * 0.026;
-        g.rotation.y = (c.side < 0 ? 0.20 : -0.20) + Math.sin(t * 0.7 + p) * 0.045;
+        g.rotation.y = (c.side < 0 ? 0.62 : -0.62) + Math.sin(t * 0.7 + p) * 0.045;
         var bl = (t + p) % 2.6;
         var closed = bl < 0.11 ? 1 - Math.abs(bl - 0.055) / 0.055 : 0;
         (g.parts.eyes || []).forEach(function (e) { e.scale.y = 1 - 0.9 * closed; });
