@@ -718,6 +718,61 @@ const CURRICULUM = [
     return b;
   }
 
+
+  /* ---------- سهم إرشاد للمايك ----------
+     بيظهر بعد ٤ ثواني لو الطفل مالمسش المايك، وبينطق مرة واحدة بس.
+     لمس المايك = الطفل عرف: السهم يختفي. ولو رجع للخطوة تاني، العد يبدأ من جديد. */
+  var MIC_ARROW = '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+    '<path d="M32 8v30" fill="none" stroke="#FF4A2E" stroke-width="9" stroke-linecap="round"/>' +
+    '<path d="M15 34l17 19 17-19" fill="none" stroke="#FF4A2E" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var micGuideSaid = {};
+
+  function attachMicGuide(micWrap, skipBtn, sayText, key) {
+    if (!micWrap) return null;
+    micWrap.classList.add('mg-host');
+    var aMic = el('div', 'mg-arrow mg-arrow-mic', MIC_ARROW);
+    micWrap.appendChild(aMic);
+    var aSkip = null;
+    if (skipBtn) {
+      skipBtn.classList.add('mg-host');
+      aSkip = el('div', 'mg-arrow mg-arrow-skip', MIC_ARROW);
+      skipBtn.appendChild(aSkip);
+    }
+    var timer = null, touched = false, wasVis = false, blocked = false;
+    function hide() { aMic.classList.remove('is-on'); if (aSkip) aSkip.classList.remove('is-on'); }
+    function say(text, k) {
+      if (micGuideSaid[k]) return;          /* مرة واحدة بس — مش كل شوية */
+      micGuideSaid[k] = true;
+      try { if (window.Speak) Speak.arabic(text); } catch (e) {}
+    }
+    function show() {
+      if (blocked) {
+        hide();
+        if (aSkip) aSkip.classList.add('is-on');
+        say('اضغط هنا وكمّل', key + '-skip');
+        return;
+      }
+      if (touched) return;
+      aMic.classList.add('is-on');
+      say('دوس على الزرار ده وقول: ' + sayText, key + '-mic');
+    }
+    function arm() {
+      var vis = !!micWrap.offsetParent;
+      clearTimeout(timer);
+      if (!vis) { hide(); wasVis = false; return; }   /* الخطوة مش معروضة */
+      if (!wasVis) { wasVis = true; touched = false; } /* رجع للخطوة: نعيد العد */
+      if (touched) return;
+      timer = setTimeout(show, 4000);
+    }
+    function stop() { touched = true; clearTimeout(timer); hide(); }
+    micWrap.addEventListener('pointerdown', stop, true);
+    micWrap.addEventListener('click', stop, true);
+    document.addEventListener('micblocked', function () {
+      blocked = true; clearTimeout(timer); show();
+    });
+    return { arm: arm, hide: hide, stop: stop };
+  }
+
   /* ---------- كارت «كرّر ورايا» الموحّد ---------- */
   function micCard(targets, labelText, ariaLabel, onCorrect) {
     var wrap = el('div', 'mic-wrap');
@@ -1331,11 +1386,14 @@ const CURRICULUM = [
       e.preventDefault();
       awardLesson(ls, 'pre', doneBtn, hostSection || s, bookId, idx);
     };
-    step3.appendChild(micCard(ch, 'الحرف', 'قول الحرف', function () { setTimeout(function () { doneBtn.click(); }, 700); }));
-    step3.appendChild(micSkipBtn(function () {
+    var micWrapL = micCard(ch, 'الحرف', 'قول الحرف', function () { setTimeout(function () { doneBtn.click(); }, 700); });
+    step3.appendChild(micWrapL);
+    var skipWrapL = micSkipBtn(function () {
       if (stepsWrap && stepsWrap.__finish) stepsWrap.__finish();
       doneBtn.click();
-    }));
+    });
+    step3.appendChild(skipWrapL);
+    var guideL = attachMicGuide(micWrapL, skipWrapL, ch, ls.id);
     doneBtn.style.display = 'none';    /* النجمة والانتقال بيبدأوا بعد النطق أو «خلّص الدرس» */
     step3.appendChild(doneBtn);
 
@@ -1351,6 +1409,7 @@ const CURRICULUM = [
         ],
         storeKey: 'rodaty_steps_' + ls.id,
         doneUpTo: (function () { try { return +(localStorage.getItem('rodaty_steps_' + ls.id) || 0); } catch (e) { return 0; } })(),
+        onStep: function () { if (guideL) guideL.arm(); },
         onLast: function () {
           doneBtn.click();
           /* «خلّص الدرس» لازم يوصّل مكان حتى لو المايك مقفول (مفيش انتقال تلقائي ساعتها) */
@@ -1469,11 +1528,17 @@ const CURRICULUM = [
     /* ٤) العب واتكلم — المايك والنجمة */
     var stepPlay = el('div', 'step-card');
     var rt = repeatTarget(ls);
-    if (rt) stepPlay.appendChild(micCard(rt.targets, rt.label, rt.aria, function () { setTimeout(function () { if (doneBtn) doneBtn.click(); }, 700); }));
-    stepPlay.appendChild(micSkipBtn(function () {
-      if (stepsWrap && stepsWrap.__finish) stepsWrap.__finish();
-      if (doneBtn) doneBtn.click();
-    }));
+    var micWrapG = null, skipWrapG = null, guideG = null;
+    if (rt) {
+      micWrapG = micCard(rt.targets, rt.label, rt.aria, function () { setTimeout(function () { if (doneBtn) doneBtn.click(); }, 700); });
+      stepPlay.appendChild(micWrapG);
+      skipWrapG = micSkipBtn(function () {
+        if (stepsWrap && stepsWrap.__finish) stepsWrap.__finish();
+        if (doneBtn) doneBtn.click();
+      });
+      stepPlay.appendChild(skipWrapG);
+      guideG = attachMicGuide(micWrapG, skipWrapG, (rt.targets && rt.targets[0]) || ls.title, ls.id);
+    }
 
     /* بطاقة تلوين لكل دروس «ألوان وأشكال حوالينا» (١٠ دروس) */
     if (window.ColorPad && (ls.kind === 'لون' || ls.kind === 'شكل')) {
@@ -1514,11 +1579,12 @@ const CURRICULUM = [
     });
     if (window.LessonSteps) {
       stepsWrap = LessonSteps({ steps: plan.map(function (pp) { return { node: pp[1] }; }),
+        onStep: function () { if (guideG) guideG.arm(); },
         onLast: function () {
           doneBtn.click();
           /* «خلّص الدرس» لازم يوصّل مكان حتى لو المايك مقفول (مفيش انتقال تلقائي ساعتها) */
-          var nx0 = nextInLevel('pre', bookId, +idx);
-          if (nx0 && window.__micBlocked) setTimeout(function () { App.go('#/dars/' + nx0.book + '/' + nx0.idx); }, 700);
+          var nx1 = nextInLevel(f.level.id, bookId, +idx);
+          if (nx1 && window.__micBlocked) setTimeout(function () { App.go('#/dars/' + nx1.book + '/' + nx1.idx); }, 700);
         } });
       s.appendChild(stepsWrap);
     } else {

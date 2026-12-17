@@ -1273,3 +1273,19 @@ body.game-mode .ball .ball-letter{ font-size:24px; padding:4px 10px }
   z-index:41;
   background:#FFFDF8;
 }
+
+/* ---------- سهم إرشاد المايك ---------- */
+.mg-host{ position:relative }
+.mg-arrow{
+  position:absolute; left:50%; top:-58px; width:54px; height:54px; margin-left:-27px;
+  display:none; z-index:60; pointer-events:none;
+  filter:drop-shadow(0 4px 8px rgba(60,40,20,.25));
+  animation:mgBob 1.05s ease-in-out infinite;
+}
+.mg-arrow.is-on{ display:block }
+.mg-arrow svg{ width:100%; height:100%; display:block }
+.mg-arrow-skip{ top:-52px; width:46px; height:46px; margin-left:-23px }
+@keyframes mgBob{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-12px) } }
+@media (prefers-reduced-motion: reduce){
+  .mg-arrow{ animation:none !important }
+}
