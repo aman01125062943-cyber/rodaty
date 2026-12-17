@@ -64,7 +64,7 @@
   }
   function paintStars() {
     var el = document.getElementById('ghStarCount');
-    if (el) el.textContent = totalStars();
+    if (el) el.textContent = arNum(totalStars());
   }
   function toast(msg) {
     var t = document.getElementById('ghToast');
