@@ -54,12 +54,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
 </head><body>
 <canvas id="c"></canvas>
 <div id="labels"></div>
-<div id="hud"><span id="round">الجولة 1/5</span><span id="stars">⭐ 0</span></div>
+<div id="hud"><span id="round">الجولة ١/٥</span><span id="stars">⭐ ٠</span></div>
 <div id="target"><div><small>دور على حرف</small><b id="target-letter">—</b></div></div>
 <button id="back" aria-label="رجوع">↩</button>
 <div id="hint">دوس على البالون اللي فيه الحرف المطلوب</div>
 <div id="win"><div class="card">
-  <h2 id="wt">برافو يا بطل!</h2><p id="wp">خلصت الجولات</p><div class="stars" id="ws">⭐⭐⭐</div>
+  <h2 id="wt">برافو!</h2><p id="wp">خلصت الجولات</p><div class="stars" id="ws">⭐⭐⭐</div>
   <button id="again">العَب تاني</button><button class="alt" id="hub">الألعاب</button>
 </div></div>
 <script src="vendor/three.min.js"></script>
@@ -79,6 +79,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
 
   /* ===== الجمل اللي هتتسجل: بنجرّب الكليب الأول، ولو مش موجود بننطق بالنظام، ولو مفيش نطق عربي بنسكت =====
      تحط الملف في assets/sounds/line-<key>.mp3 ويشتغل تلقائي من غير أي تعديل كود. */
+  function AR(n){ return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
   var LINES = {
     bravo:     { key:'line-bravo',      text:'برافو يا بطل' },
     ahsant:    { key:'line-ahsant',     text:'أحسنت' },
@@ -290,7 +291,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     set.sort(function(){ return Math.random()-0.5; });
     set.forEach(function(ch, i){ makeBalloon(i, ch); });
     cullOne();   /* سقف ٤ بالونات ظاهرين في أي شوط */
-    roundEl.textContent = 'الجولة ' + round + '/' + ROUNDS;
+    roundEl.textContent = 'الجولة ' + AR(round) + '/' + AR(ROUNDS);
   }
 
   var ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
@@ -320,7 +321,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     b.userData.dead = true;
     b.userData.popped = true;
     b.scale.set(0.86, 0.86, 0.86);
-    score++; scoreEl.textContent = '⭐ ' + score;
+    score++; scoreEl.textContent = '⭐ ' + AR(score);
     sfx('pop'); setTimeout(function(){ sfx('correct'); }, 90);
     heroSet('celebrate');
     if(window.Speak) Speak.arabic(b.userData.letter.replace(/[\u064B-\u0652]/g,''));
@@ -337,7 +338,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
   function finish(){
     sfx('win');
     document.getElementById('ws').textContent = mistakes === 0 ? '⭐⭐⭐' : (mistakes <= 2 ? '⭐⭐' : '⭐');
-    document.getElementById('wp').textContent = mistakes === 0 ? 'خلصت من غير ولا غلطة' : ('خلصت بـ' + mistakes + ' محاولة زيادة');
+    document.getElementById('wp').textContent = mistakes === 0 ? 'خلصت من غير ولا محاولة زيادة'
+      : mistakes === 1 ? 'خلصت بمحاولة زيادة واحدة'
+      : mistakes === 2 ? 'خلصت بمحاولتين زيادة'
+      : (mistakes <= 10 ? 'خلصت بـ' + AR(mistakes) + ' محاولات زيادة' : 'خلصت بـ' + AR(mistakes) + ' محاولة زيادة');
     document.getElementById('win').classList.add('on');
     sayLine(mistakes === 0 ? 'allstars' : 'lessondone');
   }
