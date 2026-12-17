@@ -1365,3 +1365,8 @@ body.praising .steps-dots{ opacity:0; transition:opacity .15s }
 .level-kid{ position:fixed; z-index:150; pointer-events:none; opacity:0; transform:translateY(8px) scale(.94);
   transition:opacity .25s ease, transform .25s ease; object-fit:contain; filter:drop-shadow(0 6px 10px rgba(24,36,29,.18)) }
 .level-kid.is-on{ opacity:1; transform:none }
+
+/* حضور الشخصية في الألعاب: صغيرة في الحافة، مش بتاخد لمس */
+.level-kid.is-parked{ width:56px; height:74px; left:6px; top:42%; bottom:auto; opacity:.95; transform:none; pointer-events:none }
+.level-kid.is-parked.is-on{ animation:lk-wave .5s ease-in-out 2 }
+@keyframes lk-wave{ 0%,100%{transform:rotate(0)} 30%{transform:rotate(-7deg)} 60%{transform:rotate(5deg)} }

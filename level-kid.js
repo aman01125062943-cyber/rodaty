@@ -64,7 +64,22 @@
     hideT = setTimeout(function () { el.classList.remove('is-on'); }, 3000);
   }
   function hide() { if (box) box.classList.remove('is-on'); clearTimeout(hideT); }
+
+  /* في الألعاب: حضور صغير ثابت في الحافة، وما بيلمسش أي زرار (pointer-events:none) */
+  function park() {
+    var el = ensure();
+    el.src = SPR[level()];
+    el.classList.add('is-parked');
+  }
+  function unpark() { if (box) box.classList.remove('is-parked'); }
+  function syncMode() {
+    try {
+      if (document.body.classList.contains('game-mode')) park(); else unpark();
+    } catch (e) {}
+  }
+  window.addEventListener('hashchange', function () { setTimeout(syncMode, 300); });
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(syncMode, 600); });
   window.addEventListener('resize', function () { if (box && box.classList.contains('is-on')) place(); });
-  window.LevelKid = { show: show, hide: hide, level: level, voice: VOICE, characterKey: level,
+  window.LevelKid = { show: show, hide: hide, park: park, unpark: unpark, syncMode: syncMode, level: level, voice: VOICE, characterKey: level,
     useCharacterVoice: function (v) { USE_CHARACTER_VOICE = !!v; } };
 })();
