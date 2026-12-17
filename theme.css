@@ -1284,7 +1284,7 @@ body.game-mode .ball .ball-letter{ font-size:24px; padding:4px 10px }
 /* سطر الإرشاد ينزل شوية تحت الإيد عشان الإيد ما تغطيهوش */
 .mic-wrap.mg-on .mic-hint{ margin-top:32px }
 /* على زرار «كمّل من غير المايك»: الإيد على اليمين بعيد عن الكلام */
-.mic-skip .mg-hand{ left:auto; right:10px; margin-left:0; margin-top:-4px }
+.mic-skip .mg-hand{ left:auto; right:10px; margin-left:0; margin-top:-14px }
 .mg-ripple{
   position:absolute; left:50%; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px;
   border-radius:50%; border:3px solid rgba(255,255,255,.95);
