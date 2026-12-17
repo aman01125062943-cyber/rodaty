@@ -223,7 +223,7 @@ window.APP_ANALYTICS = { app: 'kids', url: 'https://shmxwqxejeuyitvfuoie.supabas
   /* وسم التحقق الداخلي: ?instinct_verify=1 — بيتخزن مع الجلسة عشان فتحات التحقق ما تتحسبش زوار */
   var VERIFY = (function () {
     try {
-      if (/[?&]instinct_verify=1\b/.test(location.search || '')) { sessionStorage.setItem('an_verify', '1'); return true; }
+      if (/[?&](?:instinct_verify=1|src=instinct_verify)\b/.test(location.search || '')) { sessionStorage.setItem('an_verify', '1'); return true; }
       return sessionStorage.getItem('an_verify') === '1';
     } catch (e) { return false; }
   })();
@@ -308,7 +308,9 @@ window.APP_ANALYTICS = { app: 'kids', url: 'https://shmxwqxejeuyitvfuoie.supabas
       if (QA) row.qa = true;
     }
     if (QA) row.qa = true;
-    if (VERIFY) { row.verify = true; row.instinct_verify = '1'; }
+    /* الوسم بيتحط في عمود src كمان، لأن verify/instinct_verify مش أعمدة في app_events.
+       src عمود موجود والـRPC بيرجّعه، فالصفحة الإحصائية تقدر تستثني الجلسات دي. */
+    if (VERIFY) { row.verify = true; row.instinct_verify = '1'; if (!row.src) row.src = 'instinct_verify'; }
     if (SRC) row.src = SRC;
     return JSON.stringify([row]);
   }
