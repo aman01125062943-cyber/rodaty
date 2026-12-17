@@ -4,6 +4,7 @@
 <meta name="theme-color" content="#EAF4FD">
 <title>البالونات — عالم حمزة</title>
 <link rel="stylesheet" href="tokens.css?v=245">
+<link rel="stylesheet" href="puppet.css?v=299">
 <style>
 @font-face{font-family:'HubAmiri';src:url('assets/fonts/Amiri-400.woff2') format('woff2');font-display:swap}
 @font-face{font-family:'HubAmiriB';src:url('assets/fonts/Amiri-700.woff2') format('woff2');font-display:swap}
@@ -57,6 +58,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
 </div></div>
 <script src="vendor/three.min.js"></script>
 <script src="hamza-model.js?v=298"></script>
+<script src="puppet.js?v=299"></script>
 <script src="audio.js"></script>
 <script src="speak.js"></script>
 <script src="voice.js"></script>
@@ -189,14 +191,31 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
 
   /* ===== الشخصية: موديل حمزة الحقيقي من التطبيق ===== */
   var hero = null, heroState = 'idle', heroT = 0;
-  try {
-    hero = buildHamza(THREE, {});
-    var hs = 0.72;
-    hero.scale.setScalar(hs);
-    hero.position.set(0, -3.50, 0.4);
-    hero.rotation.y = 0.12;
-    scene.add(hero);
-  } catch(e) { hero = null; }
+  /* ===== الشخصية 2D (بدل موديل 3D) ===== */
+  var pupWrap = document.createElement('div');
+  pupWrap.className = 'game-pup';
+  var pupShadow = document.createElement('div');
+  pupShadow.className = 'game-pup-shadow';
+  pupWrap.appendChild(pupShadow);
+  document.body.appendChild(pupWrap);
+  var pup = window.Puppet ? window.Puppet.create('hamza') : null;
+  if (pup) pupWrap.appendChild(pup.el);
+  function placePup() {
+    if (!pup) return;
+    var vf = new THREE.Vector3(0, -3.50, 0.4).project(cam);
+    var vt = new THREE.Vector3(0, -2.13, 0.4).project(cam);
+    var W = innerWidth, H = innerHeight;
+    var fy = (-vf.y * 0.5 + 0.5) * H, ty = (-vt.y * 0.5 + 0.5) * H;
+    var Hpx = Math.max(100, Math.round(fy - ty));
+    pup.size(Hpx);
+    var pw = parseFloat(pup.el.style.width) || Math.round(Hpx * 0.36);
+    pupWrap.style.width = pw + 'px';
+    pupWrap.style.height = Hpx + 'px';
+    pupWrap.style.left = Math.round((vf.x * 0.5 + 0.5) * W - pw / 2) + 'px';
+    pupWrap.style.top = Math.round(fy - Hpx - 12) + 'px';
+    pupShadow.style.width = Math.round(pw * 0.85) + 'px';
+    pupShadow.style.height = Math.round(pw * 0.20) + 'px';
+  }
 
   /* نجوم الفرح */
   var stars3 = [];
@@ -215,7 +234,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     });
   }
 
-  function heroSet(s){ heroState = s; heroT = 0; if(s === 'celebrate') sparkle(); }
+  function heroSet(s){ heroState = s; heroT = 0; if(s === 'celebrate') sparkle(); if(pup && s !== 'idle') window.Puppet.react(pup.el, s === 'upset' ? 'bad' : 'good'); }
 
   /* ===== الجولات ===== */
   function pickTarget(){
@@ -318,7 +337,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
   function loop(){
     requestAnimationFrame(loop);
     var now = performance.now(), dt = Math.min(64, now - last); last = now;
-    heroT += dt/1000;
+    heroT += dt/1000; placePup();
 
     balloons.forEach(function(b){
       var u = b.userData;

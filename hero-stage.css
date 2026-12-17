@@ -25,3 +25,8 @@
 .screen.home .btn.wc-play:active{transform:translateY(1px)}
 .screen.home .wc-who{color:#0F4D34;border-color:#B8893A}
 .screen.home .me-bar{background:#FFFDF8;border:1px solid #E4DCC6}
+
+/* ===== العرايس 2D فوق أرضية المشهد ===== */
+.hs-pup{position:absolute;z-index:2;pointer-events:none}
+.hs-pup-shadow{position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(24,36,29,.46) 0%,rgba(24,36,29,.26) 46%,rgba(24,36,29,.10) 68%,rgba(24,36,29,0) 78%)}

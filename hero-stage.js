@@ -163,19 +163,56 @@
 
     buildRoom(scene, T);
 
+    /* ===== العرايس 2D مكان الموديل 3D ===== */
     var names = opt.chars || ['hamza', 'girl'];
     var xs = names.length > 2 ? [-1.45, 0.15, 1.45] : [-0.85, 1.0];
-    var scl = W < 520 ? 0.82 : 0.9;
-    var chars = [];
-    names.forEach(function (n, i) {
-      var g = build(n);
-      g.position.set(xs[i], 0.07, i === 0 ? 0.55 : 0.45);
-      g.rotation.y = (i === 0 ? 0.35 : -0.35);
-      g.scale.multiplyScalar(scl);
-      g.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
-      scene.add(g);
-      chars.push({ g: g, waveAt: 1.2 + i * 2.4 });
-    });
+    var zs = names.length > 2 ? [0.55, 0.45, 0.55] : [0.55, 0.45];
+    var pups = [];
+    function proj(w, h, x, y, z) {
+      var v = new T.Vector3(x, y, z).project(cam);
+      return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h };
+    }
+    if (window.Puppet) {
+      names.forEach(function (n, i) {
+        var pup = window.Puppet.create(n);
+        var wrap = document.createElement('div');
+        wrap.className = 'hs-pup';
+        var sh = document.createElement('div');
+        sh.className = 'hs-pup-shadow';
+        wrap.appendChild(sh);
+        wrap.appendChild(pup.el);
+        host.appendChild(wrap);
+        pups.push({ pup: pup, wrap: wrap, sh: sh, x: xs[i], z: zs[i] });
+      });
+    }
+    function layout(w, h) {
+      pups.forEach(function (o) {
+        var feet = proj(w, h, o.x, 0.075, o.z);
+        var top = proj(w, h, o.x, 1.60, o.z);
+        var Hpx = Math.max(110, Math.round((feet.y - top.y) * 1.35));
+        o.pup.size(Hpx);
+        var pw = parseFloat(o.pup.el.style.width) || Math.round(Hpx * 0.36);
+        o.wrap.style.width = pw + 'px';
+        o.wrap.style.height = Hpx + 'px';
+        o.wrap.style.left = Math.round(feet.x - pw / 2) + 'px';
+        o.wrap.style.top = Math.round(feet.y - Hpx) + 'px';
+        o.sh.style.width = Math.round(pw * 0.82) + 'px';
+        o.sh.style.height = Math.round(pw * 0.20) + 'px';
+      });
+    }
+    function relayout() {
+      var w = host.clientWidth || W, h = host.clientHeight || H;
+      if (w !== W || h !== H) {
+        W = w; H = h;
+        cam.aspect = w / h; cam.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+      layout(w, h);
+      renderer.render(scene, cam);
+    }
+    layout(W, H);
+    requestAnimationFrame(relayout);
+    if (window.ResizeObserver) { try { new ResizeObserver(relayout).observe(host); } catch (e) {} }
 
     (opt.balloons || []).forEach(function (b, i) {
       var d = document.createElement('div');
@@ -189,9 +226,11 @@
     function tick(now) {
       var dt = Math.min(0.05, (now - last) / 1000); last = now;
       waveT += dt;
-      if (waveT > 7.5) {
+      if (waveT > 7.5 && pups.length) {
         waveT = 0;
-        chars.forEach(function (c, i) { setTimeout(function () { if (c.g.wave) c.g.wave(); }, i * 900); });
+        pups.forEach(function (o, i) {
+          setTimeout(function () { window.Puppet.react(o.pup.el, 'good'); }, i * 900);
+        });
       }
       renderer.render(scene, cam);
       requestAnimationFrame(tick);
@@ -202,10 +241,11 @@
       var w = host.clientWidth || W, h = opt.height || Math.round(w * 0.86);
       host.style.height = h + 'px';
       cam.aspect = w / h; cam.updateProjectionMatrix(); renderer.setSize(w, h);
+      layout(w, h);
       renderer.render(scene, cam);
     });
 
-    return { scene: scene, renderer: renderer, chars: chars };
+    return { scene: scene, renderer: renderer, pups: pups, react: function (k) { pups.forEach(function (o) { window.Puppet.react(o.pup.el, k); }); } };
   }
 
   function autoMount() {
