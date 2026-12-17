@@ -882,6 +882,18 @@ const CURRICULUM = [
   /* ---------- بلوك «العب الدرس»: بياخد بيانات اللعبة من الدرس نفسه ---------- */
   function lessonGames(ls, bookId, idx) {
     var g = ls.game || {};
+    /* درس حرف: لو مفيش ألعاب متسجلة، نبنيها من الحرف نفسه على المحرّك الموجود */
+    (function () {
+      var ch = String(ls.title || '').replace(/^حرف\s*/, '').replace(/^Letter\s*([A-Za-z]).*/, '$1').trim().charAt(0);
+      if (!ch || !/^[\u0621-\u064A]$/.test(ch)) return;
+      var pool = (typeof AR_LETTERS !== 'undefined' && AR_LETTERS ? AR_LETTERS : []).map(function (x) { return x.ch; }).filter(function (c) { return c && c !== ch; });
+      var picks = pool.slice(0, 3);
+      var g2 = {};
+      for (var k in g) if (Object.prototype.hasOwnProperty.call(g, k)) g2[k] = g[k];
+      if (!g2.trace) g2.trace = ch;
+      if (!g2.find || !g2.find.answer) g2.find = { answer: ch, choices: [ch].concat(picks) };
+      g = g2;
+    })();
     var box = el('div', 'lesson-games');
     box.appendChild(el('div', 'lg-h', 'العب الدرس'));
     var row = el('div', 'lg-row');
