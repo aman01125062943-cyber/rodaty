@@ -94,8 +94,9 @@ function puppet(host, name, folder) {
     box.appendChild(d);
   }
   var A = f.parts.armL, B = f.parts.armR, L = f.parts.legL, R = f.parts.legR;
-  joint(A.x + A.w * 0.50, A.y + A.h * 0.13, 6, f.colors.sweater);
-  joint(B.x + B.w * 0.50, B.y + B.h * 0.13, 6, f.colors.sweater);
+  /* كتف: دايرة صغيرة جوّه الكم عشان اللفة متبانش مقطوعة */
+  joint(A.x + A.w * 0.62, A.y + A.h * 0.10, 5, f.colors.sweater);
+  joint(B.x + B.w * 0.38, B.y + B.h * 0.10, 5, f.colors.sweater);
   joint(L.x + L.w * 0.50, L.y + L.h * 0.08, 9, f.colors.pants);
   joint(R.x + R.w * 0.50, R.y + R.h * 0.08, 9, f.colors.pants);
   host.appendChild(box);
