@@ -2,9 +2,9 @@
    مفيش تنقّل ولا نافذة. صوت واحد في نفس الوقت. الفقاعة تظهر مع الصوت وتختفي بعده. */
 (function () {
   var CLIPS = {
-    hamza: { key: 'line-hi_boy', side: 0 },
-    sagda: { key: 'line-hi_sagda', side: 1 },
-    tasneem: { key: 'line-tasneem-yleh', side: 2 }
+    hamza: { key: 'line-name_hamza', side: 0 },
+    sagda: { key: 'line-name_sagda', side: 1 },
+    tasneem: { key: 'line-name_tasneem', side: 2 }
   };
   var active = null;      /* مين بيتكلم دلوقتي */
   var token = 0;

@@ -1209,18 +1209,15 @@ const CURRICULUM = [
   /* مسرح الشخصيات 3D (حمزة وتسنيم) + بالونات كلام */
   function heroStage(h, balloons) {
     var d = el('div', 'hero-stage');
-    d.innerHTML = '<div class="hero-fx">' +
-      '<i class="fx-b fx-1"></i><i class="fx-s fx-2"></i><i class="fx-c fx-3"></i>' +
-      '<i class="fx-b fx-4"></i><i class="fx-s fx-5"></i><i class="fx-c fx-6"></i></div>';
     d.setAttribute('data-hero3d', '1');
     /* ارتفاع المشهد نسبي لشاشة الجهاز — يملأ الشاشة بدل ما يتكدس في النص */
     var hh = Math.max(200, Math.min(252, Math.round((window.innerHeight || 800) * 0.285)));
     d.setAttribute("data-h", String(hh));
     d.setAttribute('data-chars', JSON.stringify(['hamza','sagda','tasneem']));
     d.setAttribute('data-balloons', JSON.stringify(balloons || [
-      { side: 'l', text: 'أَنَا حَمْزَة!' },
-      { side: 'c', text: 'أَنَا سَجْدَة!' },
-      { side: 'r', text: 'يَلَّا نِلْعَب وِنِتْعَلِّم!' }
+      { side: 'l', text: 'أَنَا حَمْزَة، كِيجِي تُو!' },
+      { side: 'c', text: 'أَنَا سَاجْدَة، تَمْهِيدِي!' },
+      { side: 'r', text: 'أَنَا سِيما، كِيجِي وَنْ!' }
     ]));
     if (window.HeroStage) setTimeout(function () { window.HeroStage.autoMount(); }, 0);
     return d;
@@ -1251,11 +1248,6 @@ const CURRICULUM = [
       return s;
     }
     /* الاسم والنجوم فوق — للعرض بس، مش زرار، عشان أول حاجة تتضغط تبقى الدرس */
-    var meBar = el('div', 'me-bar');
-    meBar.innerHTML = '<span class="mb-av">' + (state.avatar || '\uD83E\uDD81') + '</span>' +
-      '<span class="mb-name">' + (state.name || 'بَطَل') + '</span>' +
-      '<span class="mb-stars">⭐ ' + arNum(state.stars || 0) + '</span>';
-    s.appendChild(meBar);
     var hero = el('div', 'hero');
     var hello = state.name ? 'أَهْلًا يَا ' + state.name + '!' : ((window.PlayerVoice && PlayerVoice.girl()) ? 'أَهْلًا يَا بَطَلَة!' : 'أَهْلًا يَا بَطَل!');
     hero.appendChild(el('div', 'hero-inner', '<h2>' + hello + '</h2><p>يلا نكمّل من حيث ما وقفنا</p>'));
@@ -1632,6 +1624,7 @@ const CURRICULUM = [
     a.type = 'button';
     a.innerHTML = '<span class="who-av">' + (state.avatar || '\uD83E\uDD81') + '</span>' +
       '<span class="who-txt"><b>' + (state.name || 'بَطَل') + '</b><i>تبديل الطفل</i></span>' +
+      '<span class="who-stars">⭐ ' + arNum(state.stars || 0) + '</span>' +
       '<span class="who-sw">\u21C4</span>';
     a.onclick = function () { if (window.Sound) Sound.sfx.tap(); picker('switch'); };
     return a;

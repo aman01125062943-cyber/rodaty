@@ -70,3 +70,7 @@
 .les-row.now { padding-inline-start: 66px; }
 /* النجمة الطايرة مش على صفحات الأقسام */
 .sec-mode .mascot { display: none !important; }
+
+/* المجموعة اللي فيها ٣ كروت: التالت ياخد الصف كله — مفيش فراغ */
+.sg-grid > .sec-card2:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.sg-grid > .sec-card2:last-child:nth-child(odd) .sc-img { aspect-ratio: 32 / 7; }

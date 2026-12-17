@@ -66,7 +66,7 @@
     {
       title: 'الأرقام', emoji: '🔢', sub: 'العدد والعدّ والجمع',
       cards: [
-        { id: 'numbers', title: 'الأرقام', sub: 'من ١٠ إلى ما بعد العشرة', emoji: '🔢', tint: 'purple', thumb: 'img/sec/arq-addend.webp', kind: 'numbers' },
+        { id: 'numbers', title: 'الأرقام', sub: 'من ١٠ إلى ما بعد العشرة', emoji: '🔢', tint: 'purple', kind: 'numbers' },
         { id: 'nbooks', title: 'كتب الأرقام', sub: 'كتب الحساب والعدّ', emoji: '🧮', tint: 'green', href: 'NBOOKS', kind: 'nbooks' }
       ]
     },
@@ -80,13 +80,14 @@
     }
   ];
 
+  function chainPre(id) { return chain(id).filter(function (e) { return e.level === 'pre'; }); }
   function badgeFor(card) {
-    var L = chain('ar-letters'), N = chain('ar-numbers'), C = curriculumCounts();
+    var L = chainPre('ar-letters'), N = chainPre('ar-numbers'), C = curriculumCounts();
     if (card.kind === 'letters') return lessonsLabel(L.length);
     if (card.kind === 'numbers') return lessonsLabel(N.length);
     if (card.kind === 'books') return booksLabel(C.books);
     if (card.kind === 'nbooks') return booksLabel(C.numbersBooks);
-    if (card.kind === 'lessons') return lessonsLabel(L.length + N.length);
+    if (card.kind === 'lessons') return lessonsLabel(L.length);
     if (card.kind === 'level') {
       var id = card.href.split(':')[1], n = 0;
       ((typeof CURRICULUM !== 'undefined' && CURRICULUM) || []).forEach(function (lv) {
