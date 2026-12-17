@@ -957,6 +957,8 @@ const CURRICULUM = [
       var g4 = {};
       for (var k4 in g) if (Object.prototype.hasOwnProperty.call(g, k4)) g4[k4] = g[k4];
       if (!g4.find || !g4.find.answer) g4.find = { answer: isAr ? App.arNum(num) : String(num), choices: poolN, numPool: poolN };
+      /* تمهيدي (أرقام عربية): لعبة تانية — اتتبّع الرقم بإيدك */
+      if (isAr && !g4.trace) g4.trace = App.arNum(num);
       g = g4;
     })();
 
