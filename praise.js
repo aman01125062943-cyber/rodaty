@@ -87,23 +87,32 @@ const Praise = (function () {
     host._t = setTimeout(function () { host.classList.remove('is-on'); }, 1800);
   }
 
-  /* مدة الكليب الحقيقية من الملف نفسه — مش تقدير */
-  function clipDuration(key) {
+  /* بنشغّل الكليب بنفسنا ونستنى «ended» بتاع <audio> — مش تقدير بمؤقت.
+     بيرجع مدة التشغيل الحقيقية بالمللي ثانية، أو -1 لو الملف مش راضي يشتغل. */
+  function playClip(key) {
     return new Promise(function (res) {
-      try {
-        var a = new Audio('assets/sounds/' + key + '.mp3');
-        var done = false;
-        function fin(ms) { if (!done) { done = true; res(ms); } }
-        a.addEventListener('loadedmetadata', function () { fin(Math.round((a.duration || 0) * 1000)); });
-        a.addEventListener('error', function () { fin(0); });
-        setTimeout(function () { fin(0); }, 1500);
-      } catch (e) { res(0); }
+      if (!key) return res(-1);
+      var a = new Audio('assets/sounds/' + key + '.mp3');
+      var settled = false;
+      function fin(ms) { if (!settled) { settled = true; res(ms); } }
+      var t0 = 0;
+      a.addEventListener('ended', function () { fin(t0 ? Math.round(performance.now() - t0) : 0); });
+      a.addEventListener('error', function () { fin(-1); });
+      t0 = performance.now();
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(function () { fin(-1); });
+      setTimeout(function () { fin(-1); }, 6000);   /* أمان: ملف معلّق */
     });
   }
-  /* الفرصة اللي الطفل بياخدها: مدة الصوت (بحد أدنى ١٥٠٠ms) + ٣٠٠ms، ولمسة تعدّي */
-  function waitForPraise(key) {
-    var dur = key ? clipDuration(key) : Promise.resolve(0);
-    return dur.then(function (ms) {
+  /* الفرصة اللي الطفل بياخدها: الصوت لحد آخره (بحد أدنى ١٥٠٠ms) + ٣٠٠ms، ولمسة تعدّي */
+  function waitForPraise(key, text, i) {
+    return playClip(key).then(function (ms) {
+      if (ms < 0) {
+        /* الملف مش راضي يشتغل: نجرّب صوت الجهاز، وأقل مدة ١٥٠٠ */
+        try { if (window.Speak) Speak.arabic(text); } catch (e) {}
+        if (window.Voice) { try { Voice.play('praise-generic-' + (i + 1)); } catch (e) {} }
+        ms = 0;
+      }
       var wait = Math.max(ms || 0, 1500) + 300;
       return new Promise(function (res) {
         var t = setTimeout(res, wait);
@@ -121,19 +130,8 @@ const Praise = (function () {
     toast(text);
     /* الصوت: كليب بالاسم لو موجود، وإلا صوت الجهاز العربي، وإلا الكليب العام */
     var key = clipKey(i, name);
-    var doneP = waitForPraise(key);
-    if (window.Voice && key) {
-      /* الفهرس بيتحمّل لاول مرة بشكل غير متزامن — بنسأل التشغيل نفسه بدل has() */
-      Voice.play(key).then(function (ok) {
-        if (ok) return;
-        if (window.Speak && Speak.arabic(text)) return;
-        if (window.Voice) Voice.play('praise-generic-' + (i + 1));
-      });
-      return doneP;
-    }
-    if (window.Speak && Speak.arabic(text)) return doneP;
-    if (window.Voice) Voice.play('praise-generic-' + (i + 1));
-    return doneP;
+    /* الكليب بيتشغّل من هنا، والانتقال بيستنى نهايته الحقيقية */
+    return waitForPraise(key, text, i);
   }
 
   return { show: show, phrases: PRAISE_PHRASES, NAMES: NAMES };
