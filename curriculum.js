@@ -1213,7 +1213,7 @@ const CURRICULUM = [
     d.setAttribute('data-h', String(h || 300));
     d.setAttribute('data-chars', JSON.stringify(['hamza','girl']));
     d.setAttribute('data-balloons', JSON.stringify(balloons || [
-      { side: 'l', text: 'أَهْلًا يَا بَطَل!' },
+      { side: 'l', text: (window.PlayerVoice && PlayerVoice.girl()) ? 'أَهْلًا يَا بَطَلَة!' : 'أَهْلًا يَا بَطَل!' },
       { side: 'r', text: 'يَلَّا نِلْعَب وِنِتْعَلِّم!' }
     ]));
     if (window.HeroStage) setTimeout(function () { window.HeroStage.autoMount(); }, 0);
@@ -1251,7 +1251,7 @@ const CURRICULUM = [
       '<span class="mb-stars">⭐ ' + arNum(state.stars || 0) + '</span>';
     s.appendChild(meBar);
     var hero = el('div', 'hero');
-    var hello = state.name ? 'أَهْلًا يَا ' + state.name + '!' : 'أَهْلًا يَا بَطَل!';
+    var hello = state.name ? 'أَهْلًا يَا ' + state.name + '!' : ((window.PlayerVoice && PlayerVoice.girl()) ? 'أَهْلًا يَا بَطَلَة!' : 'أَهْلًا يَا بَطَل!');
     hero.appendChild(el('div', 'hero-inner', '<h2>' + hello + '</h2><p>يلا نكمّل من حيث ما وقفنا</p>'));
     hero.appendChild(heroStage(280));
     hero.appendChild(el('div', 'mascot', App.mascotSVG(104)));
