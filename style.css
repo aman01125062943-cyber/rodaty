@@ -42,8 +42,9 @@ body{
   position:sticky;top:0;z-index:40;
   display:flex;align-items:center;gap:8px;
   padding:10px 14px;
-  background:linear-gradient(#FFF7EC 70%, rgba(255,247,236,.86));
-  backdrop-filter:blur(6px);
+  /* خلفية معتمة بالكامل: الكروت ما تبانش وهي بتزحلق تحت الهيدر */
+  background:#FFF7EC;
+  box-shadow:0 1px 0 rgba(184,137,58,.18), 0 6px 14px rgba(90,70,40,.06);
 }
 #logo{
   font-size:24px;font-weight:900;letter-spacing:-.5px;white-space:nowrap;min-width:0;
