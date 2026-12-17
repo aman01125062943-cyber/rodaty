@@ -76,7 +76,8 @@ function puppet(host, name, folder) {
     box.appendChild(img);
   });
   Object.keys(f.dots).forEach(function (k) {
-    var p = f.parts[k], o = f.orig[k], r = f.dots[k][0];
+    var p = f.parts[k], o = f.orig[k];
+    var r = Math.max(2, Math.round(f.dots[k][0] * s));
     var d = document.createElement('div');
     d.className = 'joint';
     d.style.width = d.style.height = (r * 2) + 'px';
