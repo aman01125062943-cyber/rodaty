@@ -1391,3 +1391,9 @@ body.praising .steps-dots{ opacity:0; transition:opacity .15s }
 .writing-step .steps-next{ position:static; margin-top:6px }
 .writing-step .steps-body{ overflow:visible }
 body.dars-mode .letter-page.writing-step > .steps{ padding-bottom:0; height:auto; min-height:0 }
+
+@media (max-height:700px){
+  .writing-step .pre-ill{ display:none }
+  .writing-step .tp-canvas{ height:150px }
+  .writing-step .step-h{ margin:2px 0 4px }
+}
