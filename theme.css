@@ -1390,13 +1390,13 @@ body.praising .steps-dots{ opacity:0; transition:opacity .15s }
 .writing-step .tp-card{ margin:6px 0 8px; padding:10px }
 /* الزرار يفضل ملزوق تحت الكارت ومسنود على آخر الشاشة — مفيش فراغ في النص */
 .writing-step .steps-next{ position:static; margin-top:6px }
-.writing-step .steps-body{ overflow:visible }
+.writing-step .steps-body{ overflow:visible; flex:0 0 auto }  /* مفيش فراغ في النص: الزرار يتبع الكارت مباشرة */
 body.dars-mode .letter-page.writing-step > .steps{ padding-bottom:0; height:auto; min-height:0 }
 
 @media (max-height:700px){
   /* 360: الصورة تتشال خالص (أقل من 64px = طابع بريد) والحرف الباهت جوه الكانفس بيفي بالغرض */
   .writing-step .pre-ill{ display:none }
-  .writing-step .tp-canvas{ height:160px; min-height:0 }
+  .writing-step .tp-canvas{ height:210px; min-height:0 }
   .writing-step .tp-head{ display:none }
   .writing-step .step-h{ margin:2px 0 4px }
   .writing-step .steps-dots{ margin:4px 0 6px }
