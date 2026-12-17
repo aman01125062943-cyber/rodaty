@@ -1443,6 +1443,8 @@ const CURRICULUM = [
       doneBtn.click();
     });
     step3.appendChild(skipWrapL);
+    /* مخرج واضح دايمًا: لو المايك مش متاح أو الطفل مش عايز يتكلم، الطريق ده ظاهر مش مستخبي */
+    skipWrapL.style.display = '';
     var guideL = attachMicGuide(micWrapL, skipWrapL, ch, ls.id);
     doneBtn.style.display = 'none';    /* النجمة والانتقال بيبدأوا بعد النطق أو «خلّص الدرس» */
     step3.appendChild(doneBtn);
