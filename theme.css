@@ -1265,14 +1265,11 @@ body.game-mode .ball .ball-letter{ font-size:24px; padding:4px 10px }
   z-index:40;
   box-shadow:0 6px 16px rgba(60,40,20,.20);
 }
-/* «كمّل من غير المايك» بيظهر فوق «خلّص الدرس» بنفس الثبات — الطفل مايحتاجش سكرول */
-.mic-skip{
-  margin-top:10px;
-  position:sticky;
-  bottom:calc(148px + env(safe-area-inset-bottom));
-  z-index:41;
-  background:#FFFDF8;
-}
+/* «كمّل من غير المايك» في مساره الطبيعي تحت رسالة القفل — مفيش تراكب مع المايك */
+.mic-skip{ margin:8px 0 4px }
+/* لما المايك يتقفل: دايرة المايك بتتشال (مش مفيدة) والرسالة والزرار يقربوا لبعض */
+.mic-wrap.is-blocked{ margin:6px 0 2px; padding:4px 0 0 }
+.mic-wrap.is-blocked .mic-round{ display:none }
 
 /* ---------- سهم إرشاد المايك ---------- */
 .mg-host{ position:relative }

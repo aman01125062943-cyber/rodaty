@@ -668,6 +668,7 @@ const CURRICULUM = [
         }
         if (res.error === 'not-allowed' || res.error === 'service-not-allowed') {
           window.__micBlocked = true;
+          wrap.classList.add('is-blocked');
           b.textContent = '🎤 المايك مقفول — اسمح له من المتصفح';
           setTimeout(function () { b.textContent = old; }, 2600);
           return;
@@ -726,6 +727,27 @@ const CURRICULUM = [
     '<path d="M32 8v30" fill="none" stroke="#FF4A2E" stroke-width="9" stroke-linecap="round"/>' +
     '<path d="M15 34l17 19 17-19" fill="none" stroke="#FF4A2E" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var micGuideSaid = {};
+  var MIC_CLIP = 'assets/sounds/mic-guide-1.mp3';
+  var SKIP_CLIP = 'assets/sounds/mic-guide-2.mp3';
+
+  /* بيشغّل الكليب المسجّل مرة واحدة؛ لو ما اتحمّلش/ما اشتغلش، ينطق بالصوت الآلي بدلًا منه (مش الاتنين) */
+  function playGuideClip(src, k, fallback) {
+    if (micGuideSaid[k]) return;
+    micGuideSaid[k] = true;
+    try { if (window.Sound && Sound.isEnabled && !Sound.isEnabled()) return; } catch (e) {}
+    var settled = false;
+    function fail() { if (!settled) { settled = true; if (fallback) fallback(); } }
+    try {
+      var a = new Audio(src);
+      a.preload = 'auto';
+      window.__guideClip = src;
+      window.__guideAudio = a;
+      a.onerror = fail;
+      var pr = a.play();
+      if (pr && pr.then) { pr.then(function () { settled = true; }).catch(fail); }
+      else { settled = true; }
+    } catch (e) { fail(); }
+  }
 
   function attachMicGuide(micWrap, skipBtn, sayText, key) {
     if (!micWrap) return null;
@@ -754,14 +776,14 @@ const CURRICULUM = [
         if (aSkip) aSkip.classList.add('is-on');
         /* نقرّب الزرار البديل للنص عشان السهم مايشاورش على حاجة متغطية */
         if (skipBtn) { try { skipBtn.scrollIntoView({ block: 'center', behavior: smooth() }); } catch (e) {} }
-        say('اضغط هنا وكمّل', key + '-skip');
+        playGuideClip(SKIP_CLIP, key + '-skip', function () { say('اضغط هنا وكمّل', key + '-skip-say'); });
         return;
       }
       if (touched) return;
       aMic.classList.add('is-on');
       /* الزرار الثابت تحت ممكن يغطي المايك — نوسّط المايك قبل ما السهم يظهر */
       try { micWrap.scrollIntoView({ block: 'center', behavior: smooth() }); } catch (e) {}
-      say('دوس على الزرار ده وقول: ' + sayText, key + '-mic');
+      playGuideClip(MIC_CLIP, key + '-mic', function () { say('دوس على الزرار ده وقول: ' + sayText, key + '-mic-say'); });
     }
     function arm() {
       var vis = !!micWrap.offsetParent;
@@ -811,6 +833,7 @@ const CURRICULUM = [
         }
         if (res.error === 'not-allowed' || res.error === 'service-not-allowed') {
           window.__micBlocked = true;
+          wrap.classList.add('is-blocked');
           try { document.dispatchEvent(new CustomEvent('micblocked')); } catch (e2) {}
           hint.textContent = 'المايك مقفول — اسمح له من المتصفح';
           setTimeout(function () { hint.textContent = base; }, 2600);
