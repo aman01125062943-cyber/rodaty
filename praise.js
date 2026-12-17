@@ -87,6 +87,33 @@ const Praise = (function () {
     host._t = setTimeout(function () { host.classList.remove('is-on'); }, 1800);
   }
 
+  /* مدة الكليب الحقيقية من الملف نفسه — مش تقدير */
+  function clipDuration(key) {
+    return new Promise(function (res) {
+      try {
+        var a = new Audio('assets/sounds/' + key + '.mp3');
+        var done = false;
+        function fin(ms) { if (!done) { done = true; res(ms); } }
+        a.addEventListener('loadedmetadata', function () { fin(Math.round((a.duration || 0) * 1000)); });
+        a.addEventListener('error', function () { fin(0); });
+        setTimeout(function () { fin(0); }, 1500);
+      } catch (e) { res(0); }
+    });
+  }
+  /* الفرصة اللي الطفل بياخدها: مدة الصوت (بحد أدنى ١٥٠٠ms) + ٣٠٠ms، ولمسة تعدّي */
+  function waitForPraise(key) {
+    var dur = key ? clipDuration(key) : Promise.resolve(0);
+    return dur.then(function (ms) {
+      var wait = Math.max(ms || 0, 1500) + 300;
+      return new Promise(function (res) {
+        var t = setTimeout(res, wait);
+        var skip = function () { clearTimeout(t); document.removeEventListener('pointerdown', skip, true); res(); };
+        document.addEventListener('pointerdown', skip, true);
+        setTimeout(function () { document.removeEventListener('pointerdown', skip, true); }, wait + 50);
+      });
+    });
+  }
+
   function show() {
     var name = childName();
     var i = pick();
@@ -94,6 +121,7 @@ const Praise = (function () {
     toast(text);
     /* الصوت: كليب بالاسم لو موجود، وإلا صوت الجهاز العربي، وإلا الكليب العام */
     var key = clipKey(i, name);
+    var doneP = waitForPraise(key);
     if (window.Voice && key) {
       /* الفهرس بيتحمّل لاول مرة بشكل غير متزامن — بنسأل التشغيل نفسه بدل has() */
       Voice.play(key).then(function (ok) {
@@ -101,10 +129,11 @@ const Praise = (function () {
         if (window.Speak && Speak.arabic(text)) return;
         if (window.Voice) Voice.play('praise-generic-' + (i + 1));
       });
-      return;
+      return doneP;
     }
-    if (window.Speak && Speak.arabic(text)) return;
+    if (window.Speak && Speak.arabic(text)) return doneP;
     if (window.Voice) Voice.play('praise-generic-' + (i + 1));
+    return doneP;
   }
 
   return { show: show, phrases: PRAISE_PHRASES, NAMES: NAMES };

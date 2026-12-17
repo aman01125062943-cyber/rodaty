@@ -843,8 +843,9 @@ const CURRICULUM = [
           mic.classList.add('is-ok');
           hint.textContent = 'برافو! سمعتك';
           App.addStars(1);
-          if (window.Praise) Praise.show();
-          if (onCorrect) setTimeout(function () { onCorrect(); }, 1400);
+          var _pp = window.Praise ? Praise.show() : null;
+          /* الانتقال يستنى الصوت يخلص (مدة الملف الحقيقية) + ٣٠٠ms، أو لمسة تخطّي */
+          if (onCorrect) { if (_pp && _pp.then) _pp.then(function () { onCorrect(); }); else setTimeout(function () { onCorrect(); }, 1500); }
           setTimeout(function () { mic.classList.remove('is-ok'); hint.textContent = base; }, 2200);
           return;
         }
@@ -862,8 +863,9 @@ const CURRICULUM = [
           mic.classList.add('is-ok');
           hint.textContent = 'تمام يا بطل، كمّل';
           App.addStars(1);
-          if (window.Praise) Praise.show();
-          if (onCorrect) setTimeout(function () { onCorrect(); }, 1400);
+          var _pp = window.Praise ? Praise.show() : null;
+          /* الانتقال يستنى الصوت يخلص (مدة الملف الحقيقية) + ٣٠٠ms، أو لمسة تخطّي */
+          if (onCorrect) { if (_pp && _pp.then) _pp.then(function () { onCorrect(); }); else setTimeout(function () { onCorrect(); }, 1500); }
           setTimeout(function () { mic.classList.remove('is-ok'); hint.textContent = base; }, 2200);
           return;
         }
