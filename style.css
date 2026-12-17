@@ -373,3 +373,6 @@ h2.section-title{font-size:19px;margin:22px 0 10px;font-weight:800;display:flex;
 .home-play{margin-top:auto;margin-bottom:60px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:18px 20px;border-radius:22px;
   background:var(--green);color:#fff;font-weight:900;font-size:22px;text-decoration:none;box-shadow:0 8px 0 rgba(15,77,52,.35)}
 .home-play:active{transform:translateY(2px);box-shadow:0 4px 0 rgba(15,77,52,.35)}
+
+/* شاشة الترحيب: نفس توزيع الفراغ (٦٠ فوق الزرار / ٦٠ تحته) */
+.screen.home .wc-play{margin-bottom:60px}
