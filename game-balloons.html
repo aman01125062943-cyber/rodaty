@@ -206,13 +206,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     var vt = new THREE.Vector3(0, -2.13, 0.4).project(cam);
     var W = innerWidth, H = innerHeight;
     var fy = (-vf.y * 0.5 + 0.5) * H, ty = (-vt.y * 0.5 + 0.5) * H;
-    var Hpx = Math.max(100, Math.round(fy - ty));
+    var Hpx = Math.max(140, Math.round((fy - ty) * 1.45));
     pup.size(Hpx);
     var pw = parseFloat(pup.el.style.width) || Math.round(Hpx * 0.36);
     pupWrap.style.width = pw + 'px';
     pupWrap.style.height = Hpx + 'px';
     pupWrap.style.left = Math.round((vf.x * 0.5 + 0.5) * W - pw / 2) + 'px';
-    pupWrap.style.top = Math.round(fy - Hpx - 12) + 'px';
+    pupWrap.style.top = Math.round(fy - Hpx - 4) + 'px';
     pupShadow.style.width = Math.round(pw * 0.85) + 'px';
     pupShadow.style.height = Math.round(pw * 0.20) + 'px';
   }

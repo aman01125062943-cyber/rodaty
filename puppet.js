@@ -3,12 +3,12 @@
 (function () {
   var FIG = {
     hamza: { h: 877, w: 311, folder: 'hamza',
-      parts: { head: [71,0,179,241], torso: [59,232,193,398], armL: [0,225,52,385], armR: [255,225,52,385], legL: [51,584,105,293], legR: [155,584,102,293] },
-      orig:  { head: [89,227], torso: [96,390], armL: [44,46], armR: [10,46], legL: [52,8], legR: [51,8] },
+      parts: { head: [71,0,179,241], torso: [59,232,193,398], armL: [0,212,63,398], armR: [243,212,64,398], legL: [51,584,105,293], legR: [155,584,102,293] },
+      orig:  { head: [89,227], torso: [96,390], armL: [44,59], armR: [10,59], legL: [52,8], legR: [51,8] },
       dots:  {} },
     girl:  { h: 857, w: 331, folder: 'tasneem',
-      parts: { head: [5,0,320,300], torso: [49,278,234,435], armL: [0,303,60,330], armR: [271,302,60,331], legL: [49,579,119,278], legR: [164,579,119,278] },
-      orig:  { head: [160,282], torso: [117,426], armL: [52,46], armR: [9,46], legL: [59,8], legR: [59,8] },
+      parts: { head: [5,0,320,300], torso: [49,278,234,435], armL: [0,290,72,343], armR: [259,289,73,344], legL: [49,579,119,278], legR: [164,579,119,278] },
+      orig:  { head: [160,282], torso: [117,426], armL: [52,59], armR: [9,59], legL: [59,8], legR: [59,8] },
       dots:  {} }
   };
   var ORDER = ['armL', 'armR', 'legL', 'legR', 'torso', 'head'];

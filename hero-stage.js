@@ -189,7 +189,7 @@
       pups.forEach(function (o) {
         var feet = proj(w, h, o.x, 0.075, o.z);
         var top = proj(w, h, o.x, 1.60, o.z);
-        var Hpx = Math.max(110, Math.round((feet.y - top.y) * 1.35));
+        var Hpx = Math.max(110, Math.round((feet.y - top.y) * 1.95));
         o.pup.size(Hpx);
         var pw = parseFloat(o.pup.el.style.width) || Math.round(Hpx * 0.36);
         o.wrap.style.width = pw + 'px';
