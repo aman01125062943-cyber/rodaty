@@ -8,7 +8,7 @@
 
   /* ===== المحتوى: وحدات ودروس ===== */
   var UNITS = [
-    { id: 'letters', icon: 'letters', emoji: '🔤', name: 'الحروف', sub: '٢٨ حرفًا', color: '#3FA9F5',
+    { id: 'letters', icon: 'letters', emoji: '🔤', name: 'الحروف', sub: '١٤ من ٢٨ حرفًا', color: '#3FA9F5',
       lessons: [
         { id: 'l1', title: 'حروفي الأولى', letters: ['أَ','بَ','تَ','ثَ','جَ','حَ'] },
         { id: 'l2', title: 'حروف الحلق',   letters: ['خَ','عَ','غَ','حَ','هَ'] },
