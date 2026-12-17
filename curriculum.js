@@ -1297,11 +1297,14 @@ const CURRICULUM = [
     CURRICULUM.forEach(function (lv) {
       /* الصف المختار وكل اللي قبله بس */
       if (window.Unlock && !Unlock.canSeeLevel(lv.id)) return;
+      /* كل مرحلة بعالم صاحبها: تمهيدي = سجدة · KG1 = تسنيم · KG2 = حمزة */
+      var OWNER = { pre: { name: 'عالم سجدة', img: 'img/sagda.png' }, kg1: { name: 'عالم تسنيم', img: 'img/tasneem.png' }, kg2: { name: 'عالم حمزة', img: 'img/hamza.png' } };
+      var own = OWNER[lv.id] || null;
       var a = el('a', 'lv-card ' + lv.color);
       a.href = '#/level/' + lv.id;
       a.innerHTML =
-        '<span class="lvc-e">' + lv.emoji + '</span>' +
-        '<span class="lvc-main"><span class="lvc-t">' + lv.name + '</span>' +
+        (own ? '<span class="lvc-face"><img src="' + own.img + '" alt="" width="40" height="40" loading="lazy"></span>' : '<span class="lvc-e">' + lv.emoji + '</span>') +
+        '<span class="lvc-main"><span class="lvc-t">' + lv.name + (own ? ' · ' + own.name : '') + '</span>' +
         '<span class="lvc-s">' + lv.en + ' · ' + books(bookCount(lv)) + '</span></span>' +
         '<span class="lvc-go">➜</span>';
       a.onclick = function () { state.curLevel = lv.id; App.save(); if (window.Sound) Sound.sfx.tap(); };
@@ -1377,7 +1380,17 @@ const CURRICULUM = [
     }
     var lv = levelById(id);
     var s = el('section', 'screen');
-    s.appendChild(crumbs([{ label: 'عالم حمزة', href: '#/home' }, { label: lv.name }]));
+    /* هوية المرحلة لصاحبها */
+    var OWN = { pre: { name: 'عالم سجدة', img: 'img/sagda.png', line: 'مرحلة سجدة — الأصغر في البيت' },
+                kg1: { name: 'عالم تسنيم', img: 'img/tasneem.png', line: 'مرحلة تسنيم — المستوى الأول' },
+                kg2: { name: 'عالم حمزة', img: 'img/hamza.png', line: 'مرحلة حمزة — المستوى الثاني' } }[lv.id] || null;
+    s.appendChild(crumbs([{ label: 'عالم حمزة', href: '#/home' }, { label: OWN ? OWN.name : lv.name }]));
+    if (OWN) {
+      var ownerBox = el('div', 'lv-owner');
+      ownerBox.innerHTML = '<img src="' + OWN.img + '" alt="" width="52" height="52" loading="lazy">' +
+        '<span class="lvo-t"><b>' + OWN.name + '</b><small>' + OWN.line + '</small></span>';
+      s.appendChild(ownerBox);
+    }
     s.appendChild(el('h1', 'page-title', lv.emoji + ' ' + lv.name));
     s.appendChild(el('p', 'sub', lv.tagline));
     s.appendChild(progressCards(lv));
