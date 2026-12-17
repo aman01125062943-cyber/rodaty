@@ -41,7 +41,7 @@
   var NUMBER_SPECS = [
     { n: 1, name: 'وَاحِد', emoji: '☀️', color: 'sun', thing: 'شمس', one: 'شمس واحدة',
       words: ['وَاحِد'] },
-    { n: 2, name: 'اتْنِين', emoji: '👀', color: 'blue', thing: 'عنيات', one: 'اتنين عنيات',
+    { n: 2, name: 'اتْنِين', emoji: '👀', color: 'blue', thing: 'عينين', one: 'اتنين عينين',
       words: ['وَاحِد', 'اتْنِين'] },
     { n: 3, name: 'تَلاتَة', emoji: '⭐', color: 'teal', thing: 'نجوم', one: 'تلات نجوم',
       words: ['وَاحِد', 'اتْنِين', 'تَلاتَة'] },
