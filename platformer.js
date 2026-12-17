@@ -466,6 +466,7 @@ function startPlatform(host, onDone) {
     ctx.closePath();
   }
 
+  var KID_IMG = new Image(); KID_IMG.src = 'assets/puppet/school/hamza.png';
   function drawPlayer() {
     var px = st.x - camX() + 20;
     var feet = groundY() + st.y;
@@ -480,51 +481,13 @@ function startPlatform(host, onDone) {
     var sy = 1 + sq * 0.16;
     var air = !st.onGround;
     var tilt = air ? Math.max(-0.14, Math.min(0.14, st.vy / 5600)) : Math.sin(st.t * 13) * 0.04;
-    var shirt = (window.App && App.state && App.state.color && App.state.color !== 'coral')
-      ? ({ teal: '#2FB3A6', sun: '#F5B31C', purple: '#9B6BD6', blue: '#3E8FE0', green: '#3FAE5E' }[App.state.color] || '#FF4A2E')
-      : '#FF4A2E';
-    var skin = '#F7C9A3', hair = '#3B2A20', ink = '#3B2A20';
-
-    ctx.save();
-    ctx.translate(px, feet);
-    ctx.rotate(tilt);
-    ctx.scale(sx * 1.3, sy * 1.3);
-
-    /* رجلين */
-    var swing = air ? 0.5 : Math.sin(st.t * 15) * 0.7;
-    ctx.strokeStyle = '#5C4B8A';
-    ctx.lineWidth = 6;
-    ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-5, -18); ctx.lineTo(-5 + Math.sin(swing) * 8, -2); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(5, -18); ctx.lineTo(5 - Math.sin(swing) * 8, -2); ctx.stroke();
-    /* حزام / تيشيرت */
-    rr(-13, -40, 26, 24, 9);
-    ctx.fillStyle = shirt; ctx.fill();
-    /* دراعين */
-    ctx.strokeStyle = skin; ctx.lineWidth = 5.5;
-    var arm = air ? -0.9 : Math.sin(st.t * 15 + Math.PI) * 0.5;
-    ctx.beginPath(); ctx.moveTo(-12, -36); ctx.lineTo(-12 - 8 * Math.cos(arm), -30 + 10 * Math.sin(arm)); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(12, -36); ctx.lineTo(12 + 8 * Math.cos(arm), -30 - 10 * Math.sin(arm)); ctx.stroke();
-    /* رقبة + وش */
-    ctx.fillStyle = skin;
-    ctx.beginPath(); ctx.arc(0, -52, 15, 0, Math.PI * 2); ctx.fill();
-    /* شعر */
-    ctx.fillStyle = hair;
-    ctx.beginPath();
-    ctx.arc(0, -54, 15.5, Math.PI * 1.02, Math.PI * 1.98);
-    ctx.quadraticCurveTo(0, -60, -15, -54);
-    ctx.fill();
-    /* عينين */
-    ctx.fillStyle = ink;
-    ctx.beginPath(); ctx.arc(-5.4, -51, 2.1, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(5.4, -51, 2.1, 0, Math.PI * 2); ctx.fill();
-    /* خدود */
-    ctx.fillStyle = 'rgba(255,120,100,.35)';
-    ctx.beginPath(); ctx.arc(-9.5, -46, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(9.5, -46, 3, 0, Math.PI * 2); ctx.fill();
-    /* ابتسامة */
-    ctx.strokeStyle = ink; ctx.lineWidth = 1.9;
-    ctx.beginPath(); ctx.arc(0, -46.5, 6, 0.18 * Math.PI, 0.82 * Math.PI); ctx.stroke();
+    /* الشخصية: أصل الشيت الجديد — رجّة جري، بدل الرسم الفيكتور القديم */
+    var H = 67;                                  /* نفس طول الرسم القديم بالوحدات */
+    var cellH = H * 1024 / 999, cellW = cellH * 768 / 1024;
+    var bob = air ? 0 : -Math.abs(Math.sin(st.t * 15)) * 2.2;
+    if (KID_IMG.complete && KID_IMG.naturalWidth) {
+      ctx.drawImage(KID_IMG, 0, 0, 768, 1024, -cellW / 2, -cellH + bob, cellW, cellH);
+    }
     ctx.restore();
   }
 

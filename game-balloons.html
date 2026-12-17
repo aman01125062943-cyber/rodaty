@@ -269,7 +269,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     }
   }
   function dealRound(){
-    balloons.forEach(function(b){ if(b.userData.labelEl) b.userData.labelEl.remove(); });
+    /* لازم نشيلهم من المشهد كمان — قبل كده كانوا بيتشالوا من المصفوفة بس ويفضلوا مرسومين */
+    balloons.forEach(function(b){
+      if(b.userData.labelEl) b.userData.labelEl.remove();
+      scene.remove(b);
+      if(b.userData.spin) b.userData.spin.traverse(function(o){ if(o.geometry && o.geometry.dispose) o.geometry.dispose(); });
+    });
     balloons.length = 0;
     var t = pickTarget();
     var others = LETTERS.filter(function(l){ return l !== t; });
@@ -284,7 +289,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     /* ترتيب عشوائي */
     set.sort(function(){ return Math.random()-0.5; });
     set.forEach(function(ch, i){ makeBalloon(i, ch); });
-    if(tier >= 1) cullOne();
+    cullOne();   /* سقف ٤ بالونات ظاهرين في أي شوط */
     roundEl.textContent = 'الجولة ' + round + '/' + ROUNDS;
   }
 
@@ -357,6 +362,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     var now = performance.now(), dt = Math.min(64, now - last); last = now;
     heroT += dt/1000; placePup();
 
+    /* الحدود محسوبة مرة كل فريم من موضع العروسة الحقيقي في الـDOM */
+    var pupTopPx = innerHeight * 0.55;
+    if(pupWrap && pupWrap.getBoundingClientRect){ var pr = pupWrap.getBoundingClientRect(); if(pr.height) pupTopPx = pr.top; }
+    var topY = pxToWorld(0, 262).y, botY = pxToWorld(0, Math.max(320, pupTopPx - 60)).y;
     balloons.forEach(function(b){
       var u = b.userData;
       if(u.dead) return;
@@ -366,8 +375,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
       /* ١.٤ معامل التحويل من العالم للشاشة (مقاس: ٩٠ بكسل/ث على الشاشة مقابل ١٢٥ في العالم) */
       if(u.risePx === undefined) u.risePx = (95 + Math.random()*65) * 1.03;
       if(u.baseX === undefined) u.baseX = b.position.x;
-      /* الشريط المسموح: تحت سطر المطلوب وفوق راس العروسة */
-      var topY = pxToWorld(0, 262).y, botY = pxToWorld(0, innerHeight - 300).y;
       b.position.y += (u.risePx / ppu) * (dt/1000);
       b.position.x = u.baseX + Math.sin(now/1250 + u.phase) * (14 / ppu);
       if(b.position.y > topY){
