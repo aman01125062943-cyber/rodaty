@@ -86,6 +86,11 @@ var Game = (function () {
       var LG = window.__lessonGame;
       var useLG = (LG && LG.kind === 'find' && st.i === 0 && LG.data && LG.data.answer);
       var target = useLG ? { ch: LG.data.answer } : pool[randInt(0, pool.length - 1)];
+      /* الصوت بيتحمّل قبل ما الاختيارات تظهر — عشان يبدأ مع ظهورها مش بعده */
+      var lk = (window.Voice && Voice.letterKey) ? Voice.letterKey(target.ch) : null;
+      var built = false;
+      function build() {
+      if (built) return; built = true;
       var n = optCount();
       var others, opts;
       if (useLG) {
@@ -129,7 +134,13 @@ var Game = (function () {
         grid.appendChild(b);
       });
       host.appendChild(grid);
-      setTimeout(function () { if (window.Voice && Voice.letterKey(target.ch)) Voice.play(Voice.letterKey(target.ch)); }, 320);
+      /* نفس لحظة ظهور الاختيارات: بعد الـpaint بمجرد ما المتصفح يرسمها */
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        if (window.Voice && Voice.letterKey(target.ch)) Voice.play(Voice.letterKey(target.ch));
+      }); });
+      }
+      if (lk && window.Voice && Voice.warm) { Voice.warm(lk).then(build); setTimeout(build, 1200); }
+      else build();
     }
     round();
   }

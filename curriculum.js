@@ -1218,7 +1218,7 @@ const CURRICULUM = [
     d.setAttribute("data-h", String(hh));
     d.setAttribute('data-chars', JSON.stringify(['hamza','girl']));
     d.setAttribute('data-balloons', JSON.stringify(balloons || [
-      { side: 'l', text: (window.PlayerVoice && PlayerVoice.girl()) ? 'أَهْلًا يَا بَطَلَة!' : 'أَهْلًا يَا بَطَل!' },
+      { side: 'l', text: 'أَنَا حَمْزَة!' },
       { side: 'r', text: 'يَلَّا نِلْعَب وِنِتْعَلِّم!' }
     ]));
     if (window.HeroStage) setTimeout(function () { window.HeroStage.autoMount(); }, 0);
