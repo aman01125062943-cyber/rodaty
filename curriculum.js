@@ -1165,6 +1165,8 @@ const CURRICULUM = [
     } else {
       plan.forEach(function (pp) { s.appendChild(pp[1]); });
     }
+    /* أزرار ألعاب الدرس — كانت للحروف بس؛ الأرقام محتاجة «اتتبّع» زيها */
+    s.appendChild(lessonGames(ls, bookId, idx));
     return s;
   };
 
