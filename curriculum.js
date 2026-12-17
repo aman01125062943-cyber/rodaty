@@ -886,12 +886,38 @@ const CURRICULUM = [
     (function () {
       var ch = String(ls.title || '').replace(/^حرف\s*/, '').replace(/^Letter\s*([A-Za-z]).*/, '$1').trim().charAt(0);
       if (!ch || !/^[\u0621-\u064A]$/.test(ch)) return;
-      var pool = (typeof AR_LETTERS !== 'undefined' && AR_LETTERS ? AR_LETTERS : []).map(function (x) { return x.ch; }).filter(function (c) { return c && c !== ch; });
-      var picks = pool.slice(0, 3);
+      /* اختيار الخيارات الغلط: ممنوع حرف شبيه في الرسم، ومن الحروف اللي اتدرست قبله،
+         وفي أول ٥ دروس نختار الأبعد شكلًا، وبعدها نقرّب التشابه تدريجيًا */
+      var CONF = ['اأإآ', 'بتث', 'جحخ', 'دذ', 'رز', 'سش', 'صض', 'طظ', 'عغ', 'فق'];
+      function groupOf(c) { for (var q = 0; q < CONF.length; q++) { if (CONF[q].indexOf(c) >= 0) return q; } return -1; }
+      var pool = (typeof AR_LETTERS !== 'undefined' && AR_LETTERS ? AR_LETTERS : []).map(function (x) { return x.ch; }).filter(function (c) { return c && c !== ch && groupOf(c) !== groupOf(ch) && groupOf(c) !== -2; });
+      /* الحروف اللي قبل الدرس ده في السلسلة */
+      var taught = [];
+      try {
+        var chn = (window.Unlock && Unlock.chain) ? (Unlock.chain('ar-letters') || []) : [];
+        for (var q2 = 0; q2 < chn.length; q2++) {
+          if (chn[q2].lesson && chn[q2].lesson.id === ls.id) break;
+          var tc = String((chn[q2].lesson && chn[q2].lesson.title) || '').replace(/^حرف\s*/, '').trim().charAt(0);
+          if (tc && /^[\u0621-\u064A]$/.test(tc)) taught.push(tc);
+        }
+      } catch (e) {}
+      var fromTaught = pool.filter(function (c) { return taught.indexOf(c) >= 0; });
+      var base = fromTaught.length >= 3 ? fromTaught : pool;
+      var picks = base.slice(0, 3);
       var g2 = {};
       for (var k in g) if (Object.prototype.hasOwnProperty.call(g, k)) g2[k] = g[k];
       if (!g2.trace) g2.trace = ch;
       if (!g2.find || !g2.find.answer) g2.find = { answer: ch, choices: [ch].concat(picks) };
+      /* تنقية نهائية: نشيل أي خيار شبيه في الرسم بالحرف المطلوب (أ/ا · ب/ت/ث …) */
+      if (g2.find && g2.find.answer && (g2.find.choices || []).length) {
+        var gA = groupOf(g2.find.answer);
+        var keep = g2.find.choices.filter(function (c) { return c !== g2.find.answer && groupOf(c) !== gA; });
+        var need = 3 - keep.length;
+        for (var q3 = 0; q3 < pool.length && need > 0; q3++) {
+          if (keep.indexOf(pool[q3]) < 0) { keep.push(pool[q3]); need--; }
+        }
+        g2.find = { answer: g2.find.answer, choices: [g2.find.answer].concat(keep.slice(0, 3)) };
+      }
       g = g2;
     })();
     var box = el('div', 'lesson-games');
