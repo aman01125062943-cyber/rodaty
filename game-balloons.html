@@ -68,6 +68,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
 <script src="audio.js"></script>
 <script src="speak.js"></script>
 <script>window.ASSET_V = '312';</script>
+<script src="player-voice.js?v=320"></script>
 <script src="voice.js"></script>
 <script src="praise.js"></script>
 <script>
@@ -98,9 +99,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
   function sayLine(id, after){
     var L = LINES[id]; var done = after || function(){};
     if(!L) return done();
-    var a = clips[L.key] || (clips[L.key] = new Audio('assets/sounds/' + L.key + '.mp3'));
+    var vk = L.key + ((window.PlayerVoice && PlayerVoice.girl()) ? '_girl' : '_boy');
+    var a = clips[vk] || (clips[vk] = new Audio('assets/sounds/' + vk + '.mp3'));
+    a.onerror = function(){ /* لو مفيش نسخة الصوت دي، ارجع للأصل */ var f = clips[L.key] || (clips[L.key] = new Audio('assets/sounds/' + L.key + '.mp3')); f.onended = done; try{ f.play(); }catch(e){ done(); } };
     a.onended = done;
-    a.onerror = function(){ if(window.Speak) Speak.arabic(L.text); setTimeout(done, 900); };
     try {
       var pr = a.play();
       if(pr && pr.catch) pr.catch(function(){ if(window.Speak) Speak.arabic(L.text); setTimeout(done, 900); });

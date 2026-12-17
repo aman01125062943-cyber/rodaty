@@ -728,6 +728,17 @@ var App = (function () {
       av.loading = 'lazy';
       cell.appendChild(av);
       cell.appendChild(el('span', 'cast-n', c[1]));
+      cell.setAttribute('role', 'button');
+      cell.setAttribute('tabindex', '0');
+      cell.setAttribute('aria-label', 'اختيار ' + c[1]);
+      if (window.PlayerVoice && PlayerVoice.get() === c[0]) cell.classList.add('on');
+      cell.onclick = function () {
+        if (window.PlayerVoice) PlayerVoice.set(c[0]);
+        var cells = castRow.querySelectorAll('.cast-cell');
+        for (var i = 0; i < cells.length; i++) cells[i].classList.remove('on');
+        cell.classList.add('on');
+        if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap();
+      };
       castRow.appendChild(cell);
     });
     cast.appendChild(castRow);
