@@ -777,6 +777,7 @@ const CURRICULUM = [
     var hMic = handOn(micBtn), hSkip = handOn(skipBtn);
     var timer = null, touched = false, wasVis = false, blocked = false;
     function hide() {
+      micWrap.classList.remove('mg-on');
       if (hMic) { hMic.hand.classList.remove('is-on'); hMic.btn.classList.remove('mg-pulse'); }
       if (hSkip) { hSkip.hand.classList.remove('is-on'); hSkip.btn.classList.remove('mg-pulse'); }
     }
@@ -797,7 +798,7 @@ const CURRICULUM = [
         return;
       }
       if (touched) return;
-      if (hMic) { hMic.hand.classList.add('is-on'); hMic.btn.classList.add('mg-pulse'); }
+      if (hMic) { hMic.hand.classList.add('is-on'); hMic.btn.classList.add('mg-pulse'); micWrap.classList.add('mg-on'); }
       try { micWrap.scrollIntoView({ block: 'center', behavior: smooth() }); } catch (e) {}
       playGuideClip(MIC_CLIP, key + '-mic', function () { say('دوس على الزرار ده وقول: ' + sayText, key + '-mic-say'); });
     }
