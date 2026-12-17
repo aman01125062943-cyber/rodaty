@@ -35,7 +35,8 @@ body{
 }
 
 #topbar{
-  background:linear-gradient(#FFF4E2 72%, rgba(255,244,226,.84));
+  /* معتم بالكامل: مفيش كارت بيبان وهو بيتزحلق تحت الهيدر */
+  background:#FFF4E2;
 }
 #logo{ color:var(--coral-d); }
 #star-counter{ background:var(--sun); color:#3D2A00; box-shadow:0 4px 0 var(--sun-d); }
