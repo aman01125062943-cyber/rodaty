@@ -116,7 +116,7 @@ body.home-mode { overflow: hidden; }
 }
 /* كارت المرحلة تحت كل شخصية */
 .hs-tag {
-  position: absolute; bottom: -18px; left: 50%; right: auto; transform: translateX(-50%);
+  position: absolute; bottom: -30px; left: 50%; right: auto; transform: translateX(-50%);
   background: #FFFDF8; border: 1px solid #E9D3AE; border-radius: 999px; padding: 1px 7px;
   font-size: 10px; font-weight: 900; color: #7A3E12; white-space: nowrap; z-index: 4;
 }
@@ -144,4 +144,10 @@ body.home-mode { overflow: hidden; }
   body.home-mode .home-quick .hq-e { font-size: 19px !important; }
   body.home-mode .who { margin-top: 8px !important; padding: 5px 10px !important; }
   body.home-mode .duelo-card { margin-top: 8px !important; padding: 6px 10px !important; }
+}
+
+/* أقل من ٧٠٠px طول: الصفحة تسكرول والمسرح ياخد ٢٤٠px (العرايس تفضل كبيرة) */
+@media (max-height: 699px) {
+  body.home-mode { overflow-y: auto !important; }
+  body.home-mode .hero-stage { height: 240px !important; min-height: 240px !important; }
 }

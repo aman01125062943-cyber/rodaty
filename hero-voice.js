@@ -59,9 +59,9 @@
         setTimeout(waitBals, 60);
         return;
       }
+      /* مفيش ترحيب تلقائي: قبل أي لمس مفيش صوت ومفيش فقاعة (الفقاعة كانت بتظهر لوحدها في بعض المقاسات) */
       hideAll();
-      var pre = (window.Voice && Voice.warm) ? Promise.all([Voice.warm(CLIPS.hamza.key), Voice.warm(CLIPS.tasneem.key), Voice.warm(CLIPS.sagda.key)]) : Promise.resolve([]);
-      pre.then(function () { speak('hamza'); });
+      if (window.Voice && Voice.warm) { try { Voice.warm(CLIPS.hamza.key); Voice.warm(CLIPS.tasneem.key); Voice.warm(CLIPS.sagda.key); } catch (e) {} }
     })();
   }
 

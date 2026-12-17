@@ -37,7 +37,7 @@
     floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 1.5); floor.receiveShadow = true;
     scene.add(floor);
 
-    var wall = new T.Mesh(new T.PlaneGeometry(16, 8), mat(0x86A8C8, 0.98));
+    var wall = new T.Mesh(new T.PlaneGeometry(60, 30), mat(0x86A8C8, 0.98));
     wall.position.set(0, 3.2, -2.6); scene.add(wall);
     var skirting = new T.Mesh(new T.BoxGeometry(16, 0.18, 0.10), mat(0xDCCFAE));
     skirting.position.set(0, 0.09, -2.55); scene.add(skirting);
