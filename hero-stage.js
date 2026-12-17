@@ -33,6 +33,20 @@
     });
   }
 
+  /* ===== كتف متصل: كورة دالية أكبر بتتحرك مع الدراع فتسدّ المفصل وقت التلويح ===== */
+  function fixShoulders(g) {
+    var T = window.THREE;
+    (g.parts.arms || []).forEach(function (arm) {
+      var ref = arm.children[0];
+      if (!ref) return;
+      var delt = new T.Mesh(new T.SphereGeometry(0.192, 18, 14), ref.material);
+      delt.position.set(0, 0.005, 0);
+      delt.scale.set(1.0, 0.94, 0.96);
+      delt.castShadow = true;
+      arm.add(delt);
+    });
+  }
+
   /* ===== شنطة مدرسية على الضهر (بتتحرك مع الجسم) ===== */
   function addBackpack(g, bodyHex, strapHex) {
     var T = window.THREE;
@@ -90,6 +104,7 @@
   function buildHamzaChar() {
     var g = buildHamza(window.THREE);
     g.parts.eyes = findEyes(g);
+    fixShoulders(g);
     addBackpack(g, GREEN, GOLD);
     return g;
   }
@@ -99,6 +114,7 @@
     hideHair(g);
     addTarha(g, 0x1A6446);
     g.parts.eyes = findEyes(g);
+    fixShoulders(g);
     addBackpack(g, 0x0F4D34, 0xB8893A);
     return g;
   }
@@ -108,6 +124,7 @@
     hideHair(g);
     addTarha(g, 0xB8893A);
     g.parts.eyes = findEyes(g);
+    fixShoulders(g);
     addBackpack(g, 0x2F4A5C, 0xE9D7AE);
     return g;
   }
