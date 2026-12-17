@@ -36,10 +36,12 @@
     return out;
   }
 
+  /* key ممكن يكون نص أو قايمة مرتّبة: المسجّل القديم الأول، وبعده المولّد */
   function playClip(key) {
     if (!key) return false;
-    /* Voice.play بيحمّل الفهرس بنفسه — الفحص المسبق بـhas() كان بيسكّت أول تشغيل */
-    if (window.Voice && Voice.play) { try { Voice.play(key); return true; } catch (e) { return false; } }
+    var keys = Object.prototype.toString.call(key) === '[object Array]' ? key : [key];
+    if (window.Voice && Voice.playFirst) { try { Voice.playFirst(keys); return true; } catch (e) { return false; } }
+    if (window.Voice && Voice.play) { try { Voice.play(keys[0]); return true; } catch (e) { return false; } }
     return false;
   }
 
@@ -158,6 +160,23 @@
       return b;
     }
 
+    /* ترتيب الأولوية: كليب الحرف المسجّل القديم، وبعده الطبقة المولّدة (بنت/ولد) */
+    function clipCandidates(t) {
+      var who = 'boy';
+      try { if (window.PlayerVoice && PlayerVoice.girl && PlayerVoice.girl()) who = 'girl'; } catch (e) {}
+      var out = [];
+      if (t.clip) out.push(t.clip);
+      if (t.id) {
+        var m = String(t.id).match(/^(kg1-ar-let-\d+)$/);
+        if (m) {
+          var n = String(t.id).replace('kg1-ar-let-', '');
+          out.push('say-let-' + n + '-' + who);
+          out.push('say-let-' + n + '-boy');
+        }
+      }
+      return out;
+    }
+
     function buildRound() {
       stopLoop();
       st.locked = false;
@@ -184,7 +203,7 @@
         balloons.push(b);
       });
 
-      playClip(target.clip);
+      playClip(clipCandidates(target));
 
       /* حركة التمايل: y بيتغير، x ثابت */
       var t0 = performance.now();

@@ -143,7 +143,19 @@ const Voice = (function () {
   /* مفتاح كلمة: من غير تشكيل */
   function wordKey(w) { return 'word-' + String(w || '').replace(/[\u064B-\u0652\u0670]/g, ''); }
 
-  return { loadIndex: loadIndex, play: play, warm: warm, seq: seq, stop: stop, bind: bind, has: has, letterKey: letterKey, wordKey: wordKey, KEY: KEY };
+  /* أول مفتاح موجود فعلاً من قايمة مرتّبة (المسجّل القديم الأول، المولّد بعده) */
+  function pick(keys) {
+    var list = (keys || []).filter(Boolean);
+    return loadIndex().then(function (ix) {
+      for (var i = 0; i < list.length; i++) if (ix[list[i]]) return list[i];
+      return null;
+    });
+  }
+  /* يشغّل أول مفتاح متاح؛ بيرجّع Promise<key|null> */
+  function playFirst(keys) {
+    return pick(keys).then(function (k) { if (k) play(k); return k; });
+  }
+  return { loadIndex: loadIndex, play: play, warm: warm, seq: seq, stop: stop, bind: bind, has: has, letterKey: letterKey, wordKey: wordKey, pick: pick, playFirst: playFirst, KEY: KEY };
 })();
 
 /* const at top level is not a window property — expose it for the app code */
