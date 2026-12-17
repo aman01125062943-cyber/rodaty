@@ -1233,3 +1233,15 @@ body.game-mode .ball .ball-letter{ font-size:24px; padding:4px 10px }
 .lg-btn.coral{ background:var(--coral); box-shadow:0 4px 0 var(--coral-d) }
 .lg-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.15) }
 @media (prefers-reduced-motion:reduce){ .lg-btn{ transition:none } }
+
+/* ---------- شاشات كبيرة (كمبيوتر/تابلت عريض): مفيش أرضية فاضية والهيدر على نفس عمود المحتوى ---------- */
+@media (min-width: 700px){
+  .welcome{ min-height:auto; padding-block:22px }
+  .screen.home .wc-play{ margin:20px auto 0 }
+  .welcome .hero-stage{ flex:1 1 auto; max-height:520px }
+  .welcome .wc-sub{ max-width:420px }
+}
+@media (min-width: 900px){
+  #topbar{ max-width:1040px; margin-inline:auto; border-radius:0 0 22px 22px }
+  .welcome{ padding-block:26px }
+}
