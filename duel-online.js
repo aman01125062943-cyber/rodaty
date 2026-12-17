@@ -501,6 +501,8 @@
   var origHome = App.Screens.home;
   App.Screens.home = function () {
     var s = origHome.apply(App.Screens, arguments);
+    /* على شاشة الترحيب (مفيش طفل) مفيش كارت تحدي — الشاشة تفضل قصيرة وبلا سكرول */
+    try { if (!App.profiles().length) return s; } catch (e) {}
     try {
       s.classList.add('home-duel-pad');
       var grid = s.querySelector('.tile-grid');

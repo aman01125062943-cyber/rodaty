@@ -1239,10 +1239,8 @@ const CURRICULUM = [
         App.render();
       };
       w.appendChild(playBtn);
-      var whoBtn = el('button', 'wc-who', 'مين بيلعب؟');
-      whoBtn.type = 'button';
-      whoBtn.onclick = function () { picker('first'); };
-      w.appendChild(whoBtn);
+      /* «مين بيلعب؟» اتشال من الترحيب — الاختيار بقى من شاشة «مين في الحلقة دي» جوه الألعاب */
+
       s.appendChild(w);
       return s;
     }
