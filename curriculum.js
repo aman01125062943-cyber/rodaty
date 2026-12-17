@@ -30,7 +30,7 @@ const CURRICULUM = [
     ]
   },
   {
-    id: 'kg1', name: 'المستوى الأول', short: 'المستوى ١', en: 'KG1', emoji: '🎒', color: 'teal',
+    id: 'kg1', name: 'المستوى الأول', short: 'KG1', en: 'KG1', emoji: '🎒', color: 'teal',
     tagline: 'خمس كتب — حروفي وأرقامي وآدابي',
     subjects: [
       {
@@ -93,7 +93,7 @@ const CURRICULUM = [
     ]
   },
   {
-    id: 'kg2', name: 'المستوى الثاني', short: 'المستوى ٢', en: 'KG2', emoji: '🎒', color: 'coral',
+    id: 'kg2', name: 'المستوى الثاني', short: 'KG2', en: 'KG2', emoji: '🎒', color: 'coral',
     tagline: 'سبعة كتب — وأرقامي ٢ جاهز بألعابه',
     subjects: [
       {

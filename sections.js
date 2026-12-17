@@ -59,8 +59,8 @@
       title: 'المراحل', emoji: '🎒', sub: 'كل مرحلة بعالمها',
       cards: [
         { id: 'pre', title: 'تمهيدي', sub: 'الأصغر — حروف وأرقام أولى', emoji: '🧸', tint: 'coral', thumb: 'assets/puppet/school/sajda-512.webp', href: 'LEVEL:pre', kind: 'level' },
-        { id: 'kg1', title: 'المستوى الأول', sub: 'حروفي الجميلة وأرقامي', emoji: '1️⃣', tint: 'teal', thumb: 'assets/puppet/school/hamza-340.webp', href: 'LEVEL:kg1', kind: 'level' },
-        { id: 'kg2', title: 'المستوى الثاني', sub: 'التنوين والقراءة', emoji: '2️⃣', tint: 'purple', thumb: 'assets/puppet/school/tasneem-340.webp', href: 'LEVEL:kg2', kind: 'level' }
+        { id: 'kg1', title: 'KG1', sub: 'حروفي الجميلة وأرقامي', emoji: '1️⃣', tint: 'teal', thumb: 'assets/puppet/school/tasneem-340.webp', href: 'LEVEL:kg1', kind: 'level' },
+        { id: 'kg2', title: 'KG2', sub: 'التنوين والقراءة', emoji: '2️⃣', tint: 'purple', thumb: 'assets/puppet/school/hamza-340.webp', href: 'LEVEL:kg2', kind: 'level' }
       ]
     },
     {
