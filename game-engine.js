@@ -20,6 +20,8 @@
       (window.AR_LESSONS_KG1 || []).forEach(function (L) {
         var w = L && L.game && L.game.build && L.game.build.word;
         if (!w || !L.letter) return;
+        /* الـ١١ حرف بتوع المستوى الأول بس (اللي عندهم كلمة ومسار صوت مسجّل) */
+        if (L.order && L.order > 11) return;
         out.push({
           id: L.id,
           ch: L.letter,
