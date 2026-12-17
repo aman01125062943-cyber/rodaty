@@ -1485,6 +1485,7 @@ const CURRICULUM = [
           if (nx0 && window.__micBlocked) setTimeout(function () { App.go('#/dars/' + nx0.book + '/' + nx0.idx); }, 700);
         } });
       s.appendChild(stepsWrap);
+      s.__stepsWrap = stepsWrap;   /* عشان نلاقي مكان الزرار من برّه */
     } else {
       s.appendChild(step1); s.appendChild(step2); s.appendChild(step3);
     }
@@ -1522,7 +1523,8 @@ const CURRICULUM = [
       Array.prototype.slice.call(lp.childNodes).forEach(function (n) { s.appendChild(n); });
       var gEl = lessonGames(ls, bookId, idx);
       /* الألعاب جوّه آخر خطوة: الطفل يشوف اللي المفروض يعمله قبل الزرار المقفول */
-      var nodes = (stepsWrap && stepsWrap.querySelectorAll) ? stepsWrap.querySelectorAll('.step-node') : null;
+      var _sw = lp.__stepsWrap || null;
+      var nodes = (_sw && _sw.querySelectorAll) ? _sw.querySelectorAll('.step-node') : null;
       var lastNode = nodes && nodes.length ? nodes[nodes.length - 1] : null;
       if (gEl && lastNode) lastNode.appendChild(gEl); else s.appendChild(gEl);
       return s;
