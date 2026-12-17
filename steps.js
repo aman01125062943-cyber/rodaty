@@ -50,6 +50,9 @@
       refresh();
     }
     wrap.__complete = complete;
+    /* إتمام الخطوة الأخيرة من غير ما نغيّر الخطوة المعروضة:
+       بيستخدمها مسار نجاح المايك ومسار «كمّل من غير المايك» */
+    wrap.__finish = function () { done[steps.length - 1] = true; refresh(); };
     function show(i) {
       cur = i;
       steps.forEach(function (st, k) { st.node.style.display = (k === i) ? '' : 'none'; });
@@ -58,7 +61,8 @@
         d.classList.toggle('is-done', k < i);
       });
       next.style.display = '';   /* الزرار ظاهر دايمًا — بس مقفول لحد ما الخطوة تخلص */
-      if (steps.length > 1) next.textContent = 'التالي ←';
+      /* آخر خطوة: النص «خلّص الدرس» — مفيش «التالي» وهو آخر حاجة */
+      next.textContent = (i === steps.length - 1) ? 'خلّص الدرس' : 'التالي ←';
       refresh();
       if (opts.onStep) opts.onStep(i);
       /* اللوحة بتترسم وهي مخفية بعرض صفر — نعيد الرسم بعد ما تظهر */

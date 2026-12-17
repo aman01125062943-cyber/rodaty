@@ -705,6 +705,19 @@ const CURRICULUM = [
   }
 
 
+  /* ---------- مخرج بديل دائم لو المايك مقفول أو مش موجود ----------
+     ممنوع الطفل يقف في درس ومفيش زرار شغال على الشاشة. */
+  function micSkipBtn(onUse) {
+    var b = el('button', 'btn ghost wide mic-skip', 'كمّل من غير المايك');
+    b.type = 'button';
+    b.style.display = 'none';
+    b.onclick = function (e) { e.preventDefault(); onUse(); };
+    function reveal() { b.style.display = ''; }
+    if (!window.Mic || !Mic.supported()) reveal();
+    document.addEventListener('micblocked', reveal);
+    return b;
+  }
+
   /* ---------- كارت «كرّر ورايا» الموحّد ---------- */
   function micCard(targets, labelText, ariaLabel, onCorrect) {
     var wrap = el('div', 'mic-wrap');
@@ -736,6 +749,7 @@ const CURRICULUM = [
         }
         if (res.error === 'not-allowed' || res.error === 'service-not-allowed') {
           window.__micBlocked = true;
+          try { document.dispatchEvent(new CustomEvent('micblocked')); } catch (e2) {}
           hint.textContent = 'المايك مقفول — اسمح له من المتصفح';
           setTimeout(function () { hint.textContent = base; }, 2600);
           return;
@@ -787,6 +801,11 @@ const CURRICULUM = [
 
   /* النجمة بتطلع لوحدها أول ما الطفل يخلص الدرس، مرة واحدة بس */
   function awardLesson(ls, levelId, btn, host, bookId, idx) {
+    /* الدرس خلص: آخر خطوة تتعلّم خلصت عشان زرار «خلّص الدرس» يبقى مفعّل */
+    if (host && host.querySelector) {
+      var sw = host.querySelector('.steps');
+      if (sw && sw.__finish) sw.__finish();
+    }
     if (btn && btn.__done) return;      /* مرة واحدة بس لكل فتحة درس */
     if (btn) btn.__done = true;
     var key = 'dars_' + ls.id;
@@ -1313,7 +1332,11 @@ const CURRICULUM = [
       awardLesson(ls, 'pre', doneBtn, hostSection || s, bookId, idx);
     };
     step3.appendChild(micCard(ch, 'الحرف', 'قول الحرف', function () { setTimeout(function () { doneBtn.click(); }, 700); }));
-    doneBtn.style.display = 'none';    /* النجمة والانتقال بيبدأوا بعد النطق أو «التالي» */
+    step3.appendChild(micSkipBtn(function () {
+      if (stepsWrap && stepsWrap.__finish) stepsWrap.__finish();
+      doneBtn.click();
+    }));
+    doneBtn.style.display = 'none';    /* النجمة والانتقال بيبدأوا بعد النطق أو «خلّص الدرس» */
     step3.appendChild(doneBtn);
 
     ls.blocks.forEach(function (b) {
@@ -1328,7 +1351,12 @@ const CURRICULUM = [
         ],
         storeKey: 'rodaty_steps_' + ls.id,
         doneUpTo: (function () { try { return +(localStorage.getItem('rodaty_steps_' + ls.id) || 0); } catch (e) { return 0; } })(),
-        onLast: function () { doneBtn.click(); } });
+        onLast: function () {
+          doneBtn.click();
+          /* «خلّص الدرس» لازم يوصّل مكان حتى لو المايك مقفول (مفيش انتقال تلقائي ساعتها) */
+          var nx0 = nextInLevel('pre', bookId, +idx);
+          if (nx0 && window.__micBlocked) setTimeout(function () { App.go('#/dars/' + nx0.book + '/' + nx0.idx); }, 700);
+        } });
       s.appendChild(stepsWrap);
     } else {
       s.appendChild(step1); s.appendChild(step2); s.appendChild(step3);
@@ -1442,6 +1470,10 @@ const CURRICULUM = [
     var stepPlay = el('div', 'step-card');
     var rt = repeatTarget(ls);
     if (rt) stepPlay.appendChild(micCard(rt.targets, rt.label, rt.aria, function () { setTimeout(function () { if (doneBtn) doneBtn.click(); }, 700); }));
+    stepPlay.appendChild(micSkipBtn(function () {
+      if (stepsWrap && stepsWrap.__finish) stepsWrap.__finish();
+      if (doneBtn) doneBtn.click();
+    }));
 
     /* بطاقة تلوين لكل دروس «ألوان وأشكال حوالينا» (١٠ دروس) */
     if (window.ColorPad && (ls.kind === 'لون' || ls.kind === 'شكل')) {
@@ -1482,7 +1514,12 @@ const CURRICULUM = [
     });
     if (window.LessonSteps) {
       stepsWrap = LessonSteps({ steps: plan.map(function (pp) { return { node: pp[1] }; }),
-        onLast: function () { doneBtn.click(); } });
+        onLast: function () {
+          doneBtn.click();
+          /* «خلّص الدرس» لازم يوصّل مكان حتى لو المايك مقفول (مفيش انتقال تلقائي ساعتها) */
+          var nx0 = nextInLevel('pre', bookId, +idx);
+          if (nx0 && window.__micBlocked) setTimeout(function () { App.go('#/dars/' + nx0.book + '/' + nx0.idx); }, 700);
+        } });
       s.appendChild(stepsWrap);
     } else {
       plan.forEach(function (pp) { s.appendChild(pp[1]); });

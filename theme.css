@@ -1257,3 +1257,12 @@ body.game-mode .ball .ball-letter{ font-size:24px; padding:4px 10px }
 @media (max-width:480px){
   .pre-ill{ border-radius:16px; margin:10px auto 14px }
 }
+
+/* ---------- «التالي / خلّص الدرس»: ظاهر دايمًا فوق شريط التابات ---------- */
+.steps-next{
+  position:sticky;
+  bottom:calc(66px + env(safe-area-inset-bottom));
+  z-index:40;
+  box-shadow:0 6px 16px rgba(60,40,20,.20);
+}
+.mic-skip{ margin-top:10px }
