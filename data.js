@@ -81,6 +81,19 @@ const COLORS = [
 
 /* ---------- حروف إنجليزي — ترتيب كتاب الوزارة KG1 ترم 1 ---------- */
 const EN_LETTERS = [
+  { ch: 'B', lower: 'b', word: 'ball',      e: '⚽', unit: 'e1' },
+  { ch: 'F', lower: 'f', word: 'fish',      e: '🐟', unit: 'e1' },
+  { ch: 'G', lower: 'g', word: 'goat',      e: '🐐', unit: 'e1' },
+  { ch: 'J', lower: 'j', word: 'jam',       e: '🍯', unit: 'e2' },
+  { ch: 'L', lower: 'l', word: 'lion',      e: '🦁', unit: 'e2' },
+  { ch: 'O', lower: 'o', word: 'orange',    e: '🍊', unit: 'e2' },
+  { ch: 'Q', lower: 'q', word: 'queen',     e: '👑', unit: 'e3' },
+  { ch: 'U', lower: 'u', word: 'umbrella',  e: '☂️', unit: 'e3' },
+  { ch: 'V', lower: 'v', word: 'van',       e: '🚐', unit: 'e3' },
+  { ch: 'W', lower: 'w', word: 'water',     e: '💧', unit: 'e3' },
+  { ch: 'X', lower: 'x', word: 'xylophone', e: '🎼', unit: 'e4' },
+  { ch: 'Y', lower: 'y', word: 'yo-yo',     e: '🪀', unit: 'e4' },
+  { ch: 'Z', lower: 'z', word: 'zebra',     e: '🦓', unit: 'e4' },
   { ch: 'T', lower: 't', word: 'train',   e: '🚂', unit: 'e1' },
   { ch: 'I', lower: 'i', word: 'insect',  e: '🐞', unit: 'e1' },
   { ch: 'S', lower: 's', word: 'sun',     e: '☀️', unit: 'e2' },
