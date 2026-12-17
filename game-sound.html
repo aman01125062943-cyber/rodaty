@@ -144,12 +144,29 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     var sx = (projV.x*0.5+0.5)*innerWidth, sy = (-projV.y*0.5+0.5)*innerHeight;
     projE.set(f.position.x + f.userData.r, f.position.y, f.position.z).project(cam);
     var rpx = Math.abs(((projE.x*0.5+0.5)*innerWidth) - sx);
-    var fs = (rpx*0.78) * 100 / inkH(f.userData.letter);
-    var maxW = rpx*1.1, wAt = inkW(f.userData.letter) * fs / 100;
-    if(wAt > maxW) fs = fs * maxW / wAt;
+    /* الحرف كامل جوه البدن: العرض والارتفاع الاتنين محسوبين من قياس الحبر */
+    var fitH = rpx*1.02, fitW = rpx*1.30;
+    var fs = Math.min(fitH*100/inkH(f.userData.letter), fitW*100/inkW(f.userData.letter));
     el.style.fontSize = fs.toFixed(1) + 'px';
     el.style.transform = 'translate(-50%,-50%) translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)';
     f.userData.sx = sx; f.userData.sy = sy;
+  }
+
+  /* ---- توزيع ثابت: مسافة دنيا ٢٤ بكسل بين أي عنصرين، مفيش تصادم ---- */
+  var MIN_GAP = 24, FISH_N = 4;
+  function layoutSlot(i, n){
+    var W = innerWidth, H = innerHeight;
+    var cols = 2, rows = Math.ceil(n / cols);
+    var gapX = Math.max(MIN_GAP, Math.round(W * 0.06));
+    var top = Math.round(H * 0.16), bot = Math.round(H * 0.70);
+    var boxW = Math.min(150, Math.floor((W - 24 - (cols-1)*gapX) / cols));
+    var boxH = Math.round(boxW * 0.72);
+    var gapY = Math.max(MIN_GAP, Math.min(72, Math.floor(((bot - top) - rows*boxH) / Math.max(1, rows-1))));
+    var totalW = cols*boxW + (cols-1)*gapX, totalH = rows*boxH + (rows-1)*gapY;
+    var x0 = Math.round((W - totalW) / 2), y0 = Math.round(top + Math.max(0, ((bot - top) - totalH) / 2));
+    var c = i % cols, r = Math.floor(i / cols);
+    return { cx: x0 + c*(boxW+gapX) + boxW/2, cy: y0 + r*(boxH+gapY) + boxH/2,
+             boxW: boxW, boxH: boxH, rPx: Math.max(34, Math.round(Math.min(boxW*0.40, boxH*0.46, 58))) };
   }
 
   function makeFish(i, ch){
@@ -159,27 +176,30 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     var body = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), mat);
     body.scale.set(1.0, 0.72, 0.58);
     g.add(body);
-    var tail = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.36, 3), mat);
-    tail.position.set(-0.88, 0, 0); tail.rotation.z = Math.PI/2; tail.scale.set(1, 1, 0.45);
+    /* ديل مثلث كبير + زعنفة ضهر — عشان تبان سمكة مش بالونة */
+    var tail = new THREE.Mesh(new THREE.ConeGeometry(0.52, 0.62, 3), mat);
+    tail.position.set(-1.06, 0, 0); tail.rotation.z = -Math.PI/2; tail.scale.set(1, 1, 0.30);
     g.add(tail);
-    var fin = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), mat);
-    fin.position.set(0.05, 0.42, 0); fin.scale.set(1.4, 0.55, 0.35);
+    var fin = new THREE.Mesh(new THREE.ConeGeometry(0.30, 0.34, 3), mat);
+    fin.position.set(-0.06, 0.74, 0); fin.rotation.z = 0.0; fin.scale.set(1.15, 1, 0.30);
     g.add(fin);
+    var belly = new THREE.Mesh(new THREE.ConeGeometry(0.20, 0.26, 3), mat);
+    belly.position.set(-0.02, -0.70, 0); belly.rotation.z = Math.PI; belly.scale.set(1.1, 1, 0.30);
+    g.add(belly);
     var eyeW = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), new THREE.MeshStandardMaterial({color:0xFFFFFF, roughness:0.25}));
     eyeW.position.set(0.55, 0.18, 0.42); g.add(eyeW);
     var eyeP = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), new THREE.MeshStandardMaterial({color:0x14261E, roughness:0.3}));
     eyeP.position.set(0.60, 0.18, 0.52); g.add(eyeP);
 
-    var rPx = Math.min(innerWidth*0.13, 58);
+    var slot = layoutSlot(i, FISH_N);
+    var rPx = slot.rPx;
     var r = rPx / ppu;
     g.scale.setScalar(r);
-    var lane = i;
-    var y = 1.65 - lane*0.92;
-    var x = -halfW*0.72 + (lane%2 ? halfW*0.6 : halfW*0.15);
-    g.position.set(x, y, (i%2 ? 0.25 : -0.1));
+    var p = pxToWorld(slot.cx, slot.cy);
+    g.position.set(p.x, p.y, (i%2 ? 0.25 : -0.1));
     var el = document.createElement('div'); el.className = 'lbl'; el.textContent = ch; labelWrap.appendChild(el);
-    g.userData = { letter:ch, labelEl:el, r:r, lane:lane, baseY:y, dir:(lane%2 ? -1 : 1),
-                   speed:0.55 + (lane%3)*0.12, caught:false, shake:0, phase:Math.random()*6.28 };
+    g.userData = { letter:ch, labelEl:el, r:r, lane:i, baseY:p.y, baseX:p.x, face:(i%2 ? Math.PI : 0),
+                   dir:1, speed:0, caught:false, shake:0, phase:Math.random()*6.28, boxW:slot.boxW, boxH:slot.boxH };
     scene.add(g); fish.push(g);
     return g;
   }
@@ -234,7 +254,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     return target;
   }
   function dealRound(){
-    fish.forEach(function(f){ if(f.userData.labelEl) f.userData.labelEl.remove(); });
+    /* العيب القديم: الأسماك القديمة كانت بتفضل في المشهد وتتراكم فوق الجديدة */
+    fish.forEach(function(f){
+      if(f.userData.labelEl) f.userData.labelEl.remove();
+      scene.remove(f);
+      f.traverse(function(o){ if(o.geometry) o.geometry.dispose(); if(o.material && o.material.dispose) o.material.dispose(); });
+    });
     fish.length = 0;
     var t = pickTarget();
     var pool = LETTERS.filter(function(l){ return l !== t; });
@@ -310,17 +335,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     requestAnimationFrame(loop);
     var now = performance.now(), dt = Math.min(64, now-last); last = now;
     heroT += dt/1000; placePup();
-    var lim = halfW - (fish.length ? fish[0].userData.r*1.7 : 0.5);
-
     fish.forEach(function(f){
       var u = f.userData;
       if(u.caught) return;
-      f.position.x += u.dir * u.speed * dt/1000;
-      if(f.position.x > lim){ f.position.x = lim; u.dir = -1; }
-      if(f.position.x < -lim){ f.position.x = -lim; u.dir = 1; }
-      f.position.y = u.baseY + Math.sin(now/700 + u.phase)*0.10;
-      f.rotation.y = u.dir > 0 ? 0 : Math.PI;
-      f.rotation.z = Math.sin(now/380 + u.phase)*0.05;
+      f.position.x = u.baseX;
+      f.position.y = u.baseY;
+      f.rotation.y = u.face;
+      f.rotation.z = Math.sin(now/520 + u.phase)*0.035;
       if(u.shake > 0){ u.shake -= dt/1000; f.rotation.z += Math.sin(now/45)*u.shake*0.4; }
     });
     fish.forEach(placeLabel);
@@ -365,6 +386,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
   if(window.Speak) setTimeout(function(){ Speak.arabic('اسمع كويس'); }, 900);
   requestAnimationFrame(loop);
 
+  window.__boxes = function(){
+    var out = [], bb = new THREE.Box3(), v = new THREE.Vector3();
+    fish.forEach(function(f){
+      if(f.userData.caught) return;
+      bb.setFromObject(f);
+      var xs = [], ys = [];
+      for(var k=0;k<8;k++){
+        v.set(k&1?bb.max.x:bb.min.x, k&2?bb.max.y:bb.min.y, k&4?bb.max.z:bb.min.z).project(cam);
+        xs.push((v.x*0.5+0.5)*innerWidth); ys.push((-v.y*0.5+0.5)*innerHeight);
+      }
+      out.push({ letter:f.userData.letter, l:Math.min.apply(null,xs), r:Math.max.apply(null,xs),
+                 t:Math.min.apply(null,ys), b:Math.max.apply(null,ys) });
+    });
+    return out;
+  };
   window.__dbg = function(){
     return { score:score, round:round, target:target, mistakes:mistakes, tier:tier, hero:!!hero, heroState:heroState,
       fish: fish.map(function(f){ return { letter:f.userData.letter, sx:Math.round(f.userData.sx||0), sy:Math.round(f.userData.sy||0), caught:f.userData.caught, visible:f.visible }; }) };
