@@ -172,7 +172,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
   function placeLabel(b){
     var el = b.userData.labelEl;
     if(!el) return;
-    if(b.userData.dead || !b.visible){ el.style.display = 'none'; return; }
+    if(!b.visible){ el.style.display = 'none'; return; }
     el.style.display = 'flex';
     projV.copy(b.position).project(cam);
     var sx = (projV.x*0.5+0.5)*innerWidth, sy = (-projV.y*0.5+0.5)*innerHeight;
@@ -316,7 +316,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
       return;
     }
     busy = true;
-    b.userData.dead = true; b.visible = false; b.userData.labelEl.style.display = 'none';
+    /* بيفضل ظاهر (بحجم أصغر) لحد ما التوزيع الجديد يظهر — الطفل ما يشوفش الحرف المطلوب بيطير */
+    b.userData.dead = true;
+    b.userData.popped = true;
+    b.scale.set(0.86, 0.86, 0.86);
     score++; scoreEl.textContent = '⭐ ' + score;
     sfx('pop'); setTimeout(function(){ sfx('correct'); }, 90);
     heroSet('celebrate');
