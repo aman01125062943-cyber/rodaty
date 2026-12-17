@@ -65,7 +65,6 @@ const Praise = (function () {
       inl.className = 'praise-inline';
       inl.textContent = text;
       document.body.classList.add('praising');
-      try { if (window.LevelKid) LevelKid.show({ n: i + 1 }); } catch (e) {}
       step.appendChild(inl);
       setTimeout(function () {
         inl.classList.add('is-out');
@@ -130,6 +129,8 @@ const Praise = (function () {
     toast(text);
     /* الصوت: كليب بالاسم لو موجود، وإلا صوت الجهاز العربي، وإلا الكليب العام */
     var key = clipKey(i, name);
+    /* شخصية المستوى بتظهر مع المدح (الفرعين: التوست والإنلاين) */
+    try { if (window.LevelKid) LevelKid.show({ n: i + 1 }); } catch (e) {}
     /* الكليب بيتشغّل من هنا، والانتقال بيستنى نهايته الحقيقية */
     return waitForPraise(key, text, i);
   }
