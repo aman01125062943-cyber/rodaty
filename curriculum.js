@@ -888,7 +888,8 @@ const CURRICULUM = [
       if (!mn) return;
       var num = parseInt(mn[1], 10);
       var poolN = [];
-      for (var z = 1; z <= 10; z++) poolN.push(String(z));
+      var topN = Math.max(10, num);
+      for (var z = 1; z <= topN; z++) poolN.push(String(z));
       var g4 = {};
       for (var k4 in g) if (Object.prototype.hasOwnProperty.call(g, k4)) g4[k4] = g[k4];
       if (!g4.find || !g4.find.answer) g4.find = { answer: String(num), choices: poolN, numPool: poolN };
