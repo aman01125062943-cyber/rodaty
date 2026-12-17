@@ -1338,3 +1338,8 @@ body.game-mode .ball .ball-letter{ font-size:24px; padding:4px 10px }
 /* أزرار ألعاب الدرس أصغر — الأكشن الأساسي واحد بس على الشاشة */
 .lesson-games .lg-btn{ font-size:14px; padding:10px 12px; border-radius:14px }
 @media (prefers-reduced-motion: reduce){ .say-along.is-now{ animation:none } }
+
+/* شاشة الدرس: ٣ حاجات بس — حرف · مايك · زرار واحد */
+.mic-skip.mic-skip-sm{ background:transparent; border:0; box-shadow:none; color:#8A7461; font-size:14px; font-weight:800;
+  min-height:34px; padding:4px 10px; text-decoration:underline; margin:2px auto 8px; display:block; width:auto }
+body.dars-mode #btn-parents{ display:none }

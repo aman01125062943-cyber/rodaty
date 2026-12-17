@@ -949,6 +949,7 @@ var App = (function () {
       try { Characters.hook(); } catch (e) {}
     }
     document.body.classList.toggle('game-mode', name === 'game');
+    document.body.classList.toggle('dars-mode', name === 'dars');
     document.body.classList.toggle('videos-mode', name === 'videos');
     document.body.classList.toggle('sec-mode', name === 'sections' || name === 'section');
     document.body.classList.toggle('home-mode', name === 'home' || name === '');

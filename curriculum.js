@@ -1445,6 +1445,7 @@ const CURRICULUM = [
     });
     /* مخرج واضح دايمًا وفوق: لو المايك مش متاح أو الطفل مش عايز يتكلم، الطريق ده ظاهر مش مستخبي */
     skipWrapL.style.display = '';
+    skipWrapL.classList.add('mic-skip-sm');
     try { step3.insertBefore(skipWrapL, micWrapL); } catch (e) { step3.appendChild(skipWrapL); }
     var guideL = attachMicGuide(micWrapL, skipWrapL, ch, ls.id);
     /* المايك اتقفل أو مش موجود: الزرار يتفتح تلقائيًا بدل ما الطفل يقف مكانه */
@@ -1454,15 +1455,13 @@ const CURRICULUM = [
     doneBtn.style.display = 'none';    /* النجمة والانتقال بيبدأوا بعد النطق أو «خلّص الدرس» */
     step3.appendChild(doneBtn);
 
-    ls.blocks.forEach(function (b) {
-      if (b.t === 'tip') { step3.appendChild(blockEl(b)); }
-    });
+    /* بلاش تعليمة تانية لنفس الحاجة — سطر واحد تحت المايك كفاية */
 
     if (window.LessonSteps) {
       stepsWrap = LessonSteps({ steps: [
           { node: step1, todo: 'اسمع الحرف' },
           { node: step2, todo: 'اكتب الحرف بإيدك' },
-          { node: step3, todo: 'خلّص اللعبة' }
+          { node: step3, done: true }
         ],
         storeKey: 'rodaty_steps_' + ls.id,
         doneUpTo: (function () { try { return +(localStorage.getItem('rodaty_steps_' + ls.id) || 0); } catch (e) { return 0; } })(),
@@ -1510,13 +1509,8 @@ const CURRICULUM = [
     window.__lsKeys = [ls.id, 'dars-' + ls.id];
     App.save();
 
-    s.appendChild(crumbs([
-      { label: 'عالم حمزة', href: '#/home' },
-      { label: f.level.short, href: '#/level/' + f.level.id },
-      { label: f.subject.name, href: '#/subject/' + f.level.id + '/' + f.subject.id },
-      { label: bk.name, href: '#/book/' + bk.id },
-      { label: ls.title }
-    ]));
+    /* مسار واحد بس — الطفل مش محتاج شجرة تنقّل */
+    s.appendChild(crumbs([{ label: f.subject.name }]));
 
     /* صورة الدرس التمهيدي: بتظهر مع درسها بالظبط، فوق الشرح */
     if (/^pre-/.test(ls.id)) s.appendChild(preIll(ls));
@@ -1526,17 +1520,7 @@ const CURRICULUM = [
     if (_lch) {
       var lp = letterLessonPage(ls, _lch, bookId, idx, s);
       Array.prototype.slice.call(lp.childNodes).forEach(function (n) { s.appendChild(n); });
-      var gEl = lessonGames(ls, bookId, idx);
-      /* الألعاب جوّه آخر خطوة: الطفل يشوف اللي المفروض يعمله قبل الزرار المقفول */
-      var _sw = lp.__stepsWrap || null;
-      var nodes = (_sw && _sw.querySelectorAll) ? _sw.querySelectorAll('.step-node') : null;
-      var lastNode = nodes && nodes.length ? nodes[nodes.length - 1] : null;
-      /* أول حاجة في آخر خطوة: الطفل يشوف اللعبة قبل زرار «العب الأول» */
-      if (gEl && lastNode) {
-        var _h = lastNode.querySelector ? lastNode.querySelector('.step-h') : null;
-        if (_h && _h.nextSibling) lastNode.insertBefore(gEl, _h.nextSibling);
-        else lastNode.insertBefore(gEl, lastNode.firstChild);
-      } else s.appendChild(gEl);
+      /* شاشة الدرس ٣ حاجات بس: الحرف · المايك · زرار واحد. الألعاب مكانها تاب «ألعاب» */
       return s;
     }
 
