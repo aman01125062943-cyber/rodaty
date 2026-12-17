@@ -3,7 +3,8 @@
    لو الكليب مش موجود، الزرار 🔊 بيختفي بدل ما يشغّل صوت تاني. */
 const Voice = (function () {
   var BASE = 'assets/sounds/';
-  var LS = 'rodaty_voice_idx_v2';
+  /* مفتاح الكاش بيعتمد على ASSET_V: كل نسخة أصوات ليها فهرسها، وإلا الفهرس القديم يفضل محبوس في المتصفح */
+  function LS() { return 'rodaty_voice_idx_v3_' + (window.ASSET_V || '1'); }
   var index = null;
   var loading = null;
   var current = null;
@@ -15,7 +16,7 @@ const Voice = (function () {
   };
 
   function readLS() {
-    try { var s = localStorage.getItem(LS); if (s) index = JSON.parse(s); } catch (e) {}
+    try { var s = localStorage.getItem(LS()); if (s) index = JSON.parse(s); } catch (e) {}
   }
 
   function loadIndex() {
@@ -26,7 +27,7 @@ const Voice = (function () {
       .then(function (list) {
         index = {};
         (list || []).forEach(function (k) { index[k] = 1; });
-        try { localStorage.setItem(LS, JSON.stringify(index)); } catch (e) {}
+        try { localStorage.setItem(LS(), JSON.stringify(index)); } catch (e) {}
         return index;
       })
       .catch(function () { if (!index) index = {}; return index; });
