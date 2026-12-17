@@ -1,5 +1,5 @@
 #!/bin/bash
-# تسجيل أصوات «روضتي» بصوت Achernar ثم تحويلها mp3
+# تسجيل أصوات «عالم حمزة» بصوت Achernar ثم تحويلها mp3
 # يتشغّل عند الـmain agent (أداة speak عنده بس).
 # ١) tools speak لكل نص في assets/sounds/text/
 # ٢) ffmpeg يحوّل wav -> mp3 ويرمي الملف في assets/sounds/
