@@ -1520,6 +1520,7 @@ const CURRICULUM = [
     if (_lch) {
       var lp = letterLessonPage(ls, _lch, bookId, idx, s);
       Array.prototype.slice.call(lp.childNodes).forEach(function (n) { s.appendChild(n); });
+      s.classList.add('letter-page');   /* الكلاس لازم يكون على الشاشة نفسها */
       /* شاشة الدرس ٣ حاجات بس: الحرف · المايك · زرار واحد. الألعاب مكانها تاب «ألعاب» */
       return s;
     }
