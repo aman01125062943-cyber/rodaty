@@ -49,7 +49,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
 </head><body>
 <canvas id="c"></canvas>
 <div id="labels"></div>
-<div id="hud"><span id="round">○○○○○</span><span id="stars">⭐ 0</span><span id="fps">--</span></div>
+<div id="hud"><span id="round">○○○○○</span><span id="stars">⭐ 0</span></div>
 <div id="target"><div><small id="asklbl">دور على حرف</small><b id="target-letter">—</b></div>
 <button id="hear" aria-label="اسمع تاني">🔊</button></div>
 <button id="back" aria-label="رجوع">↩</button>
@@ -398,7 +398,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
       if(avg > 45) setTier(2); else if(avg > 30) setTier(1);
     }
     var el = now - t0;
-    if(el > 1000){ fpsEl.textContent = Math.round(frames/(el/1000)) + ' إطار'; frames = 0; t0 = now; }
+    if(el > 1000){ if(fpsEl)fpsEl.textContent = Math.round(frames/(el/1000)) + ' إطار'; frames = 0; t0 = now; }
   }
 
   addEventListener('resize', function(){
