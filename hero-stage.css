@@ -1,7 +1,7 @@
 /* بالونات الكلام فوق مسرح الشخصيات */
 [data-hero3d]{position:relative;border-radius:34px;background:linear-gradient(180deg,#EAF4FD 0%,#F7FBFE 55%,#FAF5E6 100%);overflow:hidden}
 .hs-balloon{
-  position:absolute;top:4px;z-index:3;max-width:46%;
+  position:absolute;top:16px;z-index:5;max-width:46%;
   background:#FFFDF8;color:#1F2D24;border:1px solid #E4DCC6;border-radius:22px;
   padding:6px 10px;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;
   font-size:12px;font-weight:700;line-height:1.45;box-shadow:0 10px 22px rgba(8,37,28,.13);

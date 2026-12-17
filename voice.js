@@ -3,6 +3,8 @@
    لو الكليب مش موجود، الزرار 🔊 بيختفي بدل ما يشغّل صوت تاني. */
 const Voice = (function () {
   var BASE = 'assets/sounds/';
+  /* ?v= على كل كليب: الملفات بتتبدّل بنفس الاسم، فالكاش القديم مايتخدمش */
+  function clipURL(key) { return BASE + key + '.mp3?v=' + (window.ASSET_V || '1'); }
   /* مفيش كاش دائم للفهرس: بنقراه من الشبكة كل تحميل (١٠ كيلو) وبنسكنه في الذاكرة للصفحة.
      كده مستحيل يفضل فهرس قديم محبوس في المتصفح مهما اتبنى الفهرس من جديد. */
   function LS() { return null; }
@@ -54,7 +56,7 @@ const Voice = (function () {
         try {
           stop();
           /* نفس العنصر يتعاد استخدامه لو الكليب متحمّل قبل كده (warm) */
-          var a = warmCache[key] || new Audio(BASE + key + '.mp3');
+          var a = warmCache[key] || new Audio(clipURL(key));
           a.preload = 'auto';
           try { a.currentTime = 0; } catch (e) {}
           current = a;
@@ -78,7 +80,7 @@ const Voice = (function () {
     return loadIndex().then(function (ix) {
       if (!ix[key]) return false;
       var a = warmCache[key];
-      if (!a) { try { a = new Audio(BASE + key + '.mp3'); a.preload = 'auto'; a.load(); } catch (e) { return false; } warmCache[key] = a; }
+      if (!a) { try { a = new Audio(clipURL(key)); a.preload = 'auto'; a.load(); } catch (e) { return false; } warmCache[key] = a; }
       if (a.readyState >= 2) return true;
       return new Promise(function (res) {
         var done = false;
