@@ -20,8 +20,7 @@
       (window.AR_LESSONS_KG1 || []).forEach(function (L) {
         var w = L && L.game && L.game.build && L.game.build.word;
         if (!w || !L.letter) return;
-        /* الـ١١ حرف بتوع المستوى الأول بس (اللي عندهم كلمة ومسار صوت مسجّل) */
-        if (L.order && L.order > 11) return;
+
         out.push({
           id: L.id,
           ch: L.letter,
@@ -39,7 +38,8 @@
 
   function playClip(key) {
     if (!key) return false;
-    if (window.Voice && Voice.has && Voice.has(key)) { Voice.play(key); return true; }
+    /* Voice.play بيحمّل الفهرس بنفسه — الفحص المسبق بـhas() كان بيسكّت أول تشغيل */
+    if (window.Voice && Voice.play) { try { Voice.play(key); return true; } catch (e) { return false; } }
     return false;
   }
 
