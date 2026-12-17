@@ -65,7 +65,7 @@ const Praise = (function () {
       inl.className = 'praise-inline';
       inl.textContent = text;
       document.body.classList.add('praising');
-      try { if (window.Mascot) Mascot.show({ n: i + 1 }); } catch (e) {}
+      try { if (window.LevelKid) LevelKid.show({ n: i + 1 }); } catch (e) {}
       step.appendChild(inl);
       setTimeout(function () {
         inl.classList.add('is-out');

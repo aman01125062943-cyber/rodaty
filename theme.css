@@ -1361,6 +1361,6 @@ body.dars-mode .letter-page .steps-next{ margin-top:auto }
 body.praising .steps-dots{ opacity:0; transition:opacity .15s }
 
 /* شخصية المستوى اللي بتشجّع — الحافة، وقت المدح بس */
-.mascot-fig{ position:fixed; z-index:150; pointer-events:none; opacity:0; transform:translateY(8px) scale(.94);
+.level-kid{ position:fixed; z-index:150; pointer-events:none; opacity:0; transform:translateY(8px) scale(.94);
   transition:opacity .25s ease, transform .25s ease; object-fit:contain; filter:drop-shadow(0 6px 10px rgba(24,36,29,.18)) }
-.mascot-fig.is-on{ opacity:1; transform:none }
+.level-kid.is-on{ opacity:1; transform:none }
