@@ -1262,7 +1262,7 @@ body.game-mode .ball .ball-letter{ font-size:24px; padding:4px 10px }
 .steps-next{
   position:sticky;
   bottom:calc(80px + env(safe-area-inset-bottom));
-  z-index:40;
+  z-index:70;   /* فوق الإيد عشان ما تتغطاش */
   box-shadow:0 6px 16px rgba(60,40,20,.20);
 }
 /* «كمّل من غير المايك» في مساره الطبيعي تحت رسالة القفل — مفيش تراكب مع المايك */
