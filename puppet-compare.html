@@ -47,22 +47,14 @@
 <script>
 /* ===== بناء العروسة 2D ===== */
 var FIG = {
-  hamza: { h: 876, w: 311, s: 300 / 876, parts: {
-    head:  { x: 120, y: 8,   w: 248, h: 231 },
-    torso: { x: 138, y: 213, w: 212, h: 289 },
-    armL:  { x: 83,  y: 261, w: 68,  h: 438 },
-    armR:  { x: 337, y: 261, w: 69,  h: 438 },
-    legL:  { x: 120, y: 454, w: 133, h: 444 },
-    legR:  { x: 235, y: 454, w: 140, h: 444 }
-  }, colors: { sweater: '#D97B22', pants: '#2A3550' } },
-  girl: { h: 859, w: 332, s: 300 / 859, parts: {
-    head:  { x: 112, y: 27,  w: 265, h: 227 },
-    torso: { x: 132, y: 228, w: 225, h: 283 },
-    armL:  { x: 73,  y: 275, w: 72,  h: 430 },
-    armR:  { x: 344, y: 275, w: 73,  h: 430 },
-    legL:  { x: 112, y: 464, w: 142, h: 436 },
-    legR:  { x: 235, y: 464, w: 149, h: 436 }
-  }, colors: { sweater: '#F2C43C', pants: '#D9A03A' } }
+  hamza: { h: 877, w: 311, s: 300 / 877,
+    parts: { head: [71,0,179,241], torso: [59,232,193,398], armL: [0,246,63,364], armR: [243,246,64,364], legL: [51,584,105,293], legR: [155,584,102,293] },
+    orig:  { head: [89,227], torso: [96,390], armL: [68,14], armR: [10,14], legL: [52,8], legR: [51,8] },
+    dots:  { armL: [10,'#D97B22'], armR: [10,'#D97B22'], legL: [30,'#2A3550'], legR: [30,'#2A3550'] } },
+  girl:  { h: 857, w: 331, s: 300 / 857,
+    parts: { head: [5,0,320,300], torso: [49,278,234,435], armL: [0,343,72,290], armR: [259,342,72,291], legL: [49,579,119,278], legR: [164,579,119,278] },
+    orig:  { head: [160,282], torso: [117,426], armL: [60,14], armR: [12,14], legL: [59,8], legR: [59,8] },
+    dots:  { armL: [11,'#E8C24A'], armR: [11,'#E8C24A'], legL: [34,'#B07B3A'], legR: [34,'#B07B3A'] } }
 };
 function puppet(host, name, folder) {
   var f = FIG[name], s = f.s;
@@ -72,33 +64,27 @@ function puppet(host, name, folder) {
   box.style.height = Math.round(f.h * s) + 'px';
   var order = ['armL', 'armR', 'legL', 'legR', 'torso', 'head'];
   order.forEach(function (k) {
-    var p = f.parts[k];
+    var p = f.parts[k], o = f.orig[k];
     var img = document.createElement('img');
     img.src = 'assets/puppet/' + folder + '/' + k + '.png';
     img.className = 'p-' + k;
-    img.style.left = Math.round((p.x - 0) * s) + 'px';
-    img.style.top = Math.round(p.y * s) + 'px';
-    img.style.width = Math.round(p.w * s) + 'px';
-    img.style.height = Math.round(p.h * s) + 'px';
-    img.style.transformOrigin = (k === 'head') ? '50% 96%' : (k.indexOf('arm') === 0 ? '50% 6%' : '50% 100%');
+    img.style.left = Math.round(p[0] * s) + 'px';
+    img.style.top = Math.round(p[1] * s) + 'px';
+    img.style.width = Math.round(p[2] * s) + 'px';
+    img.style.height = Math.round(p[3] * s) + 'px';
+    img.style.transformOrigin = (o[0] * s) + 'px ' + (o[1] * s) + 'px';
     box.appendChild(img);
   });
-  /* دواير المفاصل بلون الهدوم */
-  function joint(x, y, r, color) {
+  Object.keys(f.dots).forEach(function (k) {
+    var p = f.parts[k], o = f.orig[k], r = f.dots[k][0];
     var d = document.createElement('div');
     d.className = 'joint';
     d.style.width = d.style.height = (r * 2) + 'px';
-    d.style.left = Math.round(x * s - r) + 'px';
-    d.style.top = Math.round(y * s - r) + 'px';
-    d.style.background = color;
+    d.style.left = Math.round((p[0] + o[0]) * s - r) + 'px';
+    d.style.top = Math.round((p[1] + o[1]) * s - r) + 'px';
+    d.style.background = f.dots[k][1];
     box.appendChild(d);
-  }
-  var A = f.parts.armL, B = f.parts.armR, L = f.parts.legL, R = f.parts.legR;
-  /* كتف: دايرة صغيرة جوّه الكم عشان اللفة متبانش مقطوعة */
-  joint(A.x + A.w * 0.62, A.y + A.h * 0.10, 5, f.colors.sweater);
-  joint(B.x + B.w * 0.38, B.y + B.h * 0.10, 5, f.colors.sweater);
-  joint(L.x + L.w * 0.50, L.y + L.h * 0.08, 9, f.colors.pants);
-  joint(R.x + R.w * 0.50, R.y + R.h * 0.08, 9, f.colors.pants);
+  });
   host.appendChild(box);
 }
 puppet(document.getElementById('p2-hamza'), 'hamza', 'hamza');
