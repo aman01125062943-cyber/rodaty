@@ -506,9 +506,9 @@
     mesh.bind(new T.Skeleton([boneA, boneB]));
     mesh.castShadow = true;
     g.add(mesh);
-    var plug = new T.Mesh(new T.SphereGeometry(0.147, 22, 16), M.top);
-    plug.position.y = -0.012;
-    plug.scale.set(1, 1.05, 1);
+    var plug = new T.Mesh(new T.SphereGeometry(0.118, 22, 16), M.top);
+    plug.position.y = -0.020;
+    plug.scale.set(1, 1.02, 0.96);
     g.add(plug);
 
     /* كم البلوفر عند الرسغ */

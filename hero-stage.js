@@ -43,14 +43,30 @@
     skirting.position.set(0, 0.09, -2.55); scene.add(skirting);
 
     /* سجادة بسماكة + إطار ذهبي + دايرة داخلية */
-    var rug = new T.Mesh(new T.CylinderGeometry(2.0, 2.0, 0.07, 48), mat(0xA6C7B1, 0.98));
+    var rug = new T.Mesh(new T.CylinderGeometry(2.0, 2.0, 0.07, 48), mat(0x9CBE9F, 0.98));
     rug.position.set(0, 0.035, 0.55); rug.scale.set(1, 1, 0.66);
     rug.receiveShadow = true; rug.castShadow = true; scene.add(rug);
     var border = new T.Mesh(new T.TorusGeometry(1.93, 0.065, 10, 52), mat(GOLD, 0.62));
     border.rotation.x = -Math.PI / 2; border.position.set(0, 0.075, 0.55); border.scale.set(1, 0.66, 1);
     scene.add(border);
-    var inner = new T.Mesh(new T.CylinderGeometry(1.10, 1.10, 0.012, 40), mat(0xE9D7AE, 0.9));
+    var inner = new T.Mesh(new T.CylinderGeometry(1.10, 1.10, 0.012, 40), mat(0xE2C275, 0.9));
     inner.position.set(0, 0.076, 0.55); inner.scale.set(1, 1, 0.66); scene.add(inner);
+
+    var innerRing = new T.Mesh(new T.TorusGeometry(1.30, 0.035, 8, 44), mat(GOLD, 0.62));
+    innerRing.rotation.x = -Math.PI / 2; innerRing.position.set(0, 0.082, 0.55); innerRing.scale.set(1, 0.66, 1);
+    scene.add(innerRing);
+
+    /* لوحة على الحيطة */
+    var art = new T.Group();
+    var canvas = new T.Mesh(new T.BoxGeometry(0.95, 0.70, 0.04), mat(0xFAF5E6, 0.9));
+    art.add(canvas);
+    var fr = new T.Mesh(new T.BoxGeometry(1.05, 0.80, 0.05), mat(GOLD, 0.55));
+    fr.position.z = -0.02; art.add(fr);
+    var hill = new T.Mesh(new T.CircleGeometry(0.26, 24), mat(0x1A6446, 0.9));
+    hill.position.set(-0.12, -0.10, 0.03); art.add(hill);
+    var sun = new T.Mesh(new T.CircleGeometry(0.10, 20), mat(0xE9D7AE, 0.9));
+    sun.position.set(0.24, 0.14, 0.03); art.add(sun);
+    art.position.set(0.15, 2.75, -2.52); scene.add(art);
 
     /* شباك + ستاير (شمال) */
     var win = new T.Group();
@@ -84,11 +100,11 @@
 
     /* كنبة على الجنب + وسايد صفرا */
     var sofa = new T.Group();
-    sofa.add(new T.Mesh(new T.BoxGeometry(1.85, 0.34, 0.72), mat(0xBFC9C2, 0.95))).position.y = 0.62;
-    var backRest = new T.Mesh(new T.BoxGeometry(1.85, 0.78, 0.22), mat(0xB2BDB5, 0.95));
+    sofa.add(new T.Mesh(new T.BoxGeometry(1.85, 0.34, 0.72), mat(0x9FAEA4, 0.95))).position.y = 0.62;
+    var backRest = new T.Mesh(new T.BoxGeometry(1.85, 0.78, 0.22), mat(0x93A399, 0.95));
     backRest.position.set(0, 1.05, -0.34); sofa.add(backRest);
     [-1, 1].forEach(function (s) {
-      var arm = new T.Mesh(new T.BoxGeometry(0.22, 0.52, 0.72), mat(0xA8B4AC, 0.95));
+      var arm = new T.Mesh(new T.BoxGeometry(0.22, 0.52, 0.72), mat(0x8A9A90, 0.95));
       arm.position.set(0.92 * s, 0.80, 0); sofa.add(arm);
       var cush = new T.Mesh(new T.BoxGeometry(0.40, 0.40, 0.14), mat(0xE9D7AE, 0.9));
       cush.position.set(0.48 * s, 1.02, -0.20); cush.rotation.z = 0.14 * s; sofa.add(cush);
@@ -98,9 +114,9 @@
     scene.add(sofa);
 
     /* طربيزة صغيرة جنب الكنبة */
-    var table = new T.Mesh(new T.CylinderGeometry(0.42, 0.38, 0.10, 20), mat(0x8B5E3C, 0.85));
+    var table = new T.Mesh(new T.CylinderGeometry(0.42, 0.38, 0.10, 20), mat(0x7A5133, 0.85));
     table.position.set(-1.55, 0.62, -0.95); scene.add(table);
-    var leg = new T.Mesh(new T.CylinderGeometry(0.08, 0.10, 0.62, 12), mat(0x6B4423, 0.85));
+    var leg = new T.Mesh(new T.CylinderGeometry(0.08, 0.10, 0.62, 12), mat(0x5A3A1E, 0.85));
     leg.position.set(-1.55, 0.31, -0.95); scene.add(leg);
   }
 
@@ -154,7 +170,7 @@
     names.forEach(function (n, i) {
       var g = build(n);
       g.position.set(xs[i], 0.07, i === 0 ? 0.55 : 0.45);
-      g.rotation.y = (i === 0 ? 0.95 : -0.95);
+      g.rotation.y = (i === 0 ? 0.35 : -0.35);
       g.scale.multiplyScalar(scl);
       g.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
       scene.add(g);
