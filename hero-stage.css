@@ -16,7 +16,7 @@
 .hs-r{right:4%}.hs-r::after{right:22px}
 @keyframes hsPop{from{opacity:0;transform:translateY(10px) scale(.86)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.hs-balloon{animation:none}}
-.hero-stage{width:100%;height:clamp(200px,30vh,300px);align-self:stretch;min-height:200px;overflow:hidden}
+.hero-stage{width:100%;height:clamp(210px,32vh,268px);align-self:stretch;min-height:210px;overflow:hidden}
 .welcome .hero-stage{max-width:none}
 /* ===== الرئيسية على الهوية الخضراء #0F4D34 ===== */
 .screen.home{background:linear-gradient(180deg,#EAF4FD 0%,#F7FBFE 45%,#FAF5E6 100%)}
@@ -81,3 +81,7 @@
 .home-quick .hq{ min-height:88px !important; padding:8px 3px 7px !important; border-width:2px !important; border-radius:14px !important; }
 .home-quick .hq-e{ width:38px !important; height:38px !important; font-size:21px !important; border-radius:12px !important; }
 .home-quick .hq-t{ font-size:11.5px !important; }
+
+/* فقاعة واحدة بس: مفيش فقاعات افتراضيًا، والظهور بأنيميشن البوب */
+.hs-balloon { opacity: 0 !important; animation: none !important; }
+.hs-balloon.on { opacity: 1 !important; animation: hsPop .45s cubic-bezier(.2,1.3,.4,1) both !important; }

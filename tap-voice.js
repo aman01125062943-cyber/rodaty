@@ -11,7 +11,10 @@
       if (pr && pr.then) pr.then(function (ok) { if (ok !== true) done(); });
     } catch (e) { done(); }
   }
-  document.addEventListener('puppettap', function () {
+  document.addEventListener('puppettap', function (e) {
+    /* جوه مشهد الرئيسية: hero-voice هو اللي بيتولّى الصوت (كليب الشخصية نفسها) */
+    var el = e && e.detail && e.detail.el;
+    if (el && el.closest && el.closest('.hero-stage')) return;
     if (busy) return;
     busy = true;
     var s = sfx();

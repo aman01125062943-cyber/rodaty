@@ -165,9 +165,9 @@
 
     /* ===== العرايس 2D مكان الموديل 3D ===== */
     var names = opt.chars || ['hamza', 'girl'];
-    var xs = names.length > 2 ? [-1.62, 0.04, 1.62] : [-0.85, 1.0];
-    /* سجدة في النص وقدّام شوية عشان تبان كاملة بين الاتنين */
-    var zs = names.length > 2 ? [0.55, 0.95, 0.55] : [0.55, 0.45];
+    /* مسافات متساوية: نفس z ونفس التباعد حوالين النص */
+    var xs = names.length > 2 ? [-1.55, 0, 1.55] : [-0.85, 1.0];
+    var zs = names.length > 2 ? [0.55, 0.55, 0.55] : [0.55, 0.45];
     var pups = [];
     function proj(w, h, x, y, z) {
       var v = new T.Vector3(x, y, z).project(cam);
@@ -187,12 +187,12 @@
       });
     }
     function layout(w, h) {
+      /* خط أرض واحد للكل + ٢٤ بكسل هامش فوق وتحت، ومن غير قص */
+      var MARGIN = 24;
+      var groundY = Math.round(h - MARGIN);
+      var Hpx = Math.max(110, Math.min(320, Math.round(h - MARGIN * 2)));
       pups.forEach(function (o) {
         var feet = proj(w, h, o.x, 0.075, o.z);
-        var top = proj(w, h, o.x, 1.60, o.z);
-        /* سقف الطول: لازم يفضل مكان للفقاعات فوق (٣٤px) وهامش تحت (٦px) */
-        /* الصورة تتقصّ من الكادر مش تتصغّر: الطول متعلّق بالمساحة المتاحة مش بارتفاع المشهد */
-        var Hpx = Math.round(Math.min(300, Math.max(h - 40, h * 1.22)));
         /* سجدة أصغر منهم فعلاً: ٥٦٠/٩٩١ = ٥٦.٦٪ من طول تسنيم — من غير مساواة */
         var HpxO = (o.pup.name === 'sagda') ? Math.round(Hpx * 0.565) : Hpx;
         o.pup.size(HpxO);
@@ -200,12 +200,10 @@
         o.wrap.style.width = pw + 'px';
         o.wrap.style.height = HpxO + 'px';
         o.wrap.style.left = Math.round(feet.x - pw / 2) + 'px';
-        /* ننزلهم شوية لتحت عشان الهامش فوق الراس وتحت الرجل يبقى متساوي (٦–٨٪) */
-        var topPx = Math.round(feet.y - HpxO + h * 0.19);
-        topPx = Math.max(46, Math.min(topPx, Math.round(h - HpxO - 6)));
-        o.wrap.style.top = topPx + 'px';
-        o.sh.style.width = Math.round(pw * 0.82) + 'px';
-        o.sh.style.height = Math.round(pw * 0.20) + 'px';
+        o.wrap.style.top = Math.round(groundY - HpxO) + 'px';
+        /* ظل واحد لكل شخصية بنفس الحجم */
+        o.sh.style.width = '44px';
+        o.sh.style.height = '10px';
         o._left = Math.round(feet.x - pw / 2); o._pw = pw;
       });
       /* الفاصل بين العروستين ٢١ بكسل — بنثبّته بعد ما العرض اتغيّر مع الشيت الجديد */

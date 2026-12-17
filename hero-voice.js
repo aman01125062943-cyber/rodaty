@@ -1,75 +1,74 @@
-/* حمزة وتسنيم بيتكلموا بالتناوب على الرئيسية.
-   بيتوقفوا مع أي تنقّل، وبيبدأوا من الأول لما ترجع للرئيسية. */
+/* حمزة وتسنيم وسجدة على الرئيسية: دوسة على أي واحد = كليبه هو بس.
+   مفيش تنقّل ولا نافذة. صوت واحد في نفس الوقت. الفقاعة تظهر مع الصوت وتختفي بعده. */
 (function () {
-  var active = false, timer = null;
-  var SEQ = [
-    { key: 'line-hi_boy', side: 0, who: 'حمزة' },
-    { key: 'line-hi_sagda', side: 1, who: 'سجدة' },
-    { key: 'line-letsplayfull_girl', side: 2, who: 'تسنيم' }
-  ];
+  var CLIPS = {
+    hamza: { key: 'line-hi_boy', side: 0 },
+    sagda: { key: 'line-hi_sagda', side: 1 },
+    tasneem: { key: 'line-tasneem-yleh', side: 2 }
+  };
+  var active = null;      /* مين بيتكلم دلوقتي */
+  var token = 0;
+
   function bals() { return [].slice.call(document.querySelectorAll('.hs-balloon')); }
   function log(o) { if (window.__heroLog) window.__heroLog.push(o); }
-  function stop() {
-    active = false;
-    if (timer) { clearTimeout(timer); timer = null; }
+
+  function hideAll() { bals().forEach(function (b) { b.classList.remove('on'); }); }
+  function show(i) { bals().forEach(function (b, k) { b.classList.toggle('on', k === i); }); }
+
+  function stopAll() {
+    token++;
+    active = null;
     try { if (window.Voice && Voice.stop) Voice.stop(); } catch (e) {}
     try { if (window.Sound && Sound.stop) Sound.stop(); } catch (e) {}
     var as = document.querySelectorAll('audio');
     for (var i = 0; i < as.length; i++) { try { as[i].pause(); as[i].currentTime = 0; } catch (e) {} }
+    hideAll();
   }
-  function start() {
-    stop();
-    active = true;
-    log({ ev: 'start', t: Math.round(performance.now()*10)/10 });
-    /* الفقاعات بتتركّب بعد الريندر بشوية (HeroStage.autoMount) — نستناها */
-    var tries = 0;
-    (function waitBals() {
-      if (!active) return;
-      if (!bals().length) {
-        if (++tries > 130) return;
-        timer = setTimeout(waitBals, 60);
-        return;
-      }
-      begin();
-    })();
-  }
-  function begin() {
-    log({ ev: 'mount', t: Math.round(performance.now()*10)/10 });
-    var pre = (window.Voice && Voice.warm)
-      ? Promise.all(SEQ.map(function (s) { return Voice.warm(s.key); }))
-      : Promise.resolve([]);
-    pre.then(function (res) {
-      log({ ev: 'warm', ok: res, t: Math.round(performance.now()*10)/10 });
-      if (!active) return;
-      step(0);
-    });
-    function step(k) {
-      if (!active) return;
-      if (k >= SEQ.length) { bals().forEach(function (b) { b.style.opacity = '1'; }); return; }
-      var s = SEQ[k];
-      var list = bals();
-      if (!list.length) return;
-      var el = list[s.side] || list[0];
-      var shown = false;
-      function reveal() {
-        if (shown) return; shown = true;
-        var now = bals();
-        now.forEach(function (b) { b.style.transition = 'opacity .1s'; b.style.opacity = (b === el ? '1' : '0'); });
-        log({ ev: 'balloon', who: s.who, key: s.key, t: Math.round(performance.now()*10)/10 });
-      }
-      var fb = setTimeout(reveal, 450);
-      var advanced = false;
-      function go() {
-        if (advanced) return; advanced = true;
-        clearTimeout(fb); reveal();
-        if (!active) return;
-        step(k + 1);
-      }
-      if (window.Voice && Voice.play) {
-        var pr = Voice.play(s.key, { onStart: function () { clearTimeout(fb); reveal(); }, onEnd: go });
-        if (pr && pr.then) pr.then(function (ok) { if (ok !== true && !shown) { timer = setTimeout(go, 900); } });
-      } else { timer = setTimeout(go, 900); }
+
+  /* دوسة على شخصية: كليبها هي بس */
+  function speak(name) {
+    var c = CLIPS[name];
+    if (!c) return;
+    stopAll();                      /* لو فيه صوت شغال: يتوقف ويبدأ من الأول */
+    var my = token;
+    active = name;
+    var b = bals()[c.side] || bals()[0];
+    if (window.__heroLog) log({ ev: 'tap', who: name, key: c.key, t: Math.round(performance.now() * 10) / 10 });
+    if (b) b.classList.add('on');
+    if (window.Voice && Voice.play) {
+      var pr = Voice.play(c.key, {
+        onEnd: function () {
+          if (my !== token) return;
+          active = null;
+          if (b) b.classList.remove('on');
+        }
+      });
+      if (pr && pr.then) pr.then(function (ok) { if (ok !== true && my === token) { if (b) b.classList.remove('on'); active = null; } });
+    } else if (b) {
+      setTimeout(function () { if (my === token && b) b.classList.remove('on'); }, 1800);
     }
   }
-  window.HeroVoice = { start: start, stop: stop };
+
+  /* الترحيب أول ما تفتح الرئيسية: حمزة بس، وبنفس قاعدة الفقاعة */
+  function start() {
+    stopAll();
+    var tries = 0;
+    (function waitBals() {
+      if (!bals().length) {
+        if (++tries > 130) return;
+        setTimeout(waitBals, 60);
+        return;
+      }
+      hideAll();
+      var pre = (window.Voice && Voice.warm) ? Promise.all([Voice.warm(CLIPS.hamza.key), Voice.warm(CLIPS.tasneem.key), Voice.warm(CLIPS.sagda.key)]) : Promise.resolve([]);
+      pre.then(function () { speak('hamza'); });
+    })();
+  }
+
+  document.addEventListener('puppettap', function (e) {
+    var n = e && e.detail && e.detail.name;
+    if (n) speak(n);
+  });
+
+  window.HeroVoice = { start: start, stop: stopAll, speak: speak };
 })();
