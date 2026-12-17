@@ -539,6 +539,17 @@
     actions.appendChild(dl); actions.appendChild(share);
     s.appendChild(actions);
 
+    /* ألبومي + خريطة رحلتي */
+    var albumRow = el('div', 'actions');
+    var alb = el('button', 'btn coral', '🗂️ ألبومي');
+    alb.type = 'button';
+    alb.onclick = function () { App.go('#/album'); };
+    var jou = el('button', 'btn teal', '🗺️ خريطة رحلتي');
+    jou.type = 'button';
+    jou.onclick = function () { App.go('#/journey'); };
+    albumRow.appendChild(alb); albumRow.appendChild(jou);
+    s.appendChild(albumRow);
+
     var back = el('button', 'btn ghost wide', '🏠 رجوع للبيت');
     back.type = 'button';
     back.onclick = function () { App.go('#/home'); };

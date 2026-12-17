@@ -923,6 +923,8 @@ var App = (function () {
       case 'privacy': view = Screens.privacy ? Screens.privacy() : Screens.home(); currentTab = 'parents'; break;
       case 'terms': view = Screens.terms ? Screens.terms() : Screens.home(); currentTab = 'parents'; break;
       case 'cert': view = Screens.cert(); currentTab = 'cert'; break;
+      case 'album': view = Screens.album ? Screens.album() : Screens.cert(); currentTab = 'cert'; break;
+      case 'journey': view = Screens.journey ? Screens.journey() : Screens.home(); currentTab = 'home'; break;
       default: view = Screens.home(); currentTab = 'home';
     }
     var app = document.getElementById('app');
