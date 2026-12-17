@@ -85,3 +85,10 @@ body.home-mode .play-now { margin-top: 29px !important; }
 body.home-mode .home-quick { margin-top: 19px !important; }
 body.home-mode .who { margin-top: 21px !important; }
 body.home-mode .duelo-card { margin-top: 32px !important; }
+
+/* «التالي» المقفول: زر رمادي حقيقي disabled + سطر بيقول الناقص */
+.steps-next:disabled, .steps-next.is-locked {
+  background: #DED5C9 !important; color: #8A7F72 !important; border-color: #DED5C9 !important;
+  box-shadow: none !important; opacity: 1 !important; cursor: not-allowed;
+}
+.steps-lock { margin: 6px auto 0; text-align: center; font-size: 13px; font-weight: 800; color: #9A5B22; }

@@ -916,7 +916,7 @@ const CURRICULUM = [
     var LW = window.LETTER_WORDS || {};
     var W = LW[ch] || LW[String(ch).replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')] || null;
     var stepsWrap = null;
-    function goStep(i) { if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i); }
+    function goStep(i) { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(i - 1); if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i); }
 
     /* ---------- خطوة ١: الحرف + اسمع ---------- */
     var step1 = el('div', 'step-card');
@@ -955,7 +955,16 @@ const CURRICULUM = [
           listen.classList.add('is-playing');
           listen.textContent = '🔊 بيقول الحرف…';
           if (window.Sound) Sound.unlock();
+          /* شبكة أمان: لو الصوت مشتغلش (جهاز بلا صوت/كليب ناقص) الطفل مايتحبسش */
+          var audioDone = false;
+          setTimeout(function () {
+            if (audioDone) return;
+            if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0);
+            listenNote.textContent = 'الصوت مش شغال — كمّل عادي';
+            listenNote.style.display = '';
+          }, 6000);
           Voice.play(hit, { onEnd: function () {
+            audioDone = true;
             listen.disabled = false;
             listen.classList.remove('is-playing');
             listen.textContent = '🔊 اسمع الحرف';
@@ -1008,7 +1017,13 @@ const CURRICULUM = [
     });
 
     if (window.LessonSteps) {
-      stepsWrap = LessonSteps({ steps: [{ node: step1 }, { node: step2 }, { node: step3 }],
+      stepsWrap = LessonSteps({ steps: [
+          { node: step1, todo: 'اسمع الحرف' },
+          { node: step2, todo: 'اكتب الحرف بإيدك' },
+          { node: step3, todo: 'خلّص اللعبة' }
+        ],
+        storeKey: 'rodaty_steps_' + ls.id,
+        doneUpTo: (function () { try { return +(localStorage.getItem('rodaty_steps_' + ls.id) || 0); } catch (e) { return 0; } })(),
         onLast: function () { doneBtn.click(); } });
       s.appendChild(stepsWrap);
     } else {
@@ -1055,7 +1070,7 @@ const CURRICULUM = [
 
     /* ---------- خطوات الدرس: ١ اسمع · ٢ افهم · ٣ اكتب · ٤ العب واتكلم ---------- */
     var stepsWrap = null;
-    function goStep(i) { if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i); }
+    function goStep(i) { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(i - 1); if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i); }
     var KEY_AR = ['\u0661', '\u0662', '\u0663', '\u0664', '\u0665'];
 
     /* ١) اسمع — بس لو فيه مقطع مسجّل للدرس */

@@ -16,6 +16,11 @@
     var body = el('div', 'steps-body');
     var next = el('button', 'btn coral wide steps-next', 'التالي ←');
     next.type = 'button';
+    var storeKey = opts.storeKey || null;
+    var done = steps.map(function (st, i) { return !!(st.done || (opts.doneUpTo && opts.doneUpTo > i)); });
+    var lock = el('div', 'steps-lock', '');
+    lock.setAttribute('role', 'status');
+    lock.setAttribute('aria-live', 'polite');
 
     var dots = [];
     steps.forEach(function (st, i) {
@@ -28,6 +33,23 @@
     });
 
     var cur = 0;
+    /* «التالي» مقفول فعليًا (disabled) لحد ما شرط الخطوة يتحقق */
+    function refresh() {
+      var ok = !!done[cur];
+      next.disabled = !ok;
+      next.classList.toggle('is-locked', !ok);
+      next.setAttribute('aria-disabled', ok ? 'false' : 'true');
+      var todo = (steps[cur] && steps[cur].todo) || 'خلّص اللي في إيدك الأول';
+      lock.textContent = ok ? '' : ('فاضل: ' + todo);
+      lock.style.display = ok ? 'none' : '';
+    }
+    function complete(i) {
+      if (i < 0 || i >= steps.length) return;
+      done[i] = true;
+      if (storeKey) { try { var n = Math.max(+(localStorage.getItem(storeKey) || 0), i + 1); localStorage.setItem(storeKey, String(n)); } catch (e) {} }
+      refresh();
+    }
+    wrap.__complete = complete;
     function show(i) {
       cur = i;
       steps.forEach(function (st, k) { st.node.style.display = (k === i) ? '' : 'none'; });
@@ -35,8 +57,9 @@
         d.classList.toggle('is-on', k === i);
         d.classList.toggle('is-done', k < i);
       });
-      next.style.display = '';   /* «التالي» بيفضل ظاهر: تخطي يدوي في آخر خطوة */
+      next.style.display = '';   /* الزرار ظاهر دايمًا — بس مقفول لحد ما الخطوة تخلص */
       if (steps.length > 1) next.textContent = 'التالي ←';
+      refresh();
       if (opts.onStep) opts.onStep(i);
       /* اللوحة بتترسم وهي مخفية بعرض صفر — نعيد الرسم بعد ما تظهر */
       setTimeout(function () {
@@ -47,8 +70,9 @@
 
     next.onclick = function (e) {
       e.preventDefault();
+      if (!done[cur]) { refresh(); return; }        /* مفيش تخطي: لازم شرط الخطوة */
       if (cur < steps.length - 1) { show(cur + 1); return; }
-      if (opts.onLast) opts.onLast();     /* آخر خطوة: الطفل هو اللي بيخلّص بنفسه */
+      if (opts.onLast) opts.onLast();               /* آخر خطوة: الطفل هو اللي بيخلّص بنفسه */
     };
 
     if (steps.length > 1) {
@@ -56,7 +80,11 @@
     }
     wrap.appendChild(body);
     wrap.appendChild(next);
-    show(0);
+    wrap.appendChild(lock);
+    /* نرجع من أول خطوة لسه ما خلصتش — التقدّم المحفوظ ما يضيعش */
+    var startAt = 0;
+    for (var k = 0; k < done.length; k++) { if (!done[k]) { startAt = k; break; } startAt = k; }
+    show(startAt);
     wrap.__show = show;
     wrap.__count = function () { return steps.length; };
     /* لو خطوة اتشالت (مفيش مقطع صوت للدرس) نعيد ترقيم الباقي */
