@@ -1343,61 +1343,64 @@ const CURRICULUM = [
     var stepsWrap = null;
     function goStep(i) { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(i - 1); if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i); }
 
-    /* ---------- خطوة ١: الحرف + اسمع ---------- */
+    /* ---------- خطوة ١: اسمع ----------
+       الحرف موجود في صورة الدرس اللي فوق، فمفيش كارت تاني بيعيده.
+       الصوت بينطق لوحده أول ما الخطوة تفتح، والطفل بيتشجّع يقول وراه. */
     var step1 = el('div', 'step-card');
     step1.appendChild(el('div', 'step-h', '١) اسمع'));
-    var hero = el('div', 'lhero');
-    hero.appendChild(el('div', 'lhero-letter', ch));
     var nm = (ls.title || '').replace(/^حرف\s+/, '').replace(/^Letter\s+([A-Za-z]).*/, '$1');
-    hero.appendChild(el('div', 'lhero-name', /^[A-Za-z]$/.test(ch) ? ('Letter ' + ch) : ('حرف ' + nm)));
-    step1.appendChild(hero);
+    var sayAlong = el('div', 'say-along');
+    sayAlong.appendChild(el('div', 'sa-h', 'قولها معايا'));
+    sayAlong.appendChild(el('div', 'sa-ch', ch));
+    step1.appendChild(sayAlong);
 
-    var listen = el('button', 'listen-big', '🔊 اسمع الحرف');
+    var listen = el('button', 'btn ghost sm say-again', '🔊 اسمع تاني');
     listen.type = 'button';
+    listen.style.display = 'none';
     var keys = [ls.id, 'dars-' + ls.id];
-    var listenNote = el('div', 'step-note', 'اسمع من الكبير اللي جنبك، وبعدين دوس «التالي»');
+    var listenNote = el('div', 'step-note', 'اسمع من الكبير اللي جنبك');
     listenNote.style.display = 'none';
+    var hitKey = null, autoPlayed = false;
+
+    function playLetter(auto) {
+      if (!hitKey || listen.disabled) return;
+      listen.disabled = true;
+      if (!auto) listen.textContent = '🔊 بيقول الحرف…';
+      if (window.Sound) Sound.unlock();
+      /* شبكة أمان: لو الصوت مشتغلش، الخطوة تتعلّم خلصت والطفل مايتحبسش */
+      var audioDone = false;
+      var guard = setTimeout(function () {
+        if (audioDone) return;
+        if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0);
+        listenNote.textContent = 'الصوت مش شغال — دوس «التالي» وكمّل';
+        listenNote.style.display = '';
+      }, 6000);
+      Voice.play(hitKey, { onEnd: function () {
+        audioDone = true; clearTimeout(guard);
+        listen.disabled = false;
+        listen.textContent = '🔊 اسمع تاني';
+        if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0);
+        sayAlong.classList.add('is-now');
+      } });
+    }
+
     if (window.Voice) {
       var lk = Voice.letterKey(ch);
       if (lk) keys.push(lk);
-      listen.style.display = 'none';
       Voice.loadIndex().then(function (ix) {
-        var hit = null;
-        for (var i = 0; i < keys.length; i++) { if (keys[i] && ix[keys[i]]) { hit = keys[i]; break; } }
-        if (!hit) {
+        for (var i2 = 0; i2 < keys.length; i2++) { if (keys[i2] && ix[keys[i2]]) { hitKey = keys[i2]; break; } }
+        if (!hitKey) {
           listenNote.textContent = 'اسمع من الكبير اللي جنبك الأول';
-          if (stepsWrap && stepsWrap.__drop) {
-            step2.insertBefore(listenNote, step2.children[0] || null);
-            stepsWrap.__drop(0);
-          } else { listenNote.style.display = ''; }
+          listenNote.style.display = '';
+          if (stepsWrap && stepsWrap.__drop) stepsWrap.__drop(0);
           return;
         }
         listen.style.display = '';
-        listen.onclick = function (e) {
-          e.preventDefault();
-          if (listen.disabled) return;
-          listen.disabled = true;
-          listen.classList.add('is-playing');
-          listen.textContent = '🔊 بيقول الحرف…';
-          if (window.Sound) Sound.unlock();
-          /* شبكة أمان: لو الصوت مشتغلش (جهاز بلا صوت/كليب ناقص) الطفل مايتحبسش */
-          var audioDone = false;
-          setTimeout(function () {
-            if (audioDone) return;
-            if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0);
-            listenNote.textContent = 'الصوت مش شغال — كمّل عادي';
-            listenNote.style.display = '';
-          }, 6000);
-          Voice.play(hit, { onEnd: function () {
-            audioDone = true;
-            listen.disabled = false;
-            listen.classList.remove('is-playing');
-            listen.textContent = '🔊 اسمع الحرف';
-            setTimeout(function () { goStep(1); }, 450);
-          } });
-        };
+        listen.onclick = function (e) { e.preventDefault(); playLetter(false); };
+        /* نطق تلقائي أول ما الخطوة تفتح — مرة واحدة */
+        if (!autoPlayed) { autoPlayed = true; setTimeout(function () { playLetter(true); }, 400); }
       }).catch(function () { listenNote.style.display = ''; });
-    } else { listen.style.display = 'none'; listenNote.style.display = ''; }
+    } else { listenNote.style.display = ''; }
     step1.appendChild(listen);
     step1.appendChild(listenNote);
 
@@ -1522,7 +1525,7 @@ const CURRICULUM = [
     var listenNote = el('div', 'step-note', 'اسمع من الكبير اللي جنبك');
     listenNote.style.display = 'none';
     stepListen.appendChild(listenNote);
-    var hasAudio = !!window.Voice;
+    var hasAudio = !!window.Voice, autoSpoken = false;
     if (window.Voice) {
       /* الكليبات أحيانًا متسجّلة باسم مختصر من غير بادئة المستوى (adab-nazafa بدل kg2-adab-nazafa) */
       var lk = [ls.id, 'dars-' + ls.id];
@@ -1533,6 +1536,10 @@ const CURRICULUM = [
         if (!(lk.some(function (k) { return ix[k]; }))) {
           all.style.display = 'none';
           if (stepsWrap && stepsWrap.__drop) stepsWrap.__drop(0);
+        } else if (!autoSpoken) {
+          /* نطق تلقائي أول ما الدرس يفتح — الطفل مايحتاجش يدوس عشان يسمع */
+          autoSpoken = true;
+          setTimeout(function () { try { all.click(); } catch (e) {} }, 450);
         }
       }).catch(function () {});
     } else { all.style.display = 'none'; }
