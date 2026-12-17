@@ -1397,3 +1397,6 @@ body.dars-mode .letter-page.writing-step > .steps{ padding-bottom:0; height:auto
   .writing-step .tp-canvas{ height:150px }
   .writing-step .step-h{ margin:2px 0 4px }
 }
+
+/* شاشة الدرس: الحشو السفلي على قد التاب بار بالظبط — مش ١٢٤px زيادة */
+body.dars-mode main{ padding-bottom:calc(76px + env(safe-area-inset-bottom)) }
