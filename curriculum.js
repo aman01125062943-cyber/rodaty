@@ -723,9 +723,6 @@ const CURRICULUM = [
   /* ---------- سهم إرشاد للمايك ----------
      بيظهر بعد ٤ ثواني لو الطفل مالمسش المايك، وبينطق مرة واحدة بس.
      لمس المايك = الطفل عرف: السهم يختفي. ولو رجع للخطوة تاني، العد يبدأ من جديد. */
-  var MIC_ARROW = '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
-    '<path d="M32 8v30" fill="none" stroke="#FF4A2E" stroke-width="9" stroke-linecap="round"/>' +
-    '<path d="M15 34l17 19 17-19" fill="none" stroke="#FF4A2E" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var micGuideSaid = {};
   var MIC_CLIP = 'assets/sounds/mic-guide-1.mp3';
   var SKIP_CLIP = 'assets/sounds/mic-guide-2.mp3';
@@ -749,19 +746,40 @@ const CURRICULUM = [
     } catch (e) { fail(); }
   }
 
+  var MIC_HAND = '<svg viewBox="0 0 80 96" aria-hidden="true" focusable="false">' +
+    '<g fill="#F7C99B" stroke="#3E3226" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">' +
+      '<rect x="8" y="8" width="18" height="56" rx="9" transform="rotate(-14 17 36)"/>' +
+      '<rect x="22" y="44" width="44" height="46" rx="18"/>' +
+      '<rect x="56" y="56" width="16" height="26" rx="8" transform="rotate(20 64 69)"/>' +
+    '</g>' +
+    '<g fill="#F7C99B" stroke="none">' +
+      '<rect x="8" y="8" width="18" height="56" rx="9" transform="rotate(-14 17 36)"/>' +
+      '<rect x="22" y="44" width="44" height="46" rx="18"/>' +
+      '<rect x="56" y="56" width="16" height="26" rx="8" transform="rotate(20 64 69)"/>' +
+    '</g>' +
+    '<rect x="26" y="80" width="38" height="14" rx="7" fill="#FF4A2E" stroke="#3E3226" stroke-width="6"/>' +
+  '</svg>';
+
+  /* إيد بإصبع مرفوع على الزرار: بتنزل تلمس وتطلع، مع ripple ونبضة للزرار */
+  function handOn(btn) {
+    if (!btn) return null;
+    btn.classList.add('mg-host');
+    var h = el('div', 'mg-hand', MIC_HAND);
+    var r = el('span', 'mg-ripple');
+    btn.appendChild(h);
+    btn.appendChild(r);
+    return { hand: h, ripple: r, btn: btn };
+  }
+
   function attachMicGuide(micWrap, skipBtn, sayText, key) {
     if (!micWrap) return null;
-    micWrap.classList.add('mg-host');
-    var aMic = el('div', 'mg-arrow mg-arrow-mic', MIC_ARROW);
-    micWrap.appendChild(aMic);
-    var aSkip = null;
-    if (skipBtn) {
-      skipBtn.classList.add('mg-host');
-      aSkip = el('div', 'mg-arrow mg-arrow-skip', MIC_ARROW);
-      skipBtn.appendChild(aSkip);
-    }
+    var micBtn = micWrap.querySelector('.mic-round');
+    var hMic = handOn(micBtn), hSkip = handOn(skipBtn);
     var timer = null, touched = false, wasVis = false, blocked = false;
-    function hide() { aMic.classList.remove('is-on'); if (aSkip) aSkip.classList.remove('is-on'); }
+    function hide() {
+      if (hMic) { hMic.hand.classList.remove('is-on'); hMic.btn.classList.remove('mg-pulse'); }
+      if (hSkip) { hSkip.hand.classList.remove('is-on'); hSkip.btn.classList.remove('mg-pulse'); }
+    }
     function say(text, k) {
       if (micGuideSaid[k]) return;          /* مرة واحدة بس — مش كل شوية */
       micGuideSaid[k] = true;
@@ -773,20 +791,18 @@ const CURRICULUM = [
     function show() {
       if (blocked) {
         hide();
-        if (aSkip) aSkip.classList.add('is-on');
-        /* نقرّب الزرار البديل للنص عشان السهم مايشاورش على حاجة متغطية */
+        if (hSkip) { hSkip.hand.classList.add('is-on'); hSkip.btn.classList.add('mg-pulse'); }
         if (skipBtn) { try { skipBtn.scrollIntoView({ block: 'center', behavior: smooth() }); } catch (e) {} }
         playGuideClip(SKIP_CLIP, key + '-skip', function () { say('اضغط هنا وكمّل', key + '-skip-say'); });
         return;
       }
       if (touched) return;
-      aMic.classList.add('is-on');
-      /* الزرار الثابت تحت ممكن يغطي المايك — نوسّط المايك قبل ما السهم يظهر */
+      if (hMic) { hMic.hand.classList.add('is-on'); hMic.btn.classList.add('mg-pulse'); }
       try { micWrap.scrollIntoView({ block: 'center', behavior: smooth() }); } catch (e) {}
       playGuideClip(MIC_CLIP, key + '-mic', function () { say('دوس على الزرار ده وقول: ' + sayText, key + '-mic-say'); });
     }
     function arm() {
-      var vis = !!micWrap.offsetParent;
+      var vis = !!(micWrap.parentNode && micWrap.parentNode.offsetParent) || !!micWrap.offsetParent;
       clearTimeout(timer);
       if (!vis) { hide(); wasVis = false; return; }   /* الخطوة مش معروضة */
       if (!wasVis) { wasVis = true; touched = false; } /* رجع للخطوة: نعيد العد */

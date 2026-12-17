@@ -1271,26 +1271,44 @@ body.game-mode .ball .ball-letter{ font-size:24px; padding:4px 10px }
 .mic-wrap.is-blocked{ margin:6px 0 2px; padding:4px 0 0 }
 .mic-wrap.is-blocked .mic-round{ display:none }
 
-/* ---------- سهم إرشاد المايك ---------- */
+/* ---------- إيد الإرشاد على المايك ---------- */
 .mg-host{ position:relative }
-.mg-arrow{
-  position:absolute; left:50%; top:-58px; width:54px; height:54px; margin-left:-27px;
-  display:none; z-index:60; pointer-events:none;
-  filter:drop-shadow(0 4px 8px rgba(60,40,20,.25));
-  animation:mgBob 1.05s ease-in-out infinite;
+.mic-round, .mic-skip{ position:relative }
+.mg-hand{
+  position:absolute; left:50%; top:50%; margin-left:-9px; margin-top:-8px;
+  width:54px; height:66px; display:none; z-index:60; pointer-events:none;
+  filter:drop-shadow(0 4px 8px rgba(60,40,20,.28));
 }
-.mg-arrow.is-on{ display:block }
-.mg-arrow svg{ width:100%; height:100%; display:block }
-/* سهم زرار «كمّل من غير المايك»: جوه الزرار على الشمال وبيشاور لليمين
-   — كده مابيغطّيش رسالة «المايك مقفول» اللي فوقه */
-.mg-arrow-skip{
-  top:50%; left:12px; margin-top:-19px; margin-left:0;
-  width:38px; height:38px;
-  animation:mgBobR 1.05s ease-in-out infinite;
+.mg-hand svg{ width:100%; height:100%; display:block }
+.mg-hand.is-on{ display:block; animation:mgTap 1.2s ease-in-out infinite }
+.mg-ripple{
+  position:absolute; left:50%; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px;
+  border-radius:50%; border:3px solid rgba(255,255,255,.95);
+  opacity:0; pointer-events:none; display:none; z-index:59;
 }
-.mg-arrow-skip svg{ transform:rotate(-90deg) }
-@keyframes mgBobR{ 0%,100%{ transform:translateX(0) } 50%{ transform:translateX(-8px) } }
-@keyframes mgBob{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-12px) } }
+.mg-hand.is-on + .mg-ripple{ display:block; animation:mgRipple 1.2s ease-out infinite }
+.mg-pulse{ animation:mgPress 1.2s ease-in-out infinite }
+@keyframes mgTap{
+  0%   { transform:translateY(-8px) }
+  44%  { transform:translateY(2px) }
+  56%  { transform:translateY(2px) }
+  78%  { transform:translateY(-8px) }
+  100% { transform:translateY(-8px) }
+}
+@keyframes mgRipple{
+  0%,43%  { opacity:0; transform:scale(.5) }
+  47%     { opacity:.95 }
+  72%     { opacity:0; transform:scale(3.4) }
+  100%    { opacity:0; transform:scale(3.4) }
+}
+@keyframes mgPress{
+  0%,40% { transform:scale(1) }
+  48%    { transform:scale(.96) }
+  58%    { transform:scale(1) }
+  100%   { transform:scale(1) }
+}
 @media (prefers-reduced-motion: reduce){
-  .mg-arrow{ animation:none !important }
+  .mg-hand.is-on{ animation:none !important; transform:translateY(-8px) }
+  .mg-hand.is-on + .mg-ripple{ display:none !important; animation:none !important }
+  .mg-pulse{ animation:none !important }
 }
