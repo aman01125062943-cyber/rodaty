@@ -914,12 +914,18 @@ const CURRICULUM = [
         var gA = groupOf(g2.find.answer);
         var used = {}; used[gA] = 1;
         var keep = [];
-        var cand = (g2.find.choices || []).concat(pool);
-        for (var q3 = 0; q3 < cand.length && keep.length < 3; q3++) {
+        /* تدريج: عدد الخيارات حسب اللي اتدرست قبل كده — ومنجيبش حرف لسه ما اتعلمهوش */
+        var want = taught.length >= 3 ? 4 : (taught.length >= 1 ? 3 : 2);
+        var cand = taught.filter(function (c) { return c !== g2.find.answer; })
+                        .concat((g2.find.choices || []), pool);
+        var need = want - 1;
+        for (var q3 = 0; q3 < cand.length && keep.length < need; q3++) {
           var cc = cand[q3];
           if (!cc || cc === g2.find.answer || keep.indexOf(cc) >= 0) continue;
           var gq = groupOf(cc);
           if (gq >= 0 && used[gq]) continue;      /* مفيش اتنين من نفس العيلة في سؤال واحد */
+          /* لو الخيارات المتدرّسة خلصت، منجيبش حرف جديد غير لو السؤال هيبقى خيار واحد */
+          if (keep.length >= Math.max(1, taught.length - 1) && keep.length >= need - 1 && taught.indexOf(cc) < 0 && taught.length >= 3) continue;
           keep.push(cc);
           if (gq >= 0) used[gq] = 1;
         }
