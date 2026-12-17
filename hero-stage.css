@@ -128,4 +128,5 @@ body.home-mode { overflow: hidden; }
 .hs-logo { z-index: 2 !important; }
 .hs-pup { z-index: 6 !important; }
 
-.who-stars { margin-inline-start: auto; font-size: 13px; font-weight: 900; color: #7A3E12; }
+/* عدّاد النجوم واحد بس — اللي في الهيدر. اللي في الكارت اتشال */
+.who-stars { display: none !important; }
