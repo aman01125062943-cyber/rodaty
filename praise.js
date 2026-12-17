@@ -3,9 +3,9 @@
    وإلا الكليب العام، وإلا مفيش صوت (والنص بيفضل ظاهر بالاسم). */
 /* كل مستوى ليه طريقته في التشجيع — نفس الفكرة بكلام مناسب لسنه */
 const PRAISE_BY_LEVEL = {
-  pre: ['شاطر يا {name}!', 'إيه الشطارة دي يا {name}!', 'برافو يا {name}!', 'تسلم إيدك يا {name}!'],
-  kg1: ['عاش يا {name}!', 'جامد يا {name}!', 'كمّل كده يا {name}!', 'أنت بطل يا {name}!'],
-  kg2: ['برافو يا {name}!', 'شغل نضيف يا {name}!', 'كده يا {name}، كمّل!', 'أنت قدها يا {name}!']
+  pre: ['شاطر يا {name}!', 'برافو يا {name}!', 'تسلم إيدك!', 'إيه الشطارة دي!'],
+  kg1: ['عاش يا {name}!', 'جامد يا {name}!', 'كمّل كده!', 'أنت بطل يا {name}!'],
+  kg2: ['برافو يا {name}!', 'شغل نضيف!', 'كمّل يا {name}!', 'أنت قدها يا {name}!']
 };
 function praiseSet() {
   try {
@@ -64,9 +64,11 @@ const Praise = (function () {
       var inl = document.createElement('div');
       inl.className = 'praise-inline';
       inl.textContent = text;
+      document.body.classList.add('praising');
       step.appendChild(inl);
       setTimeout(function () {
         inl.classList.add('is-out');
+        document.body.classList.remove('praising');
         setTimeout(function () { inl.remove(); }, 240);
       }, 2000);
       return;

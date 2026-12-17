@@ -818,9 +818,9 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 }
 
 /* ===== التشجيع: بانر جوه الخطوة، مش طاير فوق الكروت ===== */
-.praise-inline{ position:fixed; top:8px; bottom:auto; left:50%; transform:translateX(-50%); z-index:200;
-  background:#12A08A; color:#fff; font-weight:900; font-size:19px; text-align:center;
-  padding:10px 18px; border-radius:999px; box-shadow:0 5px 0 #0B7565, 0 8px 20px rgba(0,0,0,.20); max-width:calc(100vw - 32px);
+.praise-inline{ position:fixed; top:6px; bottom:auto; left:50%; transform:translateX(-50%); z-index:200;
+  background:#12A08A; color:#fff; font-weight:900; font-size:17px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  padding:8px 16px; border-radius:999px; box-shadow:0 5px 0 #0B7565, 0 8px 20px rgba(0,0,0,.20); max-width:calc(100vw - 24px);
   animation:pop .2s ease-out; pointer-events:none }
 .praise-inline.is-out{ opacity:0; transition:opacity .22s ease }
 /* ===== بطاقة التلوين (ألوان وأشكال) ===== */
@@ -1355,3 +1355,7 @@ body.dars-mode #btn-parents{ display:none }
 body.dars-mode .letter-page{ display:flex; flex-direction:column; min-height:calc(100dvh - 64px - 88px) }
 body.dars-mode .letter-page > .steps{ flex:1 1 auto; display:flex; flex-direction:column; min-height:0; height:calc(100dvh - 190px) }
 body.dars-mode .letter-page .steps-next{ margin-top:auto }
+
+@media (max-width:379px){ .praise-inline{ font-size:15px; padding:7px 12px } }
+/* والنقط بتختفي وقت ما المدح ظاهر — مفيش حاجة ملزوقة في التوست */
+body.praising .steps-dots{ opacity:0; transition:opacity .15s }
