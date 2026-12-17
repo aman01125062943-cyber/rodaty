@@ -1214,7 +1214,7 @@ const CURRICULUM = [
       '<i class="fx-b fx-4"></i><i class="fx-s fx-5"></i><i class="fx-c fx-6"></i></div>';
     d.setAttribute('data-hero3d', '1');
     /* ارتفاع المشهد نسبي لشاشة الجهاز — يملأ الشاشة بدل ما يتكدس في النص */
-    var hh = Math.max(210, Math.min(268, Math.round((window.innerHeight || 800) * 0.30)));
+    var hh = Math.max(200, Math.min(252, Math.round((window.innerHeight || 800) * 0.285)));
     d.setAttribute("data-h", String(hh));
     d.setAttribute('data-chars', JSON.stringify(['hamza','sagda','tasneem']));
     d.setAttribute('data-balloons', JSON.stringify(balloons || [
@@ -1292,25 +1292,9 @@ const CURRICULUM = [
 
     s.appendChild(whoChip());
 
-    s.appendChild(el('h2', 'section-title', '🎒 اختار مستواك'));
-    var tree = el('div', 'lv-tree');
-    CURRICULUM.forEach(function (lv) {
-      /* الصف المختار وكل اللي قبله بس */
-      if (window.Unlock && !Unlock.canSeeLevel(lv.id)) return;
-      /* كل مرحلة بعالم صاحبها: تمهيدي = سجدة · KG1 = تسنيم · KG2 = حمزة */
-      var OWNER = { pre: { name: 'عالم سجدة', img: 'img/sagda.png' }, kg1: { name: 'عالم تسنيم', img: 'img/tasneem.png' }, kg2: { name: 'عالم حمزة', img: 'img/hamza.png' } };
-      var own = OWNER[lv.id] || null;
-      var a = el('a', 'lv-card ' + lv.color);
-      a.href = '#/level/' + lv.id;
-      a.innerHTML =
-        (own ? '<span class="lvc-face"><img src="' + own.img + '" alt="" width="40" height="40" loading="lazy"></span>' : '<span class="lvc-e">' + lv.emoji + '</span>') +
-        '<span class="lvc-main"><span class="lvc-t">' + lv.name + (own ? ' · ' + own.name : '') + '</span>' +
-        '<span class="lvc-s">' + lv.en + ' · ' + books(bookCount(lv)) + '</span></span>' +
-        '<span class="lvc-go">➜</span>';
-      a.onclick = function () { state.curLevel = lv.id; App.save(); if (window.Sound) Sound.sfx.tap(); };
-      tree.appendChild(a);
-    });
-    s.appendChild(tree);
+    /* المستويات اتشالت من الرئيسية: الرئيسية = التلاتة + الدرس + البلاطات بس.
+       المراحل ليها صفحة من «الأقسام → المراحل». */
+    /* tree مش بتترسم هنا — بتترسم في صفحة المراحل */
     return s;
   };
 

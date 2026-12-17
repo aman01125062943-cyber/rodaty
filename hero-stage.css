@@ -16,7 +16,7 @@
 .hs-r{right:4%}.hs-r::after{right:22px}
 @keyframes hsPop{from{opacity:0;transform:translateY(10px) scale(.86)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.hs-balloon{animation:none}}
-.hero-stage{width:100%;height:clamp(210px,32vh,268px);align-self:stretch;min-height:210px;overflow:hidden}
+.hero-stage{width:100%;height:clamp(200px,30vh,252px);align-self:stretch;min-height:200px;overflow:hidden}
 .welcome .hero-stage{max-width:none}
 /* ===== الرئيسية على الهوية الخضراء #0F4D34 ===== */
 .screen.home{background:linear-gradient(180deg,#EAF4FD 0%,#F7FBFE 45%,#FAF5E6 100%)}
@@ -65,7 +65,7 @@
 .screen.home .hero h2{ font-size:20px !important; margin:0 0 2px !important; }
 .screen.home .hero p{ font-size:14px !important; }
 /* التاب بار ثابت ارتفاعه ٧٢ بكسل — الرئيسية تاخد مساحة تحته عشان آخر كارت يبان كامل */
-.screen.home{ padding-bottom:calc(96px + env(safe-area-inset-bottom)) !important; }
+.screen.home{ padding-bottom:calc(10px + env(safe-area-inset-bottom)) !important; }
 
 /* صف المداخل: ٢×٢ بدل ٣+سطر مكسور (طلب أمين) */
 .home-quick{ grid-template-columns:repeat(2,1fr) !important; }
@@ -96,3 +96,14 @@
 .lvo-t { display: flex; flex-direction: column; gap: 1px; }
 .lvo-t b { font-size: 17px; font-weight: 900; color: #7A3E12; }
 .lvo-t small { font-size: 12px; color: #8A7461; }
+
+/* كارت تحدي صاحب: أقصر شوية عشان الرئيسية تدخل كلها فوق التاب بار */
+.duelo-card{ padding:9px 12px !important; margin:8px 0 !important; }
+.duelo-card .dc-em{ font-size:26px !important; }
+.duelo-card .dc-t{ font-size:14px !important; }
+.duelo-card .dc-go{ padding:7px 13px !important; font-size:12px !important; }
+.screen.home .who{ margin-top:6px !important; }
+
+/* الرئيسية من غير سكرول: مفيش حشو زيادة تحت */
+body.home-mode #app { padding-bottom: 0 !important; }
+body.home-mode { overflow: hidden; }

@@ -937,6 +937,7 @@ var App = (function () {
     document.body.classList.toggle('game-mode', name === 'game');
     document.body.classList.toggle('videos-mode', name === 'videos');
     document.body.classList.toggle('sec-mode', name === 'sections' || name === 'section');
+    document.body.classList.toggle('home-mode', name === 'home' || name === '');
     document.body.classList.toggle('browse-mode',
       ['home', 'level', 'subject', 'book', 'games', 'videos', 'dars', 'duel', 'roster', 'quiz', 'board', 'admin', 'stats', 'duel-online'].indexOf(name) >= 0);
     window.scrollTo(0, 0); pinTop();
