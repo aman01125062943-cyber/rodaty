@@ -190,7 +190,8 @@
         var feet = proj(w, h, o.x, 0.075, o.z);
         var top = proj(w, h, o.x, 1.60, o.z);
         /* سقف الطول: لازم يفضل مكان للفقاعات فوق (٣٤px) وهامش تحت (٦px) */
-        var Hpx = Math.min(Math.round(h - 40), Math.max(140, Math.round((feet.y - top.y) * 2.85)));
+        /* الصورة تتقصّ من الكادر مش تتصغّر: الطول متعلّق بالمساحة المتاحة مش بارتفاع المشهد */
+        var Hpx = Math.round(Math.min(300, Math.max(h - 40, h * 1.22)));
         o.pup.size(Hpx);
         var pw = parseFloat(o.pup.el.style.width) || Math.round(Hpx * 0.36);
         o.wrap.style.width = pw + 'px';
@@ -198,7 +199,7 @@
         o.wrap.style.left = Math.round(feet.x - pw / 2) + 'px';
         /* ننزلهم شوية لتحت عشان الهامش فوق الراس وتحت الرجل يبقى متساوي (٦–٨٪) */
         var topPx = Math.round(feet.y - Hpx + h * 0.19);
-        topPx = Math.max(34, Math.min(topPx, Math.round(h - Hpx - 6)));
+        topPx = Math.max(46, Math.min(topPx, Math.round(h - Hpx - 6)));
         o.wrap.style.top = topPx + 'px';
         o.sh.style.width = Math.round(pw * 0.82) + 'px';
         o.sh.style.height = Math.round(pw * 0.20) + 'px';

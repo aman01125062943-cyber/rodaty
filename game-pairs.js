@@ -28,9 +28,14 @@
 
       var P = pool();
       /* حرفين، كل واحد معاه صورة كلمة بتبدأ بيه */
-      var cands = shuffle(P.correct).filter(function (L) {
-        return (L.words || []).some(function (w) { return picOf(w); });
-      }).slice(0, 2);
+      function candsFrom(list) {
+        return shuffle(list).filter(function (L) {
+          return (L.words || []).some(function (w) { return picOf(w); });
+        }).slice(0, 2);
+      }
+      var cands = candsFrom(P.correct);
+      /* لسه مافيش دروس مفتوحة كفاية؟ نوسّع لكل الحروف بدل ما نطلّع شاشة النتيجة فورًا */
+      if (cands.length < 2 && P.all && P.all !== P.correct) cands = candsFrom(P.all);
       if (cands.length < 2) return Game.result(host, 'pairs', st.ok, onDone);
 
       var cards = [];

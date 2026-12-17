@@ -1214,7 +1214,7 @@ const CURRICULUM = [
       '<i class="fx-b fx-4"></i><i class="fx-s fx-5"></i><i class="fx-c fx-6"></i></div>';
     d.setAttribute('data-hero3d', '1');
     /* ارتفاع المشهد نسبي لشاشة الجهاز — يملأ الشاشة بدل ما يتكدس في النص */
-    var hh = Math.max(240, Math.min(520, Math.round((window.innerHeight || 800) * 0.40)));
+    var hh = Math.max(200, Math.min(300, Math.round((window.innerHeight || 800) * 0.28)));
     d.setAttribute("data-h", String(hh));
     d.setAttribute('data-chars', JSON.stringify(['hamza','girl']));
     d.setAttribute('data-balloons', JSON.stringify(balloons || [
