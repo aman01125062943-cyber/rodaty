@@ -52,7 +52,7 @@
     var hopAge = (now - st.hop) / 1000;
     if (!REDUCED && hopAge >= 0 && hopAge < 0.5) bob -= Math.sin(Math.PI * hopAge / 0.5) * (0.12 * bb.h);
 
-    g.setTransform(k, 0, 0, k, -st.bx * k, -st.by * k);
+    g.setTransform(k, 0, 0, k, -st.bx * k, (-st.by + (st.hopRoom || 0) / s) * k);
     var pcx = bb.x + bb.w / 2, pcy = bb.y + bb.h;
     g.translate(pcx, pcy + bob + sadE * 0.02 * bb.h);
     g.rotate(sway - sadE * 0.02);
@@ -124,8 +124,11 @@
       var s = H / bb.h, dpr = Math.min(2.5, window.devicePixelRatio || 1);
       var wpx = Math.round((bb.w + PAD * 2) * s);
       st.H = H; st.s = s; st.k = s * dpr;
-      cv.style.width = wpx + 'px'; cv.style.height = H + 'px';
-      cv.width = Math.round(wpx * dpr); cv.height = Math.round(H * dpr);
+      /* مساحة فوق الراس للقفزة — من غيرها القفزة بتتقص عند حد الكانفس */
+      st.hopRoom = Math.round(H * 0.16);
+      cv.style.width = wpx + 'px'; cv.style.height = (H + st.hopRoom) + 'px';
+      cv.style.top = (-st.hopRoom) + 'px';
+      cv.width = Math.round(wpx * dpr); cv.height = Math.round((H + st.hopRoom) * dpr);
       el.style.width = wpx + 'px'; el.style.height = H + 'px';
       paint(st, performance.now());
     }
