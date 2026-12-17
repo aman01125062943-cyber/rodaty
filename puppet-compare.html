@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مقارنة: 2D من الشيت مقابل 3D</title>
+<style>
+  body{margin:0;background:#F4F6F8;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;color:#1F2D24}
+  h2{font-size:15px;margin:14px 12px 4px;color:#0F4D34}
+  .row{display:flex;gap:10px;padding:0 10px 10px;align-items:flex-end}
+  .cell{flex:1;background:#fff;border-radius:14px;box-shadow:0 6px 16px rgba(8,37,28,.10);padding:8px 0 0;text-align:center;overflow:hidden}
+  .cell b{display:block;font-size:11px;color:#556459;font-weight:700;padding-bottom:4px}
+  .stage{height:300px;display:flex;align-items:flex-end;justify-content:center;position:relative}
+  canvas{display:block}
+
+  /* ===== العروسة 2D ===== */
+  .pup{position:relative;transform-origin:50% 100%}
+  .pup img{position:absolute;left:0;top:0;display:block;user-select:none;-webkit-user-drag:none;z-index:1}
+  .joint{position:absolute;border-radius:50%;z-index:0}
+  .p-head{transform-origin:50% 96%;animation:pd-tilt 6s ease-in-out infinite}
+  .p-torso{transform-origin:50% 100%;animation:pd-breathe 4s ease-in-out infinite}
+  .p-armL{transform-origin:50% 6%;animation:pd-armL 4.4s ease-in-out infinite}
+  .p-armR{transform-origin:50% 6%;animation:pd-armR 4.4s ease-in-out infinite}
+  .p-legL{transform-origin:50% 2%;animation:pd-legL 5.2s ease-in-out infinite}
+  .p-legR{transform-origin:50% 2%;animation:pd-legR 5.2s ease-in-out infinite}
+  @keyframes pd-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+  @keyframes pd-tilt{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+  @keyframes pd-armL{0%,100%{transform:rotate(1.5deg)}50%{transform:rotate(-1.5deg)}}
+  @keyframes pd-armR{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+  @keyframes pd-legL{0%,100%{transform:rotate(-.6deg)}50%{transform:rotate(.6deg)}}
+  @keyframes pd-legR{0%,100%{transform:rotate(.6deg)}50%{transform:rotate(-.6deg)}}
+  @media (prefers-reduced-motion: reduce){.pup img{animation:none !important}}
+</style>
+</head>
+<body>
+<h2>حمزة</h2>
+<div class="row">
+  <div class="cell"><b>2D — مقصوص من شيت أمين</b><div class="stage" id="p2-hamza"></div></div>
+  <div class="cell"><b>3D — الموديل الحالي</b><div class="stage"><canvas id="c3-hamza" width="300" height="300"></canvas></div></div>
+</div>
+<h2>البنت</h2>
+<div class="row">
+  <div class="cell"><b>2D — مقصوص من شيت أمين</b><div class="stage" id="p2-girl"></div></div>
+  <div class="cell"><b>3D — الموديل الحالي</b><div class="stage"><canvas id="c3-girl" width="300" height="300"></canvas></div></div>
+</div>
+
+<script>
+/* ===== بناء العروسة 2D ===== */
+var FIG = {
+  hamza: { h: 876, w: 311, s: 300 / 876, parts: {
+    head:  { x: 120, y: 8,   w: 248, h: 231 },
+    torso: { x: 138, y: 213, w: 212, h: 289 },
+    armL:  { x: 83,  y: 261, w: 68,  h: 438 },
+    armR:  { x: 337, y: 261, w: 69,  h: 438 },
+    legL:  { x: 120, y: 454, w: 133, h: 444 },
+    legR:  { x: 235, y: 454, w: 140, h: 444 }
+  }, colors: { sweater: '#D97B22', pants: '#2A3550' } },
+  girl: { h: 859, w: 332, s: 300 / 859, parts: {
+    head:  { x: 112, y: 27,  w: 265, h: 227 },
+    torso: { x: 132, y: 228, w: 225, h: 283 },
+    armL:  { x: 73,  y: 275, w: 72,  h: 430 },
+    armR:  { x: 344, y: 275, w: 73,  h: 430 },
+    legL:  { x: 112, y: 464, w: 142, h: 436 },
+    legR:  { x: 235, y: 464, w: 149, h: 436 }
+  }, colors: { sweater: '#F2C43C', pants: '#D9A03A' } }
+};
+function puppet(host, name, folder) {
+  var f = FIG[name], s = f.s;
+  var box = document.createElement('div');
+  box.className = 'pup';
+  box.style.width = Math.round(f.w * s) + 'px';
+  box.style.height = Math.round(f.h * s) + 'px';
+  var order = ['armL', 'armR', 'legL', 'legR', 'torso', 'head'];
+  order.forEach(function (k) {
+    var p = f.parts[k];
+    var img = document.createElement('img');
+    img.src = 'assets/puppet/' + folder + '/' + k + '.png';
+    img.className = 'p-' + k;
+    img.style.left = Math.round((p.x - 0) * s) + 'px';
+    img.style.top = Math.round(p.y * s) + 'px';
+    img.style.width = Math.round(p.w * s) + 'px';
+    img.style.height = Math.round(p.h * s) + 'px';
+    img.style.transformOrigin = (k === 'head') ? '50% 96%' : (k.indexOf('arm') === 0 ? '50% 6%' : '50% 100%');
+    box.appendChild(img);
+  });
+  /* دواير المفاصل بلون الهدوم */
+  function joint(x, y, r, color) {
+    var d = document.createElement('div');
+    d.className = 'joint';
+    d.style.width = d.style.height = (r * 2) + 'px';
+    d.style.left = Math.round(x * s - r) + 'px';
+    d.style.top = Math.round(y * s - r) + 'px';
+    d.style.background = color;
+    box.appendChild(d);
+  }
+  var A = f.parts.armL, B = f.parts.armR, L = f.parts.legL, R = f.parts.legR;
+  joint(A.x + A.w * 0.50, A.y + A.h * 0.13, 6, f.colors.sweater);
+  joint(B.x + B.w * 0.50, B.y + B.h * 0.13, 6, f.colors.sweater);
+  joint(L.x + L.w * 0.50, L.y + L.h * 0.08, 9, f.colors.pants);
+  joint(R.x + R.w * 0.50, R.y + R.h * 0.08, 9, f.colors.pants);
+  host.appendChild(box);
+}
+puppet(document.getElementById('p2-hamza'), 'hamza', 'hamza');
+puppet(document.getElementById('p2-girl'), 'girl', 'tasneem');
+</script>
+
+<script src="vendor/three.min.js"></script>
+<script src="hamza-model.js"></script>
+<script>
+/* ===== نفس الموديل 3D جنبه ===== */
+(function () {
+  function render(id, who) {
+    var cv = document.getElementById(id), T = window.THREE;
+    var host = cv.parentNode;
+    var W = host.clientWidth || 180, H = host.clientHeight || 300;
+    var r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+    r.setPixelRatio(2); r.setSize(W, H, false);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    r.outputColorSpace = T.SRGBColorSpace;
+    var sc = new T.Scene();
+    var cam = new T.PerspectiveCamera(30, W / H, 0.1, 50);
+    cam.position.set(0, 1.75, 6.6); cam.lookAt(0, 1.55, 0);
+    sc.add(new T.HemisphereLight(0xFFFFFF, 0xD8E4DA, 0.9));
+    var d = new T.DirectionalLight(0xFFFFFF, 1.1); d.position.set(2, 4, 4); sc.add(d);
+    var g = buildHamza(T, { who: who });
+    g.position.y = 0.02; g.scale.setScalar(Math.min(0.82, H / 300 * 0.82));
+    sc.add(g);
+    (function loop(t) { g.update(0.016, t / 1000); r.render(sc, cam); requestAnimationFrame(loop); })(0);
+  }
+  render('c3-hamza', 'hamza');
+  render('c3-girl', 'girl');
+})();
+</script>
+</body>
+</html>
