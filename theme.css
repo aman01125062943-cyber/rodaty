@@ -1394,9 +1394,9 @@ body.praising .steps-dots{ opacity:0; transition:opacity .15s }
 body.dars-mode .letter-page.writing-step > .steps{ padding-bottom:0; height:auto; min-height:0 }
 
 @media (max-height:700px){
-  /* 360: صورة صغيرة تفضل موجودة + كانفس أصغر عشان مفيش سكرول */
-  .writing-step .pre-ill{ display:block; max-width:56px; margin:0 auto 4px }
-  .writing-step .tp-canvas{ height:100px; min-height:0 }
+  /* 360: الصورة تتشال خالص (أقل من 64px = طابع بريد) والحرف الباهت جوه الكانفس بيفي بالغرض */
+  .writing-step .pre-ill{ display:none }
+  .writing-step .tp-canvas{ height:160px; min-height:0 }
   .writing-step .tp-head{ display:none }
   .writing-step .step-h{ margin:2px 0 4px }
   .writing-step .steps-dots{ margin:4px 0 6px }
