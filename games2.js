@@ -591,6 +591,7 @@
       case 'colors': return gameColors(host, onDone);
       case 'shapes': return gameShapes(host, onDone);
       case 'tools': return gameTools(host, onDone);
+      case 'listen': return (window.GameEngine ? GameEngine.listenTarget(host, onDone) : onDone && onDone('back'));
       case 'items': return gameItems(host, onDone);
       case 'next': return gameNext(host, onDone);
       case 'platform': return window.startPlatform(host, onDone);

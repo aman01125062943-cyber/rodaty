@@ -1131,6 +1131,12 @@ const CURRICULUM = [
       row.appendChild(b);
     }
     var back = '#/dars/' + bookId + '/' + idx;
+    if (/^kg1-ar-let-/.test(String(ls.id || '')) && window.GameEngine) {
+      add('🎈 اسمع والمس البالونة', 'sun', function () {
+        window.__lessonGame = { kind: 'listen', data: { start: ls.id }, back: back };
+        location.hash = '#/game/listen';
+      });
+    }
     if (g.items && g.items.q) {
       add('🖐️ دوس على الحاجة', 'sun', function () {
         window.__lessonGame = { kind: 'items', data: g.items, back: back };
