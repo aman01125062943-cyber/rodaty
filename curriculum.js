@@ -1526,7 +1526,8 @@ const CURRICULUM = [
       var _sw = lp.__stepsWrap || null;
       var nodes = (_sw && _sw.querySelectorAll) ? _sw.querySelectorAll('.step-node') : null;
       var lastNode = nodes && nodes.length ? nodes[nodes.length - 1] : null;
-      if (gEl && lastNode) lastNode.appendChild(gEl); else s.appendChild(gEl);
+      /* أول حاجة في آخر خطوة: الطفل يشوف اللعبة قبل زرار «العب الأول» */
+      if (gEl && lastNode) lastNode.insertBefore(gEl, lastNode.firstChild); else s.appendChild(gEl);
       return s;
     }
 
