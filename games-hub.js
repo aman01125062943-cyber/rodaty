@@ -72,9 +72,15 @@
     t.textContent = msg; t.classList.add('on');
     clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 1600);
   }
-  /* أرقام لاتينية عن قصد: ٥ العربية بتترسم دايرة زي ٠ في كل الخطوط، فالعدّاد يبان كأنه صفر */
-  function arNum(n) {
-    return String(n);
+  /* أرقام عربية-هندية — مقيس: ٠ عندها ٦٤ بكسل حبر و٥ عندها ٥٧٥، صفر تطابق بينهم */
+  var ARD = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  function arNum(n) { return String(n).replace(/\d/g, function(d){ return ARD[+d]; }); }
+  /* عدّاد بيعرف المفرد والمثنى والجمع: «درس واحد» · «درسان» · «٣ دروس» · «١١ درسًا» */
+  function count(n, one, two, few, many){
+    if(n === 1) return one;
+    if(n === 2) return two;
+    if(n >= 3 && n <= 10) return arNum(n) + ' ' + few;
+    return arNum(n) + ' ' + many;
   }
   function el(tag, cls, html) {
     var e = document.createElement(tag);
@@ -129,7 +135,7 @@
     UNITS.forEach(function (u) {
       var done = u.lessons.filter(function (l) { return (store[u.id + '/' + l.id] || 0) > 0; }).length;
       var b = el('button', 'gh-unit');
-      b.innerHTML = '<span class="u-badge">' + arNum(u.lessons.length) + ' دروس</span>'
+      b.innerHTML = '<span class="u-badge">' + count(u.lessons.length, 'درس واحد', 'درسان', 'دروس', 'درسًا') + '</span>'
         + '<span class="u-emoji">' + icon(u.icon || 'letters') + '</span>'
         + '<span class="u-name">' + u.name + '</span>'
         + '<span class="u-sub">' + u.sub + '</span>'
