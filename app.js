@@ -733,7 +733,7 @@ var App = (function () {
       var cast = el('div', 'play-cast');
       var cell = el('div', 'cast-cell');
       var av = el('img', 'cast-av');
-      av.src = kid.img + '?v=' + (window.ASSET_V || '1');
+      av.src = /^data:/.test(kid.img) ? kid.img : (kid.img + '?v=' + (window.ASSET_V || '1'));
       av.alt = '';
       av.width = 50; av.height = 50;
       av.loading = 'lazy';
