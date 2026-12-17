@@ -1468,6 +1468,11 @@ const CURRICULUM = [
         doneUpTo: (function () { try { return +(localStorage.getItem('rodaty_steps_' + ls.id) || 0); } catch (e) { return 0; } })(),
         onStep: function (i) {
           if (guideL) guideL.arm();
+          /* آخر خطوة (اللعب والكلام): نخفي صورة الدرس الكبيرة عشان المايك والتخطي يبانوا فوق الزرار */
+          try {
+            var _ill = (hostSection && hostSection.querySelector) ? hostSection.querySelector('.pre-ill') : null;
+            if (_ill) _ill.style.display = (i === 2) ? 'none' : '';
+          } catch (e) {}
           /* آخر خطوة: الألعاب تطلع فوق الزرار — الطفل يشوف اللي المفروض يعمله قبل الزرار المقفول */
           try {
             var g = (hostSection && hostSection.querySelector) ? hostSection.querySelector('.lesson-games') : null;
