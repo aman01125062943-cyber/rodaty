@@ -267,7 +267,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     }
   }
   function dealRound(){
-    balloons.forEach(function(b){ if(b.userData.labelEl) b.userData.labelEl.remove(); });
+    /* نفس عيب لعبة صيد الأصوات: البالونات القديمة كانت بتفضل في المشهد وتتراكم */
+    balloons.forEach(function(b){
+      if(b.userData.labelEl) b.userData.labelEl.remove();
+      scene.remove(b);
+      b.traverse(function(o){ if(o.geometry) o.geometry.dispose(); if(o.material && o.material.dispose) o.material.dispose(); });
+    });
     balloons.length = 0;
     mode = (round % 2 === 1) ? 'see' : 'hear';
     var askEl = document.getElementById('asklbl'), hearBtn = document.getElementById('hear');
@@ -420,6 +425,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
   if(window.Speak) Speak.arabic('يلا نلعب');
   requestAnimationFrame(loop);
 
+  window.__n = function(){ return { balloons: balloons.length, kids: scene.children.length }; };
   window.__dbg = function(){
     return { score:score, round:round, target:target, mistakes:mistakes, tier:tier,
              hero:!!hero, heroState:heroState,
