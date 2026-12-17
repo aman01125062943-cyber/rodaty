@@ -10,9 +10,9 @@
                bbox: { x: 147, y: 17, w: 476, h: 999 }, label: 'حمزة' },
     tasneem: { src: 'assets/puppet/school/tasneem-512.webp', arm: { x0: 126, x1: 233, y0: 318, y1: 468 },
                bbox: { x: 135, y: 21, w: 437, h: 991 }, label: 'تسنيم' },
-    /* سجدة قعدة: إيدها مستندة على رجلها — التنفّس والرمشة بس، ومفيش تلويح */
-    sagda:   { src: 'assets/puppet/school/sajda-512.webp', arm: { x0: 247, x1: 318, y0: 789, y1: 922 },
-               bbox: { x: 222, y: 454, w: 323, h: 560 }, pivot: { x: 283, y: 789 }, label: 'سجدة', nowave: true }
+    /* سجدة واقفة بإيد مرفوعة — نفس التلويح زي حمزة وتسنيم، بس أقصر منهم (٧٠.٦٪) */
+    sagda:   { src: 'assets/puppet/school/sajda-512.webp', arm: { x0: 181, x1: 308, y0: 472, y1: 669 },
+               bbox: { x: 185, y: 314, w: 397, h: 700 }, pivot: { x: 244, y: 472 }, label: 'سجدة' }
   };
   SPR.girl = SPR.tasneem;
 

@@ -194,7 +194,7 @@
       pups.forEach(function (o) {
         var feet = proj(w, h, o.x, 0.075, o.z);
         /* سجدة أصغر منهم فعلاً: ٥٦٠/٩٩١ = ٥٦.٦٪ من طول تسنيم — من غير مساواة */
-        var HpxO = (o.pup.name === 'sagda') ? Math.round(Hpx * 0.565) : Hpx;
+        var HpxO = (o.pup.name === 'sagda') ? Math.round(Hpx * 0.706) : Hpx;
         o.pup.size(HpxO);
         var pw = parseFloat(o.pup.el.style.width) || Math.round(HpxO * 0.36);
         o.wrap.style.width = pw + 'px';
