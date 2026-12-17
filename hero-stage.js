@@ -198,7 +198,17 @@
         o.wrap.style.top = Math.round(feet.y - Hpx) + 'px';
         o.sh.style.width = Math.round(pw * 0.82) + 'px';
         o.sh.style.height = Math.round(pw * 0.20) + 'px';
+        o._left = Math.round(feet.x - pw / 2); o._pw = pw;
       });
+      /* الفاصل بين العروستين ٢١ بكسل — بنثبّته بعد ما العرض اتغيّر مع الشيت الجديد */
+      if (pups.length === 2 && pups[0]._pw && pups[1]._pw) {
+        var L = pups[0]._left <= pups[1]._left ? pups : [pups[1], pups[0]];
+        var gap = L[1]._left - (L[0]._left + L[0]._pw);
+        if (Math.abs(gap - 21) <= 14) {
+          L[1]._left = Math.round(L[0]._left + L[0]._pw + 21);
+          L[1].wrap.style.left = L[1]._left + 'px';
+        }
+      }
     }
     function relayout() {
       var w = host.clientWidth || W, h = host.clientHeight || H;

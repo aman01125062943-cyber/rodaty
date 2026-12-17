@@ -1,75 +1,143 @@
-/* عالم حمزة — عرايس 2D مقصوصة من شيت أمين (حمزة · تسنيم)
-   الست قطع: راس، جذع، دراعين، رجلين — كل قطعة div/img بتلف حوالين نقطة المفصل */
+/* عالم حمزة — عرايس 2D من شيت أمين (RGBA 1536×1024 · الولد 0–768 · البنت 768–1536)
+   كل عروسة صورة واحدة متحركة على canvas: تنفّس خفيف، ولمسة = تلويح بالإيد.
+   الـalpha الأصلي زي ما هو، مفيش أي إعادة معالجة. */
 (function () {
-  var FIG = {
-    hamza: { h: 877, w: 311, folder: 'hamza',
-      parts: { head: [71,0,179,241], torso: [59,232,193,398], armL: [0,212,63,398], armR: [243,212,64,398], legL: [51,584,105,293], legR: [155,584,102,293] },
-      orig:  { head: [89,227], torso: [96,390], armL: [44,59], armR: [10,59], legL: [52,8], legR: [51,8] },
-      dots:  {} },
-    girl:  { h: 857, w: 331, folder: 'tasneem',
-      parts: { head: [5,0,320,300], torso: [49,278,234,435], armL: [0,290,72,343], armR: [259,289,73,344], legL: [49,579,119,278], legR: [164,579,119,278] },
-      orig:  { head: [160,282], torso: [117,426], armL: [52,59], armR: [9,59], legL: [59,8], legR: [59,8] },
-      dots:  {} }
-  };
-  var ORDER = ['armL', 'armR', 'legL', 'legR', 'torso', 'head'];
+  var CELL_W = 768, CELL_H = 1024, PAD = 16;
 
-  function create(name) {
-    var f = FIG[name] || FIG.hamza;
-    var el = document.createElement('div');
-    el.className = 'pp pp-' + name;
-    var imgs = {};
-    ORDER.forEach(function (k) {
-      var img = document.createElement('img');
-      img.src = 'assets/puppet/' + f.folder + '/' + k + '.png';
-      img.className = 'pp-' + k;
-      img.alt = '';
-      img.draggable = false;
-      el.appendChild(img);
-      imgs[k] = img;
-    });
-    Object.keys(f.dots).forEach(function (k) {
-      var p = f.parts[k], o = f.orig[k], d = document.createElement('div');
-      d.className = 'pp-joint';
-      d.dataset.r = f.dots[k][0];
-      d.dataset.cx = p[0] + o[0];
-      d.dataset.cy = p[1] + o[1];
-      d.style.background = f.dots[k][1];
-      el.appendChild(d);
-    });
-    function size(H) {
-      H = Math.max(60, Math.round(H));
-      var s = H / f.h;
-      el.style.width = Math.round(f.w * s) + 'px';
-      el.style.height = H + 'px';
-      ORDER.forEach(function (k) {
-        var p = f.parts[k], o = f.orig[k], img = imgs[k];
-        img.style.left = (p[0] * s) + 'px';
-        img.style.top = (p[1] * s) + 'px';
-        img.style.width = (p[2] * s) + 'px';
-        img.style.height = (p[3] * s) + 'px';
-        img.style.transformOrigin = (o[0] * s) + 'px ' + (o[1] * s) + 'px';
-      });
-      var js = el.querySelectorAll('.pp-joint');
-      for (var i = 0; i < js.length; i++) {
-        var r = Math.max(2, Math.round(parseFloat(js[i].dataset.r) * s));
-        js[i].style.width = js[i].style.height = (r * 2) + 'px';
-        js[i].style.left = Math.round(parseFloat(js[i].dataset.cx) * s - r) + 'px';
-        js[i].style.top = Math.round(parseFloat(js[i].dataset.cy) * s - r) + 'px';
+  /* مكان كل عروسة جوه الشيت (نفس إحداثيات الحزمة) + حدود الرسم الفعلية */
+  var SPR = {
+    hamza:   { src: 'assets/puppet/school/hamza.png',   arm: { x0: 482, x1: 640, y0: 196, y1: 394 },
+               bbox: { x: 147, y: 17, w: 476, h: 999 }, label: 'حمزة' },
+    tasneem: { src: 'assets/puppet/school/tasneem.png', arm: { x0: 126, x1: 233, y0: 318, y1: 468 },
+               bbox: { x: 135, y: 21, w: 437, h: 991 }, label: 'تسنيم' }
+  };
+  SPR.girl = SPR.tasneem;
+
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var imgs = {}, list = [], loop = null;
+
+  function load(key) {
+    var sp = SPR[key];
+    if (imgs[key]) return imgs[key];
+    var img = new Image();
+    img.decoding = 'async';
+    img.onload = function () { paintAll(); };
+    img.src = sp.src;
+    imgs[key] = img;
+    return img;
+  }
+
+  function envelope(now, st) {
+    var age = (now - st.started) / 1000;
+    return (!REDUCED && age >= 0 && age < 1.45) ? Math.sin(Math.PI * age / 1.45) : 0;
+  }
+
+  function paint(st, now) {
+    var g = st.ctx, img = imgs[st.key], cv = st.cv;
+    if (!g || !cv.width) return;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, cv.width, cv.height);
+    if (!img || !img.complete || !img.naturalWidth) return;
+
+    var bb = st.bb, s = st.s, k = st.k;
+    var env = envelope(now, st);
+    var age = (now - st.started) / 1000;
+    var waving = env * Math.sin(age * 13) * 13;
+    var sadAge = (now - st.sad) / 1000;
+    var sadE = (!REDUCED && sadAge >= 0 && sadAge < 0.9) ? Math.sin(Math.PI * sadAge / 0.9) : 0;
+
+    var sway = REDUCED ? 0 : Math.sin(now / 470) * 0.005;
+    var bob = REDUCED ? 0 : Math.sin(now / 560) * (0.003 * bb.h);
+
+    g.setTransform(k, 0, 0, k, -st.bx * k, -st.by * k);
+    var pcx = bb.x + bb.w / 2, pcy = bb.y + bb.h;
+    g.translate(pcx, pcy + bob + sadE * 0.02 * bb.h);
+    g.rotate(sway - sadE * 0.02);
+    g.scale(0.974, 0.974);
+    g.translate(-pcx, -pcy);
+
+    var arm = st.arm;
+    function draw(x, y, w, h, dx) {
+      if (w > 0 && h > 0) g.drawImage(img, x, y, w, h, x + (dx || 0), y, w, h);
+    }
+    if (!env) {
+      draw(0, 0, CELL_W, CELL_H);
+    } else {
+      draw(0, 0, CELL_W, arm.y0);
+      draw(0, arm.y1, CELL_W, CELL_H - arm.y1);
+      draw(0, arm.y0, arm.x0, arm.y1 - arm.y0);
+      draw(arm.x1, arm.y0, CELL_W - arm.x1, arm.y1 - arm.y0);
+      for (var y = arm.y0; y < arm.y1; y += 4) {
+        var kk = (y - arm.y0) / (arm.y1 - arm.y0);
+        var dx = waving * Math.sin(Math.PI * kk) * Math.pow(1 - kk, 0.7);
+        draw(arm.x0, y, arm.x1 - arm.x0, Math.min(4, arm.y1 - y), dx);
       }
     }
-    size(300);
-    return { el: el, size: size, name: name };
   }
 
-  var timers = [];
+  function paintAll() { var now = performance.now(); for (var i = 0; i < list.length; i++) paint(list[i], now); }
+
+  function tick(now) {
+    if (!document.hidden) for (var i = 0; i < list.length; i++) paint(list[i], now);
+    loop = requestAnimationFrame(tick);
+  }
+
+  function wave(st) { st.started = performance.now(); }
+
+  function create(name) {
+    var key = SPR[name] ? name : 'hamza';
+    var sp = SPR[key], bb = sp.bbox;
+    load(key);
+
+    var el = document.createElement('div');
+    el.className = 'pp pp-' + key;
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('aria-label', sp.label + '، دوس عشان يسلّم عليك');
+    var cv = document.createElement('canvas');
+    cv.className = 'pp-cv';
+    cv.setAttribute('aria-hidden', 'true');
+    el.appendChild(cv);
+
+    var st = {
+      key: key, el: el, cv: cv, ctx: cv.getContext('2d'), arm: sp.arm, bb: bb,
+      bx: bb.x - PAD, by: bb.y - PAD, H: 300, s: 1, k: 1, started: -1e9, sad: -1e9
+    };
+    list.push(st);
+    if (!loop && !REDUCED) loop = requestAnimationFrame(tick);
+
+    el.addEventListener('pointerdown', function (e) { e.stopPropagation(); wave(st); });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wave(st); }
+    });
+
+    function size(H) {
+      H = Math.max(60, Math.round(H));
+      var s = H / bb.h, dpr = Math.min(2.5, window.devicePixelRatio || 1);
+      var wpx = Math.round((bb.w + PAD * 2) * s);
+      st.H = H; st.s = s; st.k = s * dpr;
+      cv.style.width = wpx + 'px'; cv.style.height = H + 'px';
+      cv.width = Math.round(wpx * dpr); cv.height = Math.round(H * dpr);
+      el.style.width = wpx + 'px'; el.style.height = H + 'px';
+      paint(st, performance.now());
+    }
+    size(300);
+
+    return { el: el, size: size, name: key, wave: function () { wave(st); } };
+  }
+
+  var byEl = new WeakMap();
   function react(el, kind) {
     if (!el) return;
-    el.classList.remove('pp-good', 'pp-bad');
-    void el.offsetWidth;
-    el.classList.add(kind === 'bad' ? 'pp-bad' : 'pp-good');
-    clearTimeout(el._ppT);
-    el._ppT = setTimeout(function () { el.classList.remove('pp-good', 'pp-bad'); }, 950);
+    var st = byEl.get(el) || findSt(el);
+    if (!st) return;
+    byEl.set(el, st);
+    if (kind === 'bad') st.sad = performance.now(); else wave(st);
+  }
+  function findSt(el) {
+    for (var i = 0; i < list.length; i++) if (list[i].el === el) return list[i];
+    return null;
   }
 
-  window.Puppet = { create: create, react: react, FIG: FIG };
+  window.Puppet = { create: create, react: react, SPR: SPR, reduced: REDUCED };
 })();

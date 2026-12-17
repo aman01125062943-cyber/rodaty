@@ -1,34 +1,7 @@
-/* ===== عرايس 2D ===== */
-.pp{position:relative;display:block;transform-origin:50% 100%}
-.pp img{position:absolute;left:0;top:0;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none;z-index:1}
-.pp-joint{position:absolute;border-radius:50%;z-index:0}
-.pp-head{transform-origin:50% 96%;animation:pp-tilt 6s ease-in-out infinite}
-.pp-torso{animation:pp-breathe 4s ease-in-out infinite}
-/* مفيش تأرجح دراعات ولا رجلين في الوقفة — التنفّس بس */
-@keyframes pp-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-0.55%)}}
-@keyframes pp-tilt{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(.8deg)}}
-
-/* صح: الراس ترفع شوية والدراع اليمين تطلع */
-.pp-good .pp-head{animation:pp-gHead .8s ease-out both}
-.pp-good .pp-armR{animation:pp-gArm .8s ease-out both}
-.pp-good .pp-torso{animation:pp-gBody .8s ease-out both}
-@keyframes pp-gHead{0%{transform:rotate(0)}40%{transform:rotate(-7deg)}75%{transform:rotate(-7deg)}100%{transform:rotate(0)}}
-@keyframes pp-gArm{0%{transform:rotate(0)}40%{transform:rotate(-7deg)}75%{transform:rotate(-7deg)}100%{transform:rotate(0)}}
-@keyframes pp-gBody{0%{transform:translateY(0)}40%{transform:translateY(-2%)}75%{transform:translateY(-2%)}100%{transform:translateY(0)}}
-
-/* غلط: الراس تميل للجنب والجذع يهزّ */
-.pp-bad .pp-head{animation:pp-bHead .8s ease-out both}
-.pp-bad .pp-armL{animation:pp-bArmL .8s ease-out both}
-.pp-bad .pp-armR{animation:pp-bArmR .8s ease-out both}
-@keyframes pp-bHead{0%{transform:rotate(0)}25%{transform:rotate(6deg)}55%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
-@keyframes pp-bArmL{0%{transform:rotate(0)}45%{transform:rotate(6deg)}100%{transform:rotate(0)}}
-@keyframes pp-bArmR{0%{transform:rotate(0)}45%{transform:rotate(-6deg)}100%{transform:rotate(0)}}
-
-@media (prefers-reduced-motion: reduce){
-  .pp-head,.pp-torso,.pp-armL,.pp-armR,.pp-legL,.pp-legR,
-  .pp-good .pp-head,.pp-good .pp-armR,.pp-good .pp-torso,
-  .pp-bad .pp-head,.pp-bad .pp-armL,.pp-bad .pp-armR{animation:none !important}
-}
+/* ===== عرايس 2D (شيت أمين) ===== */
+.pp{position:relative;display:block;transform-origin:50% 100%;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pp-cv{position:absolute;left:0;top:0;display:block;pointer-events:auto;user-select:none;-webkit-user-drag:none}
+.pp:focus-visible{outline:2px solid #B8893A;outline-offset:4px;border-radius:12px}
 
 /* ===== داخل الألعاب: العروسة فوق الكانفس ===== */
 .game-pup{position:fixed;z-index:4;pointer-events:none}
