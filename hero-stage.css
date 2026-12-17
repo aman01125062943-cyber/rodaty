@@ -46,3 +46,22 @@
 .hero-fx .fx-6{right:26%;top:62%;animation:fxFloat 9.2s ease-in-out infinite .9s}
 @keyframes fxFloat{0%,100%{transform:translate3d(0,0,0) rotate(-4deg)}50%{transform:translate3d(0,-14px,0) rotate(6deg)}}
 @media (prefers-reduced-motion: reduce){.hero-fx i{animation:none}}
+
+/* ===== ضغط الرئيسية (طلب أمين): كارت الاسم أصغر، الصورة تطلع فوق، آخر كارت يبان كامل ===== */
+.me-bar{
+  padding:4px 10px !important;
+  margin:3px 0 2px !important;
+  border-width:2px !important;
+  border-radius:12px !important;
+  gap:6px !important;
+}
+.me-bar .mb-av{ font-size:16px !important; }
+.me-bar .mb-name{ font-size:14px !important; }
+.me-bar .mb-stars{ display:none !important; }   /* العدّاد المكرر: بنسيب اللي في الهيدر */
+
+.screen.home .hero{ padding-top:0 !important; padding-bottom:4px !important; }
+.screen.home .hero-inner{ min-height:56px !important; }
+.screen.home .hero h2{ font-size:20px !important; margin:0 0 2px !important; }
+.screen.home .hero p{ font-size:14px !important; }
+/* التاب بار ثابت ارتفاعه ٧٢ بكسل — الرئيسية تاخد مساحة تحته عشان آخر كارت يبان كامل */
+.screen.home{ padding-bottom:calc(96px + env(safe-area-inset-bottom)) !important; }
