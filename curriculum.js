@@ -958,7 +958,7 @@ const CURRICULUM = [
       for (var k4 in g) if (Object.prototype.hasOwnProperty.call(g, k4)) g4[k4] = g[k4];
       if (!g4.find || !g4.find.answer) g4.find = { answer: isAr ? App.arNum(num) : String(num), choices: poolN, numPool: poolN };
       /* تمهيدي (أرقام عربية): لعبة تانية — اتتبّع الرقم بإيدك */
-      if (isAr && !g4.trace) g4.trace = App.arNum(num);
+      if (isAr && !g4.traceNum) g4.traceNum = num;
       g = g4;
     })();
 
@@ -1066,6 +1066,9 @@ const CURRICULUM = [
     var back = '#/dars/' + bookId + '/' + idx;
     if (g.trace) {
       add('✍️ اتتبّع ' + g.trace, 'teal', function () { location.hash = '#/trace/' + encodeURIComponent(g.trace); });
+    }
+    if (g.traceNum) {
+      add('✍️ اتتبّع ' + App.arNum(g.traceNum), 'teal', function () { location.hash = '#/trace/num/' + (g.traceNum - 1); });
     }
     if (g.find && g.find.answer && (g.find.choices || []).length) {
       add('👂 اسمع واختار', 'sun', function () {
