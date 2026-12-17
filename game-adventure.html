@@ -49,7 +49,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
 </head><body>
 <canvas id="c"></canvas>
 <div id="labels"></div>
-<div id="hud"><span id="round">○○○○○</span><span id="stars">⭐ 0</span></div>
+<div id="hud"><span id="round">○○○○○</span><span id="stars">⭐ ٠</span></div>
 <div id="target"><div><small id="asklbl">دور على حرف</small><b id="target-letter">—</b></div>
 <button id="hear" aria-label="اسمع تاني">🔊</button></div>
 <button id="back" aria-label="رجوع">↩</button>
@@ -75,6 +75,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
 
   /* ===== الجمل اللي هتتسجل: بنجرّب الكليب الأول، ولو مش موجود بننطق بالنظام، ولو مفيش نطق عربي بنسكت =====
      تحط الملف في assets/sounds/line-<key>.mp3 ويشتغل تلقائي من غير أي تعديل كود. */
+  function AR(n){ return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+
+  function winMistakes(n){
+    return n === 1 ? 'خلصت بمحاولة زيادة واحدة'
+      : n === 2 ? 'خلصت بمحاولتين زيادة'
+      : (n <= 10 ? 'خلصت بـ' + AR(n) + ' محاولات زيادة' : 'خلصت بـ' + AR(n) + ' محاولة زيادة');
+  }
   var LINES = {
     bravo:     { key:'line-bravo',      text:'برافو يا بطل' },
     ahsant:    { key:'line-ahsant',     text:'أحسنت' },
@@ -304,7 +311,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     }
     busy = true;
     b.userData.dead = true; b.visible = false; b.userData.labelEl.style.display = 'none';
-    score++; scoreEl.textContent = '⭐ ' + score;
+    score++; scoreEl.textContent = '⭐ ' + AR(score);
     sfx('pop'); setTimeout(function(){ sfx('correct'); }, 90);
     heroSet('celebrate');
     hearLetter(b.userData.letter);
@@ -322,7 +329,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     sfx('win');
     roundEl.textContent = '●●●●●';
     document.getElementById('ws').textContent = mistakes === 0 ? '⭐⭐⭐' : (mistakes <= 2 ? '⭐⭐' : '⭐');
-    document.getElementById('wp').textContent = mistakes === 0 ? 'خلصت من غير ولا غلطة' : ('خلصت بـ' + mistakes + ' محاولة زيادة');
+    document.getElementById('wp').textContent = mistakes === 0 ? 'خلصت من غير ولا محاولة زيادة' : winMistakes(mistakes);
     document.getElementById('win').classList.add('on');
     sayLine(mistakes === 0 ? 'allstars' : 'lessondone');
   }

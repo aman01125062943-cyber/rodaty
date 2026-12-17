@@ -44,12 +44,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
 </head><body>
 <canvas id="c"></canvas>
 <div id="labels"></div>
-<div id="hud"><span id="round">الجولة 1/5</span><span id="stars">⭐ 0</span></div>
+<div id="hud"><span id="round">الجولة ١/٥</span><span id="stars">⭐ ٠</span></div>
 <div id="ask"><div><small>اسمع الحرف</small></div><button id="hear" aria-label="اسمع تاني">🔊</button></div>
 <button id="back" aria-label="رجوع">↩</button>
 <div id="hint">دوس على السمكة اللي عليها الحرف اللي سمعته</div>
 <div id="win"><div class="card">
-  <h2>برافو يا بطل!</h2><p id="wp">خلصت الجولات</p><div class="stars" id="ws">⭐⭐⭐</div>
+  <h2>برافو!</h2><p id="wp">خلصت الجولات</p><div class="stars" id="ws">⭐⭐⭐</div>
   <button id="again">العَب تاني</button><button class="alt" id="hub">الألعاب</button>
 </div></div>
 <script src="vendor/three.min.js"></script>
@@ -67,6 +67,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
   var LETTERS = (Q.get('letters') || 'بَ,تَ,سَ,نَ,مَ,لَ,حَ,رَ').split(',').map(function(s){return s.trim();}).filter(Boolean);
   var ROUNDS = 5;
 
+  function AR(n){ return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+
+  function winMistakes(n){
+    return n === 1 ? 'خلصت بمحاولة زيادة واحدة'
+      : n === 2 ? 'خلصت بمحاولتين زيادة'
+      : (n <= 10 ? 'خلصت بـ' + AR(n) + ' محاولات زيادة' : 'خلصت بـ' + AR(n) + ' محاولة زيادة');
+  }
   var LINES = {
     bravo:{key:'line-bravo',text:'برافو يا بطل'}, ahsant:{key:'line-ahsant',text:'أحسنت'},
     qarrab:{key:'line-qarrab',text:'قربت'}, tryagain:{key:'line-tryagain',text:'حاول تاني'},
@@ -235,7 +242,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     var set = [t].concat(pool.slice(0, 3));   /* 4 حروف مختلفة — مفيش تكرار */
     set.sort(function(){ return Math.random()-0.5; });
     set.forEach(function(ch,i){ makeFish(i, ch); });
-    roundEl.textContent = 'الجولة ' + round + '/' + ROUNDS;
+    roundEl.textContent = 'الجولة ' + AR(round) + '/' + AR(ROUNDS);
     setTimeout(function(){ hearLetter(t); }, 420);
   }
 
@@ -259,7 +266,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     }
     busy = true;
     f.userData.caught = true; f.visible = false; f.userData.labelEl.style.display = 'none';
-    score++; scoreEl.textContent = '⭐ ' + score;
+    score++; scoreEl.textContent = '⭐ ' + AR(score);
     sfx('pop'); setTimeout(function(){ sfx('correct'); }, 90);
     heroSet('celebrate');
     hearLetter(f.userData.letter);
@@ -276,7 +283,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
   function finish(){
     sfx('win');
     document.getElementById('ws').textContent = mistakes === 0 ? '⭐⭐⭐' : (mistakes <= 2 ? '⭐⭐' : '⭐');
-    document.getElementById('wp').textContent = mistakes === 0 ? 'صطدت كل الحروف من غير غلطة' : ('خلصت بـ' + mistakes + ' محاولة زيادة');
+    document.getElementById('wp').textContent = mistakes === 0 ? 'صطدت كل الحروف من غير ولا محاولة زيادة' : winMistakes(mistakes);
     document.getElementById('win').classList.add('on');
     sayLine(mistakes === 0 ? 'allstars' : 'lessondone');
   }
