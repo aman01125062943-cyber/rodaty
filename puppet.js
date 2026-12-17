@@ -6,9 +6,9 @@
 
   /* مكان كل عروسة جوه الشيت (نفس إحداثيات الحزمة) + حدود الرسم الفعلية */
   var SPR = {
-    hamza:   { src: 'assets/puppet/school/hamza.png',   arm: { x0: 482, x1: 640, y0: 196, y1: 394 },
+    hamza:   { src: 'assets/puppet/school/hamza-512.webp',   arm: { x0: 482, x1: 640, y0: 196, y1: 394 },
                bbox: { x: 147, y: 17, w: 476, h: 999 }, label: 'حمزة' },
-    tasneem: { src: 'assets/puppet/school/tasneem.png', arm: { x0: 126, x1: 233, y0: 318, y1: 468 },
+    tasneem: { src: 'assets/puppet/school/tasneem-512.webp', arm: { x0: 126, x1: 233, y0: 318, y1: 468 },
                bbox: { x: 135, y: 21, w: 437, h: 991 }, label: 'تسنيم' }
   };
   SPR.girl = SPR.tasneem;
@@ -60,8 +60,10 @@
     g.translate(-pcx, -pcy);
 
     var arm = st.arm;
+    /* الصورة بقت WebP بنص المقاس — إحداثيات المصدر بتتحوّل، وإحداثيات الرسم زي ما هي */
+    var sf = img.naturalWidth / CELL_W;
     function draw(x, y, w, h, dx) {
-      if (w > 0 && h > 0) g.drawImage(img, x, y, w, h, x + (dx || 0), y, w, h);
+      if (w > 0 && h > 0) g.drawImage(img, x * sf, y * sf, w * sf, h * sf, x + (dx || 0), y, w, h);
     }
     if (!env) {
       draw(0, 0, CELL_W, CELL_H);
