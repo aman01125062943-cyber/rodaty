@@ -112,7 +112,7 @@ var Game = (function () {
       if (useLG && LG.data.say_key && window.Voice) { setTimeout(function () { Voice.play(LG.data.say_key); }, 260); }
       p.appendChild(spk);
       host.appendChild(p);
-      var grid = el('div', 'opts ' + (n === 2 ? 'two' : n === 3 ? 'three' : 'four'));
+      var grid = el('div', 'opts ' + (opts.length === 2 ? 'two' : opts.length === 3 ? 'three' : 'four'));
       opts.forEach(function (L) {
         var b = el('button', 'opt', L.ch);
         b.type = 'button';
@@ -156,7 +156,7 @@ var Game = (function () {
       else spk.style.display = 'none';
       p.appendChild(spk);
       host.appendChild(p);
-      var grid = el('div', 'opts ' + (n === 2 ? 'two' : n === 3 ? 'three' : 'four'));
+      var grid = el('div', 'opts ' + (opts.length === 2 ? 'two' : opts.length === 3 ? 'three' : 'four'));
       opts.forEach(function (X) {
         var b = el('button', 'opt', X.ch);
         b.type = 'button';
