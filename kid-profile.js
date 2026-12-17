@@ -162,6 +162,7 @@
     row.style.cssText = 'display:flex;gap:12px;justify-content:center;align-items:flex-start;flex-wrap:wrap';
     var cells = [];
     function rebuildCells() {
+      if (!row) return;   /* لسه اتبنى قبل الصف */
       row.innerHTML = '';
       cells = [];
       CHARS.forEach(function (c) { addCell(c.id, c.name, c.img, c.color); });
@@ -186,6 +187,8 @@
         pick = id;
         cells.forEach(function (o) { o.b.style.borderColor = '#E9D3AE'; o.t.textContent = ''; });
         b.style.borderColor = color; tick.textContent = '✅';
+        /* «جرّب صورة تانية» مالهاش معنى لو اختار شخصية جاهزة */
+        preview.style.display = (id === 'custom' && customData) ? 'block' : 'none';
         if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap();
       };
       cells.push({ b: b, t: tick });

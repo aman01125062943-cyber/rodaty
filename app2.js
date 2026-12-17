@@ -551,7 +551,10 @@
     var jou = el('button', 'btn teal', '🗺️ خريطة رحلتي');
     jou.type = 'button';
     jou.onclick = function () { App.go('#/journey'); };
-    albumRow.appendChild(alb); albumRow.appendChild(jou);
+    var bd = el('button', 'btn sun', '🏅 لوحة الشطار');
+    bd.type = 'button';
+    bd.onclick = function () { App.go('#/board'); };
+    albumRow.appendChild(alb); albumRow.appendChild(jou); albumRow.appendChild(bd);
     s.appendChild(albumRow);
 
     var back = el('button', 'btn ghost wide', '🏠 رجوع للبيت');

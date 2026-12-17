@@ -29,6 +29,24 @@
     }
   } catch (e) {}
 
+  /* صورة الطفل: كرتونته لو دي شخصيته على الجهاز ده، وإلا الأفاتار العادي */
+  function avatarHTML(p, cls) {
+    var kid = null;
+    try { kid = (window.KidProfile && KidProfile.get()) ? KidProfile.get() : null; } catch (e) {}
+    var curId = (App.currentProfileId ? App.currentProfileId() : null);
+    if (kid && kid.who === 'custom' && kid.img && p && p.id === curId) {
+      return '<img class="' + cls + '-img" src="' + kid.img + '" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid #FFD34E;display:inline-block;vertical-align:middle">';
+    }
+    return '<span class="' + cls + '">' + ((p && p.avatar) || '🙂') + '</span>';
+  }
+  function nameOf(p) {
+    var kid = null;
+    try { kid = (window.KidProfile && KidProfile.get()) ? KidProfile.get() : null; } catch (e) {}
+    var curId = (App.currentProfileId ? App.currentProfileId() : null);
+    if (kid && kid.name && p && p.id === curId) return kid.name;
+    return (p && p.name) || 'بَطَل';
+  }
+
   App.Screens.board = function () {
     var s = el('section', 'screen board');
     var list = rows();
@@ -51,8 +69,8 @@
       var card = el('div', 'bp-card ' + (p.color || 'coral') + (i === 0 ? ' first' : ''));
       card.innerHTML =
         '<span class="bp-medal">' + medals[i] + '</span>' +
-        '<span class="bp-av">' + (p.avatar || '🙂') + '</span>' +
-        '<span class="bp-name">' + (p.name || 'بَطَل') + '</span>' +
+        avatarHTML(p, 'bp-av') +
+        '<span class="bp-name">' + nameOf(p) + '</span>' +
         '<span class="bp-nums">⭐ ' + ar(p.stars || 0) + ' نجمة · ' + ar(lessonsDone(p)) + ' درس</span>';
       podium.appendChild(card);
     });
@@ -63,8 +81,8 @@
       var wrap = el('div', 'board-rest');
       rest.forEach(function (p) {
         var r = el('div', 'br-row');
-        r.innerHTML = '<span class="br-av">' + (p.avatar || '🙂') + '</span>' +
-          '<span class="br-name">' + (p.name || 'بَطَل') + '</span>' +
+        r.innerHTML = avatarHTML(p, 'br-av') +
+          '<span class="br-name">' + nameOf(p) + '</span>' +
           '<span class="br-nums">⭐ ' + ar(p.stars || 0) + ' نجمة · ' + ar(lessonsDone(p)) + ' درس</span>';
         wrap.appendChild(r);
       });
