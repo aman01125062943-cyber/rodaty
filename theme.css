@@ -1328,7 +1328,7 @@ body.game-mode .ball .ball-letter{ font-size:24px; padding:4px 10px }
   display:flex; align-items:center; justify-content:center; gap:14px;
 }
 .sa-h{ font-size:15px; font-weight:900; color:#8A7461 }
-.sa-ch{ font-family:'LetterAmiri','Amiri',serif; font-size:104px; font-weight:700; color:#4A3427; line-height:1.15; margin:0; -webkit-text-stroke:1.6px #4A3427 }
+.sa-ch{ font-family:Tajawal,Cairo,system-ui,sans-serif; font-size:112px; font-weight:900; color:#4A3427; line-height:1.08; margin:0; -webkit-text-stroke:5px #4A3427; paint-order:stroke fill }
 .sa-ch span{ display:inline-block; padding:0 6px }
 .say-along.is-now{ animation:sayNow 1.3s ease-in-out 2 }
 @keyframes sayNow{ 0%,100%{ transform:scale(1) } 50%{ transform:scale(1.04) } }
