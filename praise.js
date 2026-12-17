@@ -1,6 +1,22 @@
 /* عالم حمزة — تشجيع باسم الطفل
    النص دايمًا فيه اسم الطفل من البروفايل. الصوت: كليب باسم الطفل لو موجود،
    وإلا الكليب العام، وإلا مفيش صوت (والنص بيفضل ظاهر بالاسم). */
+/* كل مستوى ليه طريقته في التشجيع — نفس الفكرة بكلام مناسب لسنه */
+const PRAISE_BY_LEVEL = {
+  pre: ['شاطر يا {name}!', 'إيه الشطارة دي يا {name}!', 'برافو يا {name}!', 'تسلم إيدك يا {name}!'],
+  kg1: ['عاش يا {name}!', 'جامد يا {name}!', 'كمّل كده يا {name}!', 'أنت بطل يا {name}!'],
+  kg2: ['برافو يا {name}!', 'شغل نضيف يا {name}!', 'كده يا {name}، كمّل!', 'أنت قدها يا {name}!']
+};
+function praiseSet() {
+  try {
+    var st = (window.App && App.state) || {};
+    var lv = String(st.curLevel || st.level || '').toLowerCase();
+    if (/kg2/.test(lv)) return PRAISE_BY_LEVEL.kg2;
+    if (/kg1/.test(lv)) return PRAISE_BY_LEVEL.kg1;
+    if (/pre|تمهيد/.test(lv)) return PRAISE_BY_LEVEL.pre;
+  } catch (e) {}
+  return PRAISE_BY_LEVEL.pre;
+}
 const PRAISE_PHRASES = [
   'شاطر يا {name}!',
   'برافو يا {name}!',
@@ -25,8 +41,9 @@ const Praise = (function () {
   }
 
   function pick() {
-    var i = Math.floor(Math.random() * PRAISE_PHRASES.length);
-    if (i === last) { i = (i + 1) % PRAISE_PHRASES.length; }
+    var set = praiseSet();
+    var i = Math.floor(Math.random() * set.length);
+    if (i === last) { i = (i + 1) % set.length; }
     last = i;
     return i;
   }
@@ -70,7 +87,7 @@ const Praise = (function () {
   function show() {
     var name = childName();
     var i = pick();
-    var text = PRAISE_PHRASES[i].replace('{name}', name || 'بَطَل');
+    var text = praiseSet()[i].replace('{name}', name || 'بَطَل');
     toast(text);
     /* الصوت: كليب بالاسم لو موجود، وإلا صوت الجهاز العربي، وإلا الكليب العام */
     var key = clipKey(i, name);
