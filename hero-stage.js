@@ -165,8 +165,9 @@
 
     /* ===== العرايس 2D مكان الموديل 3D ===== */
     var names = opt.chars || ['hamza', 'girl'];
-    var xs = names.length > 2 ? [-1.45, 0.15, 1.45] : [-0.85, 1.0];
-    var zs = names.length > 2 ? [0.55, 0.45, 0.55] : [0.55, 0.45];
+    var xs = names.length > 2 ? [-1.62, 0.04, 1.62] : [-0.85, 1.0];
+    /* سجدة في النص وقدّام شوية عشان تبان كاملة بين الاتنين */
+    var zs = names.length > 2 ? [0.55, 0.95, 0.55] : [0.55, 0.45];
     var pups = [];
     function proj(w, h, x, y, z) {
       var v = new T.Vector3(x, y, z).project(cam);
@@ -192,14 +193,16 @@
         /* سقف الطول: لازم يفضل مكان للفقاعات فوق (٣٤px) وهامش تحت (٦px) */
         /* الصورة تتقصّ من الكادر مش تتصغّر: الطول متعلّق بالمساحة المتاحة مش بارتفاع المشهد */
         var Hpx = Math.round(Math.min(300, Math.max(h - 40, h * 1.22)));
-        o.pup.size(Hpx);
-        var pw = parseFloat(o.pup.el.style.width) || Math.round(Hpx * 0.36);
+        /* سجدة أصغر منهم فعلاً: ٥٦٠/٩٩١ = ٥٦.٦٪ من طول تسنيم — من غير مساواة */
+        var HpxO = (o.pup.name === 'sagda') ? Math.round(Hpx * 0.565) : Hpx;
+        o.pup.size(HpxO);
+        var pw = parseFloat(o.pup.el.style.width) || Math.round(HpxO * 0.36);
         o.wrap.style.width = pw + 'px';
-        o.wrap.style.height = Hpx + 'px';
+        o.wrap.style.height = HpxO + 'px';
         o.wrap.style.left = Math.round(feet.x - pw / 2) + 'px';
         /* ننزلهم شوية لتحت عشان الهامش فوق الراس وتحت الرجل يبقى متساوي (٦–٨٪) */
-        var topPx = Math.round(feet.y - Hpx + h * 0.19);
-        topPx = Math.max(46, Math.min(topPx, Math.round(h - Hpx - 6)));
+        var topPx = Math.round(feet.y - HpxO + h * 0.19);
+        topPx = Math.max(46, Math.min(topPx, Math.round(h - HpxO - 6)));
         o.wrap.style.top = topPx + 'px';
         o.sh.style.width = Math.round(pw * 0.82) + 'px';
         o.sh.style.height = Math.round(pw * 0.20) + 'px';

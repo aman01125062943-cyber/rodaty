@@ -4,7 +4,8 @@
   var active = false, timer = null;
   var SEQ = [
     { key: 'line-hi_boy', side: 0, who: 'حمزة' },
-    { key: 'line-letsplayfull_girl', side: 1, who: 'تسنيم' }
+    { key: 'line-hi_sagda', side: 1, who: 'سجدة' },
+    { key: 'line-letsplayfull_girl', side: 2, who: 'تسنيم' }
   ];
   function bals() { return [].slice.call(document.querySelectorAll('.hs-balloon')); }
   function log(o) { if (window.__heroLog) window.__heroLog.push(o); }

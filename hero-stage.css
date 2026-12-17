@@ -12,6 +12,7 @@
   border-right:1px solid #E4DCC6;border-bottom:1px solid #E4DCC6;transform:rotate(45deg);
 }
 .hs-l{left:4%}.hs-l::after{left:22px}
+.hs-c{left:50%;transform:translateX(-50%);top:56px}.hs-c::after{left:50%;margin-left:-7px}
 .hs-r{right:4%}.hs-r::after{right:22px}
 @keyframes hsPop{from{opacity:0;transform:translateY(10px) scale(.86)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.hs-balloon{animation:none}}

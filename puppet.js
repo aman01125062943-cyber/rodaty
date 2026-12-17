@@ -9,7 +9,10 @@
     hamza:   { src: 'assets/puppet/school/hamza-512.webp',   arm: { x0: 482, x1: 640, y0: 196, y1: 394 },
                bbox: { x: 147, y: 17, w: 476, h: 999 }, label: 'حمزة' },
     tasneem: { src: 'assets/puppet/school/tasneem-512.webp', arm: { x0: 126, x1: 233, y0: 318, y1: 468 },
-               bbox: { x: 135, y: 21, w: 437, h: 991 }, label: 'تسنيم' }
+               bbox: { x: 135, y: 21, w: 437, h: 991 }, label: 'تسنيم' },
+    /* سجدة قعدة: إيدها مستندة على رجلها — التنفّس والرمشة بس، ومفيش تلويح */
+    sagda:   { src: 'assets/puppet/school/sajda-512.webp', arm: { x0: 247, x1: 318, y0: 789, y1: 922 },
+               bbox: { x: 222, y: 454, w: 323, h: 560 }, pivot: { x: 283, y: 789 }, label: 'سجدة', nowave: true }
   };
   SPR.girl = SPR.tasneem;
 
@@ -65,7 +68,7 @@
     function draw(x, y, w, h, dx) {
       if (w > 0 && h > 0) g.drawImage(img, x * sf, y * sf, w * sf, h * sf, x + (dx || 0), y, w, h);
     }
-    if (!env) {
+    if (!env || st.nowave) {
       draw(0, 0, CELL_W, CELL_H);
     } else {
       draw(0, 0, CELL_W, arm.y0);
@@ -105,7 +108,7 @@
     el.appendChild(cv);
 
     var st = {
-      key: key, el: el, cv: cv, ctx: cv.getContext('2d'), arm: sp.arm, bb: bb,
+      key: key, el: el, cv: cv, ctx: cv.getContext('2d'), arm: sp.arm, bb: bb, nowave: !!sp.nowave,
       bx: bb.x - PAD, by: bb.y - PAD, H: 300, s: 1, k: 1, started: -1e9, sad: -1e9
     };
     list.push(st);

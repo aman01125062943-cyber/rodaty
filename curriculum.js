@@ -1216,9 +1216,10 @@ const CURRICULUM = [
     /* ارتفاع المشهد نسبي لشاشة الجهاز — يملأ الشاشة بدل ما يتكدس في النص */
     var hh = Math.max(200, Math.min(300, Math.round((window.innerHeight || 800) * 0.28)));
     d.setAttribute("data-h", String(hh));
-    d.setAttribute('data-chars', JSON.stringify(['hamza','girl']));
+    d.setAttribute('data-chars', JSON.stringify(['hamza','sagda','tasneem']));
     d.setAttribute('data-balloons', JSON.stringify(balloons || [
       { side: 'l', text: 'أَنَا حَمْزَة!' },
+      { side: 'c', text: 'أَنَا سَجْدَة!' },
       { side: 'r', text: 'يَلَّا نِلْعَب وِنِتْعَلِّم!' }
     ]));
     if (window.HeroStage) setTimeout(function () { window.HeroStage.autoMount(); }, 0);
