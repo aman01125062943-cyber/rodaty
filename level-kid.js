@@ -12,6 +12,14 @@
   var box = null, hideT = null;
 
   function level() {
+    /* ١) الدرس المفتوح نفسه هو الأدق (المسار فيه مستوى الدرس) */
+    try {
+      var h = String(location.hash || '');
+      if (/\/dars\/kg2[-/]/.test(h) || /kg2/i.test(h)) return 'kg2';
+      if (/\/dars\/kg1[-/]/.test(h) || /kg1/i.test(h)) return 'kg1';
+      if (/\/dars\/pre[-/]/.test(h) || /\/dars\/pre/i.test(h)) return 'pre';
+    } catch (e) {}
+    /* ٢) بعد كده المستوى الحالي في حالة التطبيق */
     try {
       var st = (window.App && App.state) || {};
       var lv = String(st.curLevel || st.level || '').toLowerCase();
