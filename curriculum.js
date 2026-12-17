@@ -1459,7 +1459,18 @@ const CURRICULUM = [
         ],
         storeKey: 'rodaty_steps_' + ls.id,
         doneUpTo: (function () { try { return +(localStorage.getItem('rodaty_steps_' + ls.id) || 0); } catch (e) { return 0; } })(),
-        onStep: function () { if (guideL) guideL.arm(); },
+        onStep: function (i) {
+          if (guideL) guideL.arm();
+          /* آخر خطوة: الألعاب تطلع فوق الزرار — الطفل يشوف اللي المفروض يعمله قبل الزرار المقفول */
+          try {
+            var g = (hostSection && hostSection.querySelector) ? hostSection.querySelector('.lesson-games') : null;
+            var nx = stepsWrap ? stepsWrap.querySelector('.steps-next') : null;
+            if (g && nx) {
+              if (i === 2 && g.parentNode !== stepsWrap) stepsWrap.insertBefore(g, nx);
+              else if (i !== 2 && g.parentNode === stepsWrap) hostSection.appendChild(g);
+            }
+          } catch (e) {}
+        },
         onLast: function () {
           doneBtn.click();
           /* «خلّص الدرس» لازم يوصّل مكان حتى لو المايك مقفول (مفيش انتقال تلقائي ساعتها) */
