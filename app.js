@@ -527,7 +527,9 @@ var App = (function () {
     var actions = el('div', 'actions');
     var listen = el('button', 'btn', '🔊 اسمع الرقم');
     listen.type = 'button';
-    bindAudio(listen, ['num-' + N.n, 'pre-num-' + N.n]);
+    var whoNum = 'boy';
+    try { if (window.PlayerVoice && PlayerVoice.girl && PlayerVoice.girl()) whoNum = 'girl'; } catch (e) {}
+    bindAudio(listen, ['say-num-' + (N.n < 10 ? '0' + N.n : N.n) + '-' + whoNum, 'num-' + N.n, 'pre-num-' + N.n]);
     var trace = el('button', 'btn teal', '✍️ اكتب الرقم');
     trace.type = 'button';
     trace.onclick = function () { go('#/trace/num/' + i); };

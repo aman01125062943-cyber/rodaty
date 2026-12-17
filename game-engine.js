@@ -165,15 +165,18 @@
       var who = 'boy';
       try { if (window.PlayerVoice && PlayerVoice.girl && PlayerVoice.girl()) who = 'girl'; } catch (e) {}
       var out = [];
-      if (t.clip) out.push(t.clip);
+      var other = who === 'girl' ? 'boy' : 'girl';
       if (t.id) {
         var m = String(t.id).match(/^(kg1-ar-let-\d+)$/);
         if (m) {
           var n = String(t.id).replace('kg1-ar-let-', '');
+          /* الطبقة المولّدة بصوت الطفل المختار الأول (المسجّل القديم بصوت واحد بس)، وبعده المسجّل */
           out.push('say-let-' + n + '-' + who);
-          out.push('say-let-' + n + '-boy');
+          if (t.clip) out.push(t.clip);
+          out.push('say-let-' + n + '-' + other);
         }
       }
+      if (!out.length && t.clip) out.push(t.clip);
       return out;
     }
 
