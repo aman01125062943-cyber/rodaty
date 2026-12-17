@@ -204,6 +204,11 @@
         /* ظل واحد لكل شخصية بنفس الحجم */
         o.sh.style.width = '44px';
         o.sh.style.height = '10px';
+        /* كارت المرحلة تحت كل شخصية */
+        var TAG = { hamza: 'كيجي ٢', tasneem: 'كيجي ١', sagda: 'تمهيدي' };
+        var tag = o.wrap.querySelector('.hs-tag');
+        if (!tag) { tag = document.createElement('span'); tag.className = 'hs-tag'; o.wrap.appendChild(tag); }
+        tag.textContent = TAG[o.pup.name] || '';
         o._left = Math.round(feet.x - pw / 2); o._pw = pw;
       });
       /* الفاصل بين العروستين ٢١ بكسل — بنثبّته بعد ما العرض اتغيّر مع الشيت الجديد */
@@ -229,6 +234,16 @@
     layout(W, H);
     requestAnimationFrame(relayout);
     if (window.ResizeObserver) { try { new ResizeObserver(relayout).observe(host); } catch (e) {} }
+
+    /* لوجو «دار أقور» في خلفية المشهد ورا العرايس (بدل يافطة «اقرأ») */
+    try {
+      var logo = document.createElement('img');
+      logo.className = 'hs-logo';
+      logo.src = 'assets/puppet/school/dar-aqur-lockup.png';
+      logo.alt = '';
+      logo.setAttribute('aria-hidden', 'true');
+      host.appendChild(logo);
+    } catch (e) {}
 
     (opt.balloons || []).forEach(function (b, i) {
       var d = document.createElement('div');

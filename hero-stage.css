@@ -107,3 +107,23 @@
 /* الرئيسية من غير سكرول: مفيش حشو زيادة تحت */
 body.home-mode #app { padding-bottom: 0 !important; }
 body.home-mode { overflow: hidden; }
+
+/* لوجو «دار أقور» ورا العرايس (بدل يافطة «اقرأ») */
+.hs-logo {
+  position: absolute; top: 1%; left: 50%; right: auto; transform: translateX(-50%);
+  height: 55%; width: auto; max-height: 150px; z-index: 2;
+  pointer-events: none; filter: drop-shadow(0 3px 6px rgba(122, 62, 18, .10));
+}
+/* كارت المرحلة تحت كل شخصية */
+.hs-tag {
+  position: absolute; bottom: -18px; left: 50%; right: auto; transform: translateX(-50%);
+  background: #FFFDF8; border: 1px solid #E9D3AE; border-radius: 999px; padding: 1px 7px;
+  font-size: 10px; font-weight: 900; color: #7A3E12; white-space: nowrap; z-index: 4;
+}
+
+/* ترتيب الطبقات: الكانفس تحت، اليافطة فوقه، العرايس فوق الكل */
+.hero-stage { position: relative; }
+.hero-stage canvas { position: absolute; inset: 0; z-index: -1 !important; }
+.hs-logo, .hs-tag { will-change: transform; }
+.hs-logo { z-index: 2 !important; }
+.hs-pup { z-index: 6 !important; }
