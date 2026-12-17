@@ -72,7 +72,8 @@
   }
 
   /* أول لعبة في كل سلسلة مفتوحة من الأول — التبويب مايبقاش كله مقفول */
-  var FIRST_OPEN = { 'find': true, 'count': true };
+  /* ألعاب مفتوحة من أول يوم — الطفل لازم يلاقي ٣ ألعاب يلعبها فورًا مش جدار أقفال */
+  var FIRST_OPEN = { 'find': true, 'count': true, 'platform': true, 'memory': true, 'arq-order': true };
 
   function isOpen(key) {
     var m = MAP[key];
@@ -132,6 +133,14 @@
         lk.textContent = '🔒';
         name.appendChild(lk);
       }
+    });
+    /* المفتوح الأول، المقفول بعده — في كل صف ألعاب */
+    Array.prototype.forEach.call(root.querySelectorAll ? root.querySelectorAll('.game-grid') : [], function (g) {
+      var kids = Array.prototype.slice.call(g.children);
+      kids.sort(function (a, b) {
+        return (a.classList.contains('locked') ? 1 : 0) - (b.classList.contains('locked') ? 1 : 0);
+      });
+      kids.forEach(function (k) { g.appendChild(k); });
     });
   }
 
