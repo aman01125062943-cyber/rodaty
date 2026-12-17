@@ -1,121 +1,176 @@
-/* شاشة الأقسام (٣ كروت غلاف) + القسم المفتوح بكروت الألعاب */
+/* عالم حمزة — صفحة الأقسام + صفحة القسم (بيانات حقيقية من الكود، مفيش رقم مكتوب) */
 (function () {
   if (!window.App || !App.Screens) return;
   var S = App.Screens;
 
-  /* الأقسام وعدد ألعابها مقيس من GAME_LIST في data.js (letters 12 · num 9) + ٣ ألعاب ٣D مستقلة */
-  var GROUPS = [
-    { id: 'letters', title: 'الحروف', sub: 'أصوات وحروف وحركات', cover: 'img/sec/find.webp',
-      games: ['find', 'first', 'build', 'read', 'memory', 'order', 'count', 'ball', 'sling', 'catch', 'pairs', 'add'] },
-    { id: 'numbers', title: 'الأرقام', sub: 'عدّ وجمع ومقارنة', cover: 'img/sec/arq-addend.webp',
-      games: ['arq-order', 'arq-before', 'arq-missing', 'arq-compare', 'arq-addend', 'arq-tens', 'arq-bigger', 'platform', 'train'] },
-    { id: '3d', title: 'مغامرات ٣D', sub: 'بالونات وسمك وجري', cover: 'img/sec/balloons.webp',
-      games: ['balloons', 'sound', 'adventure'] }
-  ];
+  function ar(n) { return App.arNum ? App.arNum(n) : String(n); }
+  function plural(n, one, two, few, many) {
+    if (n === 0) return 'بدون';
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n >= 3 && n <= 10) return ar(n) + ' ' + few;
+    return ar(n) + ' ' + many;
+  }
+  function lessonsLabel(n) { return n === 0 ? 'بدون دروس' : plural(n, 'درس واحد', 'درسان', 'دروس', 'درسًا'); }
+  function gamesLabel(n) { return n === 0 ? 'بدون ألعاب' : plural(n, 'لعبة واحدة', 'لعبتان', 'ألعاب', 'لعبة'); }
+  function booksLabel(n) { return n === 0 ? 'بدون كتب' : plural(n, 'كتاب واحد', 'كتابان', 'كتب', 'كتابًا'); }
 
-  /* اللي عنده صورة من جوه اللعبة (بقية الكروت لسه بالإيموجي لحد ما تتصوّر) */
-  var THUMB = {
-    find: 'find', first: 'first', order: 'order', memory: 'memory',
-    ball: 'ball', sling: 'sling', catch: 'catch',
-    'arq-order': 'arq-order', 'arq-addend': 'arq-addend',
-    balloons: 'balloons', sound: 'sound'
-  };
-
-  var STANDALONE = {
-    balloons: 'game-balloons.html?instinct_verify=1',
-    sound: 'game-sound.html?instinct_verify=1',
-    adventure: 'game-adventure.html?instinct_verify=1'
-  };
-
-  var EXTRA = {
-    balloons: { name: 'فرقّع البالونات', desc: 'اضرب البالون اللي شكله زي اللي فوق', emoji: '🎈' },
-    sound: { name: 'اسمع واختار', desc: 'اسمع الصوت واختار الصورة', emoji: '🔊' },
-    adventure: { name: 'مغامرة السمكة', desc: 'سبح واجمع في مغامرة ٣D', emoji: '🐠' }
-  };
-
-  function meta(key) {
+  function chain(id) { try { return (window.Unlock && Unlock.chain) ? (Unlock.chain(id) || []) : []; } catch (e) { return []; } }
+  function gamesFor(chainId, i) {
+    var out = [];
+    try {
+      Object.keys(Unlock.MAP).forEach(function (k) {
+        var m = Unlock.MAP[k];
+        if (m.chain === chainId && m.i === i) out.push(k);
+      });
+    } catch (e) {}
+    return out;
+  }
+  function gameName(key) {
     var list = (typeof GAME_LIST !== 'undefined' && GAME_LIST) || [];
-    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
-    return EXTRA[key] || { key: key, name: key, desc: '', emoji: '🎮' };
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i].name;
+    return key;
   }
 
-  /* كل الأرقام عربية — ولا رقم لاتيني في أي نص بيظهر للطفل */
-  function countAr(n) {
-    var a = App.arNum ? App.arNum(n) : String(n);
-    return a + (n >= 3 && n <= 10 ? ' ألعاب' : ' لعبة');
+  /* أعداد المراحل والكتب من المنهج نفسه */
+  function curriculumCounts() {
+    var levels = [], books = 0, lessons = 0, lettersBooks = 0, numbersBooks = 0;
+    var C = (typeof CURRICULUM !== 'undefined' && CURRICULUM) || [];
+    C.forEach(function (lv) {
+      var row = { id: lv.id, name: lv.short || lv.name || lv.id, emoji: lv.emoji || '🎒', books: 0, lessons: 0 };
+      (lv.subjects || []).forEach(function (su) {
+        (su.books || []).forEach(function (bk) {
+          row.books++; books++; lessons += (bk.lessons || []).length;
+          var sid = String(su.id || '');
+          if (sid.indexOf('letters') >= 0) lettersBooks++;
+          if (sid.indexOf('numbers') >= 0) numbersBooks++;
+        });
+      });
+      levels.push(row);
+    });
+    return { levels: levels, books: books, lessons: lessons, lettersBooks: lettersBooks, numbersBooks: numbersBooks };
+  }
+
+  function learned(id) { return !!(App.state && App.state.learned && App.state.learned['dars_' + id]); }
+
+  /* ---------- صفحة الأقسام ---------- */
+  var GROUPS = [
+    {
+      title: 'اللغة العربية', emoji: '📗', sub: 'الحروف والحركات والكتب والدروس',
+      cards: [
+        { id: 'letters', title: 'الحروف والحركات', sub: 'أصوات وأشكال الحروف', emoji: '🔤', tint: 'coral', thumb: 'img/sec/find.webp', kind: 'letters' },
+        { id: 'books', title: 'الكتب', sub: 'كتب المنهج لكل مرحلة', emoji: '📚', tint: 'teal', href: 'BOOKS', kind: 'books' },
+        { id: 'lessons', title: 'الدروس', sub: 'كل الدروس مرتبة', emoji: '📝', tint: 'sun', href: 'LESSONS', kind: 'lessons' }
+      ]
+    },
+    {
+      title: 'الأرقام', emoji: '🔢', sub: 'العدد والعدّ والجمع',
+      cards: [
+        { id: 'numbers', title: 'الأرقام', sub: 'من ١٠ إلى ما بعد العشرة', emoji: '🔢', tint: 'purple', thumb: 'img/sec/arq-addend.webp', kind: 'numbers' },
+        { id: 'nbooks', title: 'كتب الأرقام', sub: 'كتب الحساب والعدّ', emoji: '🧮', tint: 'green', href: 'NBOOKS', kind: 'nbooks' }
+      ]
+    },
+    {
+      title: 'المراحل', emoji: '🎒', sub: 'كل مرحلة بعالمها',
+      cards: [
+        { id: 'pre', title: 'تمهيدي', sub: 'الأصغر — حروف وأرقام أولى', emoji: '🧸', tint: 'coral', href: 'LEVEL:pre', kind: 'level' },
+        { id: 'kg1', title: 'المستوى الأول', sub: 'حروفي الجميلة وأرقامي', emoji: '1️⃣', tint: 'teal', href: 'LEVEL:kg1', kind: 'level' },
+        { id: 'kg2', title: 'المستوى الثاني', sub: 'التنوين والقراءة', emoji: '2️⃣', tint: 'purple', href: 'LEVEL:kg2', kind: 'level' }
+      ]
+    }
+  ];
+
+  function badgeFor(card) {
+    var L = chain('ar-letters'), N = chain('ar-numbers'), C = curriculumCounts();
+    if (card.kind === 'letters') return lessonsLabel(L.length);
+    if (card.kind === 'numbers') return lessonsLabel(N.length);
+    if (card.kind === 'books') return booksLabel(C.books);
+    if (card.kind === 'nbooks') return booksLabel(C.numbersBooks);
+    if (card.kind === 'lessons') return lessonsLabel(L.length + N.length);
+    if (card.kind === 'level') {
+      var id = card.href.split(':')[1], n = 0;
+      ((typeof CURRICULUM !== 'undefined' && CURRICULUM) || []).forEach(function (lv) {
+        if (lv.id !== id) return;
+        (lv.subjects || []).forEach(function (su) {
+          (su.books || []).forEach(function (bk) { n += (bk.lessons || []).length; });
+        });
+      });
+      return lessonsLabel(n);
+    }
+    return '';
+  }
+
+  function cardHref(card) {
+    if (card.kind === 'letters' || card.kind === 'numbers') return '#/section/' + card.id;
+    if (card.kind === 'level') return '#/level/' + card.href.split(':')[1];
+    if (card.kind === 'books') return '#/level/pre';
+    if (card.kind === 'nbooks') return '#/level/pre';
+    if (card.kind === 'lessons') return '#/section/letters';
+    return '#/sections';
   }
 
   S.sections = function () {
     var root = document.createElement('section');
     root.className = 'screen sec-screen';
-    var h = '<div class="sec-head"><h1>الأقسام</h1><p>اختار قسم وابدأ اللعب</p></div><div class="sec-list">';
+    var h = '<div class="sec-head"><h1>كل أقسام عالم حمزة</h1>' +
+      '<p>مرتبة في مجموعات: افتح ما تحتاجه من هنا.</p></div>';
     GROUPS.forEach(function (g) {
-      h += '<a class="sec-cover" href="#/section/' + g.id + '">' +
-        '<img class="sc-img" src="' + g.cover + '" alt="" width="300" height="300" loading="lazy" decoding="async">' +
-        '<div class="sc-body"><div class="sc-txt"><b class="sc-title">' + g.title + '</b>' +
-        '<small class="sc-sub">' + g.sub + '</small></div>' +
-        '<span class="sc-badge">' + countAr(g.games.length) + '</span></div></a>';
+      h += '<div class="sec-group"><div class="sg-head"><span class="sg-e" aria-hidden="true">' + g.emoji + '</span>' +
+        '<div class="sg-t"><b>' + g.title + '</b><small>' + g.sub + '</small></div></div><div class="sg-grid">';
+      g.cards.forEach(function (c) {
+        var img = c.thumb
+          ? '<img class="sc-img" src="' + c.thumb + '" alt="" width="300" height="300" loading="lazy" decoding="async">'
+          : '<span class="sc-img sc-emoji" aria-hidden="true">' + c.emoji + '</span>';
+        h += '<a class="sec-card2 t-' + c.tint + '" href="' + cardHref(c) + '">' +
+          '<i class="sc-strip"></i>' + img +
+          '<span class="sc-badge">' + badgeFor(c) + '</span>' +
+          '<span class="sc-title">' + c.title + '</span>' +
+          '<span class="sc-sub">' + c.sub + '</span></a>';
+      });
+      h += '</div></div>';
     });
-    h += '</div><div class="sec-foot"><a href="#/games">كل الألعاب في صفحة واحدة</a></div>';
     root.innerHTML = h;
     return root;
   };
 
-  /* درس واحد بألعابه — البناء حاليًا: قسم الحروف، الدرس الأول بس */
-  function lessonInfo(i) {
-    var ch = [];
-    try { ch = Unlock.chain('ar-letters') || []; } catch (e) {}
-    var l = ch[i];
-    var games = [];
-    try {
-      Object.keys(Unlock.MAP).forEach(function (k) {
-        var m = Unlock.MAP[k];
-        if (m.chain === 'ar-letters' && m.i === i) games.push(k);
-      });
-    } catch (e) {}
-    return { entry: l, lesson: l && l.lesson, games: games };
+  /* ---------- صفحة القسم: دروس + عدد ألعاب كل درس ---------- */
+  function lessonRows(chainId, title, sub, levelId) {
+    var list = chain(chainId).filter(function (e) { return !levelId || e.level === levelId; });
+    var firstOpen = -1;
+    for (var i = 0; i < list.length; i++) if (!learned(list[i].lesson.id)) { firstOpen = i; break; }
+    var h = '';
+    list.forEach(function (e, i) {
+      var g = gamesFor(chainId, i);
+      var id = e.lesson.id;
+      var done = learned(id);
+      var open = (firstOpen < 0) || (i <= firstOpen);
+      var ch = String(e.lesson.title || '').replace(/^(حرف|رقم)\s*/, '').split('·')[0].trim();
+      h += '<a class="les-row' + (open ? '' : ' locked') + (i === firstOpen ? ' now' : '') + '" href="#/dars/' + e.book + '/' + e.idx + '">' +
+        '<span class="lr-lock" aria-hidden="true">' + (open ? '›' : '🔒') + '</span>' +
+        '<span class="lr-mid"><span class="lr-k">الدرس ' + ar(i + 1) + '</span>' +
+        '<span class="lr-t">' + (e.lesson.title || '') + '</span>' +
+        '<span class="lr-g">' + gamesLabel(g.length) + '</span>' +
+        '<span class="lr-bar"><i style="width:' + (done ? 100 : 0) + '%"></i></span></span>' +
+        '<span class="lr-ch">' + ch + '</span>' +
+        (i === firstOpen ? '<span class="lr-play">العب</span>' : '') +
+        '</a>';
+    });
+    var root = document.createElement('section');
+    root.className = 'screen sec-screen';
+    root.innerHTML = '<div class="sec-head sec-head--inner"><a class="sec-back" href="#/sections" aria-label="رجوع للأقسام">‹</a>' +
+      '<h1>' + title + '</h1><span class="sc-badge2">' + lessonsLabel(list.length) + '</span></div>' +
+      '<div class="sec-start"><div class="ss-t"><small>ابدأ من هنا</small><b>' +
+      (firstOpen >= 0 && list[firstOpen] ? list[firstOpen].lesson.title : 'خلصت كل الدروس') + '</b></div>' +
+      (firstOpen >= 0 && list[firstOpen] ? '<a class="ss-btn" href="#/dars/' + list[firstOpen].book + '/' + list[firstOpen].idx + '">العب</a>' : '') +
+      '</div>' +
+      '<div class="les-card"><div class="lc-head"><b>' + title + '</b><small>' + lessonsLabel(list.length) + ' · ' + sub + '</small></div>' +
+      h + '</div>';
+    return root;
   }
 
   S.section = function (id) {
-    var g = null;
-    for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].id === id) g = GROUPS[i];
-    if (!g) return S.games();
-    var root = document.createElement('section');
-    root.className = 'screen sec-screen';
-    var h = '<div class="sec-head sec-head--inner">' +
-      '<a class="sec-back" href="#/sections" aria-label="رجوع للأقسام">‹</a>' +
-      '<h1>' + g.title + '</h1><span class="sc-badge">' + countAr(g.games.length) + '</span></div>';
-
-    if (id !== 'letters') {
-      h += '<div class="sec-soon"><b>' + g.title + '</b><p>بنشتغل عليه بعد ما قسم الحروف يخلص.</p></div>';
-      root.innerHTML = h;
-      return root;
-    }
-
-    /* الدرس الأول بس — أمين: قسم قسم، درس درس */
-    var info = lessonInfo(0);
-    var L = info.lesson;
-    var line = '';
-    if (L && L.blocks) for (var k = 0; k < L.blocks.length; k++) if (L.blocks[k].t === 'p') { line = L.blocks[k].x; break; }
-    if (L) {
-      h += '<a class="lesson-hero" href="#/dars/' + info.entry.book + '/' + info.entry.idx + '">' +
-        '<span class="lh-emoji" aria-hidden="true">' + (L.emoji || '📖') + '</span>' +
-        '<span class="lh-txt"><b class="lh-title">الدرس الأول · ' + L.title + '</b>' +
-        '<small class="lh-sub">' + line + '</small></span>' +
-        '<span class="lh-go" aria-hidden="true">›</span></a>';
-      h += '<h2 class="sec-sub-title">ألعاب الدرس</h2><div class="sec-grid">';
-      info.games.forEach(function (key) {
-        var m = meta(key), t = THUMB[key];
-        var img = t
-          ? '<img class="sc-thumb" src="img/sec/' + t + '.webp" alt="" width="300" height="300" loading="lazy" decoding="async">'
-          : '<span class="sc-thumb sc-thumb--emoji" aria-hidden="true">' + (m.emoji || '🎮') + '</span>';
-        h += '<a class="game-card sec-card" href="#/game/' + key + '">' + img +
-          '<span class="g-name">' + (m.name || key) + '</span>' +
-          '<span class="g-desc">' + (m.desc || '') + '</span></a>';
-      });
-      h += '</div>';
-    }
-    root.innerHTML = h;
-    return root;
+    if (id === 'numbers') return lessonRows('ar-numbers', 'الأرقام', 'عدّ وجمع ومقارنة', 'pre');
+    if (id === 'letters') return lessonRows('ar-letters', 'الحروف والحركات', 'أصوات وأشكال الحروف', 'pre');
+    return S.sections();
   };
 })();
