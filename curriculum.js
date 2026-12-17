@@ -882,6 +882,17 @@ const CURRICULUM = [
   /* ---------- بلوك «العب الدرس»: بياخد بيانات اللعبة من الدرس نفسه ---------- */
   function lessonGames(ls, bookId, idx) {
     var g = ls.game || {};
+    /* درس كلمة إنجليزية شائعة: لعبة «ابني الكلمة» من الكلمة نفسها */
+    (function () {
+      if (!/^en-word-/.test(String(ls.id || ''))) return;
+      var wEN = String(ls.title || '').split('·')[0].trim();
+      if (!wEN) return;
+      var g5 = {};
+      for (var k5 in g) if (Object.prototype.hasOwnProperty.call(g, k5)) g5[k5] = g[k5];
+      if (!g5.build || !g5.build.word) g5.build = { word: wEN };
+      g = g5;
+    })();
+
     /* درس رقم إنجليزي: بنك أرقام كامل للعبة «اسمع واختار» */
     (function () {
       var mn = String(ls.title || '').match(/^Number\s*(\d+)/);
