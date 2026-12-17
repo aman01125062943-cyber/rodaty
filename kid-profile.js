@@ -125,6 +125,7 @@
       again.onclick = function () { file.value = ''; file.click(); };
       preview.appendChild(again);
       wrap.insertBefore(preview, upBox.nextSibling);
+      if (typeof rebuildCells === 'function') rebuildCells();
     }
     if (customData) showPreview(customData, { w: 0, h: 0 }, 0);
     /* تحميل الموديل بدري: أول تحويل يبقى جوه السقف الزمني */
@@ -160,31 +161,38 @@
     var row = el('div', 'kid-row');
     row.style.cssText = 'display:flex;gap:12px;justify-content:center;align-items:flex-start;flex-wrap:wrap';
     var cells = [];
-    CHARS.forEach(function (c) {
+    function rebuildCells() {
+      row.innerHTML = '';
+      cells = [];
+      CHARS.forEach(function (c) { addCell(c.id, c.name, c.img, c.color); });
+      if (customData) addCell('custom', cur.name || 'صورتي', customData, '#FFD34E');
+    }
+    function addCell(id, label, src, color) {
       var b = el('button', 'kid-cell');
       b.type = 'button';
-      b.setAttribute('aria-label', 'اختيار ' + c.name);
-      b.style.cssText = 'width:104px;min-height:132px;border-radius:20px;border:4px solid ' + (c.id === pick ? c.color : '#E9D3AE') + ';background:#FFFDF8;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.07)';
+      b.setAttribute('aria-label', 'اختيار ' + label);
+      b.style.cssText = 'width:104px;min-height:132px;border-radius:20px;border:4px solid ' + (id === pick ? color : '#E9D3AE') + ';background:#FFFDF8;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.07)';
       var im = el('img');
-      im.src = c.img + '?v=' + (window.ASSET_V || '1');
+      im.src = /^data:/.test(src) ? src : (src + '?v=' + (window.ASSET_V || '1'));
       im.alt = '';
       im.width = 72; im.height = 72;
       im.style.cssText = 'width:72px;height:72px;border-radius:50%;object-fit:cover;background:#F6F1E7';
-      var nm = el('span', null, c.name);
+      var nm = el('span', null, label);
       nm.style.cssText = 'font-size:16px;font-weight:900;color:#3E3226';
-      var tick = el('span', 'kid-tick', c.id === pick ? '✅' : '');
+      var tick = el('span', 'kid-tick', id === pick ? '✅' : '');
       tick.style.cssText = 'font-size:16px;line-height:1;height:18px';
       b.appendChild(im); b.appendChild(nm); b.appendChild(tick);
       b.onclick = function () {
-        pick = c.id;
+        pick = id;
         cells.forEach(function (o) { o.b.style.borderColor = '#E9D3AE'; o.t.textContent = ''; });
-        b.style.borderColor = c.color; tick.textContent = '✅';
+        b.style.borderColor = color; tick.textContent = '✅';
         if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap();
       };
       cells.push({ b: b, t: tick });
       row.appendChild(b);
-    });
+    }
     wrap.appendChild(row);
+    rebuildCells();
 
     /* تسمية اختيارية */
     var nameBox = el('div');
