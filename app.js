@@ -276,8 +276,8 @@ var App = (function () {
   /* ---------------- الشاشات ---------------- */
   var Screens = {};
 
-  Screens.home = function () {
-    var s = el('section', 'screen');
+  Screens.home = function (compact) {
+    var s = el('section', 'screen' + (compact === false ? '' : ' home-compact'));
     var hero = el('div', 'hero');
     var hello = state.name ? 'أَهْلًا يَا ' + state.name + '!' : 'أَهْلًا يَا بَطَل!';
     hero.appendChild(el('div', 'hero-inner',
@@ -291,6 +291,14 @@ var App = (function () {
     ]));
     hero.appendChild(st);
     s.appendChild(hero);
+    /* الرئيسية = شاشة واحدة: هيدر + عنوان + الشخصيتين + «يلا نلعب» + التابات.
+       باقي الأقسام زي ما هي على مسار #/unit والتابات. */
+    if (compact !== false) {
+      var lb = el('a', 'btn btn-go home-play', '<span>▶</span> يلا نلعب');
+      lb.href = '#/games';
+      s.appendChild(lb);
+      return s;
+    }
 
     var g = el('div', 'tile-grid');
     var tiles = [
@@ -594,7 +602,7 @@ var App = (function () {
     return s;
   };
 
-  Screens.units = function () { return Screens.home(); };
+  Screens.units = function () { return Screens.home(false); };
 
   Screens.unit = function (id) {
     var s = el('section', 'screen');
