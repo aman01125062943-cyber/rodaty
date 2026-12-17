@@ -1068,7 +1068,7 @@ const CURRICULUM = [
       add('✍️ اتتبّع ' + g.trace, 'teal', function () { location.hash = '#/trace/' + encodeURIComponent(g.trace); });
     }
     if (g.traceNum) {
-      add('✍️ اتتبّع ' + App.arNum(g.traceNum), 'teal', function () { location.hash = '#/trace/num/' + (g.traceNum - 1); });
+      add('✍️ اتتبّع ' + App.arNum(g.traceNum), 'teal', function () { location.hash = '#/trace/num/' + g.traceNum; });
     }
     if (g.find && g.find.answer && (g.find.choices || []).length) {
       add('👂 اسمع واختار', 'sun', function () {
