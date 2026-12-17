@@ -16,6 +16,8 @@
     host.className = 'kid-host';
     var who = 'hamza';
     try { if (window.KidProfile && KidProfile.get()) who = KidProfile.get().who; } catch (e) {}
+    /* صورة الطفل المرفوعة: مفيش عروسة 2D ثابتة، صورته هي اللي بتظهر في الخلية */
+    if (who === 'custom') return null;
     pup = window.Puppet.create(who);
     host.appendChild(pup.el);
     document.body.appendChild(host);

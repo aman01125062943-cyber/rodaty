@@ -22,17 +22,21 @@
   function get() {
     var o = read();
     if (!o) return null;
+    if (o.who === 'custom' && o.img) {
+      return { who: 'custom', charName: 'صورتي', img: o.img, color: '#FFD34E', name: String(o.name || '').trim() };
+    }
     var ch = CHARS.filter(function (c) { return c.id === o.who; })[0] || CHARS[0];
     return { who: ch.id, charName: ch.name, img: ch.img, color: ch.color, name: String(o.name || '').trim() };
   }
 
   function has() { return !!read(); }
 
-  function set(who, name) {
-    var ch = CHARS.filter(function (c) { return c.id === who; })[0] || CHARS[0];
-    var o = { who: ch.id, name: String(name || '').trim().slice(0, 12) };
+  function set(who, name, imgData) {
+    var ch = CHARS.filter(function (c) { return c.id === who; })[0] || null;
+    var o = ch ? { who: ch.id, name: String(name || '').trim().slice(0, 12) }
+               : { who: 'custom', img: String(imgData || ''), name: String(name || '').trim().slice(0, 12) };
     try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {}
-    if (window.PlayerVoice && PlayerVoice.set) { try { PlayerVoice.set(ch.id); } catch (e) {} }
+    if (window.PlayerVoice && PlayerVoice.set) { try { PlayerVoice.set(o.who === 'custom' ? 'hamza' : o.who); } catch (e) {} }
     document.dispatchEvent(new CustomEvent('kidchange', { detail: o }));
     return get();
   }
@@ -58,6 +62,100 @@
     var sub = el('p', 'sub', edit ? 'اختار شخصيتك تاني' : 'اختار شخصيتك — وده اللي هيسمعك صوتك');
     sub.style.cssText = 'font-size:15px;color:#8A7358;margin:0 0 14px';
     wrap.appendChild(sub);
+
+    /* رفع صورة → كرتونة، على الجهاز نفسه */
+    var upBox = el('div', 'kid-up');
+    upBox.style.cssText = 'margin:0 auto 16px;max-width:420px';
+    var upBtn = el('button', 'kid-upbtn');
+    upBtn.type = 'button';
+    upBtn.style.cssText = 'width:100%;min-height:96px;border-radius:20px;border:4px dashed #E9C97A;background:#FFFDF3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:10px';
+    upBtn.appendChild(el('span', null, '📷')).style.fontSize = '30px';
+    var upT = el('span', null, cur.who === 'custom' ? 'غيّر صورتك' : 'ارفع صورتك وتتحول كرتونة');
+    upT.style.cssText = 'font-size:16px;font-weight:900;color:#4A3427';
+    upBtn.appendChild(upT);
+    var upSub = el('span', null, 'الصورة بتفضل على جهازك — مش بتروح لأي مكان');
+    upSub.style.cssText = 'font-size:12.5px;color:#8A7358';
+    upBtn.appendChild(upSub);
+    var file = el('input');
+    file.type = 'file'; file.accept = 'image/*';
+    file.style.display = 'none';
+    upBox.appendChild(upBtn); upBox.appendChild(file);
+
+    var prog = el('div', 'kid-prog');
+    prog.style.cssText = 'display:none;margin-top:10px;text-align:center';
+    var progT = el('div', null, 'بنجهّز كرتونتك…');
+    progT.style.cssText = 'font-size:15px;font-weight:900;color:#4A3427;margin-bottom:8px';
+    var barOuter = el('div');
+    barOuter.style.cssText = 'height:14px;border-radius:10px;background:#F1E7D4;overflow:hidden';
+    var barIn = el('div');
+    barIn.style.cssText = 'height:100%;width:12%;background:#FFD34E;transition:width .3s';
+    barOuter.appendChild(barIn);
+    prog.appendChild(progT); prog.appendChild(barOuter);
+    upBox.appendChild(prog);
+
+    var note = el('div', 'kid-note');
+    note.style.cssText = 'display:none;margin-top:10px;font-size:14px;font-weight:900;color:#B4593F;text-align:center';
+    upBox.appendChild(note);
+
+    var preview = el('div', 'kid-prev');
+    preview.style.cssText = 'display:none;margin-top:12px;text-align:center';
+    wrap.appendChild(upBox);
+
+    upBtn.onclick = function () { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); file.click(); };
+
+    var customData = (cur.who === 'custom' ? cur.img : '');
+    function showPreview(dataURL, metrics, ms) {
+      customData = dataURL;
+      pick = 'custom';
+      preview.style.display = 'block';
+      preview.innerHTML = '';
+      var im = el('img');
+      im.src = dataURL; im.alt = '';
+      im.style.cssText = 'width:132px;height:132px;border-radius:50%;object-fit:cover;border:5px solid #FFD34E;box-shadow:0 6px 16px rgba(0,0,0,.12)';
+      preview.appendChild(im);
+      var ok = el('div', null, 'دي كرتونتك ✨');
+      ok.style.cssText = 'font-size:15px;font-weight:900;color:#3E3226;margin-top:8px';
+      preview.appendChild(ok);
+      var m = el('div', null, 'مقاس ' + metrics.w + '×' + metrics.h + ' · تحويل ' + ms + 'ms');
+      m.style.cssText = 'font-size:12px;color:#8A7358;margin-top:2px';
+      preview.appendChild(m);
+      var again = el('button', null, 'جرّب صورة تانية');
+      again.type = 'button';
+      again.style.cssText = 'margin-top:8px;min-height:44px;padding:8px 18px;border-radius:14px;border:3px solid #E9D3AE;background:#FFFDF8;font-size:15px;font-weight:900;cursor:pointer';
+      again.onclick = function () { file.value = ''; file.click(); };
+      preview.appendChild(again);
+      wrap.insertBefore(preview, upBox.nextSibling);
+    }
+    if (customData) showPreview(customData, { w: 0, h: 0 }, 0);
+    /* تحميل الموديل بدري: أول تحويل يبقى جوه السقف الزمني */
+    if (window.Cartoon && Cartoon.warm) { try { Cartoon.warm(); } catch (e) {} }
+
+    file.onchange = function () {
+      var f = file.files && file.files[0];
+      if (!f) return;
+      note.style.display = 'none';
+      if (!window.Cartoon) { note.textContent = 'الموديل مش محمّل'; note.style.display = 'block'; return; }
+      Cartoon.toImage(f).then(function (im) {
+        var q = Cartoon.check(im);
+        if (!q.ok) {
+          note.textContent = q.why === 'small' ? 'الصورة صغيرة خالص — محتاجين صورة أوضح وأكبر'
+                                               : 'الصورة مش واضحة — محتاجين صورة أوضح للوش';
+          note.style.display = 'block';
+          return;
+        }
+        prog.style.display = 'block';
+        barIn.style.width = '35%';
+        progT.textContent = 'بنجهّز كرتونتك… (ممكن تاخد ٤ ثواني)';
+        Cartoon.convert(im).then(function (r) {
+          prog.style.display = 'none';
+          showPreview(r.dataURL, q.metrics, r.ms);
+          if (r.framed) {
+            note.textContent = 'الجهاز كان بطيء، فحطينا صورتك في إطار — جرّب تاني لو تحب';
+            note.style.display = 'block';
+          }
+        });
+      });
+    };
 
     var row = el('div', 'kid-row');
     row.style.cssText = 'display:flex;gap:12px;justify-content:center;align-items:flex-start;flex-wrap:wrap';
@@ -107,7 +205,8 @@
     goBtn.style.cssText = 'margin:18px auto 0;min-height:58px;padding:12px 34px;font-size:22px;font-weight:900;border-radius:18px;border:none;background:#12A08A;color:#fff;box-shadow:0 5px 0 #0B7565;cursor:pointer;display:block';
     goBtn.onclick = function () {
       if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap();
-      set(pick, inp.value);
+      if (pick === 'custom' && customData) set('custom', inp.value, customData);
+      else set(pick, inp.value);
       if (window.App && App.go) App.go('#/home'); else location.hash = '#/home';
     };
     wrap.appendChild(goBtn);
