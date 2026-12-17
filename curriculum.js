@@ -848,11 +848,12 @@ const CURRICULUM = [
           setTimeout(function () { mic.classList.remove('is-ok'); hint.textContent = base; }, 2200);
           return;
         }
-        if (res.error === 'not-allowed' || res.error === 'service-not-allowed') {
+        var _blockedErr = ['not-allowed','service-not-allowed','NotFoundError','DevicesNotFoundError','NotReadableError','SecurityError','AbortError'];
+        if (_blockedErr.indexOf(res.error) >= 0) {
           window.__micBlocked = true;
           wrap.classList.add('is-blocked');
           try { document.dispatchEvent(new CustomEvent('micblocked')); } catch (e2) {}
-          hint.textContent = 'المايك مقفول — اسمح له من المتصفح';
+          hint.textContent = 'مش لاقي المايك — تقدر تكمّل من غيره';
           setTimeout(function () { hint.textContent = base; }, 2600);
           return;
         }
@@ -1446,6 +1447,10 @@ const CURRICULUM = [
     /* مخرج واضح دايمًا: لو المايك مش متاح أو الطفل مش عايز يتكلم، الطريق ده ظاهر مش مستخبي */
     skipWrapL.style.display = '';
     var guideL = attachMicGuide(micWrapL, skipWrapL, ch, ls.id);
+    /* المايك اتقفل أو مش موجود: الزرار يتفتح تلقائيًا بدل ما الطفل يقف مكانه */
+    document.addEventListener('micblocked', function () {
+      if (stepsWrap && stepsWrap.__finish) { try { stepsWrap.__finish(); } catch (e) {} }
+    });
     doneBtn.style.display = 'none';    /* النجمة والانتقال بيبدأوا بعد النطق أو «خلّص الدرس» */
     step3.appendChild(doneBtn);
 
@@ -1515,7 +1520,11 @@ const CURRICULUM = [
     if (_lch) {
       var lp = letterLessonPage(ls, _lch, bookId, idx, s);
       Array.prototype.slice.call(lp.childNodes).forEach(function (n) { s.appendChild(n); });
-      s.appendChild(lessonGames(ls, bookId, idx));
+      var gEl = lessonGames(ls, bookId, idx);
+      /* الألعاب جوّه آخر خطوة: الطفل يشوف اللي المفروض يعمله قبل الزرار المقفول */
+      var nodes = (stepsWrap && stepsWrap.querySelectorAll) ? stepsWrap.querySelectorAll('.step-node') : null;
+      var lastNode = nodes && nodes.length ? nodes[nodes.length - 1] : null;
+      if (gEl && lastNode) lastNode.appendChild(gEl); else s.appendChild(gEl);
       return s;
     }
 
