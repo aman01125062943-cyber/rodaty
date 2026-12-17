@@ -347,7 +347,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
       u.spin.rotation.z = Math.sin(now/1100 + u.phase)*0.05;
       /* صعود مستمر + تمايل أفقي — مقاس من المرجع: ٩٥–١٦٠ بكسل/ثانية و±١٤ بكسل */
       /* ١.٤ معامل التحويل من العالم للشاشة (مقاس: ٩٠ بكسل/ث على الشاشة مقابل ١٢٥ في العالم) */
-      if(u.risePx === undefined) u.risePx = (95 + Math.random()*65) * 1.15;
+      if(u.risePx === undefined) u.risePx = (95 + Math.random()*65) * 1.03;
       if(u.baseX === undefined) u.baseX = b.position.x;
       /* الشريط المسموح: تحت سطر المطلوب وفوق راس العروسة */
       var topY = pxToWorld(0, 96).y, botY = pxToWorld(0, innerHeight - 300).y;
