@@ -1359,3 +1359,8 @@ body.dars-mode .letter-page .steps-next{ margin-top:auto }
 @media (max-width:379px){ .praise-inline{ font-size:15px; padding:7px 12px } }
 /* والنقط بتختفي وقت ما المدح ظاهر — مفيش حاجة ملزوقة في التوست */
 body.praising .steps-dots{ opacity:0; transition:opacity .15s }
+
+/* شخصية المستوى اللي بتشجّع — الحافة، وقت المدح بس */
+.mascot-fig{ position:fixed; z-index:150; pointer-events:none; opacity:0; transform:translateY(8px) scale(.94);
+  transition:opacity .25s ease, transform .25s ease; object-fit:contain; filter:drop-shadow(0 6px 10px rgba(24,36,29,.18)) }
+.mascot-fig.is-on{ opacity:1; transform:none }
