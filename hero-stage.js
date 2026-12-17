@@ -189,8 +189,10 @@
     function layout(w, h) {
       /* خط أرض واحد للكل + ٢٤ بكسل هامش فوق وتحت، ومن غير قص */
       var MARGIN = 24;
-      var groundY = Math.round(h - MARGIN);
-      var Hpx = Math.max(110, Math.min(320, Math.round(h - MARGIN * 2)));
+      /* مكان كارت الاسم تحت الأقدام: ٢px فراغ + ١٩px كارت + ٨px من حافة المسرح */
+      var TAGSPACE = 29;
+      var groundY = Math.round(h - TAGSPACE);
+      var Hpx = Math.max(90, Math.min(320, Math.round(h - MARGIN - TAGSPACE)));
       pups.forEach(function (o) {
         var feet = proj(w, h, o.x, 0.075, o.z);
         /* سجدة أصغر منهم فعلاً: ٥٦٠/٩٩١ = ٥٦.٦٪ من طول تسنيم — من غير مساواة */

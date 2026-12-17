@@ -116,7 +116,7 @@ body.home-mode { overflow: hidden; }
 }
 /* كارت المرحلة تحت كل شخصية */
 .hs-tag {
-  position: absolute; bottom: -30px; left: 50%; right: auto; transform: translateX(-50%);
+  position: absolute; bottom: -21px; left: 50%; right: auto; transform: translateX(-50%);
   background: #FFFDF8; border: 1px solid #E9D3AE; border-radius: 999px; padding: 1px 7px;
   font-size: 10px; font-weight: 900; color: #7A3E12; white-space: nowrap; z-index: 4;
 }
