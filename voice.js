@@ -3,8 +3,9 @@
    لو الكليب مش موجود، الزرار 🔊 بيختفي بدل ما يشغّل صوت تاني. */
 const Voice = (function () {
   var BASE = 'assets/sounds/';
-  /* مفتاح الكاش بيعتمد على ASSET_V: كل نسخة أصوات ليها فهرسها، وإلا الفهرس القديم يفضل محبوس في المتصفح */
-  function LS() { return 'rodaty_voice_idx_v3_' + (window.ASSET_V || '1'); }
+  /* مفيش كاش دائم للفهرس: بنقراه من الشبكة كل تحميل (١٠ كيلو) وبنسكنه في الذاكرة للصفحة.
+     كده مستحيل يفضل فهرس قديم محبوس في المتصفح مهما اتبنى الفهرس من جديد. */
+  function LS() { return null; }
   var index = null;
   var loading = null;
   var current = null;
@@ -15,9 +16,7 @@ const Voice = (function () {
     'ك': 'kaf', 'ل': 'lam', 'م': 'meem', 'ن': 'noon', 'ه': 'ha', 'و': 'waw', 'ي': 'ya'
   };
 
-  function readLS() {
-    try { var s = localStorage.getItem(LS()); if (s) index = JSON.parse(s); } catch (e) {}
-  }
+  function readLS() { /* اتشال: مفيش كاش دائم */ }
 
   function loadIndex() {
     if (index) return Promise.resolve(index);
@@ -27,7 +26,7 @@ const Voice = (function () {
       .then(function (list) {
         index = {};
         (list || []).forEach(function (k) { index[k] = 1; });
-        try { localStorage.setItem(LS(), JSON.stringify(index)); } catch (e) {}
+        /* مفيش كتابة في localStorage */
         return index;
       })
       .catch(function () { if (!index) index = {}; return index; });
