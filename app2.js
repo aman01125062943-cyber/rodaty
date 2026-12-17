@@ -33,7 +33,11 @@
     done.type = 'button';
     var listen = el('button', 'btn sun', '🔊 اسمع');
     listen.type = 'button';
-    if (window.Voice && window.Voice.letterKey && Voice.letterKey(glyph)) { Voice.bind(listen, Voice.letterKey(glyph)); } else { listen.style.display = 'none'; }
+    if (window.Voice && window.Voice.letterKey && Voice.letterKey(glyph)) { Voice.bind(listen, Voice.letterKey(glyph)); }
+    else if (kind === 'num' && window.Voice && Voice.has && typeof N !== 'undefined' && N && N.n) {
+      var nk = ['num-' + N.n, 'pre-num-' + N.n].filter(function (x) { return Voice.has(x); })[0];
+      if (nk) { Voice.bind(listen, nk); } else { listen.style.display = 'none'; }
+    } else { listen.style.display = 'none'; }
     actions.appendChild(clear); actions.appendChild(done); actions.appendChild(listen);
     s.appendChild(actions);
 
