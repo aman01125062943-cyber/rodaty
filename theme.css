@@ -1261,8 +1261,15 @@ body.game-mode .ball .ball-letter{ font-size:24px; padding:4px 10px }
 /* ---------- «التالي / خلّص الدرس»: ظاهر دايمًا فوق شريط التابات ---------- */
 .steps-next{
   position:sticky;
-  bottom:calc(66px + env(safe-area-inset-bottom));
+  bottom:calc(80px + env(safe-area-inset-bottom));
   z-index:40;
   box-shadow:0 6px 16px rgba(60,40,20,.20);
 }
-.mic-skip{ margin-top:10px }
+/* «كمّل من غير المايك» بيظهر فوق «خلّص الدرس» بنفس الثبات — الطفل مايحتاجش سكرول */
+.mic-skip{
+  margin-top:10px;
+  position:sticky;
+  bottom:calc(148px + env(safe-area-inset-bottom));
+  z-index:41;
+  background:#FFFDF8;
+}
