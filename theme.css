@@ -1386,7 +1386,7 @@ body.praising .steps-dots{ opacity:0; transition:opacity .15s }
 /* خطوة الكتابة: كل حاجة تبان من غير سكرول، والزرار تحت الكانفس مش فوقه */
 .writing-step .pre-ill{ max-width:170px; margin:4px auto 6px }
 .writing-step .tp-note{ display:none }          /* تعليمة واحدة بس */
-.writing-step .tp-canvas{ height:32vh; min-height:170px; max-height:300px }
+.writing-step .tp-canvas{ height:27vh; min-height:170px; max-height:260px }
 .writing-step .tp-card{ margin:6px 0 8px; padding:10px }
 /* الزرار يفضل ملزوق تحت الكارت ومسنود على آخر الشاشة — مفيش فراغ في النص */
 .writing-step .steps-next{ position:static; margin-top:6px }
