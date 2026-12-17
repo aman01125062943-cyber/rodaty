@@ -691,7 +691,7 @@ var App = (function () {
       ? (CURRICULUM.filter(function (x) { return x.id === state.curLevel; })[0] || {}).short || ''
       : '';
     s.appendChild(el('h1', 'page-title', '🎮 ألعاب حرة'));
-    s.appendChild(el('p', 'sub', 'كل لعبة بتتفتح بعد درسها' + (lvName ? ' — ' + lvName : '') + '. «اجري واقفز» و«الذاكرة» مفتوحين دايمًا.'));
+    s.appendChild(el('p', 'sub', 'كل لعبة بتتفتح بعد درسها' + (lvName ? ' — ' + lvName : '') + '. «الذاكرة» مفتوحة دايمًا.'));
     /* قسم الحروف والحركات — الألعاب التعليمية الجديدة (games-hub) */
     var hubCard = document.createElement('a');
     hubCard.className = 'hub-card';
@@ -714,13 +714,20 @@ var App = (function () {
         '<span>اللي بيلعب قبال التاني — كل واحد بدوره واسمه</span></span>';
       s.appendChild(duelCard);
     }
-    /* أول لعبة مفتوحة: كارت عريض بإيموجي كبير — من غير عنوان مكرر فوقه */
-    s.appendChild(gameCards(null, ['platform'], true));
-    s.appendChild(el('h2', 'section-title', '🔢 ألعاب أرقامي'));
-    s.appendChild(gameCards('num', ['arq-order', 'arq-before', 'arq-missing', 'arq-compare',
+    /* كل لعبة هنا اتفتحت واتجربت فعلًا قبل ما تتعرض.
+       مخفي دلوقتي: platform «اجري واقفز» — بتفتح شاشة فاضية (٠ أزرار، ٠ نص) فمتشالة من العرض
+       لحد ما تتصلح، عشان مفيش لعبة مش مجربة تتعرض للطفل. */
+    var HIDDEN = { platform: 'شاشة فاضية — مش بتفتح' };
+    function cards(list) { return gameCards(null, list.filter(function (k) { return !HIDDEN[k]; })); }
+    s.appendChild(el('h2', 'section-title', '🔢 أرقام'));
+    s.appendChild(cards(['arq-order', 'arq-before', 'arq-missing', 'arq-compare',
       'arq-addend', 'arq-tens', 'arq-bigger', 'count', 'add', 'train']));
-    s.appendChild(el('h2', 'section-title', '🔤 ألعاب الحروف'));
-    s.appendChild(gameCards('letters', ['find', 'ball', 'sling', 'catch', 'pairs', 'first', 'build', 'read', 'memory', 'order']));
+    s.appendChild(el('h2', 'section-title', '🃏 ذاكرة'));
+    s.appendChild(cards(['memory', 'pairs']));
+    s.appendChild(el('h2', 'section-title', '🎨 أشكال وألوان'));
+    s.appendChild(cards(['shapes', 'colors', 'tools']));
+    s.appendChild(el('h2', 'section-title', '📖 كلمات وحروف'));
+    s.appendChild(cards(['find', 'first', 'build', 'read', 'ball', 'sling', 'catch', 'order', 'verse']));
     return s;
   };
 
