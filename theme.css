@@ -1350,3 +1350,8 @@ body.dars-mode #btn-parents{ display:none }
 .letter-page .steps{ display:flex; flex-direction:column; min-height:calc(100dvh - 300px) }
 .letter-page .steps-body{ flex:1 1 auto }
 .letter-page .steps-next{ margin-top:auto }
+
+/* شاشة الدرس تاخد طول الشاشة، والزرار الأساسي يلتصق فوق التاب بار */
+body.dars-mode .letter-page{ display:flex; flex-direction:column; min-height:calc(100dvh - 64px - 88px) }
+body.dars-mode .letter-page > .steps{ flex:1 1 auto; display:flex; flex-direction:column; min-height:0 }
+body.dars-mode .letter-page .steps-next{ margin-top:auto }
