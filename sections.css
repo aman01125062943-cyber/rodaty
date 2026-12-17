@@ -103,3 +103,11 @@ body.home-mode .duelo-card { margin-top: 32px !important; }
 .sg-grid--lv .sc-title { font-size: 13px !important; padding: 6px 8px 0 !important; }
 .sg-grid--lv .sc-sub { font-size: 10px !important; padding: 1px 8px 8px !important; }
 .sg-grid--lv .sc-badge { font-size: 10px !important; padding: 2px 6px !important; }
+
+/* تنفّس خفيف لصور الأطفال في كروت المراحل — ٣ ثواني، خفيف، ومش على كل حاجة */
+@keyframes lvBreathe {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50%      { transform: scale(1.02) translateY(-2px); }
+}
+.sg-grid--lv .sc-img { animation: lvBreathe 3s ease-in-out infinite; transform-origin: center 70%; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .sg-grid--lv .sc-img { animation: none; } }
