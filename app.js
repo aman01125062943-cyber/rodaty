@@ -694,7 +694,10 @@ var App = (function () {
     var hubCard = document.createElement('a');
     hubCard.className = 'hub-card';
     hubCard.href = 'games-hub.html';
-    hubCard.innerHTML = '<span class="hub-card-emoji">🎈</span><span class="hub-card-txt"><b>الحروف والحركات</b><small>7 وحدات · 13 درساً · بالونات وصيد وذاكرة</small></span><span class="hub-card-go">ابدأ ➜</span>';
+    /* الأرقام بالحساب مش باللاتيني: ٧ وحدات · ١٦ درسًا (٦ حروف + ٣ حركات + ٢ مدود + ١ سكون + ٢ تنوين + ١ شدة + ١ وصل) */
+    var hubSub = '٧ وحدات · ١٦ درسًا · بالونات وصيد وذاكرة';
+    hubCard.innerHTML = '<span class="hub-card-emoji">🎈</span><span class="hub-card-txt"><b>الحروف والحركات</b><small></small></span><span class="hub-card-go">ابدأ ➜</span>';
+    hubCard.querySelector('.hub-card-txt small').textContent = hubSub;
     s.appendChild(hubCard);
     /* كل الألعاب لكل المستويات — مفيش شاشة ألعاب فاضية أبدًا */
     if (App.profiles().length > 1) {
