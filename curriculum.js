@@ -895,6 +895,21 @@ const CURRICULUM = [
       g = g5;
     })();
 
+    /* مهارة يد (تمهيدي): لعبة «دوس على الأداة» */
+    (function () {
+      if (!/^pre-skl-/.test(String(ls.id || ''))) return;
+      var T = [['إمساك القلم', '✏️'], ['الخط المستقيم', '📏'], ['الخط المايل', '↗️'], ['الدواير', '⭕'], ['القص بالمقص', '✂️'], ['اللزق والتلوين', '🖍️']];
+      var nmS = String(ls.title || '').trim();
+      var poolT = T.map(function (x) { return { name: x[0], e: x[1] }; });
+      var found = false;
+      for (var q = 0; q < poolT.length; q++) if (poolT[q].name === nmS) found = true;
+      if (!found) return;
+      var g8 = {};
+      for (var k8 in g) if (Object.prototype.hasOwnProperty.call(g, k8)) g8[k8] = g[k8];
+      g8.tools = { name: nmS, pool: poolT };
+      g = g8;
+    })();
+
     /* درس شكل (تمهيدي): لعبة «دوس على الشكل» */
     (function () {
       var ms = String(ls.title || '').match(/^شكل\s*(.+)$/);
@@ -1048,6 +1063,12 @@ const CURRICULUM = [
       add('👂 اسمع واختار', 'sun', function () {
         window.__lessonGame = { kind: 'find', data: g.find, back: back };
         location.hash = '#/game/find';
+      });
+    }
+    if (g.tools && g.tools.name) {
+      add('✏️ دوس على الأداة', 'sun', function () {
+        window.__lessonGame = { kind: 'tools', data: g.tools, back: back };
+        location.hash = '#/game/tools';
       });
     }
     if (g.shapes && g.shapes.name) {

@@ -321,6 +321,44 @@
     round();
   }
 
+  /* مهارات اليد (تمهيدي): اسمع المهارة واضغط على أداتها */
+  function gameTools(host, onDone) {
+    var LG = window.__lessonGame;
+    var data = (LG && LG.kind === 'tools' && LG.data) ? LG.data : null;
+    var T = data && data.pool && data.pool.length ? data.pool : [
+      { name: 'إمساك القلم', e: '✏️' }, { name: 'الخط المستقيم', e: '📏' },
+      { name: 'الخط المايل', e: '↗️' }, { name: 'الدواير', e: '⭕' },
+      { name: 'القص بالمقص', e: '✂️' }, { name: 'اللزق والتلوين', e: '🖍️' }
+    ];
+    var TOTAL = 5, st = { i: 0, ok: 0 }, cur = null;
+    function round() {
+      host.innerHTML = '';
+      if (st.i >= TOTAL) return Game.result(host, 'tools', st.ok, onDone);
+      Game.head(host, 'tools', st.i + 1, st.ok);
+      cur = T[randInt(0, T.length - 1)];
+      var p = el('div', 'prompt');
+      p.appendChild(el('div', 'q', 'إيه أداة «' + cur.name + '»؟'));
+      host.appendChild(p);
+      var grid = el('div', 'opts four');
+      var opts = shuffle(T.slice()).slice(0, 4);
+      if (!opts.some(function (x) { return x.name === cur.name; })) opts[0] = cur;
+      shuffle(opts).forEach(function (x) {
+        var b = el('button', 'tool-btn', x.e);
+        b.type = 'button';
+        b.style.cssText = 'width:74px;height:74px;border-radius:18px;border:4px solid #E9D3AE;background:#FFFDF8;font-size:36px;line-height:1;margin:6px;box-shadow:0 4px 10px rgba(0,0,0,.10)';
+        b.setAttribute('aria-label', x.name);
+        b.onclick = function () {
+          if (x.name === cur.name) { st.ok++; if (window.Sound) Sound.sfx.good(); }
+          else if (window.Sound && Sound.sfx.bad) Sound.sfx.bad();
+          st.i++; setTimeout(round, 320);
+        };
+        grid.appendChild(b);
+      });
+      host.appendChild(grid);
+    }
+    round();
+  }
+
   window.startGame = function (key, host, onDone) {
     switch (key) {
       case 'find': return Game.find(host, onDone);
@@ -333,6 +371,7 @@
       case 'read': return gameRead(host, onDone);
       case 'colors': return gameColors(host, onDone);
       case 'shapes': return gameShapes(host, onDone);
+      case 'tools': return gameTools(host, onDone);
       case 'platform': return window.startPlatform(host, onDone);
     }
   };

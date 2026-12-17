@@ -235,6 +235,7 @@ const GAME_LIST = [
   { key: 'catch', group: 'letters', name: 'اقطف بسرعة', desc: 'اقطف الحرف المطلوب قبل ما الوقت يخلص', emoji: '🧺', color: 'coral' },
   { key: 'pairs', group: 'letters', name: 'لاقي الزوج', desc: 'حرف وصورة الكلمة اللي بتبدأ بيه', emoji: '🃏', color: 'purple' },
   { key: 'shapes', group: 'pre', name: 'دوس على الشكل', desc: 'اسمع الشكل واضغط عليه', emoji: '🔺', color: 'teal' },
+  { key: 'tools', group: 'pre', name: 'دوس على الأداة', desc: 'اسمع المهارة واضغط على أداتها', emoji: '✏️', color: 'sun' },
   { key: 'colors', group: 'pre', name: 'دوس على اللون', desc: 'اسمع اللون واضغط عليه', emoji: '🎨', color: 'purple' },
   { key: 'add',    group: 'letters', name: 'اجمع',         desc: 'كام واحد زائد واحد؟', emoji: '➕', color: 'coral' }
 ];
