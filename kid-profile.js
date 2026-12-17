@@ -190,6 +190,12 @@
         /* «جرّب صورة تانية» مالهاش معنى لو اختار شخصية جاهزة */
         preview.style.display = (id === 'custom' && customData) ? 'block' : 'none';
         if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap();
+        /* لمسة واحدة = يبدأ اللعب فورًا، من غير اسم ولا زرار تاني */
+        if (!edit) {
+          if (id === 'custom' && customData) set('custom', inp.value, customData);
+          else set(id, inp.value);
+          if (window.App && App.go) App.go('#/home'); else location.hash = '#/home';
+        }
       };
       cells.push({ b: b, t: tick });
       row.appendChild(b);
@@ -209,11 +215,11 @@
     inp.placeholder = 'اكتب اسمك';
     inp.style.cssText = 'width:100%;min-height:52px;border-radius:16px;border:3px solid #E9D3AE;background:#FFFDF8;font-size:19px;font-family:inherit;padding:8px 14px;text-align:right;direction:rtl;color:#3E3226';
     nameBox.appendChild(lbl); nameBox.appendChild(inp);
-    wrap.appendChild(nameBox);
+    if (edit) wrap.appendChild(nameBox);
 
-    var goBtn = el('button', 'btn teal', edit ? 'احفظ' : 'يلا نلعب!');
+    var goBtn = el('button', 'btn teal', edit ? 'احفظ' : 'كمّل كضيف');
     goBtn.type = 'button';
-    goBtn.style.cssText = 'margin:18px auto 0;min-height:58px;padding:12px 34px;font-size:22px;font-weight:900;border-radius:18px;border:none;background:#12A08A;color:#fff;box-shadow:0 5px 0 #0B7565;cursor:pointer;display:block';
+    goBtn.style.cssText = 'margin:16px auto 0;width:100%;max-width:420px;min-height:58px;padding:12px 34px;font-size:21px;font-weight:900;border-radius:18px;border:none;background:#12A08A;color:#fff;box-shadow:0 5px 0 #0B7565;cursor:pointer;display:block';
     goBtn.onclick = function () {
       if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap();
       if (pick === 'custom' && customData) set('custom', inp.value, customData);
