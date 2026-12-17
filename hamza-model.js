@@ -185,7 +185,7 @@
       gold: S(0xB8893A, 0.35, { metalness: 0.45 }),
       blush: new T.MeshBasicMaterial({ color: 0xE07A6A, transparent: true, opacity: 0.16 })
     };
-    if (pal.quilt) { M.top.bumpMap = quiltTex(); M.top.bumpScale = 0.00055; }
+    if (pal.quilt) { M.top.bumpMap = quiltTex(); M.top.bumpScale = 0.0015; M.topD.bumpMap = M.top.bumpMap; M.topD.bumpScale = 0.0015; }
     if (pal.flowers) { M.top.map = flowerTex(pal.flowerBase); M.top.bumpMap = M.top.map; M.top.bumpScale = 0.0006; }
     if (pal.cord) { M.pants.map = cordTex(pal.cordBase); M.pants.bumpMap = M.pants.map; M.pants.bumpScale = 0.0012; }
     return M;
@@ -489,10 +489,10 @@
   /* دراع: SkinnedMesh ببونين (كتف/كوع) + كف وأصابع */
   function buildArm(M, side) {
     var g = new T.Group();
-    var L = 0.66;
+    var L = 0.78;
     var profile = [
       { t: 0.00, r: 0.150 }, { t: 0.10, r: 0.143 }, { t: 0.30, r: 0.130 },
-      { t: 0.50, r: 0.118 }, { t: 0.68, r: 0.112 }, { t: 0.88, r: 0.094 }, { t: 1.00, r: 0.082 }
+      { t: 0.50, r: 0.106 }, { t: 0.68, r: 0.099 }, { t: 0.88, r: 0.086 }, { t: 1.00, r: 0.076 }
     ];
     var geo = P.tubeGeo(profile, 30, 26, 0.52);
     geo.scale(1.07, L, 1.07);
@@ -544,13 +544,13 @@
   /* رجل: فخذ + سمانة + مفصل ركبة مغطّى + قدم حافية */
   function buildLeg(M) {
     var g = new T.Group();
-    var thighGeo = P.tubeGeo([{ t: 0, r: 0.170 }, { t: 0.5, r: 0.155 }, { t: 1, r: 0.132 }], 18, 24, 1.2);
+    var thighGeo = P.tubeGeo([{ t: 0, r: 0.192 }, { t: 0.5, r: 0.175 }, { t: 1, r: 0.152 }], 18, 24, 1.2);
     thighGeo.scale(1, 0.44, 1); thighGeo.computeVertexNormals();
     var thigh = new T.Mesh(thighGeo, M.pants);
     thigh.position.y = 0; thigh.castShadow = true; g.add(thigh);
-    var knee = new T.Mesh(new T.SphereGeometry(0.133, 22, 16), M.pants);
+    var knee = new T.Mesh(new T.SphereGeometry(0.152, 22, 16), M.pants);
     knee.position.y = -0.44; knee.scale.set(1, 0.9, 1); g.add(knee);
-    var shinGeo = P.tubeGeo([{ t: 0, r: 0.130 }, { t: 0.45, r: 0.112 }, { t: 0.85, r: 0.088 }, { t: 1, r: 0.082 }], 20, 24, 1.2);
+    var shinGeo = P.tubeGeo([{ t: 0, r: 0.148 }, { t: 0.45, r: 0.127 }, { t: 0.85, r: 0.101 }, { t: 1, r: 0.093 }], 20, 24, 1.2);
     shinGeo.scale(1, 0.44, 1); shinGeo.computeVertexNormals();
     var shin = new T.Mesh(shinGeo, M.pants);
     shin.position.y = -0.435; shin.castShadow = true; g.add(shin);
@@ -695,7 +695,7 @@
     } : {
       skin: 0xBE8A63, skinD: 0xA97A56, lip: 0xA85E55, iris: 0x3A2416,
       hair: 0x2E1E14, hair2: 0x3A2618, hair3: 0x241710,
-      top: 0xC98A2E, topD: 0xAE7422, pants: 0x2A3550, quilt: true,
+      top: 0xD97B22, topD: 0xB8631A, pants: 0x2A3550, quilt: true,
       bag: 0x22314F, bagD: 0x1A263D
     };
 
@@ -756,7 +756,7 @@
         new T.Vector3(s2 * 0.170, 0.50, 0.318),
         new T.Vector3(s2 * 0.162, 0.38, 0.338)
       ];
-      var strap = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 34, 0.040, 12, false), M.bagD);
+      var strap = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 34, 0.021, 12, false), M.topD);
       strap.castShadow = true;
       chestPivot.add(strap);
       var clip = new T.Mesh(P.roundedBox(0.062, 0.046, 0.026, 0.012, 4), M.gold);

@@ -37,7 +37,7 @@
     floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 1.5); floor.receiveShadow = true;
     scene.add(floor);
 
-    var wall = new T.Mesh(new T.PlaneGeometry(16, 8), mat(0x9FC0DC, 0.98));
+    var wall = new T.Mesh(new T.PlaneGeometry(16, 8), mat(0x86A8C8, 0.98));
     wall.position.set(0, 3.2, -2.6); scene.add(wall);
     var skirting = new T.Mesh(new T.BoxGeometry(16, 0.18, 0.10), mat(0xDCCFAE));
     skirting.position.set(0, 0.09, -2.55); scene.add(skirting);
@@ -100,11 +100,11 @@
 
     /* كنبة على الجنب + وسايد صفرا */
     var sofa = new T.Group();
-    sofa.add(new T.Mesh(new T.BoxGeometry(1.85, 0.34, 0.72), mat(0x9FAEA4, 0.95))).position.y = 0.62;
-    var backRest = new T.Mesh(new T.BoxGeometry(1.85, 0.78, 0.22), mat(0x93A399, 0.95));
+    sofa.add(new T.Mesh(new T.BoxGeometry(1.85, 0.34, 0.72), mat(0x7E8C84, 0.95))).position.y = 0.62;
+    var backRest = new T.Mesh(new T.BoxGeometry(1.85, 0.78, 0.22), mat(0x6F7D75, 0.95));
     backRest.position.set(0, 1.05, -0.34); sofa.add(backRest);
     [-1, 1].forEach(function (s) {
-      var arm = new T.Mesh(new T.BoxGeometry(0.22, 0.52, 0.72), mat(0x8A9A90, 0.95));
+      var arm = new T.Mesh(new T.BoxGeometry(0.22, 0.52, 0.72), mat(0x67756D, 0.95));
       arm.position.set(0.92 * s, 0.80, 0); sofa.add(arm);
       var cush = new T.Mesh(new T.BoxGeometry(0.40, 0.40, 0.14), mat(0xE9D7AE, 0.9));
       cush.position.set(0.48 * s, 1.02, -0.20); cush.rotation.z = 0.14 * s; sofa.add(cush);
@@ -143,7 +143,7 @@
     host.appendChild(renderer.domElement);
 
     var scene = new T.Scene();
-    scene.background = new T.Color(0x9FC0DC);
+    scene.background = new T.Color(0x86A8C8);
     var cam = new T.PerspectiveCamera(30, W / H, 0.1, 60);
     cam.position.set(0, 2.35, 9.6);
     cam.lookAt(0, 1.35, 0);
