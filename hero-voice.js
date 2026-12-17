@@ -8,7 +8,7 @@
     var boy = bals[0], girl = bals[1] || bals[0];
     var seq = [
       { el: boy,  key: 'line-hi_boy' },        /* أهلًا يا بطل */
-      { el: girl, key: 'line-letsplay_girl' }  /* يلا نلعب */
+      { el: girl, key: 'line-letsplayfull_girl' }  /* يلا نلعب ونتعلم */
     ];
     function show(el) { bals.forEach(function (b) { b.style.transition = 'opacity .18s'; b.style.opacity = (b === el ? '1' : '0'); }); }
     var i = 0;
