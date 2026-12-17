@@ -745,15 +745,22 @@ const CURRICULUM = [
       micGuideSaid[k] = true;
       try { if (window.Speak) Speak.arabic(text); } catch (e) {}
     }
+    function smooth() {
+      try { return (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth'; } catch (e) { return 'auto'; }
+    }
     function show() {
       if (blocked) {
         hide();
         if (aSkip) aSkip.classList.add('is-on');
+        /* نقرّب الزرار البديل للنص عشان السهم مايشاورش على حاجة متغطية */
+        if (skipBtn) { try { skipBtn.scrollIntoView({ block: 'center', behavior: smooth() }); } catch (e) {} }
         say('اضغط هنا وكمّل', key + '-skip');
         return;
       }
       if (touched) return;
       aMic.classList.add('is-on');
+      /* الزرار الثابت تحت ممكن يغطي المايك — نوسّط المايك قبل ما السهم يظهر */
+      try { micWrap.scrollIntoView({ block: 'center', behavior: smooth() }); } catch (e) {}
       say('دوس على الزرار ده وقول: ' + sayText, key + '-mic');
     }
     function arm() {
