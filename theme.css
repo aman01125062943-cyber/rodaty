@@ -818,7 +818,7 @@ html{ scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom)) }
 }
 
 /* ===== التشجيع: بانر جوه الخطوة، مش طاير فوق الكروت ===== */
-.praise-inline{ position:fixed; top:88px; left:50%; transform:translateX(-50%); z-index:120;
+.praise-inline{ position:fixed; top:auto; bottom:104px; left:50%; transform:translateX(-50%); z-index:120;
   background:var(--coral); color:#fff; font-weight:900; font-size:19px; text-align:center;
   padding:10px 18px; border-radius:999px; box-shadow:0 6px 18px rgba(0,0,0,.22); max-width:calc(100vw - 32px);
   animation:pop .2s ease-out; pointer-events:none }
@@ -1348,4 +1348,5 @@ body.dars-mode #btn-parents{ display:none }
 /* زرار الدرس الأساسي: دهبي، ومثبّت آخر الشاشة فوق التاب بار */
 .steps-next.sun{ background:#F5B731; color:#7A4A00; box-shadow:0 5px 0 #C98F00, 0 6px 16px rgba(60,40,20,.18) }
 .letter-page .steps{ display:flex; flex-direction:column; min-height:calc(100dvh - 300px) }
+.letter-page .steps-body{ flex:1 1 auto }
 .letter-page .steps-next{ margin-top:auto }
