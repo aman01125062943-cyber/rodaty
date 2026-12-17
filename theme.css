@@ -1390,3 +1390,4 @@ body.praising .steps-dots{ opacity:0; transition:opacity .15s }
 .writing-step .tp-card{ margin:6px 0 8px; padding:10px }
 .writing-step .steps-next{ position:static; margin-top:6px }
 .writing-step .steps-body{ overflow:visible }
+.writing-step .steps{ padding-bottom:0; height:auto; min-height:0 }
