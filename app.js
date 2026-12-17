@@ -717,6 +717,7 @@ var App = (function () {
     /* كل لعبة هنا اتفتحت واتجربت فعلًا قبل ما تتعرض.
        مخفي دلوقتي: platform «اجري واقفز» — بتفتح شاشة فاضية (٠ أزرار، ٠ نص) فمتشالة من العرض
        لحد ما تتصلح، عشان مفيش لعبة مش مجربة تتعرض للطفل. */
+    /* TODO: اجري واقفز (platform) شاشة فاضية — مش بتفتح. مخفية لحد ما تتعمل (المفروض تتعمل في جولة قادمة). */
     var HIDDEN = { platform: 'شاشة فاضية — مش بتفتح' };
     function cards(list) { return gameCards(null, list.filter(function (k) { return !HIDDEN[k]; })); }
     s.appendChild(el('h2', 'section-title', '🔢 أرقام'));

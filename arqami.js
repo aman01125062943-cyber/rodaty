@@ -124,14 +124,14 @@ function arqOrder(host, onDone) {
     var lvl = App.settings().level || 2;
     var len = lvl === 1 ? 3 : 4;
     var max = arqCap(lvl === 1 ? 9 : (lvl === 2 ? 20 : 99));
-    var asc = Math.random() < 0.5;
+    var asc = true;   /* الترتيب دايمًا من الأصغر للأكبر */
     var start = randInt(lvl === 3 ? 10 : 0, Math.max(1, max - len));
     var seq = [];
     for (var k = 0; k < len; k++) seq.push(start + k);
-    if (!asc) seq.reverse();
+    /* الترتيب دايمًا تصاعدي — العنوان والسؤال متطابقين */
     var shown = shuffle(seq);
     var p = Game.el('div', 'prompt');
-    p.appendChild(Game.el('div', 'q', asc ? 'رتّب من الأصغر للأكبر ' : 'رتّب من الأكبر للأصغر '));
+    p.appendChild(Game.el('div', 'q', 'رتّب من الأصغر للأكبر'));
     p.appendChild(Game.el('div', 'sub', 'دوس على الأرقام بالترتيب'));
     host.appendChild(p);
     var grid = Game.el('div', 'opts four');
@@ -157,7 +157,7 @@ function arqOrder(host, onDone) {
       grid.appendChild(b);
     });
     host.appendChild(grid);
-    setTimeout(function () { Sound.say([{ t: asc ? 'رَتِّب مِنَ الْأَصْغَر لِلْأَكْبَر' : 'رَتِّب مِنَ الْأَكْبَر لِلْأَصْغَر', lang: 'ar' }]); }, 300);
+    setTimeout(function () { Sound.say([{ t: 'رَتِّب مِنَ الْأَصْغَر لِلْأَكْبَر', lang: 'ar' }]); }, 300);
   }
   round();
 }

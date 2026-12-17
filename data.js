@@ -213,14 +213,14 @@ AR_LETTERS.forEach(function (L) {
 
 const GAME_LIST = [
   /* ---- ألعاب «أرقامي ٢» — المنهج الرقمي ---- */
-  { key: 'arq-order',   group: 'num', name: 'رتّب من الصغير للكبير', desc: 'رتّب الأرقام تصاعدي وتنازلي', emoji: '🔢', color: 'sun' },
+  { key: 'arq-order',   group: 'num', name: 'رتّب من الأصغر للأكبر', desc: 'رتّب الأرقام من الأصغر للأكبر', emoji: '🔢', color: 'sun' },
   { key: 'arq-before',  group: 'num', name: 'اللي قبله واللي بعده', desc: 'السابق والتالي على خط الأعداد', emoji: '↔️', color: 'teal' },
   { key: 'arq-missing', group: 'num', name: 'كمّل الأعداد الناقصة', desc: 'املا الفراغات في شريط الأعداد', emoji: '🧩', color: 'coral' },
   { key: 'arq-compare', group: 'num', name: 'مين أكبر؟ > < =', desc: 'اختار الإشارة الصح', emoji: '⚖️', color: 'purple' },
   { key: 'arq-addend',  group: 'num', name: 'كام ناقص؟', desc: 'جمع ناقص ووردة البتلات', emoji: '🌸', color: 'coral' },
   { key: 'arq-tens',    group: 'num', name: 'عشرات وآحاد', desc: 'فكّك الأعداد لعشرات وآحاد', emoji: '🔟', color: 'teal' },
-  { key: 'arq-bigger',  group: 'num', name: 'الأكبر من', desc: 'دوّر على الأرقام الأكبر أو الأصغر', emoji: '🔍', color: 'sun' },
-  { key: 'platform', group: 'num', name: 'اجري واقفز', desc: 'اجمع النجوم والحروف وانت بتجري', emoji: '🏃', color: 'green' },
+  { key: 'arq-bigger',  group: 'num', name: 'الأكبر والأصغر من', desc: 'دوّر على الأرقام الأكبر أو الأصغر', emoji: '🔍', color: 'sun' },
+  { key: 'platform', group: 'num', name: 'اجري واقفز', desc: 'اجمع النجوم والحروف وانت بتجري', emoji: '🏃', color: 'green', hidden: true, hiddenWhy: 'شاشة فاضية — مش بتفتح' },
   /* ---- ألعاب الحروف ---- */
   { key: 'find',   group: 'letters', name: 'اسمع واختار',  desc: 'اسمع الحرف واختار شكله', emoji: '👂', color: 'coral' },
   { key: 'first',  group: 'letters', name: 'أول حرف',      desc: 'إيه أول حرف في الكلمة؟', emoji: '🔤', color: 'teal' },
@@ -228,7 +228,7 @@ const GAME_LIST = [
   { key: 'read',   group: 'letters', name: 'اقرأ واختار',  desc: 'اقرأ الكلمة واختار صورتها', emoji: '📖', color: 'purple' },
   { key: 'verse',  group: 'letters', name: 'رتّب الآية',   desc: 'رتّب كلمات الآية بالترتيب', emoji: '📖', color: 'teal' },
   { key: 'memory', group: 'letters', name: 'الذاكرة',      desc: 'لاقي الأزواج المتشابهة', emoji: '🃏', color: 'teal' },
-  { key: 'order',  group: 'letters', name: 'رتّب الحروف',  desc: 'رتّب الأرقام والحروف', emoji: '📶', color: 'sun' },
+  { key: 'order',  group: 'letters', name: 'رتّب الأرقام',  desc: 'رتّب الأرقام من الأصغر للأكبر', emoji: '📶', color: 'sun' },
   { key: 'count',  group: 'letters', name: 'عُدّ واختار',  desc: 'عُدّ الصور واختار الرقم', emoji: '🧮', color: 'purple' },
   { key: 'ball',  group: 'letters', name: 'اضرب الكورة',  desc: 'اضرب المكعّب اللي شكله زي الحرف', emoji: '⚽', color: 'green' },
   { key: 'train', group: 'num', name: 'رتّب القطر', desc: 'ركّب العربيات من الصغير للكبير', emoji: '🚂', color: 'teal' },

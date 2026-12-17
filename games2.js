@@ -136,7 +136,7 @@
       host.innerHTML = '';
       if (st.i >= TOTAL) return Game.result(host, 'order', st.ok, onDone);
       Game.head(host, 'order', st.i + 1, st.ok);
-      var useNumbers = Math.random() < 0.6;
+      var useNumbers = true;   /* العنوان «رتّب الأرقام» — فالمحتوى أرقام دايمًا */
       var len = 4;
       var seq = [];
       if (useNumbers) {
