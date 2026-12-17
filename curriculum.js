@@ -1212,7 +1212,7 @@ const CURRICULUM = [
     d.setAttribute('data-hero3d', '1');
     /* ارتفاع المشهد نسبي لشاشة الجهاز — يملأ الشاشة بدل ما يتكدس في النص */
     var hh = Math.max(260, Math.min(560, Math.round((window.innerHeight || 800) * 0.46)));
-    d.setAttribute('data-h', String(h || hh));
+    d.setAttribute("data-h", String(hh));
     d.setAttribute('data-chars', JSON.stringify(['hamza','girl']));
     d.setAttribute('data-balloons', JSON.stringify(balloons || [
       { side: 'l', text: (window.PlayerVoice && PlayerVoice.girl()) ? 'أَهْلًا يَا بَطَلَة!' : 'أَهْلًا يَا بَطَل!' },
@@ -1230,7 +1230,7 @@ const CURRICULUM = [
       var w = el('div', 'welcome');
       w.appendChild(el('h1', 'wc-title', 'أَهْلًا بِيك فِي عَالَم حَمْزَة'));
       w.appendChild(el('p', 'wc-sub', 'ألعاب وحروف وأرقام لكل الأطفال — من غير حساب ومن غير إعلانات'));
-      w.appendChild(heroStage(300));
+      w.appendChild(heroStage());
       var playBtn = el('button', 'btn coral wide wc-play', 'يلا نلعب ▶');
       playBtn.type = 'button';
       playBtn.setAttribute('aria-label', 'ابدأ اللعب على طول من غير تسجيل');
