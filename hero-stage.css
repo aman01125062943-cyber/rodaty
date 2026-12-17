@@ -15,7 +15,7 @@
 .hs-r{right:4%}.hs-r::after{right:22px}
 @keyframes hsPop{from{opacity:0;transform:translateY(10px) scale(.86)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.hs-balloon{animation:none}}
-.hero-stage{width:100%;align-self:stretch;min-height:200px}
+.hero-stage{width:100%;height:300px;align-self:stretch;min-height:200px;max-height:300px}
 .welcome .hero-stage{max-width:420px}
 /* ===== الرئيسية على الهوية الخضراء #0F4D34 ===== */
 .screen.home{background:linear-gradient(180deg,#EAF4FD 0%,#F7FBFE 45%,#FAF5E6 100%)}
