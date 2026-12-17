@@ -310,7 +310,9 @@ window.APP_ANALYTICS = { app: 'kids', url: 'https://shmxwqxejeuyitvfuoie.supabas
     if (QA) row.qa = true;
     /* الوسم بيتحط في عمود src كمان، لأن verify/instinct_verify مش أعمدة في app_events.
        src عمود موجود والـRPC بيرجّعه، فالصفحة الإحصائية تقدر تستثني الجلسات دي. */
-    if (VERIFY) { row.verify = true; row.instinct_verify = '1'; if (!row.src) row.src = 'instinct_verify'; }
+    /* الأعمدة verify/instinct_verify مش موجودة في app_events — بعتُها كانت بتعمل 400.
+       الوسم بيتسجل في عمود src بس (عمود موجود فعلًا). */
+    if (VERIFY) { if (!row.src) row.src = 'instinct_verify'; }
     if (SRC) row.src = SRC;
     return JSON.stringify([row]);
   }
