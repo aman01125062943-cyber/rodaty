@@ -135,10 +135,21 @@
     });
   }
 
+  /* اللعبة اللي بتتفتح من جوّه الدرس نفسه: الدرس هو اللي بيفتحها، مش الترتيب.
+     window.__lessonGame بيتحط في curriculum.js لما الطفل يدوس على زرار اللعبة
+     جوه الدرس — ساعتها منعقلوش لكتاب تاني. */
+  if (window.addEventListener) {
+    window.addEventListener('hashchange', function () {
+      if (location.hash.indexOf('#/game/') !== 0) { try { delete window.__lessonGame; } catch (e) { window.__lessonGame = null; } }
+    });
+  }
+
   /* لو حد فتح لعبة مقفولة بالرابط: نوديه الدرس اللي بيفتحها */
   if (App.Screens && App.Screens.game) {
     var origGame = App.Screens.game;
     App.Screens.game = function (key) {
+      var LG = window.__lessonGame;
+      if (LG && LG.kind === key && !isOpen(key)) return origGame.apply(App.Screens, arguments);
       if (!isOpen(key)) {
         var u = unlocker(key);
         if (u) {

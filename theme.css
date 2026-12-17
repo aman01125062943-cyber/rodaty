@@ -1218,3 +1218,18 @@ body.game-mode .ball .ball-letter{ font-size:24px; padding:4px 10px }
 .vp-frame iframe{ position:absolute; inset:0; width:100%; height:100%; border:0 }
 .vp-open{ display:block; text-align:center; padding:12px; font-size:14px; font-weight:900;
   color:#fff; background:#D8362A; text-decoration:none; border-radius:0 0 20px 20px }
+
+/* ---- أزرار «العب الدرس»: كانت أزرار HTML خام من غير أي ستايل ---- */
+.lesson-games{ margin:16px 0 8px; background:#FFFDF7; border:1px solid var(--line); border-radius:22px;
+  padding:14px; box-shadow:0 4px 0 var(--line) }
+.lg-h{ font:800 16px/1.3 Tajawal,system-ui,sans-serif; color:#5B4636; margin:0 0 10px; text-align:center }
+.lg-row{ display:flex; gap:10px; flex-wrap:wrap }
+.lg-btn{ flex:1 1 28%; min-height:62px; padding:9px 6px; border:0; border-radius:16px;
+  font:800 14.5px/1.25 Tajawal,system-ui,sans-serif; color:#fff; background:var(--teal);
+  box-shadow:0 4px 0 var(--teal-d); cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px }
+.lg-btn.teal{ background:var(--teal); box-shadow:0 4px 0 var(--teal-d) }
+.lg-btn.sun{ background:var(--sun); color:#6B4A00; box-shadow:0 4px 0 var(--sun-d) }
+.lg-btn.coral{ background:var(--coral); box-shadow:0 4px 0 var(--coral-d) }
+.lg-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.15) }
+@media (prefers-reduced-motion:reduce){ .lg-btn{ transition:none } }
