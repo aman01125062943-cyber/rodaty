@@ -14,12 +14,16 @@
     host = document.createElement('div');
     host.id = 'kid-host';
     host.className = 'kid-host';
-    pup = window.Puppet.create('hamza');
+    var who = 'hamza';
+    try { if (window.KidProfile && KidProfile.get()) who = KidProfile.get().who; } catch (e) {}
+    pup = window.Puppet.create(who);
     host.appendChild(pup.el);
     document.body.appendChild(host);
     try { pup.size(112); } catch (e) {}
     return host;
   }
+
+  document.addEventListener('kidchange', function () { try { mount(document); } catch (e) {} });
 
   function react(mood) {
     if (!pup || !document.getElementById('kid-host')) mount(document);

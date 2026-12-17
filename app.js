@@ -727,33 +727,25 @@ var App = (function () {
     var host = el('div', 'play');
     s.appendChild(host);
     /* مين في الحلقة دي — صور دايرية من ريندرات الحلقات نفسها */
-    var cast = el('div', 'play-cast');
-    cast.appendChild(el('div', 'cast-t', 'مين في الحلقة دي'));
-    var castRow = el('div', 'cast-row');
-    [['hamza', 'حمزة'], ['sagda', 'سجدة'], ['tasneem', 'تسنيم']].forEach(function (c) {
+    /* خلية واحدة: شخصية الطفل المختارة (بدل شريط التلات شخصيات) */
+    var kid = (window.KidProfile && KidProfile.get()) ? KidProfile.get() : null;
+    if (kid) {
+      var cast = el('div', 'play-cast');
       var cell = el('div', 'cast-cell');
       var av = el('img', 'cast-av');
-      av.src = 'img/' + c[0] + '.png?v=' + (window.ASSET_V || '1');
+      av.src = kid.img + '?v=' + (window.ASSET_V || '1');
       av.alt = '';
       av.width = 50; av.height = 50;
       av.loading = 'lazy';
       cell.appendChild(av);
-      cell.appendChild(el('span', 'cast-n', c[1]));
+      cell.appendChild(el('span', 'cast-n', kid.name || kid.charName));
       cell.setAttribute('role', 'button');
       cell.setAttribute('tabindex', '0');
-      cell.setAttribute('aria-label', 'اختيار ' + c[1]);
-      if (window.PlayerVoice && PlayerVoice.get() === c[0]) cell.classList.add('on');
-      cell.onclick = function () {
-        if (window.PlayerVoice) PlayerVoice.set(c[0]);
-        var cells = castRow.querySelectorAll('.cast-cell');
-        for (var i = 0; i < cells.length; i++) cells[i].classList.remove('on');
-        cell.classList.add('on');
-        if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap();
-      };
-      castRow.appendChild(cell);
-    });
-    cast.appendChild(castRow);
-    s.appendChild(cast);
+      cell.setAttribute('aria-label', 'تغيير الشخصية');
+      cell.onclick = function () { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); go('#/welcome/edit'); };
+      cast.appendChild(cell);
+      s.appendChild(cast);
+    }
     Sound.stop();
     var done = function (action) {
       if (action === 'again') { Screens.render(Screens.game(key)); return; }
@@ -880,6 +872,8 @@ var App = (function () {
   function render() {
     var p = parse();
     var name = p[0] || 'home';
+    /* أول مرة: مفيش شخصية محفوظة → شاشة الاختيار، إلا لو رايح لوحة الأبوين */
+    if (window.KidProfile && !KidProfile.has() && name !== 'welcome' && name !== 'parents') name = 'welcome';
     stopAllAudio();
     var view;
     switch (name) {
@@ -894,6 +888,7 @@ var App = (function () {
       case 'sections': view = Screens.sections ? Screens.sections() : Screens.games(); currentTab = 'games'; break;
       case 'section': view = Screens.section ? Screens.section(p[1]) : Screens.games(); currentTab = 'games'; break;
       case 'games': view = Screens.games(); currentTab = 'games'; break;
+      case 'welcome': view = (window.KidProfile ? KidProfile.screen(p[1] === 'edit') : Screens.home()); currentTab = 'home'; break;
       case 'duel': view = Screens.duel ? Screens.duel() : Screens.home(); currentTab = 'games'; break;
       case 'quiz': view = Screens.quiz ? Screens.quiz() : Screens.home(); currentTab = 'games'; break;
       case 'videos': view = Screens.videos ? Screens.videos() : Screens.home(); currentTab = 'videos'; break;
@@ -1006,6 +1001,8 @@ var App = (function () {
     document.body.addEventListener('touchstart', function () { Sound.unlock(); }, { once: true });
     document.body.addEventListener('click', function () { Sound.unlock(); }, { once: true });
     render();
+    /* أول مرة: شاشة اختيار الشخصية قبل أي حاجة */
+    try { if (window.KidProfile && !KidProfile.has()) go('#/welcome'); } catch (e) {}
   }
 
   return {
