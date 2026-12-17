@@ -33,17 +33,17 @@
 
   /* ===== المشهد ===== */
   function buildRoom(scene, T) {
-    var floor = new T.Mesh(new T.PlaneGeometry(16, 11), mat(CREAM, 0.95));
+    var floor = new T.Mesh(new T.PlaneGeometry(16, 11), mat(0xE3D6BA, 0.95));
     floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 1.5); floor.receiveShadow = true;
     scene.add(floor);
 
-    var wall = new T.Mesh(new T.PlaneGeometry(16, 8), mat(0xC9DDEE, 0.98));
+    var wall = new T.Mesh(new T.PlaneGeometry(16, 8), mat(0x9FC0DC, 0.98));
     wall.position.set(0, 3.2, -2.6); scene.add(wall);
     var skirting = new T.Mesh(new T.BoxGeometry(16, 0.18, 0.10), mat(0xDCCFAE));
     skirting.position.set(0, 0.09, -2.55); scene.add(skirting);
 
     /* سجادة بسماكة + إطار ذهبي + دايرة داخلية */
-    var rug = new T.Mesh(new T.CylinderGeometry(2.0, 2.0, 0.07, 48), mat(0xBFD9C6, 0.98));
+    var rug = new T.Mesh(new T.CylinderGeometry(2.0, 2.0, 0.07, 48), mat(0xA6C7B1, 0.98));
     rug.position.set(0, 0.035, 0.55); rug.scale.set(1, 1, 0.66);
     rug.receiveShadow = true; rug.castShadow = true; scene.add(rug);
     var border = new T.Mesh(new T.TorusGeometry(1.93, 0.065, 10, 52), mat(GOLD, 0.62));
@@ -122,11 +122,12 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     renderer.outputColorSpace = T.SRGBColorSpace;
+    if (T.ACESFilmicToneMapping) { renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; }
     renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
     host.appendChild(renderer.domElement);
 
     var scene = new T.Scene();
-    scene.background = new T.Color(0xC9DDEE);
+    scene.background = new T.Color(0x9FC0DC);
     var cam = new T.PerspectiveCamera(30, W / H, 0.1, 60);
     cam.position.set(0, 2.35, 9.6);
     cam.lookAt(0, 1.35, 0);
@@ -153,7 +154,7 @@
     names.forEach(function (n, i) {
       var g = build(n);
       g.position.set(xs[i], 0.07, i === 0 ? 0.55 : 0.45);
-      g.rotation.y = (i === 0 ? 0.55 : -0.55);
+      g.rotation.y = (i === 0 ? 0.95 : -0.95);
       g.scale.multiplyScalar(scl);
       g.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
       scene.add(g);
