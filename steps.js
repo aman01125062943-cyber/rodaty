@@ -42,6 +42,9 @@
       var todo = (steps[cur] && steps[cur].todo) || 'خلّص اللي في إيدك الأول';
       lock.textContent = ok ? '' : ('فاضل: ' + todo);
       lock.style.display = ok ? 'none' : '';
+      /* الزرار ميقولش «خلّص الدرس» وهو مقفول — يقول اللي المفروض يتعمل */
+      var last = (cur === steps.length - 1);
+      next.textContent = last ? (ok ? 'خلّص الدرس' : 'العب الأول') : 'التالي ←';
     }
     function complete(i) {
       if (i < 0 || i >= steps.length) return;
@@ -61,8 +64,6 @@
         d.classList.toggle('is-done', k < i);
       });
       next.style.display = '';   /* الزرار ظاهر دايمًا — بس مقفول لحد ما الخطوة تخلص */
-      /* آخر خطوة: النص «خلّص الدرس» — مفيش «التالي» وهو آخر حاجة */
-      next.textContent = (i === steps.length - 1) ? 'خلّص الدرس' : 'التالي ←';
       refresh();
       if (opts.onStep) opts.onStep(i);
       /* اللوحة بتترسم وهي مخفية بعرض صفر — نعيد الرسم بعد ما تظهر */
