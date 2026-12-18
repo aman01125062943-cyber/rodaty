@@ -1797,6 +1797,15 @@ const CURRICULUM = [
       var kn = KEY_AR[i] || (window.App && App.arNum ? App.arNum(i + 1) : String(i + 1));
       pp[1].insertBefore(el('div', 'step-h', kn + ') ' + pp[0]), pp[1].firstChild);
     });
+    /* اللعبة بتبني أول ما خطوتها تبان — مش بالاعتماد على نداء الخطوة */
+    if (numGame) {
+      try {
+        var _io = new IntersectionObserver(function (es) {
+          es.forEach(function (e) { if (e.isIntersecting && numGame.__mount) numGame.__mount(); });
+        }, { threshold: 0.15 });
+        _io.observe(numGame);
+      } catch (e) {}
+    }
     if (window.LessonSteps) {
       stepsWrap = LessonSteps({ steps: plan.map(function (pp) { return { node: pp[1] }; }),
         onStep: function (i) { if (numGame && plan[i] && plan[i][1] === numGame && numGame.__mount) numGame.__mount(); if (guideG) guideG.arm(); },
