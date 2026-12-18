@@ -266,7 +266,7 @@
           hintTxt.textContent = 'دي الإجابة الصح';
           try { if (window.Feedback) Feedback.glow(rightB, 3); } catch (e) {}
           if (window.Sound && Sound.sfx && Sound.sfx.correct) Sound.sfx.correct();
-          setTimeout(function () { if (rightB && rightB.isConnected) tap(rightB, rightB._item, target); }, 900);
+          setTimeout(function () { if (rightB && rightB.isConnected) tap(rightB, rightB._item, target); }, 1600);
         }
       }
     }
