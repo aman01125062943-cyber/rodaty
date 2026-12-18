@@ -158,3 +158,10 @@ body.home-mode .duelo-card { margin-top: 32px !important; }
 
 /* الليبل بره كادر الحرف */
 .letter-page .sa-h{display:block;text-align:center;margin:0 0 4px;font-size:13px;font-weight:800;color:#6B5B45}
+
+/* صورة الدرس جنب العنوان مش فوقه: توفر ~١٨٠px من ارتفاع الشاشة */
+.dars-mode .dars-head{position:relative}
+.dars-mode .dars-head .lesson-pic{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:74px;height:74px;object-fit:cover;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.dars-mode .dars-head .lesson-pic + .dh-e,
+.dars-mode .dars-head:has(.lesson-pic) .dh-e{display:none}
+.dars-mode .dars-head .dh-t{padding-left:88px}
