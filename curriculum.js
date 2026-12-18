@@ -1474,7 +1474,10 @@ const CURRICULUM = [
             var _ill = (hostSection && hostSection.querySelector) ? hostSection.querySelector('.pre-ill') : null;
             if (_ill) _ill.style.display = (i === 2) ? 'none' : '';
             /* خطوة الكتابة: صورة أصغر + زرار تحت الكانفس مش فوقه */
-            if (hostSection && hostSection.classList) hostSection.classList.toggle('writing-step', i === 1);
+            if (hostSection && hostSection.classList) {
+              hostSection.classList.toggle('writing-step', i === 1);
+              hostSection.classList.toggle('listen-step', i === 0);
+            }
           } catch (e) {}
           /* آخر خطوة: الألعاب تطلع فوق الزرار — الطفل يشوف اللي المفروض يعمله قبل الزرار المقفول */
           try {

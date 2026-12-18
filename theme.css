@@ -1418,3 +1418,18 @@ body.game-mode .hero-stage{ display:none !important }
 /* الدواير الزخرفية في الخلفية بتتقري كفراغ جنب الشخصية في وضع اللعبة */
 body.game-mode::after{ display:none !important }
 body.game-mode .eng{ max-height:calc(100dvh - 210px); overflow:hidden }
+
+/* خطوة «اسمع»: صورة أصغر + كارت حرف أصغر — الشاشة كلها من غير سكرول */
+.listen-step .pre-ill{ max-width:150px; margin:2px auto 4px }
+.listen-step .say-along{ padding:6px 10px; margin:4px auto 2px; gap:10px }
+.listen-step .sa-ch{ width:96px; height:96px; font-size:76px; border-radius:18px }
+.listen-step .sa-h{ font-size:14px }
+.listen-step .step-h{ margin:2px 0 4px }
+.listen-step .steps-dots{ margin:4px 0 6px }
+.listen-step .steps-next{ position:static; margin-top:6px }
+.listen-step .steps-body{ overflow:visible; flex:0 0 auto }
+body.dars-mode .letter-page.listen-step > .steps{ padding-bottom:0; height:auto; min-height:0 }
+@media (max-height:700px){
+  .listen-step .pre-ill{ display:none }
+  .listen-step .sa-ch{ width:84px; height:84px; font-size:66px }
+}
