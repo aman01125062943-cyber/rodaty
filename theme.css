@@ -1576,3 +1576,7 @@ body.dars-mode .letter-page.mic-step > .steps{ padding-bottom:0; min-height:0 }
 .has-verse .step-verse .blk-verse{ flex:1 1 auto; display:flex; flex-direction:column; justify-content:center; margin-bottom:0 }
 .blk-verse .blk-txt{ text-align:right; text-align-last:right }
 .ayah-num{ font-size:.85em; color:#9C8B78; font-weight:400; white-space:nowrap }
+/* سلسلة الارتفاع كاملة عشان كارت الآيات يمتد فعلاً */
+body.dars-mode .has-verse > .steps,
+.has-verse .steps{ display:flex; flex-direction:column; flex:1 1 auto; min-height:0; height:calc(100dvh - 190px) }
+.has-verse .steps-body{ flex:1 1 auto; min-height:0; overflow:hidden }
