@@ -567,7 +567,8 @@ const CURRICULUM = [
       if (count === per) { out.push(txt.slice(start, marks[i]).trim()); start = marks[i]; count = 0; }
     }
     if (start < txt.length) out.push(txt.slice(start).trim());
-    return out;
+    /* مسافة غير فاصلة قبل علامة الآية عشان الرقم ما ينزلش سطر لوحده */
+    return out.map(function (c) { return c.replace(/\s+\uFD3F/g, '\u00A0\uFD3F'); });
   }
   function blockEl(b, aud) {
     if (b.t === 'p') {

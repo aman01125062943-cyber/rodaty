@@ -65,6 +65,17 @@
       });
       next.style.display = '';   /* الزرار ظاهر دايمًا — بس مقفول لحد ما الخطوة تخلص */
       refresh();
+      /* خطوة مفيهاش مهمة (نص بس) مينفعش تقفل «التالي» — الطفل مش هيعرف يعمل إيه */
+      setTimeout(function () {
+        if (cur !== i) return;
+        var node = steps[i] && steps[i].node;
+        if (!node) return;
+        var btns = [].slice.call(node.querySelectorAll('button')).filter(function (b) {
+          return !/(say-btn|say-again|kid-full|steps-next)/.test(b.className || '');
+        });
+        var task = btns.length || node.querySelector('input, canvas, textarea, .mic-wrap, .trace-pad');
+        if (!task) complete(i);
+      }, 450);
       if (opts.onStep) opts.onStep(i);
       /* اللوحة بتترسم وهي مخفية بعرض صفر — نعيد الرسم بعد ما تظهر */
       setTimeout(function () {
