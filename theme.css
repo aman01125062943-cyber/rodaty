@@ -1540,3 +1540,6 @@ body.dars-mode .letter-page.mic-step > .steps{ padding-bottom:0; min-height:0 }
   .dars-num .dars-head{ padding:2px 8px; margin:0 0 2px }
   .dars-num .step-card > * + *{ margin-top:4px }
 }
+
+/* زر أساسي واحد لكل شاشة: زر «التالي» المكرر تحت التاب بار يتشال في شاشات الدروس */
+.dars-mode .kid-next{ display:none !important }
