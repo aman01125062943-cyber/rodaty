@@ -229,10 +229,10 @@
     var fb = document.getElementById('quiz-fb');
     if (fb) {
       fb.className = 'qc-fb show ' + (right ? 'ok' : 'bad');
-      fb.textContent = right ? ('✅ صح يا ' + ((p && p.name) || '') + '!') : ('❌ غلط — الصح: ' + q.answer);
+      fb.textContent = right ? ('✅ صح يا ' + ((p && p.name) || '') + '!') : 'قربت… بص هنا';
     }
     if (window.Sound) {
-      if (right) { Sound.sfx.good && Sound.sfx.good(); } else { Sound.sfx.bad && Sound.sfx.bad(); }
+      if (right) { Sound.sfx.good && Sound.sfx.good(); } else { Sound.sfx.softWrong && Sound.sfx.softWrong(); }
     }
 
     setTimeout(function () {

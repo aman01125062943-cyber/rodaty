@@ -1404,3 +1404,9 @@ body.dars-mode .letter-page.writing-step > .steps{ padding-bottom:0; height:auto
 
 /* شاشة الدرس: الحشو السفلي على قد التاب بار بالظبط — مش ١٢٤px زيادة */
 body.dars-mode #app{ padding-bottom:calc(76px + env(safe-area-inset-bottom)) !important }
+
+/* تلميح متدرّج عند الغلط — دهبي للتنبيه، تركواز للإجابة الصح. مفيش أحمر */
+.fb-glow1{ box-shadow:0 0 0 6px rgba(245,183,49,.55) !important; animation:fbPulse 1s ease-in-out 2 }
+.fb-glow2{ box-shadow:0 0 0 10px rgba(245,183,49,.8) !important; animation:fbPulse .8s ease-in-out infinite }
+.fb-glow3{ box-shadow:0 0 0 12px rgba(42,161,152,.7) !important; animation:fbPulse .7s ease-in-out infinite }
+@keyframes fbPulse{ 50%{ transform:scale(1.09) } }

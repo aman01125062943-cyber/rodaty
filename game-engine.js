@@ -153,6 +153,7 @@
       str.style.cssText = 'width:2px;height:22px;margin:0 auto;background:#B9A98E;border-radius:2px';
       b.appendChild(body); b.appendChild(knot); b.appendChild(str);
       b._body = body;
+      b._item = item;
       b._baseY = yPct;
       b._amp = 9 + Math.random() * 7;      /* تمایل عمودي: ٩–١٦ بكسل حوالين الموضع */
       b._w = 0.9 + Math.random() * 0.5;    /* سرعة التمايل */
@@ -183,6 +184,8 @@
     function buildRound() {
       stopLoop();
       st.locked = false;
+      st.miss = 0;
+      try { if (window.Feedback) Feedback.clear(); } catch (e) {}
       var target = rounds[st.i];
       field.innerHTML = '';
       balloons = [];
@@ -240,15 +243,31 @@
           buildRound();
         }, 620);
       } else {
-        b._body.style.borderColor = '#E8A0A0';
-        b._body.style.filter = 'grayscale(.5)';
-        if (window.Sound && Sound.sfx && Sound.sfx.bad) Sound.sfx.bad();
-        hintTxt.textContent = 'مش دي — اسمع تاني';
+        /* مفيش «غلط»: تلميح أول، تلميح أوضح، وبعدها نعرض الإجابة الصح ونعدّي */
+        st.miss = (st.miss || 0) + 1;
+        var rightB = null;
+        balloons.forEach(function (x) { if (x._item && x._item.ch === target.ch) rightB = x; });
+        b._body.style.borderColor = 'rgba(0,0,0,.10)';
+        b._body.style.filter = 'grayscale(.35)';
         setTimeout(function () {
           b._body.style.borderColor = 'rgba(0,0,0,.06)';
           b._body.style.filter = '';
-          hintTxt.textContent = target.name + ' + فتحة';
         }, 700);
+        if (st.miss === 1) {
+          if (window.Sound && Sound.sfx && Sound.sfx.softWrong) Sound.sfx.softWrong();
+          hintTxt.textContent = 'قربت… بص هنا';
+          try { if (window.Feedback) Feedback.glow(rightB, 1); } catch (e) {}
+        } else if (st.miss === 2) {
+          if (window.Sound && Sound.sfx && Sound.sfx.softWrong) Sound.sfx.softWrong();
+          hintTxt.textContent = 'بص هنا… ' + target.name;
+          try { if (window.Feedback) Feedback.glow(rightB, 2); } catch (e) {}
+          try { if (window.Speak) Speak.arabic('جرّب ' + target.name); } catch (e) {}
+        } else {
+          hintTxt.textContent = 'دي الإجابة الصح';
+          try { if (window.Feedback) Feedback.glow(rightB, 3); } catch (e) {}
+          if (window.Sound && Sound.sfx && Sound.sfx.correct) Sound.sfx.correct();
+          setTimeout(function () { if (rightB && rightB.isConnected) tap(rightB, rightB._item, target); }, 900);
+        }
       }
     }
 
