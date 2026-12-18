@@ -956,6 +956,20 @@ const CURRICULUM = [
     var olds = document.querySelectorAll('.next-bar');
     for (var i = 0; i < olds.length; i++) olds[i].remove();
   };
+  /* الزرار الأساسي في خطوة المايك يتثبّت فوق التاب بار بـ١٦px — بنقيس ونظبط الإزاحة */
+  function pinNext(host) {
+    try {
+      var btn = host.querySelector('.steps-next');
+      var tabs = document.querySelector('#tabs');
+      if (!btn || !tabs) return;
+      var want = tabs.getBoundingClientRect().top - 16 - btn.getBoundingClientRect().height;
+      var cur = btn.getBoundingClientRect().top;
+      var cb = parseFloat(getComputedStyle(btn).bottom) || 0;
+      btn.style.bottom = Math.max(0, Math.round(cb + (cur - want))) + 'px';
+    } catch (e) {}
+  }
+  window.addEventListener('resize', function () { var h = document.querySelector('.letter-page.mic-step'); if (h) setTimeout(function () { pinNext(h); }, 120); });
+
   function autoNext(host, levelId, bookId, idx) {
     if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
     var nx = nextInLevel(levelId, bookId, idx);
@@ -1488,6 +1502,7 @@ const CURRICULUM = [
               hostSection.classList.toggle('writing-step', i === 1);
               hostSection.classList.toggle('listen-step', i === 0);
               hostSection.classList.toggle('mic-step', i === 2);
+              if (i === 2) setTimeout(function () { pinNext(hostSection); }, 80);
             }
           } catch (e) {}
           /* آخر خطوة: الألعاب تطلع فوق الزرار — الطفل يشوف اللي المفروض يعمله قبل الزرار المقفول */

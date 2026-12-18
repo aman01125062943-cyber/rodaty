@@ -1497,3 +1497,10 @@ body.dars-mode::after{ display:none !important }
 .mic-step .steps-body{ display:flex; flex-direction:column; justify-content:center; flex:1 1 auto }
 .mic-step .steps-lock{ position:fixed; left:10px; right:10px; bottom:72px; z-index:115; margin:0; text-align:center }
 body.dars-mode .letter-page.mic-step > .steps{ padding-bottom:0; min-height:0 }
+
+/* مؤشر الصوت الحي + «اسمع نفسك» — في المساحة اللي كانت فاضية تحت المايك */
+.vm-bars{ display:flex; align-items:flex-end; justify-content:center; gap:6px; height:44px; margin:6px 0 0; opacity:0; transition:opacity .18s }
+.vm-bars.is-on{ opacity:1 }
+.vm-bar{ display:block; width:8px; height:10px; border-radius:6px; background:var(--teal); transition:height .08s linear }
+.vm-play{ display:block; margin:8px auto 0; min-height:44px; padding:8px 18px; border-radius:16px; border:2px solid #E9D3AE;
+  background:#FFFDF7; color:#4A3427; font:900 15px Tajawal,system-ui,sans-serif; cursor:pointer }
