@@ -1,0 +1,9 @@
+name: check-control-chars
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fail on hidden control characters
+        run: python3 tools/check-control-chars.py .
