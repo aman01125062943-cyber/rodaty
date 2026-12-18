@@ -1707,6 +1707,15 @@ const CURRICULUM = [
           var nm = String(b.ref || '').replace(/^سورة\s+/, '').trim();
           var sd = window.SURAHS[nm];
           if (sd && sd.n) {
+            /* رقم الآية الحقيقي من المرجع (١٧:١٠٢ مش ١) — الأرقام في المرجع عربية */
+            var _start = null;
+            var _m = /(?:الآيات|الآية|آية)\s*([٠-٩]+)/.exec(String(b.ref || ''));
+            if (_m) {
+              var _ar = '٠١٢٣٤٥٦٧٨٩';
+              _start = 0;
+              for (var _c = 0; _c < _m[1].length; _c++) _start = _start * 10 + _ar.indexOf(_m[1].charAt(_c));
+            }
+            if (_start) vIdx[sd.n] = _start - 1;
             vIdx[sd.n] = (vIdx[sd.n] || 0) + 1;
             aud = { sura: sd.n, ayah: vIdx[sd.n] };
           }
