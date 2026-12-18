@@ -27,10 +27,10 @@
 
   /* ---------- شلّ المدير: تاب بار بتاعها، مش تاب بار الأهل ---------- */
   var MGR_TABS = [
-    { k: 'hw', t: 'الواجب', e: '\uD83D\uDCDD', h: '#/homework' },
-    { k: 'cls', t: 'القاعات', e: '\uD83C\uDFEB', h: null },
-    { k: 'ex', t: 'الامتحانات', e: '\uD83D\uDCCA', h: '#/revision' },
-    { k: 'set', t: 'الإعدادات', e: '\u2699\uFE0F', h: null }
+    { k: 'hw', t: 'الواجب', i: 'clip', h: '#/homework' },
+    { k: 'cls', t: 'القاعات', i: 'school', h: null },
+    { k: 'ex', t: 'الامتحانات', i: 'chart', h: '#/revision' },
+    { k: 'set', t: 'الإعدادات', i: 'gear', h: null }
   ];
   function mgrChrome(active) {
     if (!document.getElementById('mgr-css')) {
@@ -53,7 +53,7 @@
     MGR_TABS.forEach(function (t) {
       var b = el('button', 'mgr-tab' + (t.k === active ? ' on' : '') + (t.h ? '' : ' off'));
       b.type = 'button';
-      b.innerHTML = '<b>' + t.e + '</b>' + t.t;
+      b.innerHTML = '<b>' + (window.SVGI ? SVGI(t.i, 20) : '') + '</b>' + t.t;
       b.onclick = function () {
         if (!t.h) { if (App.toast) App.toast('هيفتح بعد ما الواجب يخلص'); return; }
         App.go(t.h);
@@ -95,11 +95,12 @@
 
   /* ---------- المواد: كل صف في شاشة المدير بياخد مواد محددة، مش المكتبة كلها ---------- */
   var ROWS = [
-    { id: 'ar', name: 'لغة عربية', emoji: '📖', color: 'coral', subjects: ['ar-letters'] },
-    { id: 'ma', name: 'حساب', emoji: '🔢', color: 'sun', subjects: ['ar-numbers'] },
-    { id: 'en', name: 'إنجليزي', emoji: '🔤', color: 'teal', subjects: ['en-letters', 'en-numbers'] },
-    { id: 're', name: 'دين', emoji: '🕌', color: 'green', subjects: ['manners', 'quran'] }
+    { id: 'ar', name: 'لغة عربية', icon: 'book', color: 'coral', subjects: ['ar-letters'] },
+    { id: 'ma', name: 'حساب', icon: 'calc', color: 'sun', subjects: ['ar-numbers'] },
+    { id: 'en', name: 'إنجليزي', icon: 'letters', color: 'teal', subjects: ['en-letters', 'en-numbers'] },
+    { id: 're', name: 'دين', icon: 'faith', color: 'green', subjects: ['manners', 'quran'] }
   ];
+  function rowIcon(row, size) { return (window.SVGI && row && row.icon) ? SVGI(row.icon, size || 20) : ''; }
   function rowById(id) { for (var i = 0; i < ROWS.length; i++) if (ROWS[i].id === id) return ROWS[i]; return null; }
   var LEVELS = [{ id: 'kg1', name: 'KG1' }, { id: 'kg2', name: 'KG2' }, { id: 'pre', name: 'تمهيدي' }];
 
@@ -229,7 +230,7 @@
     document.head.appendChild(st);
   }
   css();
-  window.HW = { ROWS: ROWS, library: library, findLesson: findLesson, encode: encode, decode: decode, linkFor: linkFor, waText: waText, iso: iso, settings: settings, saveSettings: saveSettings, cacheLast: cacheLast, lastHw: lastHw, arDate: arDate, todayISO: todayISO, rowById: rowById };
+  window.HW = { ROWS: ROWS, rowIcon: rowIcon, library: library, findLesson: findLesson, encode: encode, decode: decode, linkFor: linkFor, waText: waText, iso: iso, settings: settings, saveSettings: saveSettings, cacheLast: cacheLast, lastHw: lastHw, arDate: arDate, todayISO: todayISO, rowById: rowById };
 })();
 /* ================= شاشة الأهل: الواجب اللي وصل من اللينك ================= */
 (function () {
@@ -273,7 +274,7 @@
       var ls = it.b ? HW.findLesson(it.b, it.x) : null;
       var card = el('button', 'hw-row');
       card.type = 'button';
-      card.appendChild(el('div', 'hw-ic', row ? row.emoji : '📘'));
+      card.appendChild(el('div', 'hw-ic', rowIcon(row)));
       var tx = el('div', 'hw-tx');
       tx.appendChild(el('div', 'hw-sub', row ? row.name : 'مادة'));
       tx.appendChild(el('div', 'hw-ttl', ls ? ls.title : 'مفيش درس مرتبط'));
@@ -336,7 +337,7 @@
       };
       chips.appendChild(ch);
     });
-    var editCls = el('button', 'hw-chip', '⚙️');
+    var editCls = el('button', 'hw-chip', window.SVGI ? SVGI('gear', 16) : '⚙');
     editCls.type = 'button';
     editCls.setAttribute('aria-label', 'تعديل الفصول');
     editCls.onclick = function () { classesSheet(); };
@@ -366,7 +367,7 @@
       line.style.display = 'flex';
       line.style.alignItems = 'center';
       line.style.gap = '10px';
-      line.appendChild(el('div', 'hw-ic', row.emoji));
+      line.appendChild(el('div', 'hw-ic', (window.HW && HW.rowIcon) ? HW.rowIcon(row) : ''));
       var nm = el('div', 'hw-sub', row.name);
       nm.style.flex = '0 0 64px';
       line.appendChild(nm);
@@ -436,7 +437,7 @@
         hits.slice(0, 40).forEach(function (L) {
           var b = el('button', 'hw-item' + (it.b === L.book && it.x === L.idx ? ' sel' : ''));
           b.type = 'button';
-          b.appendChild(el('div', 'hw-ic', L.emoji));
+          b.appendChild(el('div', 'hw-ic', (window.SVGI ? SVGI('book', 18) : '')));
           var tx = el('div', 'hw-tx');
           tx.appendChild(el('div', 'a', L.title));
           tx.appendChild(el('div', 'b', L.bookName));

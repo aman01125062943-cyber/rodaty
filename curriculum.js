@@ -1650,11 +1650,17 @@ const CURRICULUM = [
       /* درس الحرف بيرجع هنا قبل الهيدر، فزرار الاختبار بيتحط هنا */
       try {
         if (window.Tests && Tests.has(ls.id)) {
-          var lpTest = el('button', 'btn teal dh-test letter-test', '\uD83D\uDCDD اختبر نفسك');
+          var lpTest = el('button', 'btn teal dh-test letter-test', (window.SVGI ? SVGI('test', 17) : '') + 'اختبر نفسك');
           lpTest.type = 'button';
           lpTest.setAttribute('aria-label', 'اختبر نفسك في الدرس');
           lpTest.onclick = function () { window.__lastBook = bookId; window.__lastIdx = idx; App.go('#/test/' + ls.id); };
           /* مكانه في التدفق جوه كارت الخطوة اللي فيه «اسمع تاني» — مش فوق الرسم */
+          /* الليبل «قولها معايا» بره الكادر — عشان حرف زي «أ» ما يلمسوش */
+          try {
+            var tileEl = s.querySelector('.say-along');
+            var lblEl = tileEl ? tileEl.querySelector('.sa-h') : null;
+            if (tileEl && lblEl && tileEl.parentNode) tileEl.parentNode.insertBefore(lblEl, tileEl);
+          } catch (e) {}
           var nxb = s.querySelector('.steps-next');
           if (nxb && nxb.parentNode) nxb.parentNode.insertBefore(lpTest, nxb);
           else s.appendChild(lpTest);
@@ -1695,7 +1701,7 @@ const CURRICULUM = [
       var dhTools = null;
       function tools() { if (!dhTools) { dhTools = el('div', 'dh-tools'); head.appendChild(dhTools); } return dhTools; }
       if (window.Tests && Tests.has(ls.id)) {
-        var dhTest = el('button', 'btn teal dh-test', '\uD83D\uDCDD اختبر نفسك');
+        var dhTest = el('button', 'btn teal dh-test', (window.SVGI ? SVGI('test', 17) : '') + 'اختبر نفسك');
         dhTest.type = 'button';
         dhTest.setAttribute('aria-label', 'اختبر نفسك في الدرس');
         dhTest.onclick = function () { window.__lastBook = bookId; window.__lastIdx = idx; App.go('#/test/' + ls.id); };
@@ -1703,7 +1709,7 @@ const CURRICULUM = [
       }
       /* درس سورة: زرار يفتح صفحة السورة (سماع وترديد آية آية) */
       if (ls.surah_number) {
-        var dhSura = el('button', 'btn teal dh-sura', '\uD83D\uDCD6 افتح السورة');
+        var dhSura = el('button', 'btn teal dh-sura', (window.SVGI ? SVGI('sura', 17) : '') + 'افتح السورة');
         dhSura.type = 'button';
         dhSura.setAttribute('aria-label', 'افتح صفحة السورة');
         dhSura.onclick = function () { App.go('#/sura/' + ls.surah_number); };

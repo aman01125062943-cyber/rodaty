@@ -151,7 +151,10 @@ body.home-mode .duelo-card { margin-top: 32px !important; }
 
 /* موبايل: الكادر قريب من المربع، والليبل فوقه في صف لوحده */
 @media (max-width:599px){
-  .letter-page .say-along{width:min(206px,56vw);min-height:162px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0 auto;padding:6px;overflow:hidden}
+  .letter-page .say-along{width:min(196px,54vw);min-height:142px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0 auto;padding:6px;overflow:hidden}
   .letter-page .sa-h{font-size:12px;line-height:1.2;margin:0}
-  .letter-page .sa-ch{font-size:min(112px,19vh);line-height:1;margin:0}
+  .letter-page .sa-ch{font-size:min(104px,18vh);line-height:1;margin:0}
 }
+
+/* الليبل بره كادر الحرف */
+.letter-page .sa-h{display:block;text-align:center;margin:0 0 4px;font-size:13px;font-weight:800;color:#6B5B45}
