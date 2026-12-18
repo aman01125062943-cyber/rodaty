@@ -1661,6 +1661,13 @@ const CURRICULUM = [
     head.appendChild(el('div', 'dh-e', ls.emoji));
     head.appendChild(el('div', 'dh-t', ls.title));
     head.appendChild(el('div', 'dh-k', ls.kind));
+    /* زرار سمع ثابت في رأس الدرس: خطوة «اسمع» بتتقدّم لوحدها، فمن غير الزرار ده
+       الطفل ميفضلش عنده طريقة يسمع الدرس تاني */
+    var dhListen = el('button', 'btn dh-listen', '🔊 اسمع الدرس');
+    dhListen.type = 'button';
+    dhListen.setAttribute('aria-label', 'اسمع شرح الدرس');
+    if (window.Voice) { Voice.bind(dhListen, [ls.id, 'dars-' + ls.id]); } else { dhListen.style.display = 'none'; }
+    head.appendChild(dhListen);
     s.appendChild(head);
 
     s.classList.add('dars-num');   /* درس رقم/حكاية: تخطيط مضغوط، صفر سكرول */

@@ -1327,7 +1327,7 @@ body.game-mode .ball .ball-letter{ font-size:24px; padding:4px 10px }
 
 /* ---------- خطوة «اسمع» في درس الحرف: مفيش تكرار للحرف + نطق تلقائي ---------- */
 .say-along{
-  margin:6px auto 2px; padding:8px 12px; border-radius:20px;
+  margin:6px auto 2px; padding:8px 12px; border-radius:20px; box-sizing:border-box; max-width:100%;
   background:#FFF7E9; border:2px solid #F0DFC4; text-align:center;
   display:flex; align-items:center; justify-content:center; gap:14px;
 }
@@ -1428,7 +1428,10 @@ body.game-mode::after{ display:none !important }
 body.game-mode .eng{ max-height:calc(100dvh - 210px); overflow:hidden }
 
 /* خطوة «اسمع»: صورة أصغر + كارت حرف أصغر — الشاشة كلها من غير سكرول */
-.listen-step .say-along{ padding:8px 10px; margin:4px auto 2px; gap:4px; flex-direction:column }
+.listen-step .say-along{ padding:8px 10px; margin:4px auto 2px; gap:4px; flex-direction:column; flex-wrap:wrap; max-width:100% }
+.say-along > *{ min-width:0; max-width:100% }
+.dars-head .dh-listen{ background:#fff; color:#2B2118; box-shadow:0 4px 0 rgba(0,0,0,.16);
+  min-height:44px; padding:8px 16px; border-radius:14px; font-weight:900; font-size:15px; margin-top:8px }
 .listen-step .sa-ch{ width:96px; height:96px; font-size:76px; border-radius:18px }
 .listen-step .sa-h{ font-size:14px }
 .listen-step .step-h{ margin:2px 0 4px }
