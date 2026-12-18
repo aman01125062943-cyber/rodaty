@@ -1532,7 +1532,7 @@ body.dars-mode .letter-page.mic-step > .steps{ padding-bottom:0; min-height:0 }
 .dars-num .steps-dots{ margin:2px 0 4px }
 .dars-num .step-card > * + *{ margin-top:8px }
 @media (max-height:700px){
-  .dars-num .pre-ill img{ max-height:12vh }
+  .dars-num .pre-ill img{ max-height:11vh }
   .dars-num .step-h{ font-size:16px; margin:0 0 2px }
   .dars-num .steps-dots{ margin:0 0 2px }
   .dars-num .steps-lock{ font-size:11px; margin-top:0 }
