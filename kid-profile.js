@@ -32,8 +32,9 @@
 
   function set(who, name, imgData) {
     var ch = CHARS.filter(function (c) { return c.id === who; })[0] || null;
-    var o = ch ? { who: ch.id, name: String(name || '').trim().slice(0, 12) }
-               : { who: 'custom', img: String(imgData || ''), name: String(name || '').trim().slice(0, 12) };
+    var full = String(name || '').replace(/\s+/g, ' ').trim();
+    var o = ch ? { who: ch.id, name: full }
+               : { who: 'custom', img: String(imgData || ''), name: full };
     try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {}
     if (window.PlayerVoice && PlayerVoice.set) { try { PlayerVoice.set(o.who === 'custom' ? 'hamza' : o.who); } catch (e) {} }
     document.dispatchEvent(new CustomEvent('kidchange', { detail: o }));
@@ -157,6 +158,12 @@
       });
     };
 
+    /* الرفع هو الأساس: الزرار الأول في الصفحة، وبعده بدائل الشخصيات */
+    var rowTitle = el('div', null, 'أو اختار شخصية جاهزة');
+    rowTitle.style.cssText = 'font-size:14px;font-weight:900;color:#8A7358;margin:4px 0 8px';
+    wrap.appendChild(upBox);
+    wrap.appendChild(rowTitle);
+
     var row = el('div', 'kid-row');
     row.style.cssText = 'display:flex;gap:12px;justify-content:center;align-items:flex-start;flex-wrap:wrap';
     var cells = [];
@@ -209,7 +216,7 @@
     lbl.style.cssText = 'display:block;font-size:15px;font-weight:900;color:#4A3427;margin-bottom:6px';
     var inp = el('input', 'kid-name');
     inp.type = 'text';
-    inp.maxLength = 12;
+    inp.maxLength = 24;
     inp.value = cur.name || '';
     inp.placeholder = 'اكتب اسمك';
     inp.style.cssText = 'width:100%;min-height:52px;border-radius:16px;border:3px solid #E9D3AE;background:#FFFDF8;font-size:19px;font-family:inherit;padding:8px 14px;text-align:right;direction:rtl;color:#3E3226';

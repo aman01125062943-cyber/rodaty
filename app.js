@@ -746,7 +746,9 @@ var App = (function () {
       av.width = 50; av.height = 50;
       av.loading = 'lazy';
       cell.appendChild(av);
-      cell.appendChild(el('span', 'cast-n', kid.name || kid.charName));
+      var _nm = String(kid.name || kid.charName || '');
+      if (_nm.length > 14) _nm = _nm.slice(0, 14).replace(/\s+$/, '') + '…';
+      cell.appendChild(el('span', 'cast-n', _nm));
       cell.setAttribute('role', 'button');
       cell.setAttribute('tabindex', '0');
       cell.setAttribute('aria-label', 'تغيير الشخصية');
