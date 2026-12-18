@@ -56,7 +56,7 @@
      في AR_LESSONS_KG1.js. من الحرف ١٢ (ز) ورايح، كل حرف object هنا. */
   var LETTER_SPECS = [
     {
-      id: 'kg1-ar-let-12', letter: 'ز', name: 'زَاي', order: 12,
+      id: 'kg1-ar-let-12', letter: 'ز', name: 'زَاي', order: 15,
       emoji: '🦒', color: 'blue', word: 'زَرَافَة', wordEmoji: '🦒',
       pos: { first: { w: 'زَرَافَة' }, middle: { w: 'جَزَر' }, last: { w: 'كَنْز' } },
       findChoices: ['ر', 'ذ', 'د'],
@@ -65,7 +65,7 @@
       image: 'زرافة طويلة واقفة في سافانا، رقبتها مرفوعة لورق شجرة، ونقط بني على جسمها.'
     },
     {
-      id: 'kg1-ar-let-13', letter: 'ث', name: 'ثَاء', order: 13,
+      id: 'kg1-ar-let-13', letter: 'ث', name: 'ثَاء', order: 12,
       emoji: '🦊', color: 'purple', word: 'ثَعْلَب', wordEmoji: '🦊',
       pos: { first: { w: 'ثَعْلَب' }, middle: { w: 'أَثَر' }, last: { w: 'حَدِيث' } },
       findChoices: ['ت', 'ن', 'ب'],
@@ -74,7 +74,7 @@
       image: 'ثعلب برتقالي بوش ودود وذيل كثيف، واقف على عشب أخضر خفيف'
     },
     {
-      id: 'kg1-ar-let-14', letter: 'ذ', name: 'ذَال', order: 14,
+      id: 'kg1-ar-let-14', letter: 'ذ', name: 'ذَال', order: 13,
       emoji: '🐺', color: 'blue', word: 'ذِئْب', wordEmoji: '🐺',
       pos: { first: { w: 'ذِئْب' }, middle: { w: 'غَذَاء' }, last: { w: 'أُسْتَاذ' } },
       findChoices: ['د', 'ر', 'ز'],
@@ -83,7 +83,7 @@
       image: 'ذئب رمادي بوش ودود واقف في غابة خفيفة، عينيه كبيرة وودودة مش مخيفة'
     },
     {
-      id: 'kg1-ar-let-15', letter: 'ر', name: 'رَاء', order: 15,
+      id: 'kg1-ar-let-15', letter: 'ر', name: 'رَاء', order: 14,
       emoji: '🍎', color: 'coral', word: 'رُمَّان', wordEmoji: '🍎',
       pos: { first: { w: 'رُمَّان' }, middle: { w: 'قِرْد' }, last: { w: 'بَحْر' } },
       findChoices: ['ز', 'د', 'و'],
