@@ -1418,6 +1418,14 @@ const CURRICULUM = [
     sayAlong.appendChild(el('div', 'sa-h', 'قولها معايا'));
     sayAlong.appendChild(el('div', 'sa-ch', ch));
     step1.appendChild(sayAlong);
+    if (ls.id) {
+      var lp = document.createElement('img');
+      lp.className = 'lesson-pic lp-pic';
+      lp.alt = '';
+      lp.src = 'assets/img/kg1/' + ls.id + '.webp';
+      lp.onerror = function () { if (this.parentNode) this.parentNode.removeChild(this); };
+      step1.appendChild(lp);
+    }
 
     var listen = el('button', 'btn ghost sm say-again', '🔊 اسمع تاني');
     listen.type = 'button';
