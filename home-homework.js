@@ -25,7 +25,7 @@
       var tx = el('div', 'hw-tx');
       tx.appendChild(el('div', 'hw-sub', 'واجب النهاردة · القاعة ' + hw.c));
       tx.appendChild(el('div', 'hw-ttl', ls ? ls.title : 'افتح الواجب'));
-      if (count > 1) tx.appendChild(el('div', 'hw-note', count + ' مواد'));
+      if (count > 1) tx.appendChild(el('div', 'hw-note', (App.arNum ? App.arNum(count) : count) + ' مواد'));
       card.appendChild(tx);
       card.appendChild(el('div', 'hw-go', 'افتح ←'));
       card.onclick = function () { App.go('#/hw/' + HW.encode(hw)); };
