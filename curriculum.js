@@ -1559,6 +1559,7 @@ const CURRICULUM = [
     if (_preLet && window.startGame) {
       ['find', 'first'].forEach(function (k) {
         var box = el('div', 'step-card');
+        box.appendChild(el('div', 'step-h', (preLetGames.length ? '٥' : '٤') + ') العب'));
         var h = el('div', 'ge-host');
         box.appendChild(h);
         var mounted = false;
