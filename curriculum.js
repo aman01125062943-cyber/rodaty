@@ -1533,7 +1533,7 @@ const CURRICULUM = [
     var stepGame = null;
     var _withGame = /^kg[12]-ar-let-\d\d$/.test(String(ls.id || ''));
     /* دروس الحروف في التمهيدي: لعبتين من المحرك المسجّل (اسمع واختار + أول حرف) */
-    var _preLet = /^pre-let-\d+$/.test(String(ls.id || ''));
+    var _preLet = /^pre-let-\d+$/.test(String(ls.id || '')) || /^en-l[12]-/.test(String(ls.id || ''));
     if (_withGame && window.GameEngine && window.GameEngine.listenTarget) {
       stepGame = el('div', 'step-card');
       stepGame.appendChild(el('div', 'step-h', '٤) العب'));
@@ -1557,7 +1557,7 @@ const CURRICULUM = [
 
     var preLetGames = [];
     if (_preLet && window.startGame) {
-      ['find', 'first'].forEach(function (k) {
+      (/^en-l[12]-/.test(String(ls.id || '')) ? ['read', 'build'] : ['find', 'first']).forEach(function (k) {
         var box = el('div', 'step-card');
         box.appendChild(el('div', 'step-h', (preLetGames.length ? '٥' : '٤') + ') العب'));
         var h = el('div', 'ge-host');
