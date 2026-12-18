@@ -163,6 +163,7 @@ select.m-input{ padding-inline-end:8px; }
 .m-chip.ok{ background:var(--m-green-soft); color:var(--m-green); }
 .m-chip.warn{ background:var(--m-amber-soft); color:var(--m-amber); }
 .m-chip.teal{ background:var(--m-teal-soft); color:var(--m-teal); }
+.m-chip.miss{ background:#EFE6D6; color:#6B5A44; }
 .m-tag{ display:inline-block; font-size:11.5px; font-weight:800; padding:3px 8px; border-radius:999px; background:var(--m-soft); color:#5F5142; white-space:nowrap; }
 .m-tag.ok{ background:var(--m-green-soft); color:var(--m-green); }
 .m-tag.warn{ background:var(--m-amber-soft); color:var(--m-amber); }
