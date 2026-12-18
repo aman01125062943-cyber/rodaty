@@ -1523,12 +1523,14 @@ body.dars-mode .letter-page.mic-step > .steps{ padding-bottom:0; min-height:0 }
 
 /* دروس الأرقام/الحكايات: نفس قواعد درس الحرف — صورة بعرض الشاشة، صفر سكرول، والألعاب في تابها */
 .dars-num .pre-ill{ width:min(340px, calc(100vw - 32px)); max-width:none; margin:2px auto 6px; align-self:center }
-.dars-num .pre-ill img{ width:100%; height:auto; max-height:24vh; object-fit:contain; border-radius:16px; display:block }
+.dars-num .pre-ill img{ width:100%; height:auto; max-height:21vh; object-fit:contain; border-radius:16px; display:block }
 .dars-num .lesson-games{ display:none !important }
-.dars-num .dars-head{ margin:0 0 6px; padding:6px 10px }
+.dars-num .dars-head{ margin:0 0 4px; padding:4px 10px }
 .dars-num .steps-dots{ margin:2px 0 6px }
 .dars-num .step-h{ margin:0 0 4px; font-size:19px }
-.dars-num .steps-next{ margin-top:6px }
+.dars-num .steps-next{ margin-top:4px }
+.dars-num .steps-dots{ margin:2px 0 4px }
+.dars-num .step-card > * + *{ margin-top:8px }
 @media (max-height:700px){
   .dars-num .pre-ill img{ max-height:18vh }
   .dars-num .step-h{ font-size:17px }
