@@ -1686,22 +1686,22 @@ const CURRICULUM = [
     head.appendChild(dhListen);
     /* اختبار الدرس: بيظهر بس لو الدرس ليه أسئلة في البنك */
     try {
+      var dhTools = null;
+      function tools() { if (!dhTools) { dhTools = el('div', 'dh-tools'); head.appendChild(dhTools); } return dhTools; }
       if (window.Tests && Tests.has(ls.id)) {
         var dhTest = el('button', 'btn teal dh-test', '\uD83D\uDCDD اختبر نفسك');
         dhTest.type = 'button';
         dhTest.setAttribute('aria-label', 'اختبر نفسك في الدرس');
         dhTest.onclick = function () { window.__lastBook = bookId; window.__lastIdx = idx; App.go('#/test/' + ls.id); };
-        head.appendChild(dhTest);
+        tools().appendChild(dhTest);
       }
-    } catch (e) {}
-    /* درس سورة: زرار يفتح صفحة السورة (سماع وترديد آية آية) */
-    try {
+      /* درس سورة: زرار يفتح صفحة السورة (سماع وترديد آية آية) */
       if (ls.surah_number) {
         var dhSura = el('button', 'btn teal dh-sura', '\uD83D\uDCD6 افتح السورة');
         dhSura.type = 'button';
         dhSura.setAttribute('aria-label', 'افتح صفحة السورة');
         dhSura.onclick = function () { App.go('#/sura/' + ls.surah_number); };
-        head.appendChild(dhSura);
+        tools().appendChild(dhSura);
       }
     } catch (e) {}
     s.appendChild(head);
