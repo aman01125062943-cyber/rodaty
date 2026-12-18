@@ -9,6 +9,10 @@
   var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   function dstr(d) { var x = new Date(d + 'T00:00:00'); return DAYS[x.getDay()] + ' ' + ar(x.getDate()) + ' ' + MONTHS[x.getMonth()]; }
   var TITLES = { quran: 'القرآن', tanween: 'التنوين', math: 'الحساب', english: 'إنجليزي' };
+  /* كل قسم بيخص مين: التنوين كتاب KG2 في المنهج، فمينفعش يظهر لطفل KG1 */
+  var LEVELS = { quran: ['kg1', 'kg2'], tanween: ['kg2'], math: ['kg1', 'kg2'], english: ['kg1', 'kg2'] };
+  var LV_NAME = { kg1: 'KG1', kg2: 'KG2', pre: 'تمهيدي' };
+  var pickedLevel = 'all';
   var ICON = { quran: 'sura', tanween: 'book', math: 'calc', english: 'letters' };
   function ic(k) { return (window.SVGI ? SVGI(ICON[k] || 'book', 14) : ''); }
   var PARTIES = [{ d: '2026-12-30', t: 'حفلة تمهيدي وKG2' }, { d: '2026-12-31', t: 'حفلة KG1' }];
@@ -70,7 +74,15 @@
 
   /* ---------- شاشة الجدول ---------- */
   function schedule() {
-    var s = screenShell('مراجعة الامتحانات', 'الترم الأول · اضغط على المادة تفتح المراجعة');
+    var s = screenShell('مراجعة الامتحانات', 'الترم الأول · اختار مستوى الفصل الأول');
+    var chips = el('div', 'hw-chips');
+    [{ k: 'all', t: 'كل المستويات' }, { k: 'kg1', t: 'KG1' }, { k: 'kg2', t: 'KG2' }].forEach(function (c) {
+      var b = el('button', 'hw-chip' + (pickedLevel === c.k ? ' on' : ''), c.t);
+      b.type = 'button';
+      b.onclick = function () { pickedLevel = c.k; App.render(); };
+      chips.appendChild(b);
+    });
+    s.appendChild(chips);
     var sch = (P && P.meta && P.meta.examSchedule) || [];
     sch.forEach(function (day) {
       var row = el('div', 'rv-day');
@@ -82,6 +94,8 @@
       main.appendChild(el('div', 'rv-sub', day.subjects.join(' · ')));
       var links = el('div', 'rv-links');
       (day.sections || []).forEach(function (k) {
+        var lvOk = (pickedLevel === 'all') || (LEVELS[k] || []).indexOf(pickedLevel) >= 0;
+        if (!lvOk) return;
         var b = el('button', 'rv-link', (TITLES[k] || k));
         if (window.SVGI) b.innerHTML = (TITLES[k] || k) + ic(k);
         b.type = 'button';
