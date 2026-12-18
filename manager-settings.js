@@ -83,17 +83,19 @@
           setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         });
       }));
+      /* الاستيراد: <label> فيه input مخفي — الضغط عليه بيفتح منتقي الملفات
+         من المتصفح نفسه، من غير أي كود زيادة. */
+      var pick = h('label', 'm-btn ghost');
+      pick.setAttribute('role', 'button');
+      pick.setAttribute('tabindex', '0');
       var fileIn = document.createElement('input');
       fileIn.type = 'file';
       fileIn.accept = '.json,application/json';
-      fileIn.style.display = 'none';
-      fileIn.setAttribute('aria-hidden', 'true');
-      wrap.appendChild(fileIn);
-
-      row4.appendChild(btn('استيرادي نسخة', 'ghost', function () {
-        fileIn.value = '';
-        fileIn.click();
-      }));
+      fileIn.className = 'm-file-hidden';
+      fileIn.setAttribute('aria-label', 'استيرادي نسخة من ملف');
+      pick.appendChild(fileIn);
+      pick.appendChild(h('span', null, 'استيرادي نسخة'));
+      row4.appendChild(pick);
 
       fileIn.onchange = function () {
         var f = fileIn.files && fileIn.files[0];
