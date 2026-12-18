@@ -1553,7 +1553,8 @@ body.dars-mode .letter-page.mic-step > .steps{ padding-bottom:0; min-height:0 }
 
 /* آيات على شاشة قصيرة (٣٦٠×٦٤٠): خط أصغر شوية عشان تفضل من غير سكرول */
 @media (max-height:700px){
-  .blk-verse .blk-txt{ font-size:21px; line-height:1.9 }
+  .blk-verse .blk-txt{ font-size:19px; line-height:1.85 }
+  .has-verse .steps-body{ padding-top:0 }
   .dars-head{ padding:10px 12px; margin-bottom:8px; gap:4px }
   .dars-head .dh-e{ font-size:30px }
   .dars-head .dh-t{ font-size:20px }
