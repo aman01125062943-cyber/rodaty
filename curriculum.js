@@ -1800,9 +1800,10 @@ const CURRICULUM = [
     if (stepWrite) plan.push(['اكتب', stepWrite]);
     /* خطوتين لعب لدروس التمهيدي — من نفس محرك الألعاب المسجّل (startGame) */
     var preGames = [];
-    if (Array.isArray(ls.games) && ls.games.length && window.startGame && !/^kg[12]-ar-num-\d\d$/.test(String(ls.id || ''))) {
+    if (Array.isArray(ls.games) && ls.games.length && window.startGame) {
       ls.games.slice(0, 2).forEach(function (gm) {
         if (!gm || !gm.key) return;
+        if (gm.key === 'countTap') return;   /* لعبة العدّ ليها خطوتها الخاصة تحت */
         var box = el('div', 'step-card');
         var h = el('div', 'ge-host');
         box.appendChild(h);
