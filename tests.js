@@ -25,7 +25,11 @@
   }
   /* أسئلة الاختيار بس اللي المشغّل بيعرضها دلوقتي؛ أسئلة التوصيل بتتخطى (بتتحسب في التقرير) */
   function playable(qs) {
-    return (qs || []).filter(function (q) { return q && q.options && q.options.length && q.answer != null; });
+    return (qs || []).filter(function (q) {
+      if (!q || !q.options || !q.options.length || q.answer == null) return false;
+      /* الإجابة لازم تكون واحدة من الاختيارات — غير كده (ترتيب/توصيل) السؤال مش جاهز للمشغّل */
+      return q.options.some(function (o) { return String(o) === String(q.answer); });
+    });
   }
   function byLesson(id) {
     var out = [];
@@ -121,6 +125,8 @@
       });
       card.appendChild(fb);
       host.appendChild(card);
+      var hasAnswer = (q.options || []).some(function (o) { return String(o) === String(q.answer); });
+      if (!hasAnswer) setTimeout(function () { i++; paint(); }, 30);
     }
     function done() {
       saveResult(key, firstTry, qs.length);
