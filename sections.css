@@ -140,3 +140,18 @@ body.home-mode .duelo-card { margin-top: 32px !important; }
 /* الحرف ما يطلعش بره كادره أبداً */
 .letter-page .say-along{overflow:hidden}
 .letter-page .sa-ch{font-size:min(104px,20vh);line-height:1;margin:0}
+
+/* ديسكتوب: نستخدم العرض بدل ما التطبيق يبقى عمود موبايل في النص */
+@media (min-width:1024px){
+  #app{max-width:1180px!important}
+  #tabs{max-width:1180px;margin:0 auto}
+  .screen{max-width:1140px;margin-left:auto;margin-right:auto}
+  .dars-mode .screen .step-card{max-width:860px;margin-left:auto;margin-right:auto}
+}
+
+/* موبايل: الكادر قريب من المربع، والليبل فوقه في صف لوحده */
+@media (max-width:599px){
+  .letter-page .say-along{width:min(206px,56vw);min-height:162px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0 auto;padding:6px;overflow:hidden}
+  .letter-page .sa-h{font-size:12px;line-height:1.2;margin:0}
+  .letter-page .sa-ch{font-size:min(112px,19vh);line-height:1;margin:0}
+}
