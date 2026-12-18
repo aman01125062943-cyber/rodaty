@@ -1415,4 +1415,4 @@ body.dars-mode #app{ padding-bottom:calc(76px + env(safe-area-inset-bottom)) !im
 /* صفحة اللعبة: من غير سكرول — الهيدر + اللوحة + شريط الشخصية بس، والـhero-stage مش محتاجينه هنا */
 body.game-mode #app{ min-height:0 !important; padding-bottom:6px !important }
 body.game-mode .hero-stage{ display:none !important }
-body.game-mode .eng{ max-height:calc(100dvh - 64px - 100px); overflow:hidden }
+body.game-mode .eng{ max-height:calc(100dvh - 210px); overflow:hidden }
