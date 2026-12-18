@@ -29,19 +29,36 @@
     } catch (e) {}
     return 'pre';
   }
+  function rectOf(el) { try { return el.getBoundingClientRect(); } catch (e) { return null; } }
+  /* الشخصية بتقعد في ركن فاضي فعلًا: فوق التاب بار يمين أو شمال، وإلا ركن فوق */
   function place() {
     if (!box) return;
     var vw = window.innerWidth, vh = window.innerHeight;
-    var mic = document.querySelector('.mic-round');
-    var mr = mic ? mic.getBoundingClientRect() : null;
-    if (vw < 380) {
-      box.style.width = '64px'; box.style.height = '86px';
-      var top = mr ? Math.max(70, mr.top + mr.height / 2 - 43) : vh - 220;
-      box.style.left = '6px'; box.style.top = Math.round(top) + 'px'; box.style.bottom = 'auto';
-    } else {
-      box.style.width = '84px'; box.style.height = '112px';
-      box.style.left = '8px'; box.style.bottom = '108px'; box.style.top = 'auto';
+    var wide = vw >= 380;
+    var w = wide ? 84 : 64, h = wide ? 112 : 80;
+    box.style.width = w + 'px'; box.style.height = h + 'px';
+    var tabs = rectOf(document.querySelector('#tabs'));
+    var head = rectOf(document.querySelector('header'));
+    var tabTop = tabs ? tabs.top : vh - 72;
+    var headBottom = head ? head.bottom : 56;
+    var cands = [
+      { left: 6,            top: tabTop - h - 8 },
+      { left: vw - w - 6,   top: tabTop - h - 8 },
+      { left: 6,            top: headBottom + 6 },
+      { left: vw - w - 6,   top: headBottom + 6 }
+    ];
+    var list = blockers(w);
+    box.style.left = '0px'; box.style.top = '0px'; box.style.bottom = 'auto';
+    var pick = null;
+    for (var i = 0; i < cands.length; i++) {
+      var c = cands[i];
+      var r4 = { left: c.left, top: c.top, right: c.left + w, bottom: c.top + h };
+      if (r4.top < 4 || r4.bottom > vh - 4) continue;
+      if (!hits(r4, list)) { pick = c; break; }
     }
+    if (!pick) pick = cands[0];
+    box.style.left = Math.round(pick.left) + 'px';
+    box.style.top = Math.round(pick.top) + 'px';
   }
   function ensure() {
     if (!bub) {
@@ -59,7 +76,7 @@
   }
   /* الفقاعة بتتحط جنب الشخصية في أول مكان فاضي فعلًا — مش توست عائم */
   function blockers() {
-    var sel = ['.steps-next', '.mic-round', '.mic-skip', '#tabs', 'header', '.mic-card', '.blk-kid', '.sa-ch', '.pre-ill'];
+    var sel = ['.steps-next', '.mic-round', '.mic-skip', '#tabs', 'header', '.mic-card', '.blk-kid', '.sa-ch', '.tp-card', '.listen-big', '.lhero'];
     var out = [];
     sel.forEach(function (q) {
       Array.prototype.forEach.call(document.querySelectorAll(q), function (e) {
@@ -87,27 +104,45 @@
     bub.style.left = '0px'; bub.style.top = '0px'; bub.style.bottom = 'auto';
     var bw = bub.offsetWidth, bh = bub.offsetHeight || 34;
     var list = blockers();
+    var mid = r.top + r.height / 2 - bh / 2;
     var cands = [
-      { cls: 'on-top',    left: r.left,            top: r.top - bh - 10 },
-      { cls: 'on-side',   left: r.right + 10,      top: r.top + r.height / 2 - bh / 2 },
-      { cls: 'on-bottom', left: r.left,            top: r.bottom + 10 },
-      { cls: 'on-side',   left: r.right + 10,      top: r.bottom - bh - 6 }
+      { cls: 'on-side',   left: r.right + 10, top: mid },
+      { cls: 'on-top',    left: r.left,       top: r.top - bh - 10 },
+      { cls: 'on-side',   left: r.left - bw - 10, top: mid },
+      { cls: 'on-bottom', left: r.left,       top: r.bottom + 10 },
+      { cls: 'on-top',    left: r.right - bw, top: r.top - bh - 10 },
+      { cls: 'on-bottom', left: r.right - bw, top: r.bottom + 10 }
     ];
+    function area(b) {
+      var a = 0;
+      for (var i = 0; i < list.length; i++) {
+        var o = list[i];
+        var ox = Math.min(b.right, o.right) - Math.max(b.left, o.left);
+        var oy = Math.min(b.bottom, o.bottom) - Math.max(b.top, o.top);
+        if (ox > 0 && oy > 0) a += ox * oy;
+      }
+      return a;
+    }
+    var best = null, bestA = 1e9;
     for (var i = 0; i < cands.length; i++) {
       var c = cands[i];
-      var box4 = { left: c.left, top: c.top, right: c.left + bw, bottom: c.top + bh, width: bw, height: bh };
-      var inView = box4.left >= 4 && box4.right <= vw - 4 && box4.top >= 4 && box4.bottom <= vh - 4;
-      if (inView && !hits(box4, list)) {
+      var b4 = { left: c.left, top: c.top, right: c.left + bw, bottom: c.top + bh };
+      var inView = b4.left >= 4 && b4.right <= vw - 4 && b4.top >= 4 && b4.bottom <= vh - 4;
+      if (!inView) continue;
+      var a = area(b4);
+      if (a === 0) {
         bub.classList.add(c.cls);
         bub.style.left = Math.round(c.left) + 'px';
         bub.style.top = Math.round(c.top) + 'px';
         return;
       }
+      if (a < bestA) { bestA = a; best = c; }
     }
-    /* مفيش مكان فاضي: نجرب فوق برضه (أحسن من مفيش) */
-    bub.classList.add('on-top');
-    bub.style.left = Math.round(Math.max(4, Math.min(r.left, vw - bw - 4))) + 'px';
-    bub.style.top = Math.round(Math.max(4, r.top - bh - 10)) + 'px';
+    /* مفيش مكان نضيف: أقل تغطية ممكنة، ولو مفيش ولا مكان في الشاشة نحطها فوق الشخصية */
+    var pick = best || { cls: 'on-top', left: Math.max(4, Math.min(r.left, vw - bw - 4)), top: Math.max(4, r.top - bh - 10) };
+    bub.classList.add(pick.cls);
+    bub.style.left = Math.round(pick.left) + 'px';
+    bub.style.top = Math.round(pick.top) + 'px';
   }
   function show(opts) {
     var lv = level(), el = ensure();
@@ -119,7 +154,7 @@
     }
     if (bub) { bub.textContent = (opts && opts.text) || ''; bub.classList.add('is-on'); }
     el.classList.add('is-on');
-    setTimeout(placeBubble, 20);
+    setTimeout(function () { place(); placeBubble(); }, 20);
     clearTimeout(hideT);
     hideT = setTimeout(function () {
       el.classList.remove('is-on');
