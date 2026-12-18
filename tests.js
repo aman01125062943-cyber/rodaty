@@ -5,7 +5,12 @@
   var el = App.el;
   function ar(n) { return (App.arNum ? App.arNum(n) : String(n)); }
   function iso(s) { return (window.HW && HW.iso) ? HW.iso(s) : String(s == null ? '' : s); }
-  var SUBS = { ar: 'عربي', en: 'إنجليزي', math: 'حساب', rel: 'تربية دينية' };
+  var SUBS = {
+    ar: 'عربي', en: 'إنجليزي', math: 'حساب', rel: 'تربية دينية',
+    kg1_ar: 'KG1 عربي', kg1_en: 'KG1 إنجليزي', kg1_math: 'KG1 حساب', kg1_rel: 'KG1 دين',
+    pre_ar: 'تمهيدي عربي', pre_math: 'تمهيدي حساب', pre_rel: 'تمهيدي دين', pre_col: 'تمهيدي ألوان', pre_skill: 'تمهيدي مهارات',
+    kg2_ar: 'KG2 عربي', kg2_math: 'KG2 حساب', kg2_en: 'KG2 إنجليزي', kg2_rel: 'KG2 دين'
+  };
   var SK = 'rodaty.tests';
 
   function banks() { return window.TEST_BANKS || {}; }
@@ -18,10 +23,14 @@
     });
     return out;
   }
+  /* أسئلة الاختيار بس اللي المشغّل بيعرضها دلوقتي؛ أسئلة التوصيل بتتخطى (بتتحسب في التقرير) */
+  function playable(qs) {
+    return (qs || []).filter(function (q) { return q && q.options && q.options.length && q.answer != null; });
+  }
   function byLesson(id) {
     var out = [];
     lessons().forEach(function (L) { if (L.lesson_id === id) out = out.concat(L.qs); });
-    return out;
+    return playable(out);
   }
   function examOf(sub) { var B = banks(); return (B[sub] || {}).exam || null; }
   function results() { try { return JSON.parse(localStorage.getItem(SK) || '{}'); } catch (e) { return {}; } }
@@ -147,7 +156,7 @@
   App.Screens.exam = function (sub) {
     var ex = examOf(sub);
     if (!ex || !(ex.questions || []).length) return App.Screens.home();
-    return run('امتحان ' + (SUBS[sub] || sub), ex.questions, 'E:' + sub, '#/revision');
+    return run('امتحان ' + (SUBS[sub] || sub), playable(ex.questions), 'E:' + sub, '#/revision');
   };
 
   /* ---------- تاب الامتحانات عند المدير ---------- */
