@@ -1590,4 +1590,4 @@ body.dars-mode .has-verse > .steps,
 /* صورة الدرس جوه كارت الهيدر */
 .dars-head .lesson-pic{ width:100%; max-width:190px; aspect-ratio:1/1; object-fit:cover; border-radius:16px; background:#FFFDF6; box-shadow:0 4px 0 rgba(0,0,0,.10); margin-bottom:2px }
 @media (max-height:700px){ .dars-head .lesson-pic{ max-width:120px } }
-.letter-page .lp-pic{ width:min(58%,180px); aspect-ratio:1/1; object-fit:cover; border-radius:16px; background:#FFFDF6; box-shadow:0 4px 0 rgba(0,0,0,.10); margin:4px auto 0; display:block }
+.letter-page .lp-pic{ width:min(72%,240px); aspect-ratio:1/1; object-fit:cover; border-radius:18px; background:#FFFDF6; box-shadow:0 4px 0 rgba(0,0,0,.10); margin:2px auto 0; display:block }
