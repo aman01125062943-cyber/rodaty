@@ -36,9 +36,11 @@
   function playable(qs) {
     return (qs || []).filter(function (q) { return kindOf(q) !== null; });
   }
+  /* درس في المنهج اسمه غير اسمه في البنك: بنربطهم صريح بدل ما نكتب أسئلة جديدة */
+  var ALIAS = { 'kg1-man-truth': 'kg1-sidq' };
   function byLesson(id) {
-    var out = [];
-    lessons().forEach(function (L) { if (L.lesson_id === id) out = out.concat(L.qs); });
+    var out = [], want = ALIAS[id] || id;
+    lessons().forEach(function (L) { if (L.lesson_id === want) out = out.concat(L.qs); });
     return playable(out);
   }
   function examOf(sub) { var B = banks(); return (B[sub] || {}).exam || null; }
