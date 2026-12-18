@@ -1475,3 +1475,6 @@ body.dars-mode .letter-page.listen-step > .steps{ padding-bottom:0; height:auto;
   .writing-step .tp-canvas{ height:92px }
   .listen-step .sa-ch{ width:70px; height:70px; font-size:44px }
 }
+
+/* ١px زيادة على ٣٩٠ في الخطوة التالتة */
+body.dars-mode #app{ padding-bottom:72px !important }
