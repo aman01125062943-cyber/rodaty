@@ -27,7 +27,6 @@
               else if (/en-numbers$/.test(bid)) ls.games = [{ key: 'count' }, { key: 'order' }];
               else if (bid === 'kg1-adab2' || bid === 'kg2-manners') ls.games = [{ key: 'pairs' }, { key: 'memory' }];
               else if (bid === 'tanween') ls.games = [{ key: 'find' }, { key: 'first' }];
-              else if (/quran$/.test(bid)) ls.games = [{ key: 'verse' }, { key: 'memory' }];
               else if (bid === 'kg1-manners') ls.games = [{ key: 'pairs' }, { key: 'memory' }];
               else return;
             }
