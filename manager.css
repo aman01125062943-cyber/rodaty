@@ -82,6 +82,8 @@ body.mgr-body{ margin:0; min-height:100vh; }
 .m-btn.danger{ background:var(--m-red-soft); color:var(--m-red); }
 .m-btn.sm{ min-height:34px; font-size:13.5px; padding:0 12px; border-radius:10px; }
 .m-btn.wide{ width:100%; }
+.m-file-hidden{ position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none; }
+.m-btn:focus-visible{ outline:2px solid var(--m-teal); outline-offset:2px; }
 .m-icon{ min-width:34px; min-height:34px; padding:0; background:var(--m-soft); color:#4A3B22; border-radius:10px; font-size:15px; }
 .m-icon.danger{ background:var(--m-red-soft); color:var(--m-red); }
 .m-acts{ display:flex; gap:6px; align-items:center; justify-content:flex-end; }
