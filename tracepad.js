@@ -34,7 +34,7 @@
     var done = el('button', 'btn teal tp-sm', '✅ خلصت');
     done.type = 'button';
     /* «بعدين»: مخرج للطفل اللي مش عارف يكتب — بيكمّل من غير نجمة، مش بيتحبس */
-    var later = el('button', 'btn ghost tp-sm', 'بعدين ←');
+    var later = el('button', 'tp-later', 'بعدين ←');
     later.type = 'button';
     later.onclick = function (e) {
       e.preventDefault();

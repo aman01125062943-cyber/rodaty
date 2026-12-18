@@ -2114,6 +2114,55 @@ const CURRICULUM = [
     return wrap;
   }
 
+
+  /* ---------- شيت مبدّل المستوى (بعد بوابة الأهل) ---------- */
+  function levelSheet(current) {
+    function show() {
+      var sheet = el('div', 'hw-sheet');
+      var panel = el('div', 'hw-panel');
+      panel.appendChild(el('div', 'hw-grab'));
+      panel.appendChild(el('div', 'hw-ptitle', 'بنتعلم في أنهي مستوى؟'));
+      CURRICULUM.forEach(function (lv) {
+        var books = 0, subs = (lv.subjects || []).length;
+        (lv.subjects || []).forEach(function (su) { books += (su.books || []).length; });
+        var b = el('button', 'lv-opt' + (lv.id === current ? ' on' : ''));
+        b.type = 'button';
+        b.innerHTML = '<b>' + (lv.short || lv.name) + '</b><small>' + arNum(subs) + ' مواد · ' + arNum(books) + ' كتاب</small>' + (lv.id === current ? '<span class="lvo-tick">✓</span>' : '');
+        b.onclick = function () {
+          if (lv.id !== current) {
+            state.curLevel = lv.id;
+            App.save();
+            if (window.Sound && Sound.sfx && Sound.sfx.tap) { try { Sound.sfx.tap(); } catch (e) {} }
+          }
+          sheet.remove();
+          App.go('#/level/' + lv.id);
+        };
+        panel.appendChild(b);
+      });
+      var cancel = el('button', 'hw-btn alt', 'إلغاء');
+      cancel.onclick = function () { sheet.remove(); };
+      panel.appendChild(cancel);
+      sheet.appendChild(panel);
+      sheet.onclick = function (e) { if (e.target === sheet) sheet.remove(); };
+      document.body.appendChild(sheet);
+    }
+    if (window.ParentGate && ParentGate.ask && !(ParentGate.isUnlocked && ParentGate.isUnlocked())) {
+      var sheet = el('div', 'hw-sheet');
+      var panel = el('div', 'hw-panel');
+      panel.appendChild(el('div', 'hw-grab'));
+      panel.appendChild(el('div', 'hw-ptitle', 'تغيير المستوى — للأهل'));
+      panel.appendChild(el('div', 'hw-note', 'جاوب السؤال عشان تفتح اختيار المستوى.'));
+      panel.appendChild(ParentGate.ask(function () { sheet.remove(); show(); }));
+      var c2 = el('button', 'hw-btn alt', 'إلغاء');
+      c2.onclick = function () { sheet.remove(); };
+      panel.appendChild(c2);
+      sheet.appendChild(panel);
+      document.body.appendChild(sheet);
+      return;
+    }
+    show();
+  }
+
   S.level = function (id) {
     if (window.Unlock && !Unlock.canSeeLevel(id)) {
       if (App.toast) App.toast('المستوى ده فوق صف ' + (Unlock.gradeName() || 'الطفل'));
@@ -2132,6 +2181,12 @@ const CURRICULUM = [
         '<span class="lvo-t"><b>' + OWN.name + '</b><small>' + OWN.line + '</small></span>';
       s.appendChild(ownerBox);
     }
+    /* مبدّل المستوى: ظاهر للأهل، مقفول ببوابة، وبيتخزن في ملف الطفل */
+    var lvSwitch = el('button', 'lv-switch');
+    lvSwitch.type = 'button';
+    lvSwitch.innerHTML = '<span class="lvs-k">بنتعلم في</span><b>' + lv.short + '</b><span class="lvs-c">تغيير ⌄</span>';
+    lvSwitch.onclick = function () { levelSheet(lv.id); };
+    s.appendChild(lvSwitch);
     s.appendChild(el('h1', 'page-title', lv.emoji + ' ' + lv.name));
     s.appendChild(el('p', 'sub', lv.tagline));
     s.appendChild(progressCards(lv));
