@@ -1374,7 +1374,7 @@ body.praising .steps-dots{ opacity:0; transition:opacity .15s }
 
 /* فقاعة كلام الشخصية — بديل التوست العائم */
 .lk-bubble{ position:fixed; z-index:151; max-width:min(300px, calc(100vw - 24px)); background:#FFFDF7; color:#3E3226;
-  font:900 15px/1.35 Tajawal,system-ui,sans-serif; padding:8px 12px; border-radius:14px;
+  font:900 15px/1.5 Tajawal,system-ui,sans-serif; padding:11px 13px; border-radius:14px;
   box-shadow:0 4px 0 #EFE3CF, 0 6px 16px rgba(24,36,29,.14); white-space:normal; overflow:visible; text-overflow:clip; text-align:center;
   opacity:0; transform:translateY(4px); transition:opacity .2s ease, transform .2s ease; pointer-events:none }
 .lk-bubble.is-on{ opacity:1; transform:none }
@@ -1415,4 +1415,6 @@ body.dars-mode #app{ padding-bottom:calc(76px + env(safe-area-inset-bottom)) !im
 /* صفحة اللعبة: من غير سكرول — الهيدر + اللوحة + شريط الشخصية بس، والـhero-stage مش محتاجينه هنا */
 body.game-mode #app{ min-height:0 !important; padding-bottom:6px !important }
 body.game-mode .hero-stage{ display:none !important }
+/* الدواير الزخرفية في الخلفية بتتقري كفراغ جنب الشخصية في وضع اللعبة */
+body.game-mode::after{ display:none !important }
 body.game-mode .eng{ max-height:calc(100dvh - 210px); overflow:hidden }
