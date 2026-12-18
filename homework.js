@@ -404,6 +404,8 @@
     var go = el('button', 'hw-primary', 'اعمل لينك الواجب');
     go.type = 'button';
     go.onclick = function () {
+      /* لو القاعة اتغيّر اسمها أو اتشالت، اللينك ما يحملش اسم مش موجود */
+      if (st.classes.indexOf(draft.c) < 0) { draft.c = st.classes[0] || 'أ'; saveDraft(draft); }
       var items = draft.i.filter(function (it) { return it.b || it.n; }).map(function (it) { return { s: it.s, b: it.b, x: it.b ? it.x : null, n: it.n || '' }; });
       if (!items.filter(function (it) { return it.b; }).length) { refreshWarn(); if (App.toast) App.toast('اختار درس واحد على الأقل'); return; }
       outSheet({ v: 1, c: draft.c, d: draft.d, i: items });
@@ -473,6 +475,7 @@
         var names = inp.value.split(/[,،]/).map(function (x) { return x.trim(); }).filter(Boolean);
         if (!names.length) return;
         var s2 = HW.settings(); s2.classes = names; HW.saveSettings(s2);
+        try { var d = loadDraft(); if (d && names.indexOf(d.c) < 0) { d.c = names[0]; saveDraft(d); } } catch (e) {}
         sheet.remove();
         App.render();
       };

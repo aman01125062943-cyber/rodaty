@@ -118,3 +118,10 @@ body.home-mode .duelo-card { margin-top: 32px !important; }
 .letter-page .dh-test{background:#0F766E;color:#fff;border:0;display:block;width:190px;padding:9px 16px;border-radius:12px;font-family:inherit;font-weight:800;z-index:6}
 .letter-page{position:relative}
 #tabs{padding-bottom:env(safe-area-inset-bottom)}
+
+/* شاشة عريضة: محتوى الدرس يتوسّط بعرض معقول بدل ما يتزقّ ناحية */
+@media (min-width:600px){
+  .letter-page{display:flex;flex-direction:column;align-items:center}
+  .letter-page>*{width:min(620px,94vw);margin-left:auto;margin-right:auto}
+  .letter-page .step-card{width:min(620px,94vw)}
+}
