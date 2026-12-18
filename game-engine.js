@@ -355,7 +355,7 @@
 
     host.innerHTML = '';
     var wrap = el('div', 'ge-wrap');
-    wrap.style.cssText = 'position:relative;background:#FFFDF8;border-radius:22px;padding:14px;box-shadow:0 6px 18px rgba(120,90,40,.10)';
+    wrap.style.cssText = 'position:relative;background:#FFFDF8;border-radius:22px;padding:14px;box-shadow:0 6px 18px rgba(120,90,40,.10);display:flex;flex-direction:column;justify-content:center;min-height:300px';
     host.appendChild(wrap);
     var top = el('div');
     top.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px';
@@ -390,7 +390,7 @@
       shuffle([target].concat(others)).forEach(function (item) {
         var b = el('button', 'ge-pic');
         b.type = 'button';
-        b.style.cssText = 'padding:0;border:3px solid #E9D3AE;border-radius:16px;background:#fff;overflow:hidden;cursor:pointer;aspect-ratio:1/1';
+        b.style.cssText = 'padding:0;border:3px solid #E9D3AE;border-radius:18px;background:#fff;overflow:hidden;cursor:pointer;aspect-ratio:1/1;min-height:96px';
         var im = document.createElement('img');
         im.src = imgFor(item);
         im.alt = '';
