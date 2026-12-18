@@ -7,9 +7,21 @@
     var s = orig.apply(App.Screens, arguments);
     try {
       if (!window.HW || !HW.lastHw) return s;
-      var hw = HW.lastHw();
-      if (!hw) return s;
       var el = App.el;
+      /* اسم الطفل: من ملف الطفل، وبعدها من حالة التطبيق */
+      var child = '';
+      try { if (window.KidProfile && KidProfile.get) { var k = KidProfile.get(); if (k) child = String(k.charName || k.name || '').trim(); } } catch (e) {}
+      if (!child && window.App && App.state && App.state.name) child = String(App.state.name).trim();
+      var hw = HW.lastHw();
+      if (!hw) {
+        /* طفل داخل التطبيق ومفيش واجب النهاردة: نقول مفيش، ما نحيّيهوش بكارت فاضي */
+        if (child) {
+          var none = el('div', 'hw-none', 'مفيش واجب النهاردة لسه');
+          none.style.cssText = 'font-family:inherit;font-size:13px;font-weight:700;color:#8A7F6B;background:#FFFDF8;border:1.5px dashed #E4D8C3;border-radius:14px;padding:9px 12px;margin:0 0 10px;text-align:right';
+          s.insertBefore(none, s.firstChild);
+        }
+        return s;
+      }
       var first = null, count = 0;
       (hw.i || []).forEach(function (it) {
         if (!it.b) return;
@@ -23,7 +35,8 @@
       card.style.cssText = 'display:flex;align-items:center;gap:10px;width:100%;text-align:right;font-family:inherit;background:#FFFDF8;border:1.5px solid #14B8A6;border-radius:16px;padding:10px 12px;margin:0 0 10px';
       card.appendChild(el('div', 'hw-ic', window.SVGI ? SVGI('clip', 20) : ''));
       var tx = el('div', 'hw-tx');
-      tx.appendChild(el('div', 'hw-sub', 'واجب النهاردة · القاعة ' + hw.c));
+      /* الطفل داخل: الكارت باسمه. مفيش طفل: كارت القاعة */
+      tx.appendChild(el('div', 'hw-sub', child ? 'واجب ' + child : 'واجب النهاردة · القاعة ' + hw.c));
       tx.appendChild(el('div', 'hw-ttl', ls ? ls.title : 'افتح الواجب'));
       if (count > 1) tx.appendChild(el('div', 'hw-note', (App.arNum ? App.arNum(count) : count) + ' مواد'));
       card.appendChild(tx);
