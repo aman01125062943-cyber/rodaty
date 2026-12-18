@@ -1585,3 +1585,4 @@ body.dars-mode .has-verse > .steps,
 .has-verse .steps{ justify-content:center }
 .has-verse .step-verse{ flex:0 0 auto }
 .has-verse .step-verse .blk-verse{ flex:0 0 auto; justify-content:flex-start; height:auto }
+.has-verse .steps-body{ flex:0 1 auto; display:flex; flex-direction:column; justify-content:center }
