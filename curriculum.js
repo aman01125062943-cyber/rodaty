@@ -1655,11 +1655,7 @@ const CURRICULUM = [
           lpTest.setAttribute('aria-label', 'اختبر نفسك في الدرس');
           lpTest.onclick = function () { window.__lastBook = bookId; window.__lastIdx = idx; App.go('#/test/' + ls.id); };
           /* مكانه في التدفق جوه كارت الخطوة اللي فيه «اسمع تاني» — مش فوق الرسم */
-          var anchor = null;
-          var cands = s.querySelectorAll('button');
-          for (var ci = 0; ci < cands.length; ci++) { if (/اسمع تاني/.test(cands[ci].textContent)) { anchor = cands[ci]; break; } }
-          if (anchor && anchor.parentNode) anchor.parentNode.appendChild(lpTest);
-          else s.appendChild(lpTest);
+          s.appendChild(lpTest);
           lpTest.style.position = 'static';
           lpTest.style.margin = '10px auto 4px';
 

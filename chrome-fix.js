@@ -6,8 +6,9 @@
     var t = document.getElementById('mgr-tabs') || document.getElementById('tabs');
     if (!t) return 0;
     var r = t.getBoundingClientRect();
-    if (!r.height) return 0;
     var vh = window.innerHeight;
+    /* لازم يكون ظاهر ومثبّت في القاع فعلاً */
+    if (r.height < 20 || r.bottom < vh - 6) return 0;
     return Math.max(0, vh - r.top);
   }
   function fix() {
@@ -23,16 +24,18 @@
       for (var i = 0; i < items.length; i++) {
         var x = items[i];
         if (!x.offsetHeight) continue;
+        var pos = getComputedStyle(x).position;
+        if (pos === 'absolute' || pos === 'fixed') continue;
         var b = x.getBoundingClientRect().bottom;
         if (b > worst) worst = b;
       }
       if (worst > limit) {
-        var extra = Math.ceil(worst - limit + 12);
+        var extra = Math.min(240, Math.ceil(worst - limit + 12));
         scr.style.paddingBottom = extra + 'px';
       }
     } catch (e) {}
   }
-  function later() { setTimeout(fix, 120); setTimeout(fix, 420); }
+  function later() { setTimeout(fix, 120); setTimeout(fix, 420); setTimeout(fix, 800); }
   window.addEventListener('hashchange', later);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later);
   else later();
