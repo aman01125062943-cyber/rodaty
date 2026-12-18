@@ -274,7 +274,7 @@
       var ls = it.b ? HW.findLesson(it.b, it.x) : null;
       var card = el('button', 'hw-row');
       card.type = 'button';
-      card.appendChild(el('div', 'hw-ic', rowIcon(row)));
+      card.appendChild(el('div', 'hw-ic', (window.HW && HW.rowIcon) ? HW.rowIcon(row) : ''));
       var tx = el('div', 'hw-tx');
       tx.appendChild(el('div', 'hw-sub', row ? row.name : 'مادة'));
       tx.appendChild(el('div', 'hw-ttl', ls ? ls.title : 'مفيش درس مرتبط'));
