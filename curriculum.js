@@ -727,13 +727,12 @@ const CURRICULUM = [
   /* ---------- مخرج بديل دائم لو المايك مقفول أو مش موجود ----------
      ممنوع الطفل يقف في درس ومفيش زرار شغال على الشاشة. */
   function micSkipBtn(onUse) {
+    /* زر التخطّي اتشال بقرار أمين: التقدّم بالإجابة الصح بس.
+       العنصر لسه بيرجع (عشان الأكواد اللي بتستدعيه) بس مخفي دايمًا ومش بيتنفّذ. */
     var b = el('button', 'btn ghost wide mic-skip', 'كمّل من غير المايك');
     b.type = 'button';
     b.style.display = 'none';
-    b.onclick = function (e) { e.preventDefault(); onUse(); };
-    function reveal() { b.style.display = ''; }
-    if (!window.Mic || !Mic.supported()) reveal();
-    document.addEventListener('micblocked', reveal);
+    b.onclick = function (e) { e.preventDefault(); };
     return b;
   }
 
@@ -845,7 +844,11 @@ const CURRICULUM = [
     mic.setAttribute('aria-label', ariaLabel || ('قول ' + labelText));
     var base = 'دوس على المايك وقول ' + labelText;
     var hint = el('div', 'mic-hint', base);
-    if (!window.Mic || !Mic.supported()) { wrap.style.display = 'none'; return wrap; }
+    if (!window.Mic || !Mic.supported()) {
+      var noMic = el('div', 'mic-hint', 'المايك مش شغال — لازم تسمعني عشان تكمّل');
+      wrap.appendChild(noMic);
+      return wrap;
+    }
     var tries = 0;
     mic.onclick = function (e) {
       e.preventDefault();
@@ -872,21 +875,12 @@ const CURRICULUM = [
           window.__micBlocked = true;
           wrap.classList.add('is-blocked');
           try { document.dispatchEvent(new CustomEvent('micblocked')); } catch (e2) {}
-          hint.textContent = 'مش لاقي المايك — تقدر تكمّل من غيره';
+          hint.textContent = 'المايك مش شغال — لازم تسمعني عشان تكمّل';
           setTimeout(function () { hint.textContent = base; }, 2600);
           return;
         }
         tries++;
-        if (tries >= 2) {
-          mic.classList.add('is-ok');
-          hint.textContent = 'تمام يا بطل، كمّل';
-          App.addStars(1);
-          var _pp = window.Praise ? Praise.show() : null;
-          /* الانتقال يستنى الصوت يخلص (مدة الملف الحقيقية) + ٣٠٠ms، أو لمسة تخطّي */
-          if (onCorrect) { if (_pp && _pp.then) _pp.then(function () { onCorrect(); }); else setTimeout(function () { onCorrect(); }, 1500); }
-          setTimeout(function () { mic.classList.remove('is-ok'); hint.textContent = base; }, 2200);
-          return;
-        }
+        /* مفيش عدّاد محاولات ولا تقدّم من غير إجابة صح — الطفل يفضل يحاول */
         hint.textContent = 'قولها تاني يا بطل';
         setTimeout(function () { hint.textContent = base; }, 2400);
       });
@@ -1515,8 +1509,7 @@ const CURRICULUM = [
       if (stepsWrap && stepsWrap.__finish) stepsWrap.__finish();
       doneBtn.click();
     });
-    /* مخرج واضح دايمًا وفوق: لو المايك مش متاح أو الطفل مش عايز يتكلم، الطريق ده ظاهر مش مستخبي */
-    skipWrapL.style.display = '';
+    /* مفيش مخرج من غير مايك — الزر مخفي دايمًا */
     skipWrapL.classList.add('mic-skip-sm');
     try { step3.insertBefore(skipWrapL, micWrapL.nextSibling); } catch (e) { step3.appendChild(skipWrapL); }
     var guideL = attachMicGuide(micWrapL, skipWrapL, ch, ls.id);
