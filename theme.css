@@ -1431,7 +1431,7 @@ body.game-mode .eng{ max-height:calc(100dvh - 210px); overflow:hidden }
 .listen-step .steps-body{ overflow:visible; flex:0 0 auto }
 .listen-step .steps-next{ position:static; margin-top:6px }
 body.dars-mode .letter-page.listen-step > .steps{ padding-bottom:0; height:auto; min-height:0 }
-.listen-step .sa-ch{ width:clamp(140px, 30vh, 250px); height:clamp(140px, 30vh, 250px); font-size:clamp(84px, 19vh, 160px); line-height:1.25; overflow:visible }
+.listen-step .sa-ch{ width:clamp(140px, 21vh, 190px); height:clamp(140px, 21vh, 190px); font-size:clamp(84px, 14vh, 130px); line-height:1.25; overflow:visible }
 
 @media (max-height:700px){
   /* الصورة تفضل موجودة على ٣٦٠ — صغيرة بس مقروءة */
