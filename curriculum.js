@@ -974,6 +974,8 @@ const CURRICULUM = [
     host.appendChild(bar);
     /* الشخصية والفقاعة بيخلصوا شغلهم هنا — الشريط أهم وميلمسهمش */
     try { if (window.LevelKid) LevelKid.hide(); } catch (e) {}
+    /* الزرار الأساسي بيختفي بعد ما الدرس يخلص — الشريط بياخد مكانه */
+    try { var _nx = host.querySelector('.steps-next'); if (_nx) _nx.style.display = 'none'; } catch (e) {}
     /* الدرس خلص: المايك والتخطي ملهمش لازمة، والشريط بياخد مكانهم */
     try {
       ['.mic-card', '.mic-skip', '.mic-round'].forEach(function (q) {

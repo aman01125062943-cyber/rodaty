@@ -1482,3 +1482,6 @@ body.dars-mode #app{ padding-bottom:72px !important }
 /* شريط «الدرس اللي بعده»: فوق التاب بار مش جوّه الصفحة — عشان ميعملش سكرول */
 .next-bar{ position:fixed !important; left:10px; right:10px; bottom:calc(72px + env(safe-area-inset-bottom)); z-index:120;
   margin:0 !important; box-shadow:0 8px 22px rgba(60,40,20,.18) }
+
+/* الدواير الزخرفية في صفحة الدرس بتتقري فراغ */
+body.dars-mode::after{ display:none !important }
