@@ -18,13 +18,14 @@
   ];
 
   var COLORS = ['coral', 'teal', 'purple', 'sun', 'blue', 'green'];
+  var NAMES = { 'م': 'الميم', 'ب': 'الباء', 'ت': 'التاء', 'ن': 'النون', 'س': 'السين', 'ل': 'اللام', 'ر': 'الراء', 'ع': 'العين', 'ف': 'الفاء', 'ك': 'الكاف' };
 
   function lesson(d, i) {
     var w = d.words;
     return {
       id: 'maw-' + (i + 1),
       kind: 'مواضع الحروف',
-      title: 'حرف ' + d.ch + ' — أول ووسط وآخر',
+      title: (NAMES[d.ch] || d.ch) + ' — أول ووسط وآخر',
       emoji: '🔤',
       color: COLORS[i % COLORS.length],
       blocks: [
