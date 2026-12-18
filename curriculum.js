@@ -1792,7 +1792,7 @@ const CURRICULUM = [
       };
       plan.push(['العب', numGame]);
     }
-    plan.push(['العب واتكلم', stepPlay]);
+    plan.push([numGame ? 'اتكلم' : 'العب واتكلم', stepPlay]);
     plan.forEach(function (pp, i) {
       var kn = KEY_AR[i] || (window.App && App.arNum ? App.arNum(i + 1) : String(i + 1));
       pp[1].insertBefore(el('div', 'step-h', kn + ') ' + pp[0]), pp[1].firstChild);
