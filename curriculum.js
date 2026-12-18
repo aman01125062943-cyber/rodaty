@@ -579,7 +579,7 @@ const CURRICULUM = [
     }
     if (b.t === 'verse' || b.t === 'hadith') {
       var v = el('div', 'blk ' + (b.t === 'verse' ? 'blk-verse' : 'blk-hadith'));
-      if (b.ref) v.appendChild(el('div', 'blk-ref', b.ref));
+      if (b.ref && !b.noRef) v.appendChild(el('div', 'blk-ref', b.ref));
       v.appendChild(el('div', 'blk-txt', b.x));
       /* نص قرآني: مفيش صوت ومفيش TTS — الصوت بيتضاف بس من مصدر مرخّص أو تسجيل أمين */
       if (b.t !== 'verse') v.appendChild(sayBtn(b.x));
@@ -1648,7 +1648,7 @@ const CURRICULUM = [
         if (b.t === 'verse' && /\uFD3F/.test(String(b.x || ''))) {
           ayahChunks(String(b.x), 2).forEach(function (chunk) {
             var card = el('div', 'step-card step-verse');
-            card.appendChild(blockEl({ t: 'verse', ref: b.ref, x: chunk }, aud));
+            card.appendChild(blockEl({ t: 'verse', ref: b.ref, noRef: true, x: chunk }, aud));
             verseSteps.push(card);
           });
           return;
