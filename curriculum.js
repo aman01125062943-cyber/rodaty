@@ -957,7 +957,8 @@ const CURRICULUM = [
     for (var i = 0; i < olds.length; i++) olds[i].remove();
   };
   /* الزرار الأساسي في خطوة المايك يتثبّت فوق التاب بار بـ١٦px — بنقيس ونظبط الإزاحة */
-  function pinNext(host) {
+  function pinNext(host, tries) {
+    if (tries == null) tries = 4;
     try {
       var btn = host.querySelector('.steps-next');
       var tabs = document.querySelector('#tabs');
@@ -965,7 +966,12 @@ const CURRICULUM = [
       var want = tabs.getBoundingClientRect().top - 16 - btn.getBoundingClientRect().height;
       var cur = btn.getBoundingClientRect().top;
       var cb = parseFloat(getComputedStyle(btn).bottom) || 0;
-      btn.style.bottom = Math.max(0, Math.round(cb + (cur - want))) + 'px';
+      var next = Math.max(0, cb + (cur - want));
+      btn.style.bottom = Math.round(next) + 'px';
+      /* القياس بعد الرسم — بنكرر لحد ما الفرق يبقى بكسل واحد */
+      if (tries > 0 && Math.abs(cur - want) > 1) {
+        requestAnimationFrame(function () { pinNext(host, tries - 1); });
+      }
     } catch (e) {}
   }
   window.addEventListener('resize', function () { var h = document.querySelector('.letter-page.mic-step'); if (h) setTimeout(function () { pinNext(h); }, 120); });
@@ -1512,7 +1518,7 @@ const CURRICULUM = [
               hostSection.classList.toggle('writing-step', i === 1);
               hostSection.classList.toggle('listen-step', i === 0);
               hostSection.classList.toggle('mic-step', i === 2);
-              if (i === 2) setTimeout(function () { for (var _k = 0; _k < 3; _k++) pinNext(hostSection); }, 80);
+              if (i === 2) setTimeout(function () { pinNext(hostSection, 5); }, 80);
             }
           } catch (e) {}
           /* آخر خطوة: الألعاب تطلع فوق الزرار — الطفل يشوف اللي المفروض يعمله قبل الزرار المقفول */
