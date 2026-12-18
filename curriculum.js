@@ -1726,7 +1726,8 @@ const CURRICULUM = [
     if (stepWrite) plan.push(['اكتب', stepWrite]);
     plan.push(['العب واتكلم', stepPlay]);
     plan.forEach(function (pp, i) {
-      pp[1].insertBefore(el('div', 'step-h', KEY_AR[i] + ') ' + pp[0]), pp[1].firstChild);
+      var kn = KEY_AR[i] || (window.App && App.arNum ? App.arNum(i + 1) : String(i + 1));
+      pp[1].insertBefore(el('div', 'step-h', kn + ') ' + pp[0]), pp[1].firstChild);
     });
     if (window.LessonSteps) {
       stepsWrap = LessonSteps({ steps: plan.map(function (pp) { return { node: pp[1] }; }),
