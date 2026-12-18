@@ -283,6 +283,7 @@
   }
 
   App.Screens.revision = function (sec, sub) {
+    if (window.HWmgrChrome) HWmgrChrome('ex');
     if (!P) return App.Screens.home();
     if (!sec) return schedule();
     if (sec === 'quran') return sub != null ? quranSurah(sub) : quranIndex();

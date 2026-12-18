@@ -9,7 +9,7 @@
   function pinAboveTabs(btn, tries) {
     if (tries == null) tries = 6;
     try {
-      var tabs = document.querySelector('#tabs');
+      var tabs = document.querySelector('#mgr-tabs') || document.querySelector('#tabs');
       if (!btn || !tabs) return;
       var host = btn.parentNode;
       var want = tabs.getBoundingClientRect().top - 14 - btn.getBoundingClientRect().height;
@@ -24,6 +24,56 @@
     } catch (e) {}
   }
   window.HWpin = pinAboveTabs;
+
+  /* ---------- شلّ المدير: تاب بار بتاعها، مش تاب بار الأهل ---------- */
+  var MGR_TABS = [
+    { k: 'hw', t: 'الواجب', e: '\uD83D\uDCDD', h: '#/homework' },
+    { k: 'cls', t: 'القاعات', e: '\uD83C\uDFEB', h: null },
+    { k: 'ex', t: 'الامتحانات', e: '\uD83D\uDCCA', h: '#/revision' },
+    { k: 'set', t: 'الإعدادات', e: '\u2699\uFE0F', h: null }
+  ];
+  function mgrChrome(active) {
+    if (!document.getElementById('mgr-css')) {
+      var st = document.createElement('style'); st.id = 'mgr-css';
+      st.textContent = [
+        'body.mgr-mode #tabs{display:none!important}',
+        '.mgr-tabs{position:fixed;left:0;right:0;bottom:0;height:66px;background:#FFFDF8;border-top:1.5px solid #EFE6D6;display:flex;z-index:40;padding-bottom:env(safe-area-inset-bottom)}',
+        '.mgr-tab{flex:1;border:0;background:none;font-family:inherit;font-size:11px;color:#8A7F6B;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px}',
+        '.mgr-tab b{font-size:18px;font-weight:400;line-height:1}',
+        '.mgr-tab.on{color:#0F766E}',
+        '.mgr-tab.on b{filter:saturate(1.2)}',
+        '.mgr-tab.off{opacity:.45}'
+      ].join('\n');
+      document.head.appendChild(st);
+    }
+    document.body.classList.add('mgr-mode');
+    var old = document.getElementById('mgr-tabs');
+    if (old) old.remove();
+    var bar = el('div', 'mgr-tabs'); bar.id = 'mgr-tabs';
+    MGR_TABS.forEach(function (t) {
+      var b = el('button', 'mgr-tab' + (t.k === active ? ' on' : '') + (t.h ? '' : ' off'));
+      b.type = 'button';
+      b.innerHTML = '<b>' + t.e + '</b>' + t.t;
+      b.onclick = function () {
+        if (!t.h) { if (App.toast) App.toast('هيفتح بعد ما الواجب يخلص'); return; }
+        App.go(t.h);
+      };
+      bar.appendChild(b);
+    });
+    document.body.appendChild(bar);
+    if (!window.__mgrHook) {
+      window.__mgrHook = 1;
+      window.addEventListener('hashchange', function () {
+        var h = location.hash || '';
+        if (h.indexOf('#/homework') < 0 && h.indexOf('#/revision') < 0) {
+          document.body.classList.remove('mgr-mode');
+          var b2 = document.getElementById('mgr-tabs');
+          if (b2) b2.remove();
+        }
+      });
+    }
+  }
+  window.HWmgrChrome = mgrChrome;
   var ISO = '\u2066', ISOE = '\u2069';
   /* أي كتلة فيها أرقام أو عمليات حساب: نعزلها LTR عشان ما تتقلبش جوه سطر عربي */
   function iso(s) {
@@ -198,9 +248,24 @@
     }
     HW.cacheLast(hw);
     var head = el('div', 'hw-top');
-    head.appendChild(el('b', null, 'واجب النهاردة'));
-    head.appendChild(el('span', null, 'القاعة ' + hw.c + ' · ' + HW.arDate(hw.d)));
+    var who = '';
+    try { who = localStorage.getItem('rodaty.hw.child') || ''; } catch (e) {}
+    if (!who && window.App && App.state && App.state.name) who = String(App.state.name).trim();
+    head.appendChild(el('b', null, who ? who + ' · القاعة ' + hw.c : 'واجب النهاردة · القاعة ' + hw.c));
+    head.appendChild(el('span', null, HW.arDate(hw.d) + (who ? '' : ' · اكتب اسم الطفل مرة واحدة وبيفضل محفوظ')));
     s.appendChild(head);
+    if (!who) {
+      var nm = document.createElement('input');
+      nm.className = 'hw-search';
+      nm.setAttribute('placeholder', 'اسم الطفل');
+      nm.onchange = function () {
+        var v = (nm.value || '').trim();
+        if (!v) return;
+        try { localStorage.setItem('rodaty.hw.child', v); } catch (e) {}
+        App.render();
+      };
+      s.appendChild(nm);
+    }
 
     var first = null;
     (hw.i || []).forEach(function (it) {
@@ -253,6 +318,7 @@
   function saveDraft(d) { try { localStorage.setItem(DK, JSON.stringify(d)); } catch (e) {} }
 
   App.Screens.homeworkManager = function () {
+    if (window.HWmgrChrome) HWmgrChrome('hw');
     var st = HW.settings();
     var draft = loadDraft() || { c: st.classes[0] || 'أ', d: HW.todayISO(), i: HW.ROWS.map(function (r) { return { s: r.id, b: null, x: null, n: '' }; }) };
     var s = el('section', 'screen hw-screen hw-mgr');

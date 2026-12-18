@@ -714,7 +714,7 @@ const CURRICULUM = [
   }
 
   function lessonLetter(ls) {
-    var m = /^حرف\s+(.)/.exec(ls.title || '');
+    var m = /^حرف\s+(?:ال)?(.)/.exec(ls.title || '');
     if (m) return m[1];
     var m2 = /^Letter\s+([A-Za-z])/.exec(ls.title || '');
     if (m2) return m2[1];
