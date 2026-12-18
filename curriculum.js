@@ -1655,6 +1655,26 @@ const CURRICULUM = [
           lpTest.setAttribute('aria-label', 'اختبر نفسك في الدرس');
           lpTest.onclick = function () { window.__lastBook = bookId; window.__lastIdx = idx; App.go('#/test/' + ls.id); };
           s.appendChild(lpTest);
+          /* صفحة الحرف فيها زرار واحد مثبّت فوق التاب بار — زرار الاختبار لازم يبقى فوقه
+             ومحسوب على safe-area، وإلا الطفل بيدوس على التاب بار */
+          var pinTest = function (tries) {
+            try {
+              var tabs = document.querySelector('#tabs');
+              if (!tabs || !lpTest.parentNode) return;
+              var nextB = s.querySelector('.steps-next');
+              var limit = nextB && nextB.offsetHeight ? nextB.getBoundingClientRect().top : tabs.getBoundingClientRect().top;
+              var want = limit - 10 - lpTest.getBoundingClientRect().height;
+              var top = Math.round(want - s.getBoundingClientRect().top);
+              lpTest.style.position = 'absolute';
+              lpTest.style.left = '0';
+              lpTest.style.right = '0';
+              lpTest.style.margin = '0 auto';
+              lpTest.style.top = Math.max(0, top) + 'px';
+              if (tries > 0 && Math.abs(lpTest.getBoundingClientRect().top - want) > 1) requestAnimationFrame(function () { pinTest(tries - 1); });
+            } catch (e) {}
+          };
+          requestAnimationFrame(function () { pinTest(6); });
+          setTimeout(function () { pinTest(3); }, 300);
         }
       } catch (e) {}
       /* شاشة الدرس ٣ حاجات بس: الحرف · المايك · زرار واحد. الألعاب مكانها تاب «ألعاب» */
