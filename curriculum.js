@@ -568,7 +568,10 @@ const CURRICULUM = [
     }
     if (start < txt.length) out.push(txt.slice(start).trim());
     /* مسافة غير فاصلة قبل علامة الآية عشان الرقم ما ينزلش سطر لوحده */
-    return out.map(function (c) { return c.replace(/\s+\uFD3F/g, '\u00A0\uFD3F'); });
+    return out.map(function (c) {
+      return c.replace(/\s+\uFD3F/g, '\u00A0\uFD3F')
+              .replace(/\uFD3F([\u0660-\u0669]+)\uFD3E/g, '<span class="ayah-num">\uFD3F$1\uFD3E</span>');
+    });
   }
   function blockEl(b, aud) {
     if (b.t === 'p') {

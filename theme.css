@@ -1559,3 +1559,6 @@ body.dars-mode .letter-page.mic-step > .steps{ padding-bottom:0; min-height:0 }
   .dars-head .dh-t{ font-size:20px }
   .blk-verse{ padding:10px 12px }
 }
+
+/* علامة الآية: الرقم والقوس في وحدة واحدة ما تتفرقش */
+.ayah-num{ display:inline-block; white-space:nowrap; unicode-bidi:isolate; vertical-align:middle; font-size:.92em; padding:0 2px }
