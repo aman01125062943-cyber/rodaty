@@ -22,8 +22,10 @@
   function get() {
     var o = read();
     if (!o) return null;
-    /* رفع صورة الطفل اتشال بقرار أمين — أي بروفايل قديم بـ«صورتي» بيرجع لحمزة */
-    if (o.who === 'custom') { o = { who: 'hamza', name: o.name }; }
+    /* صورة الطفل المرفوعة: هي شخصيته، وبترجع بصورتها مش بصورة حمزة */
+    if (o.who === 'custom' && o.img) {
+      return { who: 'custom', charName: String(o.name || 'صورتي'), img: String(o.img), color: '#FFD34E', name: String(o.name || '').trim() };
+    }
     var ch = CHARS.filter(function (c) { return c.id === o.who; })[0] || CHARS[0];
     return { who: ch.id, charName: ch.name, img: ch.img, color: ch.color, name: String(o.name || '').trim() };
   }
