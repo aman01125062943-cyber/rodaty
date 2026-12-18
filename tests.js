@@ -50,8 +50,14 @@
     try { localStorage.setItem(SK, JSON.stringify(r)); } catch (e) {}
   }
   function counts() {
-    var out = { questions: 0, lessons: 0, exams: 0 };
-    lessons().forEach(function (L) { if (L.qs.length) { out.lessons++; out.questions += L.qs.length; } });
+    /* بنعد اللي الطفل يقدر يجاوبه بس — أسئلة الاسترجاع النصّي مستثناة */
+    var out = { questions: 0, lessons: 0, exams: 0, pending: 0 };
+    lessons().forEach(function (L) {
+      var p = playable(L.qs).length;
+      var raw = L.qs.length;
+      out.pending += (raw - p);
+      if (p) { out.lessons++; out.questions += p; }
+    });
     Object.keys(banks()).forEach(function (k) { if (examOf(k)) out.exams++; });
     return out;
   }
@@ -299,13 +305,13 @@
       var ex = examOf(k);
       var L = (banks()[k].lessons || []);
       var qn = 0;
-      L.forEach(function (x) { qn += (x.questions || []).length; });
+      L.forEach(function (x) { qn += playable(x.questions || []).length; });
       var card = el('div', 'ts-q');
       card.appendChild(el('div', 'ts-p', SUBS[k] || k));
       var chips = el('div', 'ts-list');
       chips.appendChild(el('div', 'ts-chip', ar(L.length) + ' درس'));
       chips.appendChild(el('div', 'ts-chip', ar(qn) + ' سؤال'));
-      if (ex) chips.appendChild(el('div', 'ts-chip', 'امتحان ' + ar((ex.questions || []).length) + ' سؤال'));
+      if (ex) chips.appendChild(el('div', 'ts-chip', 'امتحان ' + ar(playable(ex.questions || []).length) + ' سؤال'));
       card.appendChild(chips);
       var done = 0;
       L.forEach(function (x) { if (r['L:' + x.lesson_id]) done++; });

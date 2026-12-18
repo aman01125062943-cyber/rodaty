@@ -1,0 +1,36 @@
+{
+ "note": "أسئلة استرجاع نصّي — مش بتتلعب لحد ما حد يقرر شكلها. مش محسوبة في أرقام التطبيق.",
+ "count": 3,
+ "questions": [
+  {
+   "bank": "kg1_ar",
+   "source_file": "kg1-arabic-tests-b59cdb1c.json",
+   "question_id": "kg1-ar-let-06-q4",
+   "lesson_id": "kg1-ar-let-06",
+   "lesson_title": "حرف دَال",
+   "prompt": "إيه الكلمة اللي اتعلمناها مع حرف «د»؟",
+   "answer": "دجاجة",
+   "status": "pending-decision"
+  },
+  {
+   "bank": "kg1_ar",
+   "source_file": "kg1-arabic-tests-b59cdb1c.json",
+   "question_id": "kg1-ar-let-09-q4",
+   "lesson_id": "kg1-ar-let-09",
+   "lesson_title": "حرف لَام",
+   "prompt": "إيه الكلمة اللي اتعلمناها مع حرف «ل»؟",
+   "answer": "ليمون",
+   "status": "pending-decision"
+  },
+  {
+   "bank": "kg1_ar",
+   "source_file": "kg1-arabic-tests-b59cdb1c.json",
+   "question_id": "kg1-ar-let-12-q4",
+   "lesson_id": "kg1-ar-let-12",
+   "lesson_title": "حرف زَاي",
+   "prompt": "إيه الكلمة اللي اتعلمناها مع حرف «ز»؟",
+   "answer": "زرافة",
+   "status": "pending-decision"
+  }
+ ]
+}
