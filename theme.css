@@ -1444,3 +1444,15 @@ body.dars-mode .letter-page.listen-step > .steps{ padding-bottom:0; height:auto;
   .listen-step .steps-dots{ margin:2px 0 4px }
   .listen-step .say-again{ margin:2px auto 0 }
 }
+
+/* ٣٦٠: كل بيكسل محسوب — صورة ٣٠٠px + كانفس ٩٦ + الزرار فوق التاب بار */
+@media (max-height:700px){
+  body.dars-mode #app{ padding-top:0 !important }
+  .writing-step{ gap:2px }
+  .writing-step .crumbs{ font-size:11px; padding:2px 8px; margin:0 }
+  .writing-step .crumbs > *{ font-size:11px }
+  .writing-step .tp-card{ padding:6px }
+  .writing-step .tp-bar .btn{ min-height:40px; padding:6px 10px; font-size:15px }
+  .writing-step .steps-lock{ font-size:11px; margin-top:0 }
+  .writing-step .steps-next{ margin-top:4px }
+}
