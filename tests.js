@@ -25,12 +25,16 @@
     return out;
   }
   /* أسئلة الاختيار بس اللي المشغّل بيعرضها دلوقتي؛ أسئلة التوصيل بتتخطى (بتتحسب في التقرير) */
+  function kindOf(q) {
+    if (!q) return null;
+    if (q.type === 'match' && (q.pairs || []).length >= 2) return 'match';
+    if (q.type === 'order' && (q.answer || []).length >= 2 && (q.options || []).length >= 2) return 'order';
+    if (q.options && q.options.length && q.answer != null &&
+        q.options.some(function (o) { return String(o) === String(q.answer); })) return 'choice';
+    return null;
+  }
   function playable(qs) {
-    return (qs || []).filter(function (q) {
-      if (!q || !q.options || !q.options.length || q.answer == null) return false;
-      /* الإجابة لازم تكون واحدة من الاختيارات — غير كده (ترتيب/توصيل) السؤال مش جاهز للمشغّل */
-      return q.options.some(function (o) { return String(o) === String(q.answer); });
-    });
+    return (qs || []).filter(function (q) { return kindOf(q) !== null; });
   }
   function byLesson(id) {
     var out = [];
@@ -73,11 +77,109 @@
       '.ts-btn{width:100%;height:42px;border:0;border-radius:13px;font-family:inherit;font-weight:800;font-size:15px;margin-top:6px;background:#0F766E;color:#fff}',
       '.ts-btn.alt{background:#F4EDE0;color:#4A3B22}',
       '.ts-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}',
+      '.ts-match{display:flex;gap:10px}',
+      '.ts-col{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}',
+      '.ts-opt.ts-half{min-height:44px;font-size:16px;margin:0}',
+      '.ts-opt.sel{border-color:#0F766E;background:#E6FFFA}',
+      '.ts-slots{display:flex;gap:8px;justify-content:center;margin-bottom:10px;flex-direction:row-reverse}',
+      '.ts-slot{width:46px;height:46px;border:1.5px dashed #CBBEA6;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:800;color:#243B34;background:#FFF9EE}',
+      '.ts-slot.has{border-style:solid;border-color:#0F766E;background:#E6FFFA}',
+      '.ts-bank{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}',
+      '.ts-opt.ts-chip-l{width:52px;min-height:52px;font-size:22px;margin:0;padding:4px}',
       '.ts-chip{background:#E6FFFA;color:#0F766E;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:800}'
     ].join('\n');
     document.head.appendChild(st);
   }
   css();
+
+  /* ---------- التوصيل: دوس على الشمال وبعده على اليمين ---------- */
+  function shuffle(a) { var x = a.slice(); for (var i = x.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = x[i]; x[i] = x[j]; x[j] = t; } return x; }
+  function paintMatch(card, q, fb, okAll, miss) {
+    var pairs = q.pairs || [];
+    var left = shuffle(pairs.map(function (p, i) { return { t: p.left, i: i }; }));
+    var right = shuffle(pairs.map(function (p, i) { return { t: p.right, i: i }; }));
+    var picked = null, done = 0;
+    var wrap = el('div', 'ts-match');
+    var colL = el('div', 'ts-col'), colR = el('div', 'ts-col');
+    function btn(item, side) {
+      var b = el('button', 'ts-opt ts-half', item.t);
+      b.type = 'button';
+      b.dataset.i = item.i;
+      b.onclick = function () {
+        if (b.disabled) return;
+        if (side === 'l') {
+          Array.prototype.forEach.call(colL.children, function (x) { x.classList.remove('sel'); });
+          b.classList.add('sel');
+          picked = b;
+          return;
+        }
+        if (!picked) { miss(); return; }
+        if (picked.dataset.i === b.dataset.i) {
+          picked.classList.remove('sel');
+          picked.classList.add('ok'); b.classList.add('ok');
+          picked.disabled = true; b.disabled = true;
+          picked = null; done++;
+          fb.className = 'ts-fb ok';
+          fb.textContent = 'تمام 💚';
+          if (done === pairs.length) okAll();
+        } else {
+          b.classList.add('try');
+          setTimeout(function () { b.classList.remove('try'); }, 500);
+          picked.classList.remove('sel');
+          picked = null;
+          miss();
+        }
+      };
+      return b;
+    }
+    left.forEach(function (x) { colL.appendChild(btn(x, 'l')); });
+    right.forEach(function (x) { colR.appendChild(btn(x, 'r')); });
+    wrap.appendChild(colL); wrap.appendChild(colR);
+    card.appendChild(wrap);
+  }
+
+  /* ---------- الترتيب: دوس الحروف بالترتيب ---------- */
+  function paintOrder(card, q, fb, okAll, miss) {
+    var answer = (q.answer || []).map(String);
+    var bank = shuffle((q.options || []).map(String));
+    var slots = [];
+    var row = el('div', 'ts-slots');
+    var bankRow = el('div', 'ts-bank');
+    function paintSlots() {
+      row.innerHTML = '';
+      answer.forEach(function (_, k) {
+        row.appendChild(el('div', 'ts-slot' + (slots[k] ? ' has' : ''), slots[k] || '·'));
+      });
+    }
+    function paintBank() {
+      bankRow.innerHTML = '';
+      bank.forEach(function (ch, k) {
+        var b = el('button', 'ts-opt ts-chip-l', ch);
+        b.type = 'button';
+        b.disabled = bank[k] === null;
+        b.onclick = function () {
+          if (slots.length >= answer.length) return;
+          slots.push(ch);
+          bank[k] = null;
+          paintSlots(); paintBank();
+          if (slots.length === answer.length) {
+            var ok = slots.every(function (c, n) { return c === answer[n]; });
+            if (ok) okAll();
+            else {
+              miss();
+              slots = [];
+              bank = shuffle((q.options || []).map(String));
+              paintSlots(); paintBank();
+            }
+          }
+        };
+        bankRow.appendChild(b);
+      });
+    }
+    paintSlots(); paintBank();
+    card.appendChild(row);
+    card.appendChild(bankRow);
+  }
 
   /* ---------- مشغّل الأسئلة ---------- */
   function run(title, qs, key, backHash) {
@@ -98,9 +200,25 @@
       paintTop();
       host.innerHTML = '';
       var q = qs[i];
+      var kind = kindOf(q);
       var card = el('div', 'ts-q');
       card.appendChild(el('div', 'ts-p', q.prompt));
       var fb = el('div', 'ts-fb', '');
+      var okAll = function () {
+        fb.className = 'ts-fb ok';
+        fb.textContent = tried ? 'أحسنت! 💚' : 'أحسنت! 💚';
+        if (!tried) firstTry++;
+        if (window.Sound && Sound.sfx && Sound.sfx.win) { try { Sound.sfx.win(); } catch (e) {} }
+        Array.prototype.forEach.call(card.querySelectorAll('button'), function (x) { x.disabled = true; });
+        setTimeout(function () { i++; tried = false; paint(); }, 650);
+      };
+      var miss = function () {
+        fb.className = 'ts-fb';
+        fb.textContent = q.wrong_feedback || 'قربت، جرّب تاني';
+        tried = true;
+      };
+      if (kind === 'match') { paintMatch(card, q, fb, okAll, miss); host.appendChild(card); card.appendChild(fb); return; }
+      if (kind === 'order') { paintOrder(card, q, fb, okAll, miss); host.appendChild(card); card.appendChild(fb); return; }
       (q.options || []).forEach(function (opt) {
         var b = el('button', 'ts-opt', (typeof opt === 'number') ? ar(opt) : opt);
         b.type = 'button';
