@@ -1531,7 +1531,8 @@ const CURRICULUM = [
 
     /* خطوة لعبة حقيقية (المستوى الثاني بس دلوقتي): «اسمع والمس الهدف» من game-engine */
     var stepGame = null;
-    if (String(ls.id || '').indexOf('kg2-') === 0 && window.GameEngine && window.GameEngine.listenTarget) {
+    var _withGame = /^kg[12]-ar-let-\d\d$/.test(String(ls.id || ''));
+    if (_withGame && window.GameEngine && window.GameEngine.listenTarget) {
       stepGame = el('div', 'step-card');
       stepGame.appendChild(el('div', 'step-h', '٤) العب'));
       var gameHost = el('div', 'ge-host');
