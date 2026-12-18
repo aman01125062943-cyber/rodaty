@@ -1410,3 +1410,8 @@ body.dars-mode #app{ padding-bottom:calc(76px + env(safe-area-inset-bottom)) !im
 .fb-glow2{ box-shadow:0 0 0 10px rgba(245,183,49,.8) !important; animation:fbPulse .8s ease-in-out infinite }
 .fb-glow3{ box-shadow:0 0 0 12px rgba(42,161,152,.7) !important; animation:fbPulse .7s ease-in-out infinite }
 @keyframes fbPulse{ 50%{ transform:scale(1.09) } }
+
+/* صفحة اللعبة: من غير سكرول — الهيدر + اللوحة + شريط الشخصية بس، والـhero-stage مش محتاجينه هنا */
+body.game-mode #app{ min-height:0 !important; padding-bottom:6px !important }
+body.game-mode .hero-stage{ display:none !important }
+body.game-mode .eng{ max-height:calc(100dvh - 64px - 100px); overflow:hidden }
