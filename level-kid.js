@@ -51,12 +51,12 @@
       }
       box.style.width = w + 'px'; box.style.height = h + 'px';
       var top = Math.min(tabTop - h - 4, Math.max(eng.bottom + 4, eng.bottom + 4));
-      box.style.left = '6px'; box.style.top = Math.round(Math.max(headBottom + 4, top)) + 'px'; box.style.bottom = 'auto';
+      box.style.left = '10px'; box.style.top = Math.round(Math.max(headBottom + 4, top)) + 'px'; box.style.bottom = 'auto';
       return;
     }
     box.style.width = w + 'px'; box.style.height = h + 'px';
     var cands = [
-      { left: 6,            top: tabTop - h - 8 },
+      { left: 10,           top: tabTop - h - 8 },
       { left: vw - w - 6,   top: tabTop - h - 8 },
       { left: 6,            top: headBottom + 6 },
       { left: vw - w - 6,   top: headBottom + 6 }
