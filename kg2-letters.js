@@ -24,6 +24,7 @@
       if (out.every(function (x) { return x.id !== L.id; })) out.push(L);
     });
     window.LETTER_SPECS.forEach(function (s) {
+      if (out.some(function (x) { return (x.order || 0) === (s.order || 0); })) return;
       var c = {};
       for (var k in s) if (Object.prototype.hasOwnProperty.call(s, k)) c[k] = s[k];
       c.id = 'kg2-ar-let-' + ('0' + s.order).slice(-2);
