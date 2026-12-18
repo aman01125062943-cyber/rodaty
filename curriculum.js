@@ -1819,7 +1819,7 @@ const CURRICULUM = [
 
     /* خطوة لعبة حقيقية لدروس الأرقام: «عُدّ واضغط الرقم» من game-engine */
     var numGame = null;
-    if (/^kg1-ar-num-\d\d$/.test(String(ls.id || '')) && window.GameEngine && window.GameEngine.countTap) {
+    if (/^kg[12]-ar-num-\d\d$/.test(String(ls.id || '')) && window.GameEngine && window.GameEngine.countTap) {
       numGame = el('div', 'step-card');
       var numHost = el('div', 'ge-host');
       numGame.appendChild(numHost);
