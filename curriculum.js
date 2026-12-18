@@ -1683,6 +1683,9 @@ const CURRICULUM = [
       var lk = [ls.id, 'dars-' + ls.id];
       var shortId = String(ls.id).replace(/^kg[0-9]+-/, '');
       if (shortId && shortId !== ls.id) { lk.push(shortId, 'dars-' + shortId); }
+      /* دروس الأرقام: الكليب متسجّل باسم ar-num-l01 (بحرف l) مش ar-num-01 */
+      var _mn = /(?:^|-)num-(\d\d)$/.exec(String(ls.id));
+      if (_mn) { lk.push('ar-num-l' + _mn[1], 'dars-ar-num-l' + _mn[1]); }
       Voice.bind(all, lk, function () { setTimeout(function () { goStep(1); }, 400); });
       Voice.loadIndex().then(function (ix) {
         if (!(lk.some(function (k) { return ix[k]; }))) {
