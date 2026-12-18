@@ -1427,9 +1427,9 @@ body.game-mode .eng{ max-height:calc(100dvh - 210px); overflow:hidden }
 .listen-step .step-h{ margin:2px 0 4px }
 .listen-step .steps-dots{ margin:4px 0 6px }
 /* الزرار مسنود على آخر الشاشة، وكارت الحرف بيكبر عشان يملا المساحة بدل ما تسيب فراغ */
-.listen-step .steps-body{ overflow:visible; flex:0 0 auto }
-.listen-step .steps-next{ position:static; margin-top:auto }
-body.dars-mode .letter-page.listen-step > .steps{ padding-bottom:0; height:auto; min-height:0 }
+.listen-step .steps-body{ overflow:visible; flex:1 1 auto; display:flex; flex-direction:column; justify-content:center }
+.listen-step .steps-next{ position:static; margin-top:0 }
+body.dars-mode .letter-page.listen-step > .steps{ padding-bottom:0; height:calc(100dvh - 200px); min-height:0; display:flex; flex-direction:column }
 .listen-step .sa-ch{ width:clamp(96px, 24vh, 200px); height:clamp(96px, 24vh, 200px); font-size:clamp(66px, 16vh, 132px) }
 .listen-step .pre-ill{ max-width:170px }
 @media (max-height:700px){
