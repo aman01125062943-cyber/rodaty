@@ -338,8 +338,10 @@
     /* صور الدروس محفوظة كلها في assets/img/kg1/ بنفس معرّف الدرس */
     return 'assets/img/kg1/' + item.id + '.webp';
   }
+  /* دروس لسه من غير صورة — بنستثنيها من جولة الصور لحد ما صورتها تتحط */
+  var NO_IMG = { 'kg1-ar-let-21': 1 };
   function listenPicture(host, onDone) {
-    var all = lettersWithWords().filter(function (x) { return x.id; });
+    var all = lettersWithWords().filter(function (x) { return x.id && !NO_IMG[x.id]; });
     if (!all.length) { host.innerHTML = ''; host.appendChild(el('p', 'sub', 'مفيش صور محمّلة.')); return; }
     var LG = window.__lessonGame || {};
     var startId = (LG.data && LG.data.start) || null;
