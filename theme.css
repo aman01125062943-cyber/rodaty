@@ -1399,10 +1399,14 @@ body.dars-mode .letter-page.writing-step > .steps{ padding-bottom:0; height:auto
   /* 360: الصورة تتشال خالص (أقل من 64px = طابع بريد) والحرف الباهت جوه الكانفس بيفي بالغرض */
   .writing-step .tp-canvas{ height:96px; min-height:0 }
   .writing-step .tp-head{ display:none }
-  .writing-step .step-h{ margin:0 0 2px }
-  .writing-step .steps-dots{ margin:2px 0 4px }
-  .writing-step .pre-ill img, .listen-step .pre-ill img{ max-height:16vh }
-  .writing-step .pre-ill, .listen-step .pre-ill{ margin:0 auto 2px }
+  .writing-step .step-h{ display:none }            /* النقط كفاية لتحديد الخطوة */
+  .writing-step .steps-dots{ margin:0 0 4px }
+  .writing-step .steps-lock{ font-size:12px }
+  .writing-step .tp-card{ padding:8px; margin:2px 0 4px }
+  .writing-step .tp-bar{ margin-top:4px }
+  .writing-step .pre-ill{ width:min(300px, calc(100vw - 32px)); margin:0 auto 2px }
+  .writing-step .pre-ill img{ width:100%; height:auto; max-height:none }
+  .listen-step .pre-ill img{ max-height:16vh }
 }
 
 /* شاشة الدرس: الحشو السفلي على قد التاب بار بالظبط — مش ١٢٤px زيادة */
