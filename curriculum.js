@@ -1800,7 +1800,7 @@ const CURRICULUM = [
     if (stepWrite) plan.push(['اكتب', stepWrite]);
     /* خطوتين لعب لدروس التمهيدي — من نفس محرك الألعاب المسجّل (startGame) */
     var preGames = [];
-    if (Array.isArray(ls.games) && ls.games.length && window.startGame) {
+    if (Array.isArray(ls.games) && ls.games.length && window.startGame && !/^kg[12]-ar-num-\d\d$/.test(String(ls.id || ''))) {
       ls.games.slice(0, 2).forEach(function (gm) {
         if (!gm || !gm.key) return;
         var box = el('div', 'step-card');
