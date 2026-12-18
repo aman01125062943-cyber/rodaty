@@ -21,6 +21,10 @@
             else if (/^pre-shp-\d+$/.test(id)) { ls.games = [{ key: 'shapes' }, { key: 'colors' }]; }
             else if (/^pre-skl-\d+$/.test(id)) { ls.games = [{ key: 'tools' }, { key: 'pairs' }]; }
             else if (/^pre-sur-\d+$/.test(id)) { ls.games = [{ key: 'verse' }, { key: 'memory' }]; }
+            else if (/^(kg1|kg2)-en-let-/.test(id) || /^en-let-/.test(id)) { ls.games = [{ key: 'read' }, { key: 'build' }]; }
+            else if (/^(kg1|kg2)-en-num-/.test(id) || /^en-num-/.test(id)) { ls.games = [{ key: 'count' }, { key: 'order' }]; }
+            else if (/^kg1-adab2-|^kg2-man-|^adab-/.test(id)) { ls.games = [{ key: 'pairs' }, { key: 'memory' }]; }
+            else if (/^kg2-tanween-|^tanween-/.test(id)) { ls.games = [{ key: 'find' }, { key: 'first' }]; }
             else return;
             n++;
           });
