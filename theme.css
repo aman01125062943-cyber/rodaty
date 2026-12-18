@@ -1520,3 +1520,16 @@ body.dars-mode .letter-page.mic-step > .steps{ padding-bottom:0; min-height:0 }
 @keyframes wcTwinkle{ 0%,100%{ opacity:0; transform:scale(.6) } 50%{ opacity:1; transform:scale(1.15) } }
 .win-card .wc-t{ font:900 26px Tajawal,system-ui,sans-serif; color:#3E3226; text-align:center }
 .win-card .wc-s{ font:800 15px Tajawal,system-ui,sans-serif; color:#8A7461; text-align:center }
+
+/* دروس الأرقام/الحكايات: نفس قواعد درس الحرف — صورة بعرض الشاشة، صفر سكرول، والألعاب في تابها */
+.dars-num .pre-ill{ width:min(340px, calc(100vw - 32px)); max-width:none; margin:2px auto 6px; align-self:center }
+.dars-num .pre-ill img{ width:100%; height:auto; max-height:24vh; object-fit:contain; border-radius:16px; display:block }
+.dars-num .lesson-games{ display:none !important }
+.dars-num .dars-head{ margin:0 0 6px; padding:6px 10px }
+.dars-num .steps-dots{ margin:2px 0 6px }
+.dars-num .step-h{ margin:0 0 4px; font-size:19px }
+.dars-num .steps-next{ margin-top:6px }
+@media (max-height:700px){
+  .dars-num .pre-ill img{ max-height:18vh }
+  .dars-num .step-h{ font-size:17px }
+}

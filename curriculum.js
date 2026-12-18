@@ -1584,6 +1584,7 @@ const CURRICULUM = [
     head.appendChild(el('div', 'dh-k', ls.kind));
     s.appendChild(head);
 
+    s.classList.add('dars-num');   /* درس رقم/حكاية: تخطيط مضغوط، صفر سكرول */
     /* ---------- خطوات الدرس: ١ اسمع · ٢ افهم · ٣ اكتب · ٤ العب واتكلم ---------- */
     var stepsWrap = null;
     function goStep(i) { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(i - 1); if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i); }
