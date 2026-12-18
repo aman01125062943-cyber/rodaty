@@ -27,7 +27,14 @@ const PRE_LESSONS_LETTERS = PRE_LETTERS.map(function (L, i) {
 function preAr(n){ return String(n).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
 
 const PRE_NUMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-const PRE_NUM_WORDS = ['وَاحِد', 'اِتْنَيْن', 'تَلَاتَة', 'أَرْبَعَة', 'خَمْسَة', 'سِتَّة', 'سَبْعَة', 'تَمَانْيَة', 'تِسْعَة', 'عَشَرَة'];
+  /* الجمع الصح بعد العدد: ٣–١٠ جمع، وفوق العشرة مفرد */
+  function preThing(n) {
+    if (n === 1) return 'لعبة واحدة';
+    if (n === 2) return 'لعبتين';
+    if (n >= 3 && n <= 10) return 'ألعاب';
+    return 'لعبة';
+  }
+  const PRE_NUM_WORDS = ['وَاحِد', 'اثْنَان', 'ثَلَاثَة', 'أَرْبَعَة', 'خَمْسَة', 'سِتَّة', 'سَبْعَة', 'ثَمَانِيَة', 'تِسْعَة', 'عَشَرَة'];
 
 const PRE_LESSONS_NUMS = PRE_NUMS.map(function (n, i) {
   return {
@@ -36,7 +43,7 @@ const PRE_LESSONS_NUMS = PRE_NUMS.map(function (n, i) {
     blocks: [
       { t: 'p', x: 'الرقم ' + preAr(n) + ' اسمه ' + PRE_NUM_WORDS[i] },
       { t: 'words', title: 'عُدّ معايا', items: [new Array(n + 1).join('• ')] },
-      { t: 'tip', x: 'عُدّ ' + preAr(n) + ' لعبة قدامك وقول ' + PRE_NUM_WORDS[i] + '.' }
+      { t: 'tip', x: 'عُدّ ' + preAr(n) + ' ' + preThing(n) + ' قدامك وقول ' + PRE_NUM_WORDS[i] + '.' }
     ]
   };
 });

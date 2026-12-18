@@ -48,13 +48,13 @@ const AR_ALPHABET = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'.s
 const NUMBERS = [
   { n: 0, ar: 'صِفْر', en: 'zero' },
   { n: 1, ar: 'وَاحِد', en: 'one' },
-  { n: 2, ar: 'اِتْنَيْن', en: 'two' },
-  { n: 3, ar: 'تَلَاتَة', en: 'three' },
+  { n: 2, ar: 'اثْنَان', en: 'two' },
+  { n: 3, ar: 'ثَلَاثَة', en: 'three' },
   { n: 4, ar: 'أَرْبَعَة', en: 'four' },
   { n: 5, ar: 'خَمْسَة', en: 'five' },
   { n: 6, ar: 'سِتَّة', en: 'six' },
   { n: 7, ar: 'سَبْعَة', en: 'seven' },
-  { n: 8, ar: 'تَمَانْيَة', en: 'eight' },
+  { n: 8, ar: 'ثَمَانِيَة', en: 'eight' },
   { n: 9, ar: 'تِسْعَة', en: 'nine' },
   { n: 10, ar: 'عَشَرَة', en: 'ten' }
 ];
