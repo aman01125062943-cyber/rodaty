@@ -1674,6 +1674,16 @@ const CURRICULUM = [
     dhListen.setAttribute('aria-label', 'اسمع شرح الدرس');
     if (window.Voice) { Voice.bind(dhListen, [ls.id, 'dars-' + ls.id]); } else { dhListen.style.display = 'none'; }
     head.appendChild(dhListen);
+    /* اختبار الدرس: بيظهر بس لو الدرس ليه أسئلة في البنك */
+    try {
+      if (window.Tests && Tests.has(ls.id)) {
+        var dhTest = el('button', 'btn dh-test', '\uD83D\uDCDD اختبر نفسك');
+        dhTest.type = 'button';
+        dhTest.setAttribute('aria-label', 'اختبر نفسك في الدرس');
+        dhTest.onclick = function () { window.__lastBook = bookId; window.__lastIdx = idx; App.go('#/test/' + ls.id); };
+        head.appendChild(dhTest);
+      }
+    } catch (e) {}
     s.appendChild(head);
 
     s.classList.add('dars-num');   /* درس رقم/حكاية: تخطيط مضغوط، صفر سكرول */

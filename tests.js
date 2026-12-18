@@ -1,0 +1,191 @@
+/* ---------- محرك الاختبارات: بيقرا البنوك، مفيش سؤال مكتوب هنا ----------
+   درس → أسئلته من البنك. مستوى+مادة → امتحان المستوى من نفس البنك. */
+(function () {
+  if (!window.App || !App.Screens) return;
+  var el = App.el;
+  function ar(n) { return (App.arNum ? App.arNum(n) : String(n)); }
+  function iso(s) { return (window.HW && HW.iso) ? HW.iso(s) : String(s == null ? '' : s); }
+  var SUBS = { ar: 'عربي', en: 'إنجليزي', math: 'حساب', rel: 'تربية دينية' };
+  var SK = 'rodaty.tests';
+
+  function banks() { return window.TEST_BANKS || {}; }
+  function lessons() {
+    var out = [], B = banks();
+    Object.keys(B).forEach(function (k) {
+      ((B[k] || {}).lessons || []).forEach(function (L) {
+        out.push({ sub: k, lesson_id: L.lesson_id, title: L.lesson_title, book: L.book_id, qs: L.questions || [] });
+      });
+    });
+    return out;
+  }
+  function byLesson(id) {
+    var out = [];
+    lessons().forEach(function (L) { if (L.lesson_id === id) out = out.concat(L.qs); });
+    return out;
+  }
+  function examOf(sub) { var B = banks(); return (B[sub] || {}).exam || null; }
+  function results() { try { return JSON.parse(localStorage.getItem(SK) || '{}'); } catch (e) { return {}; } }
+  function saveResult(key, c, n) {
+    var r = results();
+    var prev = r[key];
+    if (!prev || c > prev.c) r[key] = { c: c, n: n, at: Date.now() };
+    try { localStorage.setItem(SK, JSON.stringify(r)); } catch (e) {}
+  }
+  function counts() {
+    var out = { questions: 0, lessons: 0, exams: 0 };
+    lessons().forEach(function (L) { if (L.qs.length) { out.lessons++; out.questions += L.qs.length; } });
+    Object.keys(banks()).forEach(function (k) { if (examOf(k)) out.exams++; });
+    return out;
+  }
+
+  function css() {
+    if (document.getElementById('ts-css')) return;
+    var st = document.createElement('style'); st.id = 'ts-css';
+    st.textContent = [
+      '.ts-screen{position:relative;padding:8px 12px 10px}',
+      '.ts-top{background:linear-gradient(135deg,#0F766E,#14B8A6);color:#fff;border-radius:15px;padding:8px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}',
+      '.ts-top b{font-size:16px}',
+      '.ts-top span{font-size:12px;opacity:.92}',
+      '.ts-q{background:#FFFDF8;border:1.5px solid #EFE6D6;border-radius:15px;padding:9px 10px;margin-bottom:6px}',
+      '.ts-p{font-size:15.5px;font-weight:800;color:#243B34;line-height:1.45;margin-bottom:7px}',
+      '.ts-opt{width:100%;min-height:48px;border:1.5px solid #E4D8C3;background:#FFF9EE;border-radius:13px;font-family:inherit;font-size:18px;font-weight:800;color:#3A2E1E;margin-bottom:8px;padding:8px}',
+      '.ts-opt.ok{background:#DCFCE7;border-color:#86EFAC;color:#166534}',
+      '.ts-opt.try{background:#FEF3F2;border-color:#F5C2BC;color:#9B3B30}',
+      '.ts-fb{font-size:13.5px;font-weight:800;color:#9B3B30;text-align:center;min-height:18px}',
+      '.ts-fb.ok{color:#166534}',
+      '.ts-res{background:#FFFDF8;border:1.5px solid #EFE6D6;border-radius:16px;padding:16px;text-align:center}',
+      '.ts-res .big{font-size:34px;font-weight:800;color:#0F766E}',
+      '.ts-res .lbl{font-size:13px;color:#6B7F76;margin-top:2px}',
+      '.ts-btn{width:100%;height:42px;border:0;border-radius:13px;font-family:inherit;font-weight:800;font-size:15px;margin-top:6px;background:#0F766E;color:#fff}',
+      '.ts-btn.alt{background:#F4EDE0;color:#4A3B22}',
+      '.ts-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}',
+      '.ts-chip{background:#E6FFFA;color:#0F766E;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:800}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+  css();
+
+  /* ---------- مشغّل الأسئلة ---------- */
+  function run(title, qs, key, backHash) {
+    var s = el('section', 'screen ts-screen');
+    var i = 0, firstTry = 0, tried = false;
+    var top = el('div', 'ts-top');
+    s.appendChild(top);
+    var host = el('div');
+    s.appendChild(host);
+
+    function paintTop() {
+      top.innerHTML = '';
+      top.appendChild(el('b', null, title));
+      top.appendChild(el('span', null, 'سؤال ' + ar(Math.min(i + 1, qs.length)) + ' من ' + ar(qs.length)));
+    }
+    function paint() {
+      if (i >= qs.length) return done();
+      paintTop();
+      host.innerHTML = '';
+      var q = qs[i];
+      var card = el('div', 'ts-q');
+      card.appendChild(el('div', 'ts-p', q.prompt));
+      var fb = el('div', 'ts-fb', '');
+      (q.options || []).forEach(function (opt) {
+        var b = el('button', 'ts-opt', (typeof opt === 'number') ? ar(opt) : opt);
+        b.type = 'button';
+        b.onclick = function () {
+          var right = (opt === q.answer) || (String(opt) === String(q.answer));
+          if (right) {
+            b.classList.add('ok');
+            fb.className = 'ts-fb ok';
+            fb.textContent = tried ? 'أحسنت! 💚' : 'أحسنت! 💚';
+            if (!tried) firstTry++;
+            if (window.Sound && Sound.sfx && Sound.sfx.win) { try { Sound.sfx.win(); } catch (e) {} }
+            Array.prototype.forEach.call(card.querySelectorAll('.ts-opt'), function (x) { x.disabled = true; });
+            setTimeout(function () { i++; tried = false; paint(); }, 620);
+          } else {
+            b.classList.add('try');
+            b.disabled = true;
+            fb.className = 'ts-fb';
+            fb.textContent = q.wrong_feedback || 'قربت، جرّب تاني';
+            tried = true;
+          }
+        };
+        card.appendChild(b);
+      });
+      card.appendChild(fb);
+      host.appendChild(card);
+    }
+    function done() {
+      saveResult(key, firstTry, qs.length);
+      paintTop();
+      host.innerHTML = '';
+      var res = el('div', 'ts-res');
+      res.appendChild(el('div', 'big', ar(firstTry) + ' من ' + ar(qs.length)));
+      res.appendChild(el('div', 'lbl', firstTry === qs.length ? 'كله صح من أول مرة 🌟' : 'خلّصت الاختبار — جرّب تاني وتطلع أحسن'));
+      var again = el('button', 'ts-btn', 'جرّب تاني');
+      again.type = 'button';
+      again.onclick = function () { i = 0; firstTry = 0; tried = false; paint(); };
+      res.appendChild(again);
+      var back = el('button', 'ts-btn alt', 'ارجع');
+      back.type = 'button';
+      back.onclick = function () { App.go(backHash || '#/home'); };
+      res.appendChild(back);
+      host.appendChild(res);
+      if (window.confetti && firstTry === qs.length) { try { confetti(40); } catch (e) {} }
+    }
+    paint();
+    return s;
+  }
+
+  /* ---------- شاشات ---------- */
+  App.Screens.test = function (lessonId) {
+    var qs = byLesson(lessonId);
+    if (!qs.length) return App.Screens.home();
+    var t = '';
+    lessons().forEach(function (L) { if (L.lesson_id === lessonId) t = L.title || lessonId; });
+    return run('اختبار: ' + t, qs, 'L:' + lessonId, '#/dars/' + (window.__lastBook || 'kg1-ar-letters') + '/' + (window.__lastIdx || 0));
+  };
+
+  App.Screens.exam = function (sub) {
+    var ex = examOf(sub);
+    if (!ex || !(ex.questions || []).length) return App.Screens.home();
+    return run('امتحان ' + (SUBS[sub] || sub), ex.questions, 'E:' + sub, '#/revision');
+  };
+
+  /* ---------- تاب الامتحانات عند المدير ---------- */
+  App.Screens.testsHome = function () {
+    if (window.HWmgrChrome) HWmgrChrome('ex');
+    var s = el('section', 'screen ts-screen');
+    var c = counts();
+    var top = el('div', 'ts-top');
+    top.innerHTML = '';
+    top.appendChild(el('b', null, 'الامتحانات'));
+    top.appendChild(el('span', null, ar(c.questions) + ' سؤال · ' + ar(c.lessons) + ' درس'));
+    s.appendChild(top);
+    var r = results();
+    Object.keys(banks()).forEach(function (k) {
+      var ex = examOf(k);
+      var L = (banks()[k].lessons || []);
+      var qn = 0;
+      L.forEach(function (x) { qn += (x.questions || []).length; });
+      var card = el('div', 'ts-q');
+      card.appendChild(el('div', 'ts-p', SUBS[k] || k));
+      var chips = el('div', 'ts-list');
+      chips.appendChild(el('div', 'ts-chip', ar(L.length) + ' درس'));
+      chips.appendChild(el('div', 'ts-chip', ar(qn) + ' سؤال'));
+      if (ex) chips.appendChild(el('div', 'ts-chip', 'امتحان ' + ar((ex.questions || []).length) + ' سؤال'));
+      card.appendChild(chips);
+      var done = 0;
+      L.forEach(function (x) { if (r['L:' + x.lesson_id]) done++; });
+      card.appendChild(el('div', 'ts-fb ok', 'اتعمل ' + ar(done) + ' من ' + ar(L.length) + ' درس'));
+      if (ex) {
+        var b = el('button', 'ts-btn', 'ابدأ امتحان ' + (SUBS[k] || k));
+        b.type = 'button';
+        b.onclick = function () { App.go('#/exam/' + k); };
+        card.appendChild(b);
+      }
+      s.appendChild(card);
+    });
+    return s;
+  };
+
+  window.Tests = { has: function (id) { return byLesson(id).length > 0; }, byLesson: byLesson, counts: counts, results: results, lessons: lessons };
+})();

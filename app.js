@@ -883,7 +883,7 @@ var App = (function () {
     var p = parse();
     var name = p[0] || 'home';
     /* أول مرة: مفيش شخصية محفوظة → شاشة الاختيار، إلا لو رايح لوحة الأبوين */
-    if (window.KidProfile && !KidProfile.has() && name !== 'welcome' && name !== 'parents' && name !== 'hw' && name !== 'homework' && name !== 'revision') name = 'welcome';
+    if (window.KidProfile && !KidProfile.has() && name !== 'welcome' && name !== 'parents' && name !== 'hw' && name !== 'homework' && name !== 'revision' && name !== 'test' && name !== 'exam' && name !== 'tests') name = 'welcome';
     stopAllAudio();
     var view;
     switch (name) {
@@ -912,6 +912,12 @@ var App = (function () {
       case 'subject': view = Screens.subject ? Screens.subject(p[1], p[2]) : Screens.home(); currentTab = 'home'; break;
       case 'book': view = Screens.book ? Screens.book(p[1]) : Screens.home(); currentTab = 'home'; break;
       case 'sura': view = Screens.sura ? Screens.sura(p[1]) : Screens.home(); currentTab = 'home'; break;
+      case 'test':
+        view = Screens.test ? Screens.test(p[1]) : Screens.home(); currentTab = 'home'; break;
+      case 'exam':
+        view = Screens.exam ? Screens.exam(p[1]) : Screens.home(); currentTab = 'home'; break;
+      case 'tests':
+        view = Screens.testsHome ? Screens.testsHome() : Screens.home(); currentTab = 'home'; break;
       case 'revision':
         view = Screens.revision ? Screens.revision(p[1], p[2]) : Screens.home(); currentTab = 'home'; break;
       case 'hw':
