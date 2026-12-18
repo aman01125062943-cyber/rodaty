@@ -123,7 +123,12 @@
       var u = unlocker(key);
       if (!u) return;
       a.classList.add('locked');
-      a.setAttribute('href', lessonHref(u));
+      /* المقفول ما يودّيش مكان: يقول مقفول ليه ويفضل في مكانه */
+      a.setAttribute('href', '#/games');
+      a.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        if (App.toast) App.toast('بتتفتح بعد درس «' + u.lesson.title + '» 🔒');
+      });
       var desc = a.querySelector('.g-desc');
       if (desc) desc.textContent = 'بعد درس «' + u.lesson.title + '»';
       var name = a.querySelector('.g-name');
@@ -163,7 +168,7 @@
         var u = unlocker(key);
         if (u) {
           if (App.toast) App.toast('اللعبة دي بتتفتح بعد درس «' + u.lesson.title + '» 🔒');
-          App.go(lessonHref(u));
+          App.go('#/games');
           return App.el('section', 'screen');
         }
       }

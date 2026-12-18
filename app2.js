@@ -525,11 +525,13 @@
     cert.appendChild(el('div', null, '🌟 شهادة تقدير 🌟'));
     cert.appendChild(el('h2', null, 'عالم حمزة — ' + lvLabel));
     cert.appendChild(el('div', 'name', name));
-    var line = known > 0
-      ? 'خلّص ' + App.lettersAr(known) + ' وجمع ' + App.starsAr(st.stars)
-      : 'جمع ' + App.starsAr(st.stars) + ' في اللعب والتعلم';
+    /* شهادة بحساب جديد ما تقولش «ولا نجمة» — بتقول لسه */
+    var line = (known > 0 || st.stars > 0)
+      ? (known > 0 ? 'خلّص ' + App.lettersAr(known) + ' وجمع ' + App.starsAr(st.stars)
+                   : 'جمع ' + App.starsAr(st.stars) + ' في اللعب والتعلم')
+      : 'لسه في أول الطريق — أول درس يبدأ الحكاية';
     cert.appendChild(el('div', null, line));
-    cert.appendChild(el('div', 'stars', '★ ' + App.arNum(st.stars)));
+    cert.appendChild(el('div', 'stars', st.stars > 0 ? '★ ' + App.arNum(st.stars) : '—'));
     cert.appendChild(el('div', 'meta', 'التاريخ: ' + dateStr));
     s.appendChild(cert);
 

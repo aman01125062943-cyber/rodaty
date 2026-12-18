@@ -33,7 +33,15 @@
     colorBtn.type = 'button';
     var done = el('button', 'btn teal tp-sm', '✅ خلصت');
     done.type = 'button';
-    bar.appendChild(clear); bar.appendChild(colorBtn); bar.appendChild(done);
+    /* «بعدين»: مخرج للطفل اللي مش عارف يكتب — بيكمّل من غير نجمة، مش بيتحبس */
+    var later = el('button', 'btn ghost tp-sm', 'بعدين ←');
+    later.type = 'button';
+    later.onclick = function (e) {
+      e.preventDefault();
+      head.textContent = 'ماشي، نكمّل';
+      if (opts.onDone) setTimeout(function () { opts.onDone(); }, 300);
+    };
+    bar.appendChild(clear); bar.appendChild(colorBtn); bar.appendChild(done); bar.appendChild(later);
     wrap.appendChild(bar);
 
     var ctx = cv.getContext('2d');
