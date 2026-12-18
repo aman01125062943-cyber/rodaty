@@ -1596,7 +1596,19 @@ const CURRICULUM = [
       return s;
     }
 
+    /* صورة الدرس: بتظهر بس لو الملف موجود فعلاً في assets/img/kg1/<id>.webp */
+    var lessonPic = null;
+    if (ls.id) {
+      lessonPic = document.createElement('img');
+      lessonPic.className = 'lesson-pic';
+      lessonPic.alt = '';
+      lessonPic.setAttribute('loading', 'lazy');
+      lessonPic.src = 'assets/img/kg1/' + ls.id + '.webp';
+      lessonPic.onerror = function () { if (this.parentNode) this.parentNode.removeChild(this); };
+    }
+
     var head = el('div', 'dars-head ' + ls.color);
+    if (lessonPic) head.appendChild(lessonPic);
     head.appendChild(el('div', 'dh-e', ls.emoji));
     head.appendChild(el('div', 'dh-t', ls.title));
     head.appendChild(el('div', 'dh-k', ls.kind));
