@@ -36,18 +36,32 @@
     var vw = window.innerWidth, vh = window.innerHeight;
     var wide = vw >= 380;
     var w = wide ? 84 : 64, h = wide ? 112 : 80;
-    box.style.width = w + 'px'; box.style.height = h + 'px';
     var tabs = rectOf(document.querySelector('#tabs'));
     var head = rectOf(document.querySelector('header'));
-    var tabTop = tabs ? tabs.top : vh - 72;
     var headBottom = head ? head.bottom : 56;
+    /* التاب بار مخفي في وضع اللعبة: نستخدم آخر الشاشة كمرجع */
+    var tabTop = (tabs && tabs.width > 4) ? tabs.top : vh - 8;
+    /* في وضع اللعبة لوحة اللعبة بتملا الشاشة: نشوف الشريط الفاضي تحت اللوحة */
+    var eng = rectOf(document.querySelector('.eng'));
+    if (eng && eng.height > 40) {
+      var strip = tabTop - eng.bottom;
+      if (strip < h + 6) {
+        h = Math.max(44, Math.floor(strip - 10));
+        w = Math.round(h * 0.75);
+      }
+      box.style.width = w + 'px'; box.style.height = h + 'px';
+      var top = Math.min(tabTop - h - 4, Math.max(eng.bottom + 4, eng.bottom + 4));
+      box.style.left = '6px'; box.style.top = Math.round(Math.max(headBottom + 4, top)) + 'px'; box.style.bottom = 'auto';
+      return;
+    }
+    box.style.width = w + 'px'; box.style.height = h + 'px';
     var cands = [
       { left: 6,            top: tabTop - h - 8 },
       { left: vw - w - 6,   top: tabTop - h - 8 },
       { left: 6,            top: headBottom + 6 },
       { left: vw - w - 6,   top: headBottom + 6 }
     ];
-    var list = blockers(w);
+    var list = blockers();
     box.style.left = '0px'; box.style.top = '0px'; box.style.bottom = 'auto';
     var pick = null;
     for (var i = 0; i < cands.length; i++) {
