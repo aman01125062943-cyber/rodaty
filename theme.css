@@ -1385,9 +1385,10 @@ body.praising .steps-dots{ opacity:0; transition:opacity .15s }
 .lk-bubble.on-bottom::after{ bottom:auto; top:-7px; left:22px; border-top:0; border-bottom:8px solid #FFFDF7 }
 
 /* خطوة الكتابة: كل حاجة تبان من غير سكرول، والزرار تحت الكانفس مش فوقه */
-.writing-step .pre-ill{ max-width:170px; margin:4px auto 6px }
+.writing-step .pre-ill, .listen-step .pre-ill{ width:calc(100vw - 32px); max-width:none; margin:2px auto 4px }
+.writing-step .pre-ill img, .listen-step .pre-ill img{ width:100%; height:auto; max-height:30vh; object-fit:contain; display:block; border-radius:16px }
 .writing-step .tp-note{ display:none }          /* تعليمة واحدة بس */
-.writing-step .tp-canvas{ height:27vh; min-height:170px; max-height:260px }
+.writing-step .tp-canvas{ height:clamp(110px, 20vh, 200px) }
 .writing-step .tp-card{ margin:6px 0 8px; padding:10px }
 /* الزرار يفضل ملزوق تحت الكارت ومسنود على آخر الشاشة — مفيش فراغ في النص */
 .writing-step .steps-next{ position:static; margin-top:6px }
@@ -1397,7 +1398,7 @@ body.dars-mode .letter-page.writing-step > .steps{ padding-bottom:0; height:auto
 @media (max-height:700px){
   /* 360: الصورة تتشال خالص (أقل من 64px = طابع بريد) والحرف الباهت جوه الكانفس بيفي بالغرض */
   .writing-step .pre-ill{ display:none }
-  .writing-step .tp-canvas{ height:160px; min-height:0 }
+  .writing-step .tp-canvas{ height:clamp(110px, 18vh, 160px); min-height:0 }
   .writing-step .tp-head{ display:none }
   .writing-step .step-h{ margin:2px 0 4px }
   .writing-step .steps-dots{ margin:4px 0 6px }
@@ -1431,10 +1432,9 @@ body.game-mode .eng{ max-height:calc(100dvh - 210px); overflow:hidden }
 .listen-step .steps-next{ position:static; margin-top:6px }
 body.dars-mode .letter-page.listen-step > .steps{ padding-bottom:0; height:auto; min-height:0 }
 .listen-step .sa-ch{ width:clamp(140px, 30vh, 250px); height:clamp(140px, 30vh, 250px); font-size:clamp(84px, 19vh, 160px); line-height:1.25; overflow:visible }
-.listen-step .pre-ill{ max-width:170px }
+
 @media (max-height:700px){
   /* الصورة تفضل موجودة على ٣٦٠ — صغيرة بس مقروءة */
-  .listen-step .pre-ill{ display:block; max-width:88px; margin:0 auto 2px }
   .listen-step .sa-ch{ width:136px; height:136px; font-size:84px }
   .listen-step .step-h{ font-size:17px; margin:0 0 2px }
 }

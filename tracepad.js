@@ -10,7 +10,7 @@
   };
 
   var COLORS = ['#F2704F', '#2AA198', '#7C5CD6', '#F2B233'];
-  var GUIDE = '#E7D8C2';
+  var GUIDE = '#B79C74';   /* دليل التتبع: أغمق عشان يبان على الأبيض */
 
   function TracePad(opts) {
     opts = opts || {};

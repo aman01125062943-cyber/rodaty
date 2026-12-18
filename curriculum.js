@@ -1411,7 +1411,7 @@ const CURRICULUM = [
     var step2 = el('div', 'step-card');
     step2.appendChild(el('div', 'step-h', '٢) اكتب'));
     if (window.TracePad) {
-      step2.appendChild(TracePad({ guide: ch, title: '✍️ اكتب ' + ch + ' بإيدك', note: 'اتبع الشكل الرمادي بإصبعك', onDone: function () { goStep(2); } }));
+      step2.appendChild(TracePad({ guide: ch, title: '✍️ اكتب بإيدك', note: 'اتبع الشكل الرمادي بإصبعك', onDone: function () { goStep(2); } }));
     }
 
     /* ---------- خطوة ٣: تدرّب + قول ---------- */
@@ -1595,7 +1595,7 @@ const CURRICULUM = [
       var nm2 = /^رقم\s+(\S+)/.exec(ls.title || '');
       var dig = nm2 ? arNum(parseInt(nm2[1], 10) || nm2[1]) : '';
       stepWrite = el('div', 'step-card');
-      stepWrite.appendChild(TracePad({ guide: dig, title: '✍️ اكتب الرقم ' + dig + ' بإيدك', note: 'اتبع الشكل الرمادي بإصبعك', onDone: function () { goStep(3); } }));
+      stepWrite.appendChild(TracePad({ guide: dig, title: '✍️ اكتب الرقم بإيدك', note: 'اتبع الشكل الرمادي بإصبعك', onDone: function () { goStep(3); } }));
     } else if (window.TracePad && f.level.id === 'pre' && ls.kind === 'مهارة يد') {
       var g = 'free';
       if (/المستقيم/.test(ls.title)) g = 'line-v';
