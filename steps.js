@@ -71,7 +71,7 @@
         var node = steps[i] && steps[i].node;
         if (!node) return;
         var btns = [].slice.call(node.querySelectorAll('button')).filter(function (b) {
-          return !/(say-btn|say-again|kid-full|steps-next)/.test(b.className || '');
+          return !/(say-btn|say-again|kid-full|steps-next)/.test(b.className || '');
         });
         var task = btns.length || node.querySelector('input, canvas, textarea, .mic-wrap, .trace-pad');
         if (!task) complete(i);
