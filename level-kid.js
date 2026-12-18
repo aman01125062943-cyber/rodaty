@@ -67,7 +67,7 @@
     for (var i = 0; i < cands.length; i++) {
       var c = cands[i];
       var r4 = { left: c.left, top: c.top, right: c.left + w, bottom: c.top + h };
-      if (r4.top < 4 || r4.bottom > vh - 4) continue;
+      if (r4.top < 8 || r4.bottom > vh - 8) continue;
       if (!hits(r4, list)) { pick = c; break; }
     }
     if (!pick) pick = cands[0];
@@ -141,7 +141,7 @@
     for (var i = 0; i < cands.length; i++) {
       var c = cands[i];
       var b4 = { left: c.left, top: c.top, right: c.left + bw, bottom: c.top + bh };
-      var inView = b4.left >= 4 && b4.right <= vw - 4 && b4.top >= 4 && b4.bottom <= vh - 4;
+      var inView = b4.left >= 8 && b4.right <= vw - 8 && b4.top >= 8 && b4.bottom <= vh - 8;
       if (!inView) continue;
       var a = area(b4);
       if (a === 0) {

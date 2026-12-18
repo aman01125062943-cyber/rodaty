@@ -144,7 +144,8 @@
       b.style.cssText = 'position:absolute;left:' + xPct + '%;top:' + yPct + '%;width:96px;height:112px;min-width:96px;border:none;background:transparent;padding:0;cursor:pointer;transform:translate(-50%,-50%);will-change:transform';
       var body = el('div', 'eng-balloon-body');
       var hue = (item.ch.charCodeAt(0) % 5);
-      var cols = [['#FF8A7A', '#E4574A'], ['#8ED3F5', '#3C9BD0'], ['#FFD873', '#E0A81E'], ['#A8E0A0', '#4FA85A'], ['#C9B6F0', '#7C5CD6']][hue];
+      /* مفيش أحمر في الألوان المحايدة: الأحمر بيظهر بس لما الطفل يغلط */
+      var cols = [['#8ED3F5', '#3C9BD0'], ['#FFD873', '#E0A81E'], ['#A8E0A0', '#4FA85A'], ['#C9B6F0', '#7C5CD6'], ['#B9C4F0', '#5B6FD6']][hue];
       body.style.cssText = 'width:96px;height:96px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.75), ' + cols[0] + ' 45%, ' + cols[1] + ' 100%);border:3px solid rgba(0,0,0,.06);box-shadow:inset -6px -8px 14px rgba(0,0,0,.08), 0 8px 16px rgba(0,0,0,.10);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#3E3226;font-family:inherit;direction:rtl';
       body.textContent = item.seg;
       var knot = el('div', 'eng-knot');
