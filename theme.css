@@ -423,7 +423,7 @@ body.browse-mode #mascot-host{ display:none }
 .blk-ref{ font-size:16px; font-weight:900; color:#8A7461; margin-bottom:6px }
 .blk-txt{ font-size:19px; font-weight:700; line-height:2.05; direction:rtl; color:#2B2118 }
 .blk-verse{ background:#F1FAF6; box-shadow:0 4px 0 #CDE9DA }
-.blk-verse .blk-txt{ font-family:'Amiri','Scheherazade New',serif; font-size:21px }
+.blk-verse .blk-txt{ font-family:'LetterAmiri','Amiri',serif; font-weight:700; font-size:22px; text-align:center; line-height:2.1 }
 .blk-hadith{ background:#FFF8EC; box-shadow:0 4px 0 #F0DDBB }
 .blk-lines .bl-line{ font-size:19px; font-weight:900; line-height:2; color:#2B2118; text-align:center }
 .blk-tip{ background:#FFF4EE; box-shadow:0 4px 0 #F3D6C8 }
