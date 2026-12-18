@@ -1562,3 +1562,9 @@ body.dars-mode .letter-page.mic-step > .steps{ padding-bottom:0; min-height:0 }
 
 /* علامة الآية: الرقم والقوس في وحدة واحدة ما تتفرقش */
 .ayah-num{ display:inline-block; white-space:nowrap; unicode-bidi:isolate; vertical-align:middle; font-size:.92em; padding:0 2px }
+
+/* درس سور: كارت التركيز أصغر (كان واخد ~٣٠٪ من الشاشة لكلمتين) */
+.has-verse .dars-head{ padding:8px 12px; margin-bottom:6px; gap:2px; border-radius:18px }
+.has-verse .dars-head .dh-e{ font-size:26px }
+.has-verse .dars-head .dh-t{ font-size:18px }
+.has-verse .dars-head .dh-k{ font-size:11px; padding:2px 10px; min-width:40px }

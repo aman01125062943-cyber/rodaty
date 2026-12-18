@@ -1725,6 +1725,7 @@ const CURRICULUM = [
 
     /* تركيب الخطوات وترقيمها بالترتيب الحقيقي */
     var plan = [];
+    if (verseSteps.length && s.classList) s.classList.add('has-verse');
     if (hasAudio) plan.push(['اسمع', stepListen]);
     verseSteps.forEach(function (vc) { plan.push(['افهم', vc]); });
     if (stepUnderstand) plan.push(['افهم', stepUnderstand]);
