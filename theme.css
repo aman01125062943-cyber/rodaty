@@ -1506,10 +1506,17 @@ body.dars-mode .letter-page.mic-step > .steps{ padding-bottom:0; min-height:0 }
   background:#FFFDF7; color:#4A3427; font:900 15px Tajawal,system-ui,sans-serif; cursor:pointer }
 
 /* كارت الفوز بعد خلاص الدرس */
-.win-card{ position:fixed; left:0; right:0; top:38%; margin:0 auto; z-index:118;
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
-  padding:16px 22px; width:min(300px, calc(100vw - 40px)); border-radius:22px; background:#FFFDF7;
+.win-card{ position:fixed; left:0; right:0; top:34%; margin:0 auto; z-index:118;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+  padding:22px 24px; width:min(320px, 86vw); border-radius:26px; background:#FFFDF7;
   border:3px solid #F0DFC4; box-shadow:0 6px 0 #EFE3CF }
-.win-card .wc-star{ font-size:46px; line-height:1 }
-.win-card .wc-t{ font:900 22px Tajawal,system-ui,sans-serif; color:#3E3226 }
-.win-card .wc-s{ font:800 14px Tajawal,system-ui,sans-serif; color:#8A7461 }
+.win-card .wc-starwrap{ position:relative; display:flex; align-items:center; justify-content:center; height:104px }
+.win-card .wc-starwrap svg{ animation:wcPop .55s cubic-bezier(.2,1.5,.4,1) both; filter:drop-shadow(0 6px 10px rgba(201,143,0,.35)) }
+@keyframes wcPop{ 0%{ transform:scale(.3) rotate(-18deg); opacity:0 } 70%{ transform:scale(1.12) rotate(4deg); opacity:1 } 100%{ transform:scale(1) rotate(0) } }
+.win-card .wc-sp{ position:absolute; color:#F5B731; font-size:18px; opacity:0; animation:wcTwinkle 1.6s ease-in-out .5s infinite }
+.win-card .wc-sp.s1{ left:-6px; top:6px }
+.win-card .wc-sp.s2{ right:-4px; top:18px; animation-delay:.8s }
+.win-card .wc-sp.s3{ right:10px; bottom:2px; animation-delay:1.1s }
+@keyframes wcTwinkle{ 0%,100%{ opacity:0; transform:scale(.6) } 50%{ opacity:1; transform:scale(1.15) } }
+.win-card .wc-t{ font:900 26px Tajawal,system-ui,sans-serif; color:#3E3226; text-align:center }
+.win-card .wc-s{ font:800 15px Tajawal,system-ui,sans-serif; color:#8A7461; text-align:center }

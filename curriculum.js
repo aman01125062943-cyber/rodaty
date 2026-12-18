@@ -957,10 +957,10 @@ const CURRICULUM = [
     for (var i = 0; i < olds.length; i++) olds[i].remove();
   };
   /* الزرار الأساسي في خطوة المايك يتثبّت فوق التاب بار بـ١٦px — بنقيس ونظبط الإزاحة */
-  function pinNext(host, tries) {
+  function pinNext(host, tries, sel) {
     if (tries == null) tries = 4;
     try {
-      var btn = host.querySelector('.steps-next');
+      var btn = host.querySelector(sel || '.steps-next');
       var tabs = document.querySelector('#tabs');
       if (!btn || !tabs) return;
       var want = tabs.getBoundingClientRect().top - 16 - btn.getBoundingClientRect().height;
@@ -970,7 +970,7 @@ const CURRICULUM = [
       btn.style.bottom = Math.round(next) + 'px';
       /* القياس بعد الرسم — بنكرر لحد ما الفرق يبقى بكسل واحد */
       if (tries > 0 && Math.abs(cur - want) > 1) {
-        requestAnimationFrame(function () { pinNext(host, tries - 1); });
+        requestAnimationFrame(function () { pinNext(host, tries - 1, sel); });
       }
     } catch (e) {}
   }
@@ -992,6 +992,7 @@ const CURRICULUM = [
     bar.appendChild(t); bar.appendChild(s2); bar.appendChild(stay);
     /* جوه التدفق تحت المحتوى مباشرة: مفيش أي تغطية، والصفحة بتعمل سكرول ليه */
     host.appendChild(bar);
+    setTimeout(function () { pinNext(host, 5, '.next-bar'); }, 60);
     /* الشخصية والفقاعة بيخلصوا شغلهم هنا — الشريط أهم وميلمسهمش */
     try { if (window.LevelKid) LevelKid.hide(); } catch (e) {}
     /* الزرار الأساسي بيختفي بعد ما الدرس يخلص — الشريط بياخد مكانه */
@@ -1000,7 +1001,10 @@ const CURRICULUM = [
     try {
       if (!host.querySelector('.win-card')) {
         var wc = el('div', 'win-card');
-        wc.appendChild(el('div', 'wc-star', '⭐'));
+        var starWrap = el('div', 'wc-starwrap');
+        var svg = '<svg viewBox="0 0 24 24" width="96" height="96" aria-hidden="true"><path d="M12 1.8l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.6 5.8 20.9 7 14 2 9.1l6.9-1z" fill="#F5B731" stroke="#C98F00" stroke-width="1.1" stroke-linejoin="round"/></svg>';
+        starWrap.innerHTML = svg + '<span class="wc-sp s1">✦</span><span class="wc-sp s2">✦</span><span class="wc-sp s3">✦</span>';
+        wc.appendChild(starWrap);
         wc.appendChild(el('div', 'wc-t', 'برافو يا بَطَل!'));
         wc.appendChild(el('div', 'wc-s', 'خلصت الدرس وكسبت نجمة'));
         host.appendChild(wc);
