@@ -244,14 +244,11 @@
     requestAnimationFrame(relayout);
     if (window.ResizeObserver) { try { new ResizeObserver(relayout).observe(host); } catch (e) {} }
 
-    /* لوجو «دار أقور» في خلفية المشهد ورا العرايس (بدل يافطة «اقرأ») */
+    /* شال اللوجو المصوّر: النص اللي جوه الصورة كان حروف بايظة (شكل مش كلام).
+       مفيش نص محروق في صورة الهيرو خلاص — أي نص يتكتب HTML لو احتجناه. */
     try {
-      var logo = document.createElement('img');
-      logo.className = 'hs-logo';
-      logo.src = 'assets/puppet/school/dar-aqur-lockup.png';
-      logo.alt = '';
-      logo.setAttribute('aria-hidden', 'true');
-      host.appendChild(logo);
+      var oldLogo = host.querySelector('.hs-logo');
+      if (oldLogo) oldLogo.remove();
     } catch (e) {}
 
     (opt.balloons || []).forEach(function (b, i) {
