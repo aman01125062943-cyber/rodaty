@@ -1437,11 +1437,18 @@ body.game-mode .eng{ max-height:calc(100dvh - 210px); overflow:hidden }
 .listen-step .steps-body{ overflow:visible; flex:0 0 auto }
 .listen-step .steps-next{ position:static; margin-top:6px }
 body.dars-mode .letter-page.listen-step > .steps{ padding-bottom:0; height:auto; min-height:0 }
-.listen-step .sa-ch{ width:clamp(120px, 17vh, 160px); height:clamp(120px, 17vh, 160px); font-size:clamp(76px, 11vh, 104px); line-height:1.25; overflow:visible }
+.listen-step .sa-ch{ width:clamp(120px, 16vh, 150px); height:clamp(120px, 16vh, 150px); font-size:clamp(76px, 10vh, 96px); line-height:1.25; overflow:visible }
+.listen-step .steps-dots{ margin:2px 0 4px }
 
 @media (max-height:700px){
   /* الصورة تفضل موجودة على ٣٦٠ — صغيرة بس مقروءة */
-  .listen-step .sa-ch{ width:96px; height:96px; font-size:60px }
+  .listen-step .sa-ch{ width:88px; height:88px; font-size:54px }
+  .listen-step .crumbs{ display:none }
+  .listen-step .step-h{ display:none }
+  .listen-step .steps-dots{ margin:0 0 2px }
+  .listen-step .say-again{ margin:0 auto }
+  .listen-step .steps-next{ margin-top:2px }
+  .listen-step .sa-h{ font-size:12px }
   .listen-step .step-h{ font-size:16px; margin:0 0 2px }
   .listen-step .steps-dots{ margin:2px 0 4px }
   .listen-step .say-again{ margin:2px auto 0 }
