@@ -1487,6 +1487,7 @@ const CURRICULUM = [
             if (hostSection && hostSection.classList) {
               hostSection.classList.toggle('writing-step', i === 1);
               hostSection.classList.toggle('listen-step', i === 0);
+              hostSection.classList.toggle('mic-step', i === 2);
             }
           } catch (e) {}
           /* آخر خطوة: الألعاب تطلع فوق الزرار — الطفل يشوف اللي المفروض يعمله قبل الزرار المقفول */

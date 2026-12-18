@@ -1490,3 +1490,9 @@ body.dars-mode::after{ display:none !important }
 
 /* المايك ٨٤px (كان ٧٦) — المساحة من حشو الغلاف مش من الشاشة */
 .mic-wrap{ padding-top:0; padding-bottom:0 }
+
+/* خطوة «العب واتكلم»: الزرار الأساسي مثبّت فوق التاب بار بـ١٦px، والمحتوى متوسّط فوقه */
+.mic-step .steps-next{ position:fixed; left:10px; right:10px; bottom:calc(88px + env(safe-area-inset-bottom)); z-index:115; margin:0 }
+.mic-step .steps-body{ display:flex; flex-direction:column; justify-content:center; flex:1 1 auto }
+.mic-step .steps-lock{ position:fixed; left:10px; right:10px; bottom:calc(72px + env(safe-area-inset-bottom)); z-index:115; margin:0; text-align:center }
+body.dars-mode .letter-page.mic-step > .steps{ padding-bottom:0; min-height:0 }
