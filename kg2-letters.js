@@ -8,6 +8,21 @@
   function build() {
     if (!window.buildLetterLesson || !window.LETTER_SPECS) return [];
     var out = [];
+    /* الحروف ١–١١ مصدرها AR_LESSONS_KG1 (مش LETTER_SPECS) — بنستنسخها بمعرّف kg2 */
+    (window.AR_LESSONS_KG1 || []).forEach(function (src) {
+      if (!src || !src.letter) return;
+      var c = {};
+      for (var k in src) if (Object.prototype.hasOwnProperty.call(src, k)) c[k] = src[k];
+      var n = src.order || 0;
+      if (!n) return;
+      c.id = 'kg2-ar-let-' + ('0' + n).slice(-2);
+      var L = {};
+      for (var k2 in src) if (Object.prototype.hasOwnProperty.call(src, k2)) L[k2] = src[k2];
+      L.id = c.id;
+      L.title = String(src.title || '').replace(/^حرف\s+/, 'حرف ') + ' — المستوى الثاني';
+      L.level = 'kg2';
+      if (out.every(function (x) { return x.id !== L.id; })) out.push(L);
+    });
     window.LETTER_SPECS.forEach(function (s) {
       var c = {};
       for (var k in s) if (Object.prototype.hasOwnProperty.call(s, k)) c[k] = s[k];
@@ -24,6 +39,7 @@
       L.level = 'kg2';
       out.push(L);
     });
+    out.sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
     return out;
   }
 
