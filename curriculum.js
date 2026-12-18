@@ -1512,7 +1512,7 @@ const CURRICULUM = [
               hostSection.classList.toggle('writing-step', i === 1);
               hostSection.classList.toggle('listen-step', i === 0);
               hostSection.classList.toggle('mic-step', i === 2);
-              if (i === 2) setTimeout(function () { pinNext(hostSection); pinNext(hostSection); }, 80);
+              if (i === 2) setTimeout(function () { for (var _k = 0; _k < 3; _k++) pinNext(hostSection); }, 80);
             }
           } catch (e) {}
           /* آخر خطوة: الألعاب تطلع فوق الزرار — الطفل يشوف اللي المفروض يعمله قبل الزرار المقفول */
