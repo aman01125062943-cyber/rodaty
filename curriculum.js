@@ -170,6 +170,11 @@ const CURRICULUM = [
 
 /* ---------------- شاشات المنهج ---------------- */
 (function () {
+  /* صفحة لوحة الحضانة بتحمّل الملف ده للدروس بس، من غير تطبيق الطفل — فمينفعش نفترض App موجود */
+  if (!window.App || !App.Screens) {
+    window.CURRICULUM_ONLY = true;
+    return;
+  }
   var S = App.Screens, el = App.el, arNum = App.arNum, state = App.state;
 
   /* عدّاد بالكلام — أوضح من ٥ اللي شكلها دايرة */
