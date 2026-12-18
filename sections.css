@@ -132,7 +132,11 @@ body.home-mode .duelo-card { margin-top: 32px !important; }
   .letter-page .step-card{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
   .letter-page .steps-next{position:static!important;bottom:auto!important;width:min(620px,94vw)!important;margin:12px auto 0!important}
   .letter-page .dh-test{position:static!important;margin:14px auto 0!important}
-  .letter-page .sa-ch{font-size:110px!important;line-height:1.15}
-  .letter-page .say-along{padding:14px}
+  .letter-page .say-along{width:min(300px,62vw);min-height:240px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .letter-page .sa-ch{font-size:96px!important}
   .letter-page .steps-next{order:3}
 }
+
+/* الحرف ما يطلعش بره كادره أبداً */
+.letter-page .say-along{overflow:hidden}
+.letter-page .sa-ch{font-size:min(104px,20vh);line-height:1;margin:0}
