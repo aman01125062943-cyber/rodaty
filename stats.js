@@ -99,13 +99,18 @@
     var real = list.filter(function (s) { return s.cls === 'real'; });
     var unclear = list.filter(function (s) { return s.cls === 'unclear'; });
     var test = list.filter(function (s) { return s.cls === 'test'; });
-    var active = real.reduce(function (a, s) { return a + (s.active_s || 0); }, 0);
-    var longest = real.reduce(function (a, s) { return Math.max(a, s.active_s || 0); }, 0);
+    /* «النهاردة» = نفس اليوم المحلي بتاع وقت السيرفر، مش آخر ٢٤ ساعة.
+       الاستعلام بيرجّع ٢٤ ساعة، فمن غير الفلتر ده الأرقام كانت بتجمع امبارح مع النهاردة. */
+    var gday = new Date(gen).toDateString();
+    function isToday(s) { return new Date(s.startMs).toDateString() === gday; }
+    var realToday = real.filter(isToday);
+    var active = realToday.reduce(function (a, s) { return a + (s.active_s || 0); }, 0);
+    var longest = realToday.reduce(function (a, s) { return Math.max(a, s.active_s || 0); }, 0);
     return {
       gen: gen, all: list, real: real, unclear: unclear, test: test,
-      today: real.length, live: list.filter(function (s) { return s.live; }).length,
-      activeSum: active, longest: longest,
-      avg: real.length ? Math.round(active / real.length) : 0
+      today: realToday.length, live: list.filter(function (s) { return s.live; }).length,
+      activeSum: active, longest: longest, realToday: realToday,
+      avg: realToday.length ? Math.round(active / realToday.length) : 0
     };
   }
 
@@ -222,10 +227,17 @@
     body.appendChild(mini);
 
     var head = el('div', 'stats-h', 'الجلسات الحقيقية النهاردة');
-    head.appendChild(el('span', 'cnt', ar(d.real.length)));
+    head.appendChild(el('span', 'cnt', ar(d.realToday.length)));
     body.appendChild(head);
-    if (!d.real.length) body.appendChild(el('div', 'stats-note', 'لسه محدش دخل النهاردة.'));
-    d.real.forEach(function (s) { body.appendChild(sessionRow(s)); });
+    if (!d.realToday.length) body.appendChild(el('div', 'stats-note', 'لسه محدش دخل النهاردة.'));
+    d.realToday.forEach(function (s) { body.appendChild(sessionRow(s)); });
+    var older = d.real.filter(function (s) { return d.realToday.indexOf(s) < 0; });
+    if (older.length) {
+      var oh = el('div', 'stats-h', 'جلسات حقيقية في آخر ٢٤ ساعة (مش النهاردة)');
+      oh.appendChild(el('span', 'cnt', ar(older.length)));
+      body.appendChild(oh);
+      older.forEach(function (s) { body.appendChild(sessionRow(s)); });
+    }
 
     if (d.unclear.length) {
       var uh = el('div', 'stats-h', 'جلسات مش واضحة');
