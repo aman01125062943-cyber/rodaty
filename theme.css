@@ -1480,7 +1480,8 @@ body.dars-mode .letter-page.listen-step > .steps{ padding-bottom:0; height:auto;
 body.dars-mode #app{ padding-bottom:72px !important }
 
 /* شريط «الدرس اللي بعده»: فوق التاب بار مش جوّه الصفحة — عشان ميعملش سكرول */
-.next-bar{ position:static; margin:6px 0 0 !important; padding:6px 12px !important; border-radius:16px }
+.next-bar{ position:fixed !important; left:10px; right:10px; bottom:calc(76px + env(safe-area-inset-bottom)); z-index:120;
+  margin:0 !important; padding:6px 12px !important; border-radius:16px; box-shadow:0 8px 22px rgba(60,40,20,.18) }
 .next-bar .nb-t{ font-size:14px }
 .next-bar .nb-s{ font-size:13px }
 
