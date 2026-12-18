@@ -1647,6 +1647,16 @@ const CURRICULUM = [
       var lp = letterLessonPage(ls, _lch, bookId, idx, s);
       Array.prototype.slice.call(lp.childNodes).forEach(function (n) { s.appendChild(n); });
       s.classList.add('letter-page');   /* الكلاس لازم يكون على الشاشة نفسها */
+      /* درس الحرف بيرجع هنا قبل الهيدر، فزرار الاختبار بيتحط هنا */
+      try {
+        if (window.Tests && Tests.has(ls.id)) {
+          var lpTest = el('button', 'btn dh-test letter-test', '\uD83D\uDCDD اختبر نفسك');
+          lpTest.type = 'button';
+          lpTest.setAttribute('aria-label', 'اختبر نفسك في الدرس');
+          lpTest.onclick = function () { window.__lastBook = bookId; window.__lastIdx = idx; App.go('#/test/' + ls.id); };
+          s.appendChild(lpTest);
+        }
+      } catch (e) {}
       /* شاشة الدرس ٣ حاجات بس: الحرف · المايك · زرار واحد. الألعاب مكانها تاب «ألعاب» */
       return s;
     }
