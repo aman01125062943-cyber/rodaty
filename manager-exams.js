@@ -31,6 +31,11 @@
     card.appendChild(table);
     wrap.appendChild(card);
 
+    /* حالة «مفيش نتائج لسه» — بدل جدول كله شرطات */
+    var emptyBox = h('section', 'm-card m-empty-block');
+    emptyBox.style.display = 'none';
+    wrap.appendChild(emptyBox);
+
     var legend = h('div', 'm-legend');
     legend.innerHTML = '<span class="lg ok">خلّص كل المواد</span><span class="lg bad">ضعيف: أقل من ٦٠٪</span><span class="lg miss">مفيش نتيجة</span>';
     wrap.appendChild(legend);
@@ -116,6 +121,19 @@
       var avgAll = list.filter(function (r) { return r.avg != null; });
       var mean = avgAll.length ? Math.round(avgAll.reduce(function (s, r) { return s + r.avg; }, 0) / avgAll.length) : null;
 
+      var cur = classes.filter(function (c) { return c.id === classId; })[0];
+      var clsName = cur ? cur.name : '';
+      var anyData = withAny > 0;
+      card.style.display = (anyData || !list.length) ? '' : 'none';
+      if (!anyData && list.length) {
+        emptyBox.style.display = '';
+        emptyBox.innerHTML = '<div class="ico">📊</div>' +
+          '<b>مفيش نتائج مسجّلة لقاعة ' + clsName + ' لسه</b>' +
+          '<span>الدرجات بتتسجل لما الأطفال يخلصوا الاختبارات في التطبيق. أول ما تيجي أول نتيجة، الجدول بيظهر هنا لوحده.</span>';
+      } else {
+        emptyBox.style.display = 'none';
+      }
+
       chips.innerHTML = '';
       function chip(num, label, cls) {
         var c = h('span', 'm-chip ' + (cls || ''), '<b>' + num + '</b> ' + label);
@@ -165,7 +183,9 @@
           : (r.done ? '<span class="m-tag warn">ناقص ' + ar(SUBS.length - r.done) + '</span>' : '<span class="m-tag miss">مفيش</span>');
         row.appendChild(tdS);
         var tdW = h('td', 'm-weak'); tdW.dataset.l = 'نقاط الضعف';
-        tdW.innerHTML = r.weak.length ? r.weak.map(function (w) { return '<span class="m-tag bad">' + w + '</span>'; }).join(' ') : '<span class="m-tag ok">تمام</span>';
+        tdW.innerHTML = r.done === 0
+          ? '—'
+          : (r.weak.length ? r.weak.map(function (w) { return '<span class="m-tag bad">' + w + '</span>'; }).join(' ') : '<span class="m-tag ok">تمام</span>');
         row.appendChild(tdW);
         tbody.appendChild(row);
       });

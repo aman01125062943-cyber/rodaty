@@ -69,7 +69,8 @@
     c4.appendChild(h('h2', 'm-h2', '💾 البيانات'));
     c4.appendChild(h('div', 'm-kv',
       '<div><span>التخزين</span><b>' + M.modeLabel() + '</b></div>' +
-      (M.mode === 'local' ? '<div><span>المكان</span><b>المتصفح ده بس — مسح بيانات الموقع بيمسحها</b></div>' : '')));
+      (M.mode === 'local' ? '<div><span>المكان</span><b>المتصفح ده بس — مسح بيانات الموقع بيمسحها</b></div>' +
+        '<div><span>النسخة الاحتياطية</span><b>نزّلي نسخة كل يوم، والملف ده هو اللي بترجعي منه لو الجهاز اتغير</b></div>' : '')));
     var row4 = h('div', 'm-form');
     if (M.mode === 'local') {
       row4.appendChild(btn('نزّلي نسخة', 'ghost', function () {
@@ -82,6 +83,40 @@
           setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         });
       }));
+      var fileIn = document.createElement('input');
+      fileIn.type = 'file';
+      fileIn.accept = '.json,application/json';
+      fileIn.style.display = 'none';
+      fileIn.setAttribute('aria-hidden', 'true');
+      wrap.appendChild(fileIn);
+
+      row4.appendChild(btn('استيرادي نسخة', 'ghost', function () {
+        fileIn.value = '';
+        fileIn.click();
+      }));
+
+      fileIn.onchange = function () {
+        var f = fileIn.files && fileIn.files[0];
+        if (!f) return;
+        var fr = new FileReader();
+        fr.onload = function () {
+          var data = null;
+          try { data = JSON.parse(String(fr.result)); } catch (e) {}
+          if (!data || data.v !== 1) { M.toast('الملف ده مش نسخة من اللوحة'); return; }
+          var nm = (data.nursery && data.nursery.name) ? data.nursery.name : '';
+          var cnt = (data.children || []).length;
+          M.confirm('هستبدل بيانات الجهاز ببيانات الملف' + (nm ? ' («' + nm + '»)' : '') +
+            (cnt ? ' — ' + ar(cnt) + ' طفل' : '') + '. البيانات الحالية هتتمسح. متأكدة؟', function () {
+            db.importAll(data).then(function () {
+              M.state.classId = null; M.state.examClass = null;
+              M.toast('اتقرأ الملف ✓');
+              M.render();
+            }).catch(M.errBox);
+          });
+        };
+        fr.readAsText(f);
+      };
+
       row4.appendChild(btn('ابدأي من جديد', 'danger', function () {
         M.confirm('هيرجع كل حاجة لبيانات البداية (قاعات وأطفال ودرجات). متأكدة؟', function () {
           db.reset().then(function () { M.state.classId = null; M.toast('رجعنا للبداية'); M.go('rooms'); });

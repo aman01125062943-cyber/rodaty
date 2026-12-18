@@ -176,6 +176,12 @@ select.m-input{ padding-inline-end:8px; }
 .m-empty{ font-size:14px; color:var(--m-muted); padding:14px 4px; }
 .m-empty.sm{ padding:8px 2px; font-size:13px; }
 
+/* حالة فراغ كبيرة: «مفيش نتائج لسه» */
+.m-empty-block{ display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; padding:36px 18px; }
+.m-empty-block .ico{ font-size:30px; line-height:1; }
+.m-empty-block b{ font-size:16px; color:#3B2E17; }
+.m-empty-block span{ font-size:13px; line-height:1.7; color:var(--m-muted); max-width:440px; }
+
 /* ---------- الخطة ---------- */
 .m-pills{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
 .m-pill{ background:var(--m-soft); color:#4A3B22; }
@@ -243,8 +249,8 @@ select.m-input{ padding-inline-end:8px; }
 
 /* ---------- موبايل ٣٩٠×٨٤٤ ---------- */
 @media (max-width:900px){
-  .m-head{ padding:10px 14px; gap:10px; }
-  .m-head-mid{ flex-direction:column; align-items:flex-start; gap:2px; }
+  .m-head{ padding:10px 14px; gap:8px; flex-wrap:wrap; }
+  .m-head-mid{ flex:1 0 100%; order:3; flex-direction:row; align-items:center; gap:8px; margin-top:2px; }
   .m-nur{ font-size:14px; }
   .m-mode{ font-size:10.5px; padding:2px 8px; }
   .m-who{ display:none; }
