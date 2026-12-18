@@ -883,7 +883,7 @@ var App = (function () {
     var p = parse();
     var name = p[0] || 'home';
     /* أول مرة: مفيش شخصية محفوظة → شاشة الاختيار، إلا لو رايح لوحة الأبوين */
-    if (window.KidProfile && !KidProfile.has() && name !== 'welcome' && name !== 'parents') name = 'welcome';
+    if (window.KidProfile && !KidProfile.has() && name !== 'welcome' && name !== 'parents' && name !== 'hw' && name !== 'homework' && name !== 'revision') name = 'welcome';
     stopAllAudio();
     var view;
     switch (name) {
@@ -912,6 +912,12 @@ var App = (function () {
       case 'subject': view = Screens.subject ? Screens.subject(p[1], p[2]) : Screens.home(); currentTab = 'home'; break;
       case 'book': view = Screens.book ? Screens.book(p[1]) : Screens.home(); currentTab = 'home'; break;
       case 'sura': view = Screens.sura ? Screens.sura(p[1]) : Screens.home(); currentTab = 'home'; break;
+      case 'revision':
+        view = Screens.revision ? Screens.revision(p[1], p[2]) : Screens.home(); currentTab = 'home'; break;
+      case 'hw':
+        view = Screens.homework ? Screens.homework(p[1]) : Screens.home(); currentTab = 'home'; break;
+      case 'homework':
+        view = Screens.homeworkManager ? Screens.homeworkManager() : Screens.home(); currentTab = 'home'; break;
       case 'dars':
         view = Screens.dars ? Screens.dars(p[1], p[2]) : Screens.home(); currentTab = 'home';
         if (window.Usage && window.CURRICULUM) {
