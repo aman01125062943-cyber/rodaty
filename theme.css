@@ -1385,7 +1385,7 @@ body.praising .steps-dots{ opacity:0; transition:opacity .15s }
 .lk-bubble.on-bottom::after{ bottom:auto; top:-7px; left:22px; border-top:0; border-bottom:8px solid #FFFDF7 }
 
 /* خطوة الكتابة: كل حاجة تبان من غير سكرول، والزرار تحت الكانفس مش فوقه */
-.writing-step .pre-ill, .listen-step .pre-ill{ width:calc(100vw - 32px); max-width:none; margin:2px auto 4px }
+.writing-step .pre-ill, .listen-step .pre-ill{ width:auto; max-width:calc(100vw - 32px); margin:2px auto 4px; align-self:center }
 .writing-step .pre-ill img, .listen-step .pre-ill img{ width:auto; max-width:100%; height:auto; max-height:26vh; aspect-ratio:auto; object-fit:contain; display:block; border-radius:16px; margin:0 auto }
 .writing-step .tp-note{ display:none }          /* تعليمة واحدة بس */
 .writing-step .tp-canvas{ height:clamp(100px, 15vh, 160px) }
