@@ -237,7 +237,15 @@ window.APP_ANALYTICS = { app: 'kids', url: 'https://shmxwqxejeuyitvfuoie.supabas
     } catch (e) { return null; }
   })();
   /* وسم التحقق الداخلي: ?instinct_verify=1 — بيتخزن مع الجلسة عشان فتحات التحقق ما تتحسبش زوار */
-  var VERIFY = isVerify();
+  var VERIFY = (function () {
+    try {
+      if (/[?&#](?:instinct_verify=1|src=instinct_verify)\b/.test((location.search || '') + '&' + (location.hash || ''))) {
+        sessionStorage.setItem('an_verify', '1');
+        return true;
+      }
+      return sessionStorage.getItem('an_verify') === '1';
+    } catch (e) { return false; }
+  })();
   var SID_KEY = 'an_sid';
   var IDLE_MS = 30 * 60 * 1000;   /* جلسة جديدة لو التاب قعد ساكت نص ساعة */
   var BEAT_MS = 60 * 1000;        /* نبضة كل دقيقة عشان نعرف الجلسة لسه مفتوحة */
