@@ -9,7 +9,8 @@
     ar: 'عربي', en: 'إنجليزي', math: 'حساب', rel: 'تربية دينية',
     kg1_ar: 'KG1 عربي', kg1_en: 'KG1 إنجليزي', kg1_math: 'KG1 حساب', kg1_rel: 'KG1 دين',
     pre_ar: 'تمهيدي عربي', pre_math: 'تمهيدي حساب', pre_rel: 'تمهيدي دين', pre_col: 'تمهيدي ألوان', pre_skill: 'تمهيدي مهارات',
-    kg2_ar: 'KG2 عربي', kg2_math: 'KG2 حساب', kg2_en: 'KG2 إنجليزي', kg2_rel: 'KG2 دين'
+    kg2_ar: 'KG2 عربي', kg2_math: 'KG2 حساب', kg2_en: 'KG2 إنجليزي', kg2_rel: 'KG2 دين',
+    kg1_quran: 'KG1 قرآن', kg2_quran: 'KG2 قرآن'
   };
   var SK = 'rodaty.tests';
 

@@ -1650,7 +1650,7 @@ const CURRICULUM = [
       /* درس الحرف بيرجع هنا قبل الهيدر، فزرار الاختبار بيتحط هنا */
       try {
         if (window.Tests && Tests.has(ls.id)) {
-          var lpTest = el('button', 'btn dh-test letter-test', '\uD83D\uDCDD اختبر نفسك');
+          var lpTest = el('button', 'btn teal dh-test letter-test', '\uD83D\uDCDD اختبر نفسك');
           lpTest.type = 'button';
           lpTest.setAttribute('aria-label', 'اختبر نفسك في الدرس');
           lpTest.onclick = function () { window.__lastBook = bookId; window.__lastIdx = idx; App.go('#/test/' + ls.id); };
@@ -1687,11 +1687,21 @@ const CURRICULUM = [
     /* اختبار الدرس: بيظهر بس لو الدرس ليه أسئلة في البنك */
     try {
       if (window.Tests && Tests.has(ls.id)) {
-        var dhTest = el('button', 'btn dh-test', '\uD83D\uDCDD اختبر نفسك');
+        var dhTest = el('button', 'btn teal dh-test', '\uD83D\uDCDD اختبر نفسك');
         dhTest.type = 'button';
         dhTest.setAttribute('aria-label', 'اختبر نفسك في الدرس');
         dhTest.onclick = function () { window.__lastBook = bookId; window.__lastIdx = idx; App.go('#/test/' + ls.id); };
         head.appendChild(dhTest);
+      }
+    } catch (e) {}
+    /* درس سورة: زرار يفتح صفحة السورة (سماع وترديد آية آية) */
+    try {
+      if (ls.surah_number) {
+        var dhSura = el('button', 'btn teal dh-sura', '\uD83D\uDCD6 افتح السورة');
+        dhSura.type = 'button';
+        dhSura.setAttribute('aria-label', 'افتح صفحة السورة');
+        dhSura.onclick = function () { App.go('#/sura/' + ls.surah_number); };
+        head.appendChild(dhSura);
       }
     } catch (e) {}
     s.appendChild(head);
