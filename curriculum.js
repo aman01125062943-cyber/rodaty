@@ -1661,6 +1661,12 @@ const CURRICULUM = [
             try {
               var tabs = document.querySelector('#tabs');
               if (!tabs || !lpTest.parentNode) return;
+              /* على شاشة عريضة (تابلت) الزرار بيفضل في مكانه الطبيعي — التثبيت بيعمل تصادم */
+              if (window.innerWidth > 430) {
+                lpTest.style.position = 'static';
+                lpTest.style.margin = '8px auto 0';
+                return;
+              }
               var nextB = s.querySelector('.steps-next');
               var limit = nextB && nextB.offsetHeight ? nextB.getBoundingClientRect().top : tabs.getBoundingClientRect().top;
               var want = limit - 10 - lpTest.getBoundingClientRect().height;
@@ -1670,6 +1676,20 @@ const CURRICULUM = [
               lpTest.style.right = '0';
               lpTest.style.margin = '0 auto';
               lpTest.style.top = Math.max(0, top) + 'px';
+              /* ممنوع يتصادم مع أي زرار ظاهر فوقه */
+              var mine = lpTest.getBoundingClientRect();
+              var sib = s.querySelectorAll('button');
+              for (var i = 0; i < sib.length; i++) {
+                var x = sib[i];
+                if (x === lpTest || !x.offsetHeight) continue;
+                var q = x.getBoundingClientRect();
+                var hitX = !(q.right < mine.left || q.left > mine.right);
+                if (hitX && q.top < mine.bottom && q.bottom > mine.top) {
+                  var nt = Math.round(q.top - 10 - mine.height - s.getBoundingClientRect().top);
+                  lpTest.style.top = Math.max(0, nt) + 'px';
+                  mine = lpTest.getBoundingClientRect();
+                }
+              }
               if (tries > 0 && Math.abs(lpTest.getBoundingClientRect().top - want) > 1) requestAnimationFrame(function () { pinTest(tries - 1); });
             } catch (e) {}
           };
