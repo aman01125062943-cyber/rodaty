@@ -18,6 +18,7 @@
             else if (/^pre-let-\d+$/.test(id)) { ls.games = [{ key: 'find' }, { key: 'first' }]; }
             else if (/^pre-num-\d+$/.test(id)) { ls.games = [{ key: 'count' }, { key: 'order' }]; }
             else if (/^pre-col-\d+$/.test(id)) { ls.games = [{ key: 'colors' }, { key: 'shapes' }]; }
+            else if (/^pre-shp-\d+$/.test(id)) { ls.games = [{ key: 'shapes' }, { key: 'colors' }]; }
             else if (/^pre-skl-\d+$/.test(id)) { ls.games = [{ key: 'tools' }, { key: 'pairs' }]; }
             else if (/^pre-sur-\d+$/.test(id)) { ls.games = [{ key: 'verse' }, { key: 'memory' }]; }
             else return;

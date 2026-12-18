@@ -1532,6 +1532,8 @@ const CURRICULUM = [
     /* خطوة لعبة حقيقية (المستوى الثاني بس دلوقتي): «اسمع والمس الهدف» من game-engine */
     var stepGame = null;
     var _withGame = /^kg[12]-ar-let-\d\d$/.test(String(ls.id || ''));
+    /* دروس الحروف في التمهيدي: لعبتين من المحرك المسجّل (اسمع واختار + أول حرف) */
+    var _preLet = /^pre-let-\d+$/.test(String(ls.id || ''));
     if (_withGame && window.GameEngine && window.GameEngine.listenTarget) {
       stepGame = el('div', 'step-card');
       stepGame.appendChild(el('div', 'step-h', '٤) العب'));
@@ -1553,18 +1555,36 @@ const CURRICULUM = [
       };
     }
 
+    var preLetGames = [];
+    if (_preLet && window.startGame) {
+      ['find', 'first'].forEach(function (k) {
+        var box = el('div', 'step-card');
+        var h = el('div', 'ge-host');
+        box.appendChild(h);
+        var mounted = false;
+        box.__mount = function () {
+          if (mounted) return;
+          mounted = true;
+          try { window.startGame(k, h, function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3 + preLetGames.indexOf(box)); }); } catch (e) {}
+        };
+        preLetGames.push(box);
+      });
+    }
     if (window.LessonSteps) {
       var stepList = [
           { node: step1, todo: 'اسمع الحرف' },
           { node: step2, todo: 'اكتب الحرف بإيدك' },
-          { node: step3, done: !stepGame }
+          { node: step3, done: !stepGame && !preLetGames.length }
         ];
       if (stepGame) stepList.push({ node: stepGame, done: true });
+      preLetGames.forEach(function (b) { stepList.push({ node: b, done: true }); });
       stepsWrap = LessonSteps({ steps: stepList,
         storeKey: 'rodaty_steps_' + ls.id,
         doneUpTo: (function () { try { return +(localStorage.getItem('rodaty_steps_' + ls.id) || 0); } catch (e) { return 0; } })(),
         onStep: function (i) {
           if (i === 3 && stepGame && stepGame.__mount) stepGame.__mount();
+          var _nd = stepList[i] && stepList[i].node;
+          if (_nd && _nd.__mount) _nd.__mount();
           if (guideL) guideL.arm();
           /* آخر خطوة (اللعب والكلام): نخفي صورة الدرس الكبيرة عشان المايك والتخطي يبانوا فوق الزرار */
           try {
