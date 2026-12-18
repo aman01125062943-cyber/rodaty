@@ -570,7 +570,7 @@ const CURRICULUM = [
     /* مسافة غير فاصلة قبل علامة الآية عشان الرقم ما ينزلش سطر لوحده */
     return out.map(function (c) {
       /* علامة نهاية الآية ۝ + الرقم في وحدة واحدة (ما تتفرقش على سطرين) */
-      return c.replace(/\uFD3F([\u0660-\u0669]+)\uFD3E/g, '\u06DD$1')
+      return c.replace(/\uFD3F([\u0660-\u0669]+)\uFD3E/g, '\u06DD$1 ')
               .replace(/\s+\u06DD/g, '\u00A0\u06DD');
     });
   }
