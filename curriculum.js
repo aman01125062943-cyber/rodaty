@@ -1529,15 +1529,34 @@ const CURRICULUM = [
 
     /* بلاش تعليمة تانية لنفس الحاجة — سطر واحد تحت المايك كفاية */
 
+    /* خطوة لعبة حقيقية (المستوى الثاني بس دلوقتي): «اسمع والمس الهدف» من game-engine */
+    var stepGame = null;
+    if (String(ls.id || '').indexOf('kg2-') === 0 && window.GameEngine && window.GameEngine.listenTarget) {
+      stepGame = el('div', 'step-card');
+      stepGame.appendChild(el('div', 'step-h', '٤) العب'));
+      var gameHost = el('div', 'ge-host');
+      stepGame.appendChild(gameHost);
+      var mounted = false;
+      stepGame.__mount = function () {
+        if (mounted) return;
+        mounted = true;
+        try { window.__lessonGame = { data: { start: ls.id } }; } catch (e) {}
+        try { window.GameEngine.listenTarget(gameHost, function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3); }); } catch (e) {}
+      };
+    }
+
     if (window.LessonSteps) {
-      stepsWrap = LessonSteps({ steps: [
+      var stepList = [
           { node: step1, todo: 'اسمع الحرف' },
           { node: step2, todo: 'اكتب الحرف بإيدك' },
-          { node: step3, done: true }
-        ],
+          { node: step3, done: !stepGame }
+        ];
+      if (stepGame) stepList.push({ node: stepGame, done: true });
+      stepsWrap = LessonSteps({ steps: stepList,
         storeKey: 'rodaty_steps_' + ls.id,
         doneUpTo: (function () { try { return +(localStorage.getItem('rodaty_steps_' + ls.id) || 0); } catch (e) { return 0; } })(),
         onStep: function (i) {
+          if (i === 3 && stepGame && stepGame.__mount) stepGame.__mount();
           if (guideL) guideL.arm();
           /* آخر خطوة (اللعب والكلام): نخفي صورة الدرس الكبيرة عشان المايك والتخطي يبانوا فوق الزرار */
           try {
