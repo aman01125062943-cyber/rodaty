@@ -974,6 +974,12 @@ const CURRICULUM = [
     host.appendChild(bar);
     /* الشخصية والفقاعة بيخلصوا شغلهم هنا — الشريط أهم وميلمسهمش */
     try { if (window.LevelKid) LevelKid.hide(); } catch (e) {}
+    /* الدرس خلص: المايك والتخطي ملهمش لازمة، والشريط بياخد مكانهم */
+    try {
+      ['.mic-card', '.mic-skip', '.mic-round'].forEach(function (q) {
+        Array.prototype.forEach.call(document.querySelectorAll(q), function (e) { e.style.display = 'none'; });
+      });
+    } catch (e) {}
     setTimeout(function () { try { bar.scrollIntoView({ block: 'end' }); } catch (e) {} }, 60);
     function stop() {
       if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
