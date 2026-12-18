@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF4A2E">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة الحضانة — عالم حمزة</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="style.css?v=523">
+<link rel="stylesheet" href="theme.css?v=523">
+<link rel="stylesheet" href="manager.css?v=1">
+</head>
+<body class="mgr-body">
+<div id="mgr-root"></div>
+
+<!-- إعدادات السيرفر: لو حطينا مشروع سوبابيز هنا، اللوحة بتحوّل عليه لوحدها.
+     السكيما كلها في manager-schema.sql. لو null بتشتغل على تخزين الجهاز.
+window.MGR_SUPABASE = { url: 'https://xxxx.supabase.co', key: 'sb_publishable_...' };
+-->
+<script>window.MGR_SUPABASE = null;</script>
+
+<!-- محتوى المنهج: نفس الملفات اللي التطبيق بيقرا منها، عشان الخطة تبقى من نفس المكتبة -->
+<script src="data.js?v=702"></script>
+<script src="pre.js?v=245"></script>
+<script src="letterwords.js?v=245"></script>
+<script src="quran.js?v=246"></script>
+<script src="english.js?v=99"></script>
+<script src="AR_LESSONS_KG1.js?v=245"></script>
+<script src="adab.js?v=106"></script>
+<script src="arqami.js?v=700"></script>
+<script src="arqami2.js?v=245"></script>
+<script src="kg2-letters.js?v=3"></script>
+<script src="kg2-numbers.js?v=1"></script>
+<script src="kg1-manners.js?v=1"></script>
+<script src="mawadi.js?v=2"></script>
+<script src="hisab.js?v=1"></script>
+<script src="quran-books.js?v=1"></script>
+<script src="lesson-titles.js?v=1"></script>
+<script src="curriculum.js?v=490"></script>
+
+<!-- اللوحة نفسها: بيانات ← تخزين ← شل ← شاشات (الشل لازم قبلها: الشاشات بتاخد منه h/btn) -->
+<script src="manager-data.js?v=1"></script>
+<script src="manager-local.js?v=1"></script>
+<script src="manager-supabase.js?v=1"></script>
+<script src="manager.js?v=1"></script>
+<script src="manager-rooms.js?v=1"></script>
+<script src="manager-plan.js?v=1"></script>
+<script src="manager-exams.js?v=1"></script>
+<script src="manager-settings.js?v=1"></script>
+</body>
+</html>
