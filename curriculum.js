@@ -569,8 +569,9 @@ const CURRICULUM = [
     if (start < txt.length) out.push(txt.slice(start).trim());
     /* مسافة غير فاصلة قبل علامة الآية عشان الرقم ما ينزلش سطر لوحده */
     return out.map(function (c) {
-      return c.replace(/\s+\uFD3F/g, '\u00A0\uFD3F')
-              .replace(/\uFD3F([\u0660-\u0669]+)\uFD3E/g, '<span class="ayah-num">\uFD3F$1\uFD3E</span>');
+      /* علامة نهاية الآية ۝ + الرقم في وحدة واحدة (ما تتفرقش على سطرين) */
+      return c.replace(/\uFD3F([\u0660-\u0669]+)\uFD3E/g, '\u06DD$1')
+              .replace(/\s+\u06DD/g, '\u00A0\u06DD');
     });
   }
   function blockEl(b, aud) {
