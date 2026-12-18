@@ -1434,7 +1434,7 @@ body.dars-mode .letter-page.listen-step > .steps{ padding-bottom:0; height:auto;
 .listen-step .pre-ill{ max-width:170px }
 @media (max-height:700px){
   /* الصورة تفضل موجودة على ٣٦٠ — صغيرة بس مقروءة */
-  .listen-step .pre-ill{ display:block; max-width:100px; margin:2px auto 4px }
-  .listen-step .sa-ch{ width:140px; height:140px; font-size:88px }
+  .listen-step .pre-ill{ display:block; max-width:88px; margin:0 auto 2px }
+  .listen-step .sa-ch{ width:136px; height:136px; font-size:84px }
   .listen-step .step-h{ font-size:17px; margin:0 0 2px }
 }
