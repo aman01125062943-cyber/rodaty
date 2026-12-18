@@ -1504,3 +1504,11 @@ body.dars-mode .letter-page.mic-step > .steps{ padding-bottom:0; min-height:0 }
 .vm-bar{ display:block; width:8px; height:10px; border-radius:6px; background:var(--teal); transition:height .08s linear }
 .vm-play{ display:block; margin:8px auto 0; min-height:44px; padding:8px 18px; border-radius:16px; border:2px solid #E9D3AE;
   background:#FFFDF7; color:#4A3427; font:900 15px Tajawal,system-ui,sans-serif; cursor:pointer }
+
+/* كارت الفوز بعد خلاص الدرس */
+.win-card{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+  margin:18px auto 0; padding:16px 22px; max-width:300px; border-radius:22px; background:#FFFDF7;
+  border:3px solid #F0DFC4; box-shadow:0 6px 0 #EFE3CF }
+.win-card .wc-star{ font-size:46px; line-height:1 }
+.win-card .wc-t{ font:900 22px Tajawal,system-ui,sans-serif; color:#3E3226 }
+.win-card .wc-s{ font:800 14px Tajawal,system-ui,sans-serif; color:#8A7461 }
