@@ -1777,6 +1777,21 @@ const CURRICULUM = [
     verseSteps.forEach(function (vc) { plan.push(['افهم', vc]); });
     if (stepUnderstand) plan.push(['افهم', stepUnderstand]);
     if (stepWrite) plan.push(['اكتب', stepWrite]);
+    /* خطوة لعبة حقيقية لدروس الأرقام: «عُدّ واضغط الرقم» من game-engine */
+    var numGame = null;
+    if (/^kg1-ar-num-\d\d$/.test(String(ls.id || '')) && window.GameEngine && window.GameEngine.countTap) {
+      numGame = el('div', 'step-card');
+      var numHost = el('div', 'ge-host');
+      numGame.appendChild(numHost);
+      var nmounted = false;
+      numGame.__mount = function () {
+        if (nmounted) return;
+        nmounted = true;
+        try { window.__lessonGame = { data: { start: ls.id } }; } catch (e) {}
+        try { window.GameEngine.countTap(numHost, function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(plan.indexOf(plan.filter(function (x) { return x[1] === numGame; })[0])); }); } catch (e) {}
+      };
+      plan.push(['العب', numGame]);
+    }
     plan.push(['العب واتكلم', stepPlay]);
     plan.forEach(function (pp, i) {
       var kn = KEY_AR[i] || (window.App && App.arNum ? App.arNum(i + 1) : String(i + 1));
@@ -1784,7 +1799,7 @@ const CURRICULUM = [
     });
     if (window.LessonSteps) {
       stepsWrap = LessonSteps({ steps: plan.map(function (pp) { return { node: pp[1] }; }),
-        onStep: function () { if (guideG) guideG.arm(); },
+        onStep: function (i) { if (numGame && plan[i] && plan[i][1] === numGame && numGame.__mount) numGame.__mount(); if (guideG) guideG.arm(); },
         onLast: function () {
           doneBtn.click();
           /* «خلّص الدرس» لازم يوصّل مكان حتى لو المايك مقفول (مفيش انتقال تلقائي ساعتها) */

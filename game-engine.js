@@ -431,5 +431,89 @@
     round();
   }
 
-  window.GameEngine = { listenTarget: listenTarget, listenPicture: listenPicture, lettersWithWords: lettersWithWords };
+
+  /* ---------------- النوع ٣: عُدّ + المس الرقم (دروس الأرقام) ---------------- */
+  function numbersWithItems() {
+    var out = [];
+    try {
+      CURRICULUM.forEach(function (lv) { (lv.subjects || []).forEach(function (su) { (su.books || []).forEach(function (bk) {
+        if (bk.id !== 'kg1-ar-numbers') return;
+        (bk.lessons || []).forEach(function (ls) {
+          if (!ls || !ls.num) return;
+          out.push({ id: ls.id, n: ls.num, digit: ls.digit, emoji: ls.emoji || '⭐', name: (ls.title || '').split('·')[1] || '' });
+        });
+      }); }); });
+    } catch (e) {}
+    return out;
+  }
+  function countTap(host, onDone) {
+    var all = numbersWithItems();
+    if (!all.length) { host.innerHTML = ''; host.appendChild(el('p', 'sub', 'مفيش أرقام محمّلة.')); return; }
+    var LG = window.__lessonGame || {};
+    var startId = (LG.data && LG.data.start) || null;
+    var ROUNDS = 5;
+    var order = all.slice();
+    if (startId) {
+      var si = -1; for (var i = 0; i < order.length; i++) if (order[i].id === startId) si = i;
+      if (si > 0) { var f = order.splice(si, 1)[0]; order.unshift(f); }
+    } else order = shuffle(order);
+    var rounds = order.slice(0, Math.min(ROUNDS, order.length));
+    var st = { i: 0, ok: 0 };
+
+    host.innerHTML = '';
+    var wrap = el('div', 'ge-wrap');
+    wrap.style.cssText = 'position:relative;background:#FFFDF8;border-radius:22px;padding:14px;box-shadow:0 6px 18px rgba(120,90,40,.10);display:flex;flex-direction:column;justify-content:center;min-height:300px';
+    host.appendChild(wrap);
+    var bar = el('div');
+    bar.style.cssText = 'font-size:15px;font-weight:900;color:#8A7358;text-align:center;margin-bottom:8px';
+    wrap.appendChild(bar);
+    var box = el('div');
+    box.style.cssText = 'font-size:30px;line-height:1.6;text-align:center;letter-spacing:6px;direction:rtl;margin-bottom:14px';
+    wrap.appendChild(box);
+    var grid = el('div');
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:10px';
+    wrap.appendChild(grid);
+
+    function round() {
+      bar.textContent = '🧮 عُدّ واضغط الرقم · ' + arNum(Math.min(st.i + 1, rounds.length)) + '/' + arNum(rounds.length);
+      if (st.i >= rounds.length) return finish();
+      var target = rounds[st.i];
+      box.textContent = new Array(target.n + 1).join(target.emoji + ' ');
+      grid.innerHTML = '';
+      var cands = [target.n];
+      while (cands.length < 3) { var v = 1 + Math.floor(Math.random() * 10); if (cands.indexOf(v) < 0) cands.push(v); }
+      shuffle(cands).forEach(function (v) {
+        var b = el('button', 'ge-num', arNum(v));
+        b.type = 'button';
+        b.style.cssText = 'min-height:76px;font-size:34px;font-weight:900;border:3px solid #E9D3AE;border-radius:18px;background:#fff;color:#3E3226;cursor:pointer';
+        b.onclick = function () {
+          if (st.i >= rounds.length) return;
+          var good = v === target.n;
+          b.style.borderColor = good ? '#12A08A' : '#E2694A';
+          if (good) { st.ok++; playClip(['g-tamam']); } else { playClip(['g-aldad']); }
+          Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
+          st.i++;
+          setTimeout(round, good ? 800 : 1200);
+        };
+        grid.appendChild(b);
+      });
+    }
+    function finish() {
+      var card = el('div');
+      card.style.cssText = 'text-align:center;padding:14px 6px';
+      card.appendChild(el('div', null, st.ok >= 4 ? '🏆' : '🌱')).style.fontSize = '52px';
+      card.appendChild(el('h3', null, 'خلصت الأرقام')).style.cssText = 'font-size:22px;font-weight:900;color:#3E3226;margin:6px 0';
+      card.appendChild(el('p', 'sub', 'جبت ' + arNum(st.ok) + ' من ' + arNum(rounds.length) + ' صح')).style.cssText = 'font-size:16px;color:#8A7358;margin:0 0 12px';
+      var b = el('button', 'btn teal', 'تمام');
+      b.type = 'button';
+      b.style.cssText = 'min-height:52px;padding:10px 24px;font-size:19px;font-weight:900;border-radius:16px;border:none;background:#12A08A;color:#fff;box-shadow:0 5px 0 #0B7565;cursor:pointer';
+      b.onclick = function () { if (onDone) onDone('back'); };
+      card.appendChild(b);
+      wrap.innerHTML = ''; wrap.appendChild(card);
+      playClip('g-bravo');
+    }
+    round();
+  }
+
+  window.GameEngine = { listenTarget: listenTarget, listenPicture: listenPicture, countTap: countTap, lettersWithWords: lettersWithWords, numbersWithItems: numbersWithItems };
 })();

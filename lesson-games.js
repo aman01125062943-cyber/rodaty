@@ -10,9 +10,12 @@
       (lv.subjects || []).forEach(function (su) {
         (su.books || []).forEach(function (bk) {
           (bk.lessons || []).forEach(function (ls) {
-            if (!ls || !/^kg[12]-ar-let-\d\d$/.test(String(ls.id))) return;
+            if (!ls) return;
+            var isLet = /^kg[12]-ar-let-\d\d$/.test(String(ls.id));
+            var isNum = /^kg1-ar-num-\d\d$/.test(String(ls.id));
+            if (!isLet && !isNum) return;
             if (ls.games && ls.games.length) return;
-            ls.games = [{ key: 'listen', ch: ls.letter || '' }];
+            ls.games = isLet ? [{ key: 'listen', ch: ls.letter || '' }] : [{ key: 'count', n: ls.num || 0 }];
             n++;
           });
         });
