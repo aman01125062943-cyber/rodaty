@@ -11,11 +11,16 @@
         (su.books || []).forEach(function (bk) {
           (bk.lessons || []).forEach(function (ls) {
             if (!ls) return;
-            var isLet = /^kg[12]-ar-let-\d\d$/.test(String(ls.id));
-            var isNum = /^kg1-ar-num-\d\d$/.test(String(ls.id));
-            if (!isLet && !isNum) return;
+            var id = String(ls.id || '');
             if (ls.games && ls.games.length) return;
-            ls.games = isLet ? [{ key: 'listen', ch: ls.letter || '' }] : [{ key: 'count', n: ls.num || 0 }];
+            if (/^kg[12]-ar-let-\d\d$/.test(id)) { ls.games = [{ key: 'listen' }, { key: 'listenPic' }]; }
+            else if (/^kg1-ar-num-\d\d$/.test(id)) { ls.games = [{ key: 'countTap' }, { key: 'count' }]; }
+            else if (/^pre-let-\d+$/.test(id)) { ls.games = [{ key: 'find' }, { key: 'first' }]; }
+            else if (/^pre-num-\d+$/.test(id)) { ls.games = [{ key: 'count' }, { key: 'order' }]; }
+            else if (/^pre-col-\d+$/.test(id)) { ls.games = [{ key: 'colors' }, { key: 'shapes' }]; }
+            else if (/^pre-skl-\d+$/.test(id)) { ls.games = [{ key: 'tools' }, { key: 'pairs' }]; }
+            else if (/^pre-sur-\d+$/.test(id)) { ls.games = [{ key: 'verse' }, { key: 'memory' }]; }
+            else return;
             n++;
           });
         });

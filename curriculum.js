@@ -1777,6 +1777,25 @@ const CURRICULUM = [
     verseSteps.forEach(function (vc) { plan.push(['افهم', vc]); });
     if (stepUnderstand) plan.push(['افهم', stepUnderstand]);
     if (stepWrite) plan.push(['اكتب', stepWrite]);
+    /* خطوتين لعب لدروس التمهيدي — من نفس محرك الألعاب المسجّل (startGame) */
+    var preGames = [];
+    if (/^pre-/.test(String(ls.id || '')) && Array.isArray(ls.games) && ls.games.length && window.startGame) {
+      ls.games.slice(0, 2).forEach(function (gm) {
+        if (!gm || !gm.key) return;
+        var box = el('div', 'step-card');
+        var h = el('div', 'ge-host');
+        box.appendChild(h);
+        var mounted = false;
+        box.__mount = function () {
+          if (mounted) return;
+          mounted = true;
+          try { window.startGame(gm.key, h, function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(plan.indexOf(plan.filter(function (x) { return x[1] === box; })[0])); }); } catch (e) {}
+        };
+        box.__mountKey = gm.key;
+        preGames.push(box);
+      });
+    }
+
     /* خطوة لعبة حقيقية لدروس الأرقام: «عُدّ واضغط الرقم» من game-engine */
     var numGame = null;
     if (/^kg1-ar-num-\d\d$/.test(String(ls.id || '')) && window.GameEngine && window.GameEngine.countTap) {
@@ -1792,23 +1811,26 @@ const CURRICULUM = [
       };
       plan.push(['العب', numGame]);
     }
-    plan.push([numGame ? 'اتكلم' : 'العب واتكلم', stepPlay]);
+    preGames.forEach(function (box) { plan.push(['العب', box]); });
+    plan.push([(numGame || preGames.length) ? 'اتكلم' : 'العب واتكلم', stepPlay]);
     plan.forEach(function (pp, i) {
       var kn = KEY_AR[i] || (window.App && App.arNum ? App.arNum(i + 1) : String(i + 1));
       pp[1].insertBefore(el('div', 'step-h', kn + ') ' + pp[0]), pp[1].firstChild);
     });
     /* اللعبة بتبني أول ما خطوتها تبان — مش بالاعتماد على نداء الخطوة */
-    if (numGame) {
+    var lazyMount = preGames.slice();
+    if (numGame) lazyMount.push(numGame);
+    if (lazyMount.length) {
       try {
         var _io = new IntersectionObserver(function (es) {
-          es.forEach(function (e) { if (e.isIntersecting && numGame.__mount) numGame.__mount(); });
+          es.forEach(function (e) { if (e.isIntersecting && e.target && e.target.__mount) e.target.__mount(); });
         }, { threshold: 0.15 });
-        _io.observe(numGame);
+        lazyMount.forEach(function (n) { _io.observe(n); });
       } catch (e) {}
     }
     if (window.LessonSteps) {
       stepsWrap = LessonSteps({ steps: plan.map(function (pp) { return { node: pp[1] }; }),
-        onStep: function (i) { if (numGame && plan[i] && plan[i][1] === numGame && numGame.__mount) numGame.__mount(); if (guideG) guideG.arm(); },
+        onStep: function (i) { if (numGame && plan[i] && plan[i][1] === numGame && numGame.__mount) numGame.__mount(); if (plan[i] && plan[i][1] && plan[i][1].__mount) plan[i][1].__mount(); if (guideG) guideG.arm(); },
         onLast: function () {
           doneBtn.click();
           /* «خلّص الدرس» لازم يوصّل مكان حتى لو المايك مقفول (مفيش انتقال تلقائي ساعتها) */
