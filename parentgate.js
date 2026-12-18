@@ -48,8 +48,14 @@
 
   window.ParentGate = {
     ask: function (onPass) { return challenge(onPass); },
-    isUnlocked: function () { return unlocked; }
+    isUnlocked: function () { return unlocked; },
+    lock: function () { unlocked = false; }
   };
+  /* البوابة لكل جلسة: أول ما الطفل يسيب شاشة الأهل، القفل يرجع تاني */
+  window.addEventListener('hashchange', function () {
+    var h = location.hash || '';
+    if (h.indexOf('#/parents') < 0) unlocked = false;
+  });
 
   App.Screens.parents = function () {
     if (unlocked) return inner.apply(App.Screens, arguments);

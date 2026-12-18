@@ -131,6 +131,8 @@ body.home-mode .duelo-card { margin-top: 32px !important; }
   .letter-page{min-height:calc(100vh - 150px);justify-content:flex-start}
   .letter-page .step-card{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
   .letter-page .steps-next{position:static!important;bottom:auto!important;width:min(620px,94vw)!important;margin:12px auto 0!important}
-  .letter-page .dh-test{position:static!important;order:2;margin:14px auto 0!important}
+  .letter-page .dh-test{position:static!important;margin:14px auto 0!important}
+  .letter-page .sa-ch{font-size:110px!important;line-height:1.15}
+  .letter-page .say-along{padding:14px}
   .letter-page .steps-next{order:3}
 }
