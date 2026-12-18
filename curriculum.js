@@ -2123,11 +2123,12 @@ const CURRICULUM = [
       panel.appendChild(el('div', 'hw-grab'));
       panel.appendChild(el('div', 'hw-ptitle', 'بنتعلم في أنهي مستوى؟'));
       CURRICULUM.forEach(function (lv) {
-        var books = 0, subs = (lv.subjects || []).length;
-        (lv.subjects || []).forEach(function (su) { books += (su.books || []).length; });
+        /* الأهل محتاجين يعرفوا الدروس مش عدد الكتب */
+        var subs = (lv.subjects || []).length, lessons = 0;
+        (lv.subjects || []).forEach(function (su) { (su.books || []).forEach(function (bk) { lessons += (bk.lessons || []).length; }); });
         var b = el('button', 'lv-opt' + (lv.id === current ? ' on' : ''));
         b.type = 'button';
-        b.innerHTML = '<b>' + (lv.short || lv.name) + '</b><small>' + arNum(subs) + ' مواد · ' + arNum(books) + ' كتاب</small>' + (lv.id === current ? '<span class="lvo-tick">✓</span>' : '');
+        b.innerHTML = '<b>' + (lv.short || lv.name) + '</b><small class="lv-count">' + arNum(subs) + ' مواد · ' + arNum(lessons) + ' درس</small>' + (lv.id === current ? '<span class="lvo-tick">✓</span>' : '');
         b.onclick = function () {
           if (lv.id !== current) {
             state.curLevel = lv.id;
