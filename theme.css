@@ -1386,9 +1386,9 @@ body.praising .steps-dots{ opacity:0; transition:opacity .15s }
 
 /* خطوة الكتابة: كل حاجة تبان من غير سكرول، والزرار تحت الكانفس مش فوقه */
 .writing-step .pre-ill, .listen-step .pre-ill{ width:calc(100vw - 32px); max-width:none; margin:2px auto 4px }
-.writing-step .pre-ill img, .listen-step .pre-ill img{ width:100%; height:auto; max-height:30vh; object-fit:contain; display:block; border-radius:16px }
+.writing-step .pre-ill img, .listen-step .pre-ill img{ width:auto; max-width:100%; height:auto; max-height:26vh; aspect-ratio:auto; object-fit:contain; display:block; border-radius:16px; margin:0 auto }
 .writing-step .tp-note{ display:none }          /* تعليمة واحدة بس */
-.writing-step .tp-canvas{ height:clamp(110px, 20vh, 200px) }
+.writing-step .tp-canvas{ height:clamp(100px, 15vh, 160px) }
 .writing-step .tp-card{ margin:6px 0 8px; padding:10px }
 /* الزرار يفضل ملزوق تحت الكارت ومسنود على آخر الشاشة — مفيش فراغ في النص */
 .writing-step .steps-next{ position:static; margin-top:6px }
@@ -1397,8 +1397,7 @@ body.dars-mode .letter-page.writing-step > .steps{ padding-bottom:0; height:auto
 
 @media (max-height:700px){
   /* 360: الصورة تتشال خالص (أقل من 64px = طابع بريد) والحرف الباهت جوه الكانفس بيفي بالغرض */
-  .writing-step .pre-ill{ display:none }
-  .writing-step .tp-canvas{ height:clamp(110px, 18vh, 160px); min-height:0 }
+  .writing-step .tp-canvas{ height:clamp(100px, 14vh, 120px); min-height:0 }
   .writing-step .tp-head{ display:none }
   .writing-step .step-h{ margin:2px 0 4px }
   .writing-step .steps-dots{ margin:4px 0 6px }
