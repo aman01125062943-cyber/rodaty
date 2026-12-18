@@ -38,7 +38,10 @@ const CURRICULUM = [
         books: [
           { id: 'kg1-ar-letters', name: 'حروفي الجميلة — المستوى الأول',
             author: 'دار روان', term: 'سلسلة تعلم معنا', emoji: '📗', color: 'coral', games: [],
-            lessons: (typeof AR_LESSONS_KG1 !== 'undefined' ? AR_LESSONS_KG1 : []) }
+            lessons: (typeof AR_LESSONS_KG1 !== 'undefined' ? AR_LESSONS_KG1 : []) },
+          { id: 'mawadi', name: 'مواضع الحروف — أول ووسط وآخر',
+            author: 'عالم حمزة', term: '١٠ حروف · مكان الحرف في الكلمة',
+            emoji: '🧩', color: 'purple', games: [] }
         ]
       },
       {
@@ -112,6 +115,9 @@ const CURRICULUM = [
         books: [
           { id: 'kg2-ar-numbers', name: 'أرقامي الجميلة — المستوى الثاني',
             author: 'دار روان', term: 'سلسلة تعلم معنا', emoji: '📒', color: 'sun', games: [] },
+          { id: 'hisab', name: 'حسابي — جمع وطرح',
+            author: 'عالم حمزة', term: '٤ دروس · جمع وطرح لحد ١٠',
+            emoji: '➕', color: 'teal', games: [] },
           { id: 'arqami2', name: 'أرقامي ٢', author: 'دار حفص', term: 'المستوى الثاني',
             emoji: '📕', color: 'coral',
             /* حلقات اليوتيوب: مفتاح اللعبة ← معرّف الفيديو. فاضي = مفيش زرار */

@@ -14,7 +14,7 @@ const EN_ALPHABET = [
   { ch: 'J', snd: '/dʒ/', w: [['jam', "<svg viewBox='0 0 64 64' width='40' height='40' aria-hidden='true' style='vertical-align:middle'><rect x='16' y='20' width='32' height='34' rx='5' fill='#F2B705' stroke='#C98F00' stroke-width='2'/><rect x='20' y='26' width='24' height='16' rx='3' fill='#D8362A'/><text x='32' y='39' font-size='9' font-weight='700' text-anchor='middle' fill='#fff' font-family='sans-serif'>jam</text><rect x='13' y='12' width='38' height='10' rx='4' fill='#C0392B'/><rect x='13' y='12' width='38' height='4' rx='2' fill='#E74C3C'/></svg>"], ['juice', '🧃']] },
   { ch: 'K', snd: '/k/', w: [['kite', '🪁'], ['key', '🔑']] },
   { ch: 'L', snd: '/l/', w: [['lion', '🦁'], ['lemon', '🍋']] },
-  { ch: 'M', snd: '/m/', w: [['moon', '🌙'], ['milk', '🥛']] },
+  { ch: 'M', snd: '/m/', w: [['moon', '🌙'], ['mouse', '🐭']] },
   { ch: 'N', snd: '/n/', w: [['nose', '👃'], ['nest', '🪺']] },
   { ch: 'O', snd: '/ɒ/', w: [['orange', '🍊'], ['owl', '🦉']] },
   { ch: 'P', snd: '/p/', w: [['pencil', '✏️'], ['pizza', '🍕']] },
