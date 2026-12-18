@@ -1442,7 +1442,7 @@ body.dars-mode .letter-page.listen-step > .steps{ padding-bottom:0; height:auto;
 
 @media (max-height:700px){
   /* الصورة تفضل موجودة على ٣٦٠ — صغيرة بس مقروءة */
-  .listen-step .sa-ch{ width:80px; height:80px; font-size:50px }
+  .listen-step .sa-ch{ width:76px; height:76px; font-size:48px }
   .listen-step .crumbs{ display:none }
   .listen-step .step-h{ display:none }
   .listen-step .steps-dots{ margin:0 0 2px }
