@@ -556,6 +556,19 @@ const CURRICULUM = [
     return w;
   }
 
+  /* يقسّم نص السورة لخطوات: كل خطوة فيها عدد آيات محدد */
+  function ayahChunks(txt, per) {
+    var marks = [], re = /\uFD3F[\u0660-\u0669]+\uFD3E/g, m;
+    while ((m = re.exec(txt))) marks.push(m.index + m[0].length);
+    if (!marks.length) return [txt];
+    var out = [], start = 0, count = 0;
+    for (var i = 0; i < marks.length; i++) {
+      count++;
+      if (count === per) { out.push(txt.slice(start, marks[i]).trim()); start = marks[i]; count = 0; }
+    }
+    if (start < txt.length) out.push(txt.slice(start).trim());
+    return out;
+  }
   function blockEl(b, aud) {
     if (b.t === 'p') {
       if (b.lines && b.lines.length) return kidLines(b);
@@ -1617,11 +1630,11 @@ const CURRICULUM = [
       }).catch(function () {});
     } else { all.style.display = 'none'; }
 
-    /* ٢) افهم — الأسطر القصيرة (سطر واحد في المرة) */
-    var stepUnderstand = null;
+    /* ٢) افهم — الآيات آيتين في كل خطوة (نص كبير، من غير سكرول) */
+    var stepUnderstand = null, verseSteps = [];
     if ((ls.blocks || []).length) {
-      stepUnderstand = el('div', 'step-card');
       var vIdx = {};
+      var mainCard = null;
       ls.blocks.forEach(function (b) {
         var aud = null;
         if (b.t === 'verse' && window.SURAHS) {
@@ -1632,8 +1645,18 @@ const CURRICULUM = [
             aud = { sura: sd.n, ayah: vIdx[sd.n] };
           }
         }
-        stepUnderstand.appendChild(blockEl(b, aud));
+        if (b.t === 'verse' && /\uFD3F/.test(String(b.x || ''))) {
+          ayahChunks(String(b.x), 2).forEach(function (chunk) {
+            var card = el('div', 'step-card step-verse');
+            card.appendChild(blockEl({ t: 'verse', ref: b.ref, x: chunk }, aud));
+            verseSteps.push(card);
+          });
+          return;
+        }
+        if (!mainCard) mainCard = el('div', 'step-card');
+        mainCard.appendChild(blockEl(b, aud));
       });
+      if (mainCard) stepUnderstand = mainCard;
     }
 
     /* ٣) اكتب — اللوحة */
@@ -1698,6 +1721,7 @@ const CURRICULUM = [
     /* تركيب الخطوات وترقيمها بالترتيب الحقيقي */
     var plan = [];
     if (hasAudio) plan.push(['اسمع', stepListen]);
+    verseSteps.forEach(function (vc) { plan.push(['افهم', vc]); });
     if (stepUnderstand) plan.push(['افهم', stepUnderstand]);
     if (stepWrite) plan.push(['اكتب', stepWrite]);
     plan.push(['العب واتكلم', stepPlay]);
