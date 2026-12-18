@@ -1368,7 +1368,8 @@ body.praising .steps-dots{ opacity:0; transition:opacity .15s }
 
 /* حضور الشخصية في الألعاب: صغيرة في الحافة، مش بتاخد لمس */
 .level-kid.is-parked{ width:56px; height:74px; left:6px; top:42%; bottom:auto; opacity:.95; transform:none; pointer-events:none }
-.level-kid.is-parked.is-on{ animation:lk-wave .5s ease-in-out 2 }
+/* مفيش تدوير: التدوير بيكبّر المستطيل ١٢px وبيزح الشخصية على الحد */
+.level-kid.is-parked.is-on{ animation:none; transform:none }
 @keyframes lk-wave{ 0%,100%{transform:rotate(0)} 30%{transform:rotate(-7deg)} 60%{transform:rotate(5deg)} }
 
 /* فقاعة كلام الشخصية — بديل التوست العائم */

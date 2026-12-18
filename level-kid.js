@@ -120,8 +120,8 @@
     var list = blockers();
     var mid = r.top + r.height / 2 - bh / 2;
     var cands = [
+      { cls: 'on-top',    left: r.left,       top: r.top - bh - 8 },
       { cls: 'on-side',   left: r.right + 10, top: mid },
-      { cls: 'on-top',    left: r.left,       top: r.top - bh - 10 },
       { cls: 'on-side',   left: r.left - bw - 10, top: mid },
       { cls: 'on-bottom', left: r.left,       top: r.bottom + 10 },
       { cls: 'on-top',    left: r.right - bw, top: r.top - bh - 10 },
