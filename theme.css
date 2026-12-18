@@ -1397,10 +1397,12 @@ body.dars-mode .letter-page.writing-step > .steps{ padding-bottom:0; height:auto
 
 @media (max-height:700px){
   /* 360: الصورة تتشال خالص (أقل من 64px = طابع بريد) والحرف الباهت جوه الكانفس بيفي بالغرض */
-  .writing-step .tp-canvas{ height:clamp(100px, 14vh, 120px); min-height:0 }
+  .writing-step .tp-canvas{ height:96px; min-height:0 }
   .writing-step .tp-head{ display:none }
-  .writing-step .step-h{ margin:2px 0 4px }
-  .writing-step .steps-dots{ margin:4px 0 6px }
+  .writing-step .step-h{ margin:0 0 2px }
+  .writing-step .steps-dots{ margin:2px 0 4px }
+  .writing-step .pre-ill img, .listen-step .pre-ill img{ max-height:16vh }
+  .writing-step .pre-ill, .listen-step .pre-ill{ margin:0 auto 2px }
 }
 
 /* شاشة الدرس: الحشو السفلي على قد التاب بار بالظبط — مش ١٢٤px زيادة */
@@ -1420,7 +1422,6 @@ body.game-mode::after{ display:none !important }
 body.game-mode .eng{ max-height:calc(100dvh - 210px); overflow:hidden }
 
 /* خطوة «اسمع»: صورة أصغر + كارت حرف أصغر — الشاشة كلها من غير سكرول */
-.listen-step .pre-ill{ max-width:150px; margin:2px auto 4px }
 .listen-step .say-along{ padding:8px 10px; margin:4px auto 2px; gap:4px; flex-direction:column }
 .listen-step .sa-ch{ width:96px; height:96px; font-size:76px; border-radius:18px }
 .listen-step .sa-h{ font-size:14px }
@@ -1434,6 +1435,8 @@ body.dars-mode .letter-page.listen-step > .steps{ padding-bottom:0; height:auto;
 
 @media (max-height:700px){
   /* الصورة تفضل موجودة على ٣٦٠ — صغيرة بس مقروءة */
-  .listen-step .sa-ch{ width:136px; height:136px; font-size:84px }
-  .listen-step .step-h{ font-size:17px; margin:0 0 2px }
+  .listen-step .sa-ch{ width:104px; height:104px; font-size:64px }
+  .listen-step .step-h{ font-size:16px; margin:0 0 2px }
+  .listen-step .steps-dots{ margin:2px 0 4px }
+  .listen-step .say-again{ margin:2px auto 0 }
 }
