@@ -12,6 +12,10 @@
   var BY_ROUTE = {
     '': 'home',
     'home': 'home',
+    /* شاشات بتتفتح لوحدها مع الفتحة — تتحسب home مش شاشة تانية */
+    'welcome': 'home',
+    'kid': 'home',
+    'splash': 'home',
     'games': 'games',
     'game': 'games',
     'videos': 'videos',
@@ -33,7 +37,8 @@
   /* وسم التحقق الداخلي: ?instinct_verify=1 — بيتقرأ من اللينك ويتخزن مع الجلسة */
   function isVerify() {
     try {
-      if (/[?&](?:instinct_verify=1|src=instinct_verify)\b/.test(location.search || '')) { sessionStorage.setItem('an_verify', '1'); return true; }
+      var q = (location.search || '') + '&' + (location.hash || '');
+      if (/[?&#](?:instinct_verify=1|src=instinct_verify)\b/.test(q)) { sessionStorage.setItem('an_verify', '1'); return true; }
       return sessionStorage.getItem('an_verify') === '1';
     } catch (e) { return false; }
   }
