@@ -50,7 +50,8 @@
         w = Math.round(h * 0.75);
       }
       box.style.width = w + 'px'; box.style.height = h + 'px';
-      var top = Math.min(tabTop - h - 4, Math.max(eng.bottom + 4, eng.bottom + 4));
+      /* الشخصية تحت خالص عشان الفقاعة فوق راسها تلاقي مكان بين اللوحة والراس */
+      var top = Math.max(eng.bottom + 4, tabTop - h - 6);
       box.style.left = '10px'; box.style.top = Math.round(Math.max(headBottom + 4, top)) + 'px'; box.style.bottom = 'auto';
       return;
     }
