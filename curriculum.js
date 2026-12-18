@@ -1542,7 +1542,14 @@ const CURRICULUM = [
         if (mounted) return;
         mounted = true;
         try { window.__lessonGame = { data: { start: ls.id } }; } catch (e) {}
-        try { window.GameEngine.listenTarget(gameHost, function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3); }); } catch (e) {}
+        var finishAll = function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3); };
+        try {
+          window.GameEngine.listenTarget(gameHost, function () {
+            /* بعد جولة الحروف: جولة الصور في نفس المكان */
+            if (window.GameEngine.listenPicture) { gameHost.innerHTML = ''; window.GameEngine.listenPicture(gameHost, finishAll); }
+            else finishAll();
+          });
+        } catch (e) { finishAll(); }
       };
     }
 

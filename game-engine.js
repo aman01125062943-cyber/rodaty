@@ -332,5 +332,102 @@
     try { obs.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
   }
 
-  window.GameEngine = { listenTarget: listenTarget, lettersWithWords: lettersWithWords };
+
+  /* ---------------- النوع ٢: اسمع + المس الصورة ---------------- */
+  function imgFor(item) {
+    /* صور الدروس محفوظة كلها في assets/img/kg1/ بنفس معرّف الدرس */
+    return 'assets/img/kg1/' + item.id + '.webp';
+  }
+  function listenPicture(host, onDone) {
+    var all = lettersWithWords().filter(function (x) { return x.id; });
+    if (!all.length) { host.innerHTML = ''; host.appendChild(el('p', 'sub', 'مفيش صور محمّلة.')); return; }
+    var LG = window.__lessonGame || {};
+    var startId = (LG.data && LG.data.start) || null;
+    var ROUNDS = 5;
+    var order = all.slice();
+    if (startId) {
+      var si = -1;
+      for (var i = 0; i < order.length; i++) if (order[i].id === startId) si = i;
+      if (si > 0) { var f = order.splice(si, 1)[0]; order.unshift(f); }
+    } else { order = shuffle(order); }
+    var rounds = order.slice(0, Math.min(ROUNDS, order.length));
+    var st = { i: 0, ok: 0 };
+
+    host.innerHTML = '';
+    var wrap = el('div', 'ge-wrap');
+    wrap.style.cssText = 'position:relative;background:#FFFDF8;border-radius:22px;padding:14px;box-shadow:0 6px 18px rgba(120,90,40,.10)';
+    host.appendChild(wrap);
+    var top = el('div');
+    top.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px';
+    var bar = el('div');
+    bar.style.cssText = 'font-size:15px;font-weight:900;color:#8A7358';
+    top.appendChild(bar);
+    wrap.appendChild(top);
+    var ask = el('div');
+    ask.style.cssText = 'display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:12px';
+    wrap.appendChild(ask);
+    var grid = el('div');
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:10px';
+    wrap.appendChild(grid);
+
+    function drawBar() { bar.textContent = '🖼️ اسمع والمس الصورة · ' + arNum(Math.min(st.i + 1, rounds.length)) + '/' + arNum(rounds.length); }
+
+    function round() {
+      drawBar();
+      if (st.i >= rounds.length) return finish();
+      var target = rounds[st.i];
+      ask.innerHTML = '';
+      var t = el('div', null, target.word);
+      t.style.cssText = 'font-size:26px;font-weight:900;color:#3E3226';
+      ask.appendChild(t);
+      var sp = el('button', 'btn sun sm', '🔊');
+      sp.type = 'button';
+      sp.style.cssText = 'min-height:48px;min-width:48px;border-radius:14px;border:none;background:#F2C14E;font-size:20px;cursor:pointer';
+      sp.onclick = function () { playClip([target.wordClip, target.clip]); };
+      ask.appendChild(sp);
+      grid.innerHTML = '';
+      var others = shuffle(all.filter(function (x) { return x.ch !== target.ch; })).slice(0, 2);
+      shuffle([target].concat(others)).forEach(function (item) {
+        var b = el('button', 'ge-pic');
+        b.type = 'button';
+        b.style.cssText = 'padding:0;border:3px solid #E9D3AE;border-radius:16px;background:#fff;overflow:hidden;cursor:pointer;aspect-ratio:1/1';
+        var im = document.createElement('img');
+        im.src = imgFor(item);
+        im.alt = '';
+        im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
+        b.appendChild(im);
+        b.onclick = function () {
+          if (st.i >= rounds.length) return;
+          var good = item.ch === target.ch;
+          b.style.borderColor = good ? '#12A08A' : '#E2694A';
+          if (good) { st.ok++; playClip(['g-tamam']); }
+          Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
+          st.i++;
+          setTimeout(round, good ? 800 : 1200);
+        };
+        grid.appendChild(b);
+      });
+      playClip([target.wordClip, target.clip]);
+    }
+
+    function finish() {
+      var card = el('div');
+      card.style.cssText = 'text-align:center;padding:18px 6px';
+      card.appendChild(el('div', null, st.ok >= 4 ? '🏆' : '🌱')).style.fontSize = '52px';
+      card.appendChild(el('h3', null, 'خلصت الصور')).style.cssText = 'font-size:22px;font-weight:900;color:#3E3226;margin:6px 0';
+      card.appendChild(el('p', 'sub', 'جبت ' + arNum(st.ok) + ' من ' + arNum(rounds.length) + ' صح')).style.cssText = 'font-size:16px;color:#8A7358;margin:0 0 12px';
+      var b = el('button', 'btn teal', 'تمام');
+      b.type = 'button';
+      b.style.cssText = 'min-height:52px;padding:10px 24px;font-size:19px;font-weight:900;border-radius:16px;border:none;background:#12A08A;color:#fff;box-shadow:0 5px 0 #0B7565;cursor:pointer';
+      b.onclick = function () { if (onDone) onDone('back'); };
+      card.appendChild(b);
+      wrap.innerHTML = '';
+      wrap.appendChild(card);
+      playClip('g-bravo');
+    }
+
+    round();
+  }
+
+  window.GameEngine = { listenTarget: listenTarget, listenPicture: listenPicture, lettersWithWords: lettersWithWords };
 })();
