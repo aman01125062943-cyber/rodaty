@@ -38,6 +38,7 @@ const CURRICULUM = [
         books: [
           { id: 'kg1-ar-letters', name: 'حروفي الجميلة — المستوى الأول',
             author: 'دار روان', term: 'سلسلة تعلم معنا', emoji: '📗', color: 'coral', games: [],
+            orderNote: 'الدروس ١–١٠ بترتيب منهج وزارة التربية والتعليم — KG1 الترم الأول · الباقي إضافة من عالم حمزة',
             lessons: (typeof AR_LESSONS_KG1 !== 'undefined' ? AR_LESSONS_KG1 : []) },
           { id: 'mawadi', name: 'مواضع الحروف — أول ووسط وآخر',
             author: 'عالم حمزة', term: '١٠ حروف · مكان الحرف في الكلمة',
@@ -2284,6 +2285,7 @@ const CURRICULUM = [
     var main = el('div', 'bh-main');
     main.appendChild(el('div', 'bh-name', bk.name));
     main.appendChild(el('div', 'bh-meta', bk.author + ' · ' + bk.term));
+    if (bk.orderNote) main.appendChild(el('div', 'bh-note', bk.orderNote));
     head.appendChild(main);
     var les = (bk.lessons || []).length;
     head.appendChild(el('div', 'bh-badge',

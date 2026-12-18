@@ -184,3 +184,6 @@ body.home-mode .duelo-card { margin-top: 32px !important; }
 
 /* «بعدين» أهدى من «خلصت»: مخرج مش مسار */
 .tp-later{border:0;background:transparent;color:#8A7F6B;font-family:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;padding:6px 8px;opacity:.85}
+
+/* سطر المصدر: بيقول لحدود المنهج بالظبط — من غير ما ندّعي أكتر من اللي عندنا */
+.bh-note{font-size:11.5px;line-height:1.5;color:#6B5B4B;background:#FFF9EE;border:1px solid #E8D9BE;border-radius:8px;padding:4px 8px;margin-top:5px;max-width:34ch}
