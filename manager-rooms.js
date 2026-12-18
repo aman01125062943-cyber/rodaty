@@ -1,0 +1,217 @@
+/* لوحة الحضانة — القاعات: إنشاء/تعديل/حذف قاعة، معلمات القاعة، أطفالها */
+(function () {
+  'use strict';
+  var M = window.Mgr;
+  if (!M) return;
+  M.screens = M.screens || {};
+  var h = M.h, btn = M.btn, ar = M.ar;
+
+  M.screens.rooms = function (main) {
+    var wrap = h('div', 'm-screen');
+    var db = M.db;
+    var isMgr = M.isManager();
+
+    /* ---- الهيدر ---- */
+    var bar = h('div', 'm-bar');
+    bar.appendChild(h('h1', 'm-h1', '🏫 القاعات'));
+    var count = h('span', 'm-count', '');
+    bar.appendChild(count);
+    if (isMgr) {
+      var addBtn = btn('+ قاعة جديدة', 'teal', function () { newClass(); });
+      bar.appendChild(addBtn);
+    }
+    bar.appendChild(h('div', 'm-bar-sp'));
+    wrap.appendChild(bar);
+
+    var cols = h('div', 'm-cols');
+    var aside = h('div', 'm-aside');
+    var list = h('div', 'm-list');
+    list.id = 'm-rooms-list';
+    aside.appendChild(list);
+    var detail = h('div', 'm-detail');
+    detail.id = 'm-rooms-detail';
+    cols.appendChild(aside);
+    cols.appendChild(detail);
+    wrap.appendChild(cols);
+
+    function newClass() {
+      var ov = h('div', 'm-ov');
+      var box = h('div', 'm-box');
+      box.appendChild(h('div', 'm-box-t', 'قاعة جديدة'));
+      var name = M.input({ placeholder: 'اسم القاعة (مثال: أ)' });
+      var level = M.select(M.levels().map(function (l) { return { id: l.id, name: l.name }; }), 'pre');
+      box.appendChild(M.field('اسم القاعة', name));
+      box.appendChild(M.field('المستوى', level));
+      var row = h('div', 'm-box-b');
+      row.appendChild(btn('أضيفي', 'teal', function () {
+        db.createClass({ name: name.value, level: level.value }).then(function (c) {
+          ov.remove();
+          M.state.classId = c.id;
+          M.toast('اتعملت قاعة «' + c.name + '»');
+          load();
+        }).catch(M.errBox);
+      }));
+      row.appendChild(btn('إلغاء', 'ghost', function () { ov.remove(); }));
+      box.appendChild(row);
+      ov.appendChild(box);
+      document.body.appendChild(ov);
+      name.focus();
+    }
+
+    function load() {
+      db.classes().then(function (classes) {
+        count.textContent = ar(classes.length) + ' قاعة';
+        list.innerHTML = '';
+        if (!classes.length) {
+          list.appendChild(h('div', 'm-empty', 'مفيش قاعات لسه — ابدأي بـ«قاعة جديدة».'));
+          detail.innerHTML = '';
+          return;
+        }
+        var cur = M.state.classId;
+        if (!cur || !classes.some(function (c) { return c.id === cur; })) cur = classes[0].id;
+        M.state.classId = cur;
+        classes.forEach(function (c) {
+          var b = h('button', 'm-cls' + (c.id === cur ? ' on' : ''));
+          b.type = 'button';
+          b.innerHTML =
+            '<span class="m-cls-n">' + c.name + '</span>' +
+            '<span class="m-cls-m">' + M.levelName(c.level) + ' · ' + ar(c.children_count) + ' طفل' +
+            (c.teacher ? ' · ' + c.teacher : '') + '</span>';
+          b.onclick = function () { M.state.classId = c.id; load(); };
+          list.appendChild(b);
+        });
+        detailFor(classes.filter(function (c) { return c.id === cur; })[0], classes);
+      }).catch(M.errBox);
+    }
+
+    function detailFor(c, classes) {
+      detail.innerHTML = '';
+      if (!c) return;
+      var head = h('div', 'm-detail-head');
+      var ttl = h('div', 'm-detail-ttl');
+      ttl.appendChild(h('b', null, 'قاعة ' + c.name));
+      ttl.appendChild(h('span', null, M.levelName(c.level) + ' · ' + ar(c.children_count) + ' طفل · ' + ar(c.teachers_count) + ' معلمة'));
+      head.appendChild(ttl);
+
+      if (isMgr) {
+        head.appendChild(btn('تعديل الاسم', 'ghost sm', function () {
+          var n = window.prompt('اسم القاعة', c.name);
+          if (n == null) return;
+          db.renameClass(c.id, n).then(function () { M.toast('اتغيّر الاسم'); load(); }).catch(M.errBox);
+        }));
+        head.appendChild(btn('حذف القاعة', 'danger sm', function () {
+          M.confirm('أحذف قاعة «' + c.name + '»؟ هيتشال معاها ' + ar(c.children_count) + ' طفل ودرجاتهم.', function () {
+            db.deleteClass(c.id).then(function () {
+              M.state.classId = null;
+              M.toast('اتحذفت');
+              load();
+            }).catch(M.errBox);
+          }, 'أيوه، احذفي');
+        }));
+      }
+      detail.appendChild(head);
+
+      /* ---- المعلمات ---- */
+      var tCard = h('section', 'm-card');
+      tCard.appendChild(h('h2', 'm-h2', '👩‍🏫 معلمات القاعة'));
+      var tList = h('div', 'm-rows');
+      tCard.appendChild(tList);
+      db.teachers(c.id).then(function (ts) {
+        tList.innerHTML = '';
+        if (!ts.length) tList.appendChild(h('div', 'm-empty sm', 'مفيش معلمة على القاعة دي'));
+        ts.forEach(function (t) {
+          var r = h('div', 'm-row');
+          r.appendChild(h('div', 'm-row-main', '<b>' + t.name + '</b><span>' + (t.phone || 'من غير رقم') + '</span>'));
+          if (isMgr) r.appendChild(btn('شيل', 'ghost sm', function () {
+            db.removeTeacher(t.id).then(load).catch(M.errBox);
+          }));
+          tList.appendChild(r);
+        });
+      });
+      if (isMgr) {
+        var tForm = h('div', 'm-form');
+        var tName = M.input({ placeholder: 'اسم المعلمة' });
+        var tPhone = M.input({ placeholder: 'الموبايل (اختياري)', inputmode: 'tel' });
+        var tPin = M.input({ placeholder: 'رمز دخولها', inputmode: 'numeric' });
+        tForm.appendChild(tName); tForm.appendChild(tPhone); tForm.appendChild(tPin);
+        tForm.appendChild(btn('ضيفي معلمة', 'teal sm', function () {
+          db.addTeacher({ class_id: c.id, name: tName.value, phone: tPhone.value, pin: tPin.value || '0000' })
+            .then(function () { tName.value = tPhone.value = tPin.value = ''; M.toast('اتضافت'); load(); })
+            .catch(M.errBox);
+        }));
+        tCard.appendChild(tForm);
+      }
+      detail.appendChild(tCard);
+
+      /* ---- الأطفال ---- */
+      var kCard = h('section', 'm-card');
+      var kHead = h('div', 'm-card-head');
+      kHead.appendChild(h('h2', 'm-h2', '🧒 أطفال القاعة'));
+      var kCount = h('span', 'm-count', '');
+      kHead.appendChild(kCount);
+      kCard.appendChild(kHead);
+
+      var table = h('table', 'm-table');
+      table.innerHTML = '<thead><tr><th>الاسم</th><th>المستوى</th><th>القاعة</th><th></th></tr></thead>';
+      var tbody = h('tbody');
+      table.appendChild(tbody);
+      kCard.appendChild(table);
+
+      var kForm = h('div', 'm-form');
+      var kName = M.input({ placeholder: 'اسم الطفل' });
+      var kClass = M.select(classes.map(function (x) { return { id: x.id, name: 'قاعة ' + x.name }; }), c.id);
+      var kLevel = M.select(M.levels().map(function (l) { return { id: l.id, name: l.name }; }), c.level || 'pre');
+      kForm.appendChild(kName); kForm.appendChild(kClass); kForm.appendChild(kLevel);
+      kForm.appendChild(btn('+ ضيفي طفل', 'teal sm', function () {
+        db.addChild({ name: kName.value, class_id: kClass.value, level: kLevel.value })
+          .then(function () { kName.value = ''; M.toast('اتضاف'); load(); })
+          .catch(M.errBox);
+      }));
+      kCard.appendChild(kForm);
+      detail.appendChild(kCard);
+
+      db.children(c.id).then(function (kids) {
+        kCount.textContent = ar(kids.length) + ' طفل';
+        tbody.innerHTML = '';
+        if (!kids.length) {
+          var tr = h('tr');
+          var td = h('td', 'm-empty sm', 'مفيش أطفال في القاعة دي');
+          td.colSpan = 4;
+          tr.appendChild(td); tbody.appendChild(tr);
+          return;
+        }
+        kids.forEach(function (k) {
+          var tr = h('tr');
+          var tdN = h('td', null, k.name); tdN.dataset.l = 'الاسم';
+          var tdL = h('td', null, M.levelName(k.level)); tdL.dataset.l = 'المستوى';
+          var cl = classes.filter(function (x) { return x.id === k.class_id; })[0];
+          var tdC = h('td', null, cl ? cl.name : ''); tdC.dataset.l = 'القاعة';
+          var tdA = h('td', 'm-acts'); tdA.dataset.l = '';
+          var mv = M.select(classes.map(function (x) { return { id: x.id, name: 'قاعة ' + x.name }; }), k.class_id, { 'aria-label': 'نقل الطفل' });
+          mv.className = 'm-input m-input-sm m-move';
+          mv.onchange = function () {
+            db.updateChild(k.id, { class_id: mv.value }).then(function () { M.toast('اتنقل'); load(); }).catch(M.errBox);
+          };
+          tdA.appendChild(mv);
+          var ren = btn('✏️', 'm-icon', function () {
+            var n = window.prompt('اسم الطفل', k.name);
+            if (n == null) return;
+            db.updateChild(k.id, { name: n }).then(load).catch(M.errBox);
+          }, { title: 'تعديل الاسم', 'aria-label': 'تعديل الاسم' });
+          tdA.appendChild(ren);
+          var del = btn('🗑', 'm-icon danger', function () {
+            M.confirm('أحذف «' + k.name + '» من القاعة؟', function () {
+              db.deleteChild(k.id).then(function () { M.toast('اتحذف'); load(); }).catch(M.errBox);
+            });
+          }, { title: 'حذف', 'aria-label': 'حذف' });
+          tdA.appendChild(del);
+          tr.appendChild(tdN); tr.appendChild(tdL); tr.appendChild(tdC); tr.appendChild(tdA);
+          tbody.appendChild(tr);
+        });
+      }).catch(M.errBox);
+    }
+
+    load();
+    return wrap;
+  };
+})();
