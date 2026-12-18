@@ -992,7 +992,7 @@ const CURRICULUM = [
     bar.appendChild(t); bar.appendChild(s2); bar.appendChild(stay);
     /* جوه التدفق تحت المحتوى مباشرة: مفيش أي تغطية، والصفحة بتعمل سكرول ليه */
     host.appendChild(bar);
-    setTimeout(function () { pinNext(host, 5, '.next-bar'); }, 60);
+    setTimeout(function () { pinNext(host, 10, '.next-bar'); }, 200);
     /* الشخصية والفقاعة بيخلصوا شغلهم هنا — الشريط أهم وميلمسهمش */
     try { if (window.LevelKid) LevelKid.hide(); } catch (e) {}
     /* الزرار الأساسي بيختفي بعد ما الدرس يخلص — الشريط بياخد مكانه */
