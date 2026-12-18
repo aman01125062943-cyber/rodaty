@@ -976,11 +976,9 @@ const CURRICULUM = [
     try { if (window.LevelKid) LevelKid.hide(); } catch (e) {}
     /* الزرار الأساسي بيختفي بعد ما الدرس يخلص — الشريط بياخد مكانه */
     try { var _nx = host.querySelector('.steps-next'); if (_nx) _nx.style.display = 'none'; } catch (e) {}
-    /* الدرس خلص: المايك والتخطي ملهمش لازمة، والشريط بياخد مكانهم */
+    /* الدرس خلص: التخطي بس بيختفي (الشريط بياخد مكانه). المايك بيفضل ظاهر عشان الإرشاد فوقه يبقى له معنى */
     try {
-      ['.mic-card', '.mic-skip', '.mic-round'].forEach(function (q) {
-        Array.prototype.forEach.call(document.querySelectorAll(q), function (e) { e.style.display = 'none'; });
-      });
+      Array.prototype.forEach.call(document.querySelectorAll('.mic-skip'), function (e) { e.style.display = 'none'; });
     } catch (e) {}
     setTimeout(function () { try { bar.scrollIntoView({ block: 'end' }); } catch (e) {} }, 60);
     function stop() {
