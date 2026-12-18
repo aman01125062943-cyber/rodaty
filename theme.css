@@ -1569,3 +1569,10 @@ body.dars-mode .letter-page.mic-step > .steps{ padding-bottom:0; min-height:0 }
 .has-verse .dars-head .dh-e{ font-size:26px }
 .has-verse .dars-head .dh-t{ font-size:18px }
 .has-verse .dars-head .dh-k{ font-size:11px; padding:2px 10px; min-width:40px }
+
+/* كارت الآيات يمتد ويوسّط النص، والكلام يمين زي الصفحة، وعلامة الآية أهدى من الكلمة */
+.has-verse .steps-body{ display:flex; flex-direction:column }
+.has-verse .step-verse{ flex:1 1 auto; display:flex; flex-direction:column; justify-content:center }
+.has-verse .step-verse .blk-verse{ flex:1 1 auto; display:flex; flex-direction:column; justify-content:center; margin-bottom:0 }
+.blk-verse .blk-txt{ text-align:right; text-align-last:right }
+.ayah-num{ font-size:.85em; color:#9C8B78; font-weight:400; white-space:nowrap }
