@@ -112,7 +112,7 @@
             db.importAll(data).then(function () {
               M.state.classId = null; M.state.examClass = null;
               M.toast('اتقرأ الملف ✓');
-              M.render();
+              setTimeout(function () { location.reload(); }, 500);
             }).catch(M.errBox);
           });
         };
@@ -121,7 +121,11 @@
 
       row4.appendChild(btn('ابدأي من جديد', 'danger', function () {
         M.confirm('هيرجع كل حاجة لبيانات البداية (قاعات وأطفال ودرجات). متأكدة؟', function () {
-          db.reset().then(function () { M.state.classId = null; M.toast('رجعنا للبداية'); M.go('rooms'); });
+          db.reset().then(function () {
+            M.state.classId = null; M.state.examClass = null;
+            M.toast('رجعنا للبداية');
+            setTimeout(function () { location.reload(); }, 500);
+          });
         });
       }));
     }
