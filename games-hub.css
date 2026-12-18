@@ -8,7 +8,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{
-  font-family:'Segoe UI',Tahoma,system-ui,sans-serif;
+  font-family:'AppArabic','Segoe UI',Tahoma,system-ui,sans-serif;
   background:radial-gradient(1200px 600px at 50% -10%,#17594A 0%,#0E3B2E 55%,#08251C 100%);
   color:var(--ink); min-height:100vh; padding-bottom:calc(18px + env(safe-area-inset-bottom));
 }
