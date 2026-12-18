@@ -1426,9 +1426,9 @@ body.game-mode .eng{ max-height:calc(100dvh - 210px); overflow:hidden }
 .listen-step .sa-h{ font-size:14px }
 .listen-step .step-h{ margin:2px 0 4px }
 .listen-step .steps-dots{ margin:4px 0 6px }
-.listen-step .steps-next{ position:static; margin-top:6px }
-.listen-step .steps-body{ overflow:visible; flex:0 0 auto }
-body.dars-mode .letter-page.listen-step > .steps{ padding-bottom:0; height:auto; min-height:0 }
+/* المحتوى في النص رأسيًا والزرار مسنود على آخر الشاشة — مفيش فراغ في النص ولا تحت */
+.listen-step .steps-body{ overflow:visible; flex:1 1 auto; display:flex; flex-direction:column; justify-content:center }
+body.dars-mode .letter-page.listen-step > .steps{ padding-bottom:0; min-height:0 }
 @media (max-height:700px){
   .listen-step .pre-ill{ display:none }
   .listen-step .sa-ch{ width:84px; height:84px; font-size:66px }
