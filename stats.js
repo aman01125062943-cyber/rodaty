@@ -64,10 +64,10 @@
       (s.screens >= 40 && med < 1 && dwell < 5);
     if (machine) return 'test';
     if (s.device === 'desktop' && med < 1.5) return 'test';
-    if (dwell >= 5 || (med >= 2.5 && s.events >= 3)) {
-      if (s.device === 'desktop' && (s.active_s || 0) < 20) return 'unclear';
-      return 'real';
-    }
+    /* تبويب مفتوح من غير أي لمس: شاشة واحدة، ومفيش غير نبضات (~كل دقيقة)، ومفيش مكوث */
+    if (s.screens <= 1 && med >= 30 && dwell < 5) return 'idle';
+    /* جلسة قصيرة فيها مكوث حقيقي = حقيقية، حتى لو ١٧ ثانية وحتى لو ديسكتوب */
+    if (dwell >= 5 || (med >= 2.5 && s.events >= 3)) return 'real';
     return 'unclear';
   }
 
@@ -98,6 +98,7 @@
     list.sort(function (a, b) { return b.startMs - a.startMs; });
     var real = list.filter(function (s) { return s.cls === 'real'; });
     var unclear = list.filter(function (s) { return s.cls === 'unclear'; });
+    var idle = list.filter(function (s) { return s.cls === 'idle'; });
     var test = list.filter(function (s) { return s.cls === 'test'; });
     /* «النهاردة» = نفس اليوم المحلي بتاع وقت السيرفر، مش آخر ٢٤ ساعة.
        الاستعلام بيرجّع ٢٤ ساعة، فمن غير الفلتر ده الأرقام كانت بتجمع امبارح مع النهاردة. */
@@ -107,7 +108,7 @@
     var active = realToday.reduce(function (a, s) { return a + (s.active_s || 0); }, 0);
     var longest = realToday.reduce(function (a, s) { return Math.max(a, s.active_s || 0); }, 0);
     return {
-      gen: gen, all: list, real: real, unclear: unclear, test: test,
+      gen: gen, all: list, real: real, unclear: unclear, idle: idle, test: test,
       today: realToday.length, live: list.filter(function (s) { return s.live; }).length,
       activeSum: active, longest: longest, realToday: realToday,
       avg: realToday.length ? Math.round(active / realToday.length) : 0
@@ -237,6 +238,13 @@
       oh.appendChild(el('span', 'cnt', ar(older.length)));
       body.appendChild(oh);
       older.forEach(function (s) { body.appendChild(sessionRow(s)); });
+    }
+
+    if (d.idle.length) {
+      var ih = el('div', 'stats-h', 'تبويبات مفتوحة من غير استخدام');
+      ih.appendChild(el('span', 'cnt', ar(d.idle.length)));
+      body.appendChild(ih);
+      d.idle.forEach(function (s) { body.appendChild(sessionRow(s)); });
     }
 
     if (d.unclear.length) {
