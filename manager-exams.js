@@ -118,6 +118,8 @@
       var list = sortRows(rows());
       var complete = list.filter(function (r) { return r.done === SUBS.length; }).length;
       var withAny = list.filter(function (r) { return r.done > 0; }).length;
+      var partial = list.filter(function (r) { return r.done > 0 && r.done < SUBS.length; }).length;
+      var none = list.filter(function (r) { return r.done === 0; }).length;
       var avgAll = list.filter(function (r) { return r.avg != null; });
       var mean = avgAll.length ? Math.round(avgAll.reduce(function (s, r) { return s + r.avg; }, 0) / avgAll.length) : null;
 
@@ -141,7 +143,8 @@
       }
       chip(ar(kids.length), 'طفل');
       chip(ar(complete), 'خلّصوا كل المواد', 'ok');
-      chip(ar(kids.length - complete), 'لسه ناقص', 'warn');
+      chip(ar(partial), 'لسه ناقص', 'warn');
+      if (none) chip(ar(none), 'من غير نتيجة', 'miss');
       chip(mean == null ? '—' : ar(mean) + '٪', 'متوسط الحضانة', 'teal');
 
       table.innerHTML = '';
