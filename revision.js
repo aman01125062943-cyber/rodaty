@@ -8,12 +8,13 @@
   var DAYS = ['الأحد', 'الاتنين', 'التلاتا', 'الأربعا', 'الخميس', 'الجمعة', 'السبت'];
   var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   function dstr(d) { var x = new Date(d + 'T00:00:00'); return DAYS[x.getDay()] + ' ' + ar(x.getDate()) + ' ' + MONTHS[x.getMonth()]; }
-  var TITLES = { quran: 'القرآن', tanween: 'التنوين', math: 'الحساب', english: 'إنجليزي' };
+  var TITLES = { quran: 'القرآن', tanween: 'التنوين', math: 'الحساب', english: 'إنجليزي', ar: 'عربي — حروفي' };
   /* كل قسم بيخص مين: التنوين كتاب KG2 في المنهج، فمينفعش يظهر لطفل KG1 */
-  var LEVELS = { quran: ['kg1', 'kg2'], tanween: ['kg2'], math: ['kg1', 'kg2'], english: ['kg1', 'kg2'] };
+  var LEVELS = { quran: ['kg1', 'kg2'], tanween: ['kg2'], math: ['kg1', 'kg2'], english: ['kg1', 'kg2'], ar: ['kg1'] };
+  var SUBJ = { quran: 'دين', tanween: 'عربي', ar: 'عربي', math: 'حساب', english: 'إنجليزي' };
   var LV_NAME = { kg1: 'KG1', kg2: 'KG2', pre: 'تمهيدي' };
   var pickedLevel = 'all';
-  var ICON = { quran: 'sura', tanween: 'book', math: 'calc', english: 'letters' };
+  var ICON = { quran: 'sura', tanween: 'book', math: 'calc', english: 'letters', ar: 'letters' };
   function ic(k) { return (window.SVGI ? SVGI(ICON[k] || 'book', 14) : ''); }
   var PARTIES = [{ d: '2026-12-30', t: 'حفلة تمهيدي وKG2' }, { d: '2026-12-31', t: 'حفلة KG1' }];
 
@@ -84,6 +85,12 @@
     });
     s.appendChild(chips);
     var sch = (P && P.meta && P.meta.examSchedule) || [];
+    /* KG1 عربي مالوش قسم في الحزمة (الحزمة فيها التنوين وهو KG2) — بنضيف قسم الحروف */
+    sch = sch.map(function (d) {
+      var secs = (d.sections || []).slice();
+      if (secs.indexOf('quran') >= 0 && secs.indexOf('ar') < 0) secs.splice(secs.length, 0, 'ar');
+      return { date: d.date, subjects: d.subjects, sections: secs };
+    });
     sch.forEach(function (day) {
       var row = el('div', 'rv-day');
       var dd = el('div', 'rv-date');
@@ -91,7 +98,10 @@
       row.appendChild(dd);
       var main = el('div', 'rv-main');
       main.appendChild(el('div', 'rv-ttl', dstr(day.date)));
-      main.appendChild(el('div', 'rv-sub', day.subjects.join(' · ')));
+      var vis = (day.sections || []).filter(function (k) { return (pickedLevel === 'all') || (LEVELS[k] || []).indexOf(pickedLevel) >= 0; });
+      var subs = [];
+      vis.forEach(function (k) { var n = SUBJ[k]; if (n && subs.indexOf(n) < 0) subs.push(n); });
+      main.appendChild(el('div', 'rv-sub', subs.length ? subs.join(' · ') : day.subjects.join(' · ')));
       var links = el('div', 'rv-links');
       (day.sections || []).forEach(function (k) {
         var lvOk = (pickedLevel === 'all') || (LEVELS[k] || []).indexOf(pickedLevel) >= 0;
@@ -113,7 +123,7 @@
       row.appendChild(dd);
       var main = el('div', 'rv-main');
       main.appendChild(el('div', 'rv-ttl', p.t));
-      main.appendChild(el('div', 'rv-sub', dstr(p.d) + ' · مفيش امتحان'));
+      main.appendChild(el('div', 'rv-sub', dstr(p.d) + ' · مفيش امتحان · لكل المستويات'));
       row.appendChild(main);
       s.appendChild(row);
     });
@@ -176,6 +186,39 @@
       box.appendChild(row);
     });
     s.appendChild(box);
+    s.appendChild(backBtn());
+    if (window.HWpin) requestAnimationFrame(function () { HWpin(s.querySelector('.rv-back')); });
+    return s;
+  }
+
+  /* ---------- عربي (KG1): دروس الحروف بترتيبها ---------- */
+  function arabicLetters() {
+    var s = screenShell('مراجعة عربي', 'دروس الحروف بترتيب المنهج');
+    var C = (typeof CURRICULUM !== 'undefined') ? CURRICULUM : (window.CURRICULUM || []);
+    var bk = null;
+    C.forEach(function (lv) {
+      (lv.subjects || []).forEach(function (su) { (su.books || []).forEach(function (b) { if (b.id === 'kg1-ar-letters') bk = b; }); });
+    });
+    if (!bk || !(bk.lessons || []).length) {
+      s.appendChild(el('div', 'rv-card', 'مفيش دروس حروف'));
+      s.appendChild(backBtn());
+      return s;
+    }
+    var card = el('div', 'rv-card');
+    bk.lessons.forEach(function (ls, i) {
+      var row = el('button', 'rv-ayah');
+      row.type = 'button';
+      row.style.width = '100%';
+      row.style.background = 'none';
+      row.style.border = '0';
+      row.style.fontFamily = 'inherit';
+      row.style.textAlign = 'right';
+      row.appendChild(el('div', 'rv-num', ar(i + 1)));
+      row.appendChild(el('div', 'tx', ls.title || ls.id));
+      row.onclick = function () { App.go('#/dars/kg1-ar-letters/' + i); };
+      card.appendChild(row);
+    });
+    s.appendChild(card);
     s.appendChild(backBtn());
     if (window.HWpin) requestAnimationFrame(function () { HWpin(s.querySelector('.rv-back')); });
     return s;
@@ -303,6 +346,7 @@
     if (!P) return App.Screens.home();
     if (!sec) return schedule();
     if (sec === 'quran') return sub != null ? quranSurah(sub) : quranIndex();
+    if (sec === 'ar') return arabicLetters();
     if (sec === 'tanween') return tanween();
     if (sec === 'math') return mathScreen(sub);
     if (sec === 'english') return english();
