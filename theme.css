@@ -1421,7 +1421,7 @@ body.game-mode .eng{ max-height:calc(100dvh - 210px); overflow:hidden }
 
 /* خطوة «اسمع»: صورة أصغر + كارت حرف أصغر — الشاشة كلها من غير سكرول */
 .listen-step .pre-ill{ max-width:150px; margin:2px auto 4px }
-.listen-step .say-along{ padding:6px 10px; margin:4px auto 2px; gap:10px }
+.listen-step .say-along{ padding:8px 10px; margin:4px auto 2px; gap:4px; flex-direction:column }
 .listen-step .sa-ch{ width:96px; height:96px; font-size:76px; border-radius:18px }
 .listen-step .sa-h{ font-size:14px }
 .listen-step .step-h{ margin:2px 0 4px }
@@ -1430,9 +1430,11 @@ body.game-mode .eng{ max-height:calc(100dvh - 210px); overflow:hidden }
 .listen-step .steps-body{ overflow:visible; flex:0 0 auto }
 .listen-step .steps-next{ position:static; margin-top:6px }
 body.dars-mode .letter-page.listen-step > .steps{ padding-bottom:0; height:auto; min-height:0 }
-.listen-step .sa-ch{ width:clamp(96px, 34vh, 300px); height:clamp(96px, 34vh, 300px); font-size:clamp(66px, 22vh, 190px) }
+.listen-step .sa-ch{ width:clamp(140px, 30vh, 250px); height:clamp(140px, 30vh, 250px); font-size:clamp(84px, 19vh, 160px); line-height:1.25; overflow:visible }
 .listen-step .pre-ill{ max-width:170px }
 @media (max-height:700px){
-  .listen-step .pre-ill{ display:none }
-  .listen-step .sa-ch{ width:84px; height:84px; font-size:66px }
+  /* الصورة تفضل موجودة على ٣٦٠ — صغيرة بس مقروءة */
+  .listen-step .pre-ill{ display:block; max-width:100px; margin:2px auto 4px }
+  .listen-step .sa-ch{ width:140px; height:140px; font-size:88px }
+  .listen-step .step-h{ font-size:17px; margin:0 0 2px }
 }
