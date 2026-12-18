@@ -1466,3 +1466,12 @@ body.dars-mode .letter-page.listen-step > .steps{ padding-bottom:0; height:auto;
   .writing-step .steps-lock{ font-size:11px; margin-top:0 }
   .writing-step .steps-next{ margin-top:4px }
 }
+
+/* كل هدف لمس ≥ ٤٤px (قاعدة أمين) */
+.listen-step .say-again{ min-height:44px; padding:6px 16px }
+.writing-step .tp-bar .btn{ min-height:44px }
+@media (max-height:700px){
+  .writing-step .tp-bar .btn{ min-height:44px; padding:6px 8px; font-size:14px }
+  .writing-step .tp-canvas{ height:92px }
+  .listen-step .sa-ch{ width:70px; height:70px; font-size:44px }
+}
