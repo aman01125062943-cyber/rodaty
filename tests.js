@@ -74,7 +74,7 @@
       '.ts-top span{font-size:12px;opacity:.92}',
       '.ts-q{background:#FFFDF8;border:1.5px solid #EFE6D6;border-radius:15px;padding:9px 10px;margin-bottom:6px}',
       '.ts-p{font-size:15.5px;font-weight:800;color:#243B34;line-height:1.45;margin-bottom:7px}',
-      '.ts-opt{width:100%;min-height:48px;border:1.5px solid #E4D8C3;background:#FFF9EE;border-radius:13px;font-family:inherit;font-size:18px;font-weight:800;color:#3A2E1E;margin-bottom:8px;padding:8px}',
+      '.ts-opt{width:100%;min-height:48px;border:1.5px solid #E4D8C3;background:#FFF9EE;border-radius:13px;font-family:inherit;font-size:20px;font-weight:800;color:#3A2E1E;margin-bottom:8px;padding:8px}',
       '.ts-opt.ok{background:#DCFCE7;border-color:#86EFAC;color:#166534}',
       '.ts-opt.try{background:#FEF3F2;border-color:#F5C2BC;color:#9B3B30}',
       '.ts-fb{font-size:13.5px;font-weight:800;color:#9B3B30;text-align:center;min-height:18px}',
