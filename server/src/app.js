@@ -938,8 +938,13 @@ function makeApp(store) {
 
   /* ---------- الامتحانات والمناسبات ---------- */
   app.get('/api/exams', auth, async (req, res) => res.json({ exams: await store.exams(req.me.nursery) }));
-  app.post('/api/exams', auth, requireRole('manager'), async (req, res) => {
+  /* قرار أمين: المعلمة تعمل امتحان — لقاعتها بس */
+  app.post('/api/exams', auth, requireRole('manager', 'teacher'), async (req, res) => {
     const b = req.body || {};
+    if (req.me.role === 'teacher') {
+      if (!b.class_id) return res.status(400).json({ error: 'class_required', message: 'اختاري القاعة بتاعتك' });
+      if (b.class_id !== req.me.class) return forbidden(res, 'other_class');
+    }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.day || ''))) return res.status(400).json({ error: 'bad_day' });
     if (!SUBJ_ORDER.includes(b.subject)) return res.status(400).json({ error: 'bad_subject' });
     /* المستوى بيتبع القاعة لو اتبعتت — مش المستوى المختار في الفورم */
