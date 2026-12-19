@@ -75,12 +75,12 @@
     },
     {
       id: 'kg1-ar-let-14', letter: 'ذ', name: 'ذَال', order: 13,
-      emoji: '🐺', color: 'blue', word: 'ذِئْب', wordEmoji: '🐺',
-      pos: { first: { w: 'ذِئْب' }, middle: { w: 'غَذَاء' }, last: { w: 'أُسْتَاذ' } },
+      emoji: '🌽', color: 'blue', word: 'ذُرَة', wordEmoji: '🌽',
+      pos: { first: { w: 'ذُرَة' }, middle: { w: 'غَذَاء' }, last: { w: 'أُسْتَاذ' } },
       findChoices: ['د', 'ر', 'ز'],
       say: { l: 'ar-kg1-l14', w: 'ar-kg1-w14', p: 'ar-kg1-p14' },
-      intro: 'الذَال اسمه ذَال، وصوته ذ. بنسمعه في ذِئْب.',
-      image: 'ذئب رمادي بوش ودود واقف في غابة خفيفة، عينيه كبيرة وودودة مش مخيفة'
+      intro: 'الذَال اسمه ذَال، وصوته ذ. بنسمعه في ذُرَة.',
+      image: 'كوز ذرة أصفر بوش ودود وأوراق خضرا، على خلفية كريمي'
     },
     {
       id: 'kg1-ar-let-15', letter: 'ر', name: 'رَاء', order: 14,
@@ -120,12 +120,12 @@
     },
     {
       id: 'kg1-ar-let-19', letter: 'ط', name: 'طَاء', order: 19,
-      emoji: '🐦', color: 'coral', word: 'طَائِر', wordEmoji: '🐦',
-      pos: { first: { w: 'طَائِر' }, middle: { w: 'قِطَار' }, last: { w: 'قِطّ' } },
+      emoji: '🦚', color: 'coral', word: 'طَاوُوس', wordEmoji: '🦚',
+      pos: { first: { w: 'طَاوُوس' }, middle: { w: 'قِطَار' }, last: { w: 'قِطّ' } },
       findChoices: ['ظ', 'ت', 'ض'],
       say: { l: 'ar-kg1-l19', w: 'ar-kg1-w19', p: 'ar-kg1-p19' },
-      intro: 'الطَاء اسمه طَاء، وصوته ط. بنسمعه في طَائِر.',
-      image: 'عصفور أزرق صغير بوش ودود على غصن، جناحيه مفتوحين شوية'
+      intro: 'الطَاء اسمه طَاء، وصوته ط. بنسمعه في طَاوُوس.',
+      image: 'طاووس ألوانه زاهية بوش ودود، ريشه مفتوح على شكل مروحة، خلفية كريمي'
     },
     {
       id: 'kg1-ar-let-20', letter: 'ظ', name: 'ظَاء', order: 20,
@@ -138,12 +138,12 @@
     },
     {
       id: 'kg1-ar-let-21', letter: 'ع', name: 'عَيْن', order: 21,
-      emoji: '👁️', color: 'teal', word: 'عَيْن', wordEmoji: '👁️',
-      pos: { first: { w: 'عَيْن' }, middle: { w: 'نَعْل' }, last: { w: 'شَمْع' } },
+      emoji: '🍇', color: 'teal', word: 'عِنَب', wordEmoji: '🍇',
+      pos: { first: { w: 'عِنَب' }, middle: { w: 'نَعْجَة' }, last: { w: 'شَمْع' } },
       findChoices: ['غ', 'ح', 'أ'],
       say: { l: 'ar-kg1-l21', w: 'ar-kg1-w21', p: 'ar-kg1-p21' },
-      intro: 'العَيْن اسمه عَيْن، وصوته ع. بنسمعه في عَيْن.',
-      image: 'عين كبيرة كرتونية بوش ودود، رموش واضحة، على خلفية كريمي'
+      intro: 'العَيْن اسمه عَيْن، وصوته ع. بنسمعه في عِنَب.',
+      image: 'عنقود عنب بنفسجي بوش ودود، حبات لامعة، على خلفية كريمي'
     },
     {
       id: 'kg1-ar-let-22', letter: 'غ', name: 'غَيْن', order: 22,
