@@ -1648,6 +1648,35 @@ const CURRICULUM = [
     document.addEventListener('micblocked', function () {
       if (stepsWrap && stepsWrap.__finish) { try { stepsWrap.__finish(); } catch (e) {} }
     });
+    /* R5: إذن المايك — بنطلبه مرة واحدة. مرفوض = بنكمّل تلقائي،
+       ولو المتصفح ما ردّش خلال ٢ ثانية بنظهر «كمّل من غير مايك» عشان مفيش طريق مسدود. */
+    (function micPermissionPath() {
+      var autoOn = function (msg) {
+        skipWrapL.__show(msg);
+        setTimeout(function () {
+          try { if (stepsWrap && stepsWrap.__finish) stepsWrap.__finish(); } catch (e) {}
+          try { doneBtn.click(); } catch (e) {}
+        }, 1200);
+      };
+      var showSkip = function (msg) { skipWrapL.__show(msg); };
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { showSkip('مفيش مايك — كمّل عادي'); return; }
+      var settled = false;
+      var tmo = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        showSkip('مفيش مايك — كمّل عادي');
+      }, 2000);
+      try {
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+          settled = true; clearTimeout(tmo);
+          try { (st.getTracks ? st.getTracks() : []).forEach(function (t) { t.stop(); }); } catch (e) {}
+        }).catch(function () {
+          if (settled) return;
+          settled = true; clearTimeout(tmo);
+          autoOn('المايك مش مسموح — بنكمّل عادي');
+        });
+      } catch (e) { settled = true; clearTimeout(tmo); autoOn('مش قادر أفتح المايك — بنكمّل عادي'); }
+    })();
     doneBtn.style.display = 'none';    /* النجمة والانتقال بيبدأوا بعد النطق أو «خلّص الدرس» */
     step3.appendChild(doneBtn);
 
@@ -1975,12 +2004,33 @@ const CURRICULUM = [
       stepPlay.appendChild(skipWrapG);
       guideG = attachMicGuide(micWrapG, skipWrapG, (rt.targets && rt.targets[0]) || ls.title, ls.id);
       /* مفيش مايك أو إذن مرفوض: لازم يبقى فيه طريق يعدّي بدل ما الدرس يقف */
+      function autoSkip(msg) {
+        skipWrapG.__show(msg);
+        setTimeout(function () {
+          try {
+            if (stepsWrap && stepsWrap.__finish) stepsWrap.__finish();
+            if (doneBtn) doneBtn.click();
+          } catch (e) {}
+        }, 1400);
+      }
       if (!micUsable()) {
-        skipWrapG.__show('مفيش مايك على الجهاز — كمّل ←');
+        autoSkip('مفيش مايك — بنكمّل عادي');
       } else {
+        var settled = false;
+        var tmo = setTimeout(function () {
+          if (settled) return;
+          settled = true;
+          autoSkip('المايك مش مسموح — بنكمّل عادي');
+        }, 1500);
         try {
-          navigator.mediaDevices.getUserMedia({ audio: true }).catch(function () { skipWrapG.__show('المايك مش مسموح — كمّل ←'); });
-        } catch (e) {}
+          navigator.mediaDevices.getUserMedia({ audio: true }).then(function () {
+            settled = true; clearTimeout(tmo);
+          }).catch(function () {
+            if (settled) return;
+            settled = true; clearTimeout(tmo);
+            autoSkip('المايك مش مسموح — بنكمّل عادي');
+          });
+        } catch (e) { settled = true; clearTimeout(tmo); autoSkip('مش قادر أفتح المايك — بنكمّل عادي'); }
       }
     }
 
