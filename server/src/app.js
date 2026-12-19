@@ -9,6 +9,9 @@ function makeApp(store) {
   const app = express();
   app.use(express.json({ limit: '256kb' }));
 
+  /* ---------- فحص الصحة: من غير توكن ---------- */
+  app.get('/api/health', (req, res) => res.json({ ok: true }));
+
   /* ---------- المصادقة ---------- */
   function auth(req, res, next) {
     const h = req.headers.authorization || '';

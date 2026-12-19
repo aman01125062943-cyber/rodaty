@@ -150,3 +150,11 @@ test('ولي الأمر يقرا واجب قاعة ولاده بس · والام
   assert.equal(exM.status, 201);
   ctx.srv.close();
 });
+
+test('فحص الصحة /api/health بيرد {ok:true} من غير توكن', async () => {
+  const ctx = await boot();
+  const r = await ctx.call('GET', '/api/health');
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.json, { ok: true });
+  ctx.srv.close();
+});
