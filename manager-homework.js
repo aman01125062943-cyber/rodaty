@@ -112,13 +112,14 @@
     var dAct = h('div', 'm-row');
     dAct.appendChild(btn('احفظ واجب اليوم', 'teal', function () {
       var cls = dCls.value;
+      dMsg.style.color = '';
       if (!cls) { dMsg.textContent = 'اختاري القاعة'; return; }
       if (!/^\d{4}-\d{2}-\d{2}$/.test(dDay.value)) { dMsg.textContent = 'اختاري اليوم'; return; }
       dMsg.textContent = 'بيتحفظ…';
       Promise.all(SUBS.map(function (p3) {
         return Promise.resolve(db.setHomework({ day: dDay.value, class_id: cls, subject: p3[0], body: inputs[p3[0]].value || '' }));
-      })).then(function () { M.toast('اتحفظ واجب اليوم'); dMsg.textContent = 'اتحفظ ✓'; })
-        .catch(function (e) { dMsg.textContent = (e && e.message) || 'مش قادر أحفظ'; });
+      })).then(function () { M.toast('اتحفظ واجب اليوم'); dMsg.style.color = '#0F766E'; dMsg.textContent = 'اتحفظ ✓'; })
+        .catch(function (e) { dMsg.style.color = ''; dMsg.textContent = (e && e.message) || 'مش قادر أحفظ'; });
     }));
     dAct.appendChild(btn('رسالة الأهل', 'ghost', function () {
       Promise.resolve(db.homeworkMessage(dDay.value, dCls.value || null)).then(function (txt) {
