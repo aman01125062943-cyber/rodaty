@@ -16,6 +16,9 @@
     var plan = [];         /* [{book, idx, title, hidden}] */
     var lib = [];          /* كل دروس المستوى+المادة */
     var dirty = false;
+    var q = '';            /* نص البحث */
+    var allMode = false;   /* كل الدروس في قايمة واحدة */
+    var planMap = {};      /* كل الخطط: 'level|subject|book#idx' → true */
 
     var bar = h('div', 'm-bar');
     bar.appendChild(h('h1', 'm-h1', '📚 خطة الحضانة'));
@@ -31,6 +34,28 @@
     wrap.appendChild(bar);
 
     wrap.appendChild(h('p', 'm-sub', 'اختاري المستوى والمادة، بعدين حددي الدروس اللي الحضانة بتدرّسها ورتّبيها. الواجب والاختبارات بيقروا من هنا، مش من المكتبة كلها.'));
+
+    /* ---- بحث في كل الدروس + رجوع ---- */
+    var searchRow = h('div', 'm-pills');
+    var searchIn = h('input', 'm-input m-input-sm');
+    searchIn.type = 'search';
+    searchIn.placeholder = 'دوّري على درس بالاسم…';
+    searchIn.setAttribute('aria-label', 'بحث في الدروس');
+    searchIn.oninput = function () { q = searchIn.value.trim(); if (q) allMode = true; load(); };
+    searchRow.appendChild(searchIn);
+    var allBtn = btn('كل الدروس', 'm-pill sm', function () {
+      allMode = !allMode;
+      if (!allMode) { q = ''; searchIn.value = ''; }
+      allBtn.className = 'm-pill sm' + (allMode ? ' on' : '');
+      load();
+    });
+    searchRow.appendChild(allBtn);
+    var backBtn = btn('↩ رجوع', 'ghost sm', function () {
+      if (q || allMode) { q = ''; searchIn.value = ''; allMode = false; allBtn.className = 'm-pill sm'; load(); return; }
+      if (M.go) M.go('home'); else location.hash = '#/home';
+    });
+    searchRow.appendChild(backBtn);
+    wrap.appendChild(searchRow);
 
     /* ---- فلاتر ---- */
     var fLevel = h('div', 'm-pills');
@@ -90,6 +115,18 @@
     }
 
     function load() {
+      if (allMode || q) {
+        var all = M.library();
+        if (q) {
+          var nq = q.replace(/[\u064B-\u065F\u0670]/g, '');
+          all = all.filter(function (o) {
+            return (o.title || '').replace(/[\u064B-\u065F\u0670]/g, '').indexOf(nq) >= 0 ||
+              (o.bookName || '').indexOf(nq) >= 0 || (o.subjectName || '').indexOf(nq) >= 0;
+          });
+        }
+        lib = all;
+        return loadAllPlans().then(function () { dirty = false; paint(); }).catch(M.errBox);
+      }
       lib = M.library(level, subject);
       db.plan(level, subject).then(function (rows) {
         plan = (rows || []).map(function (r) { return { book: r.book, idx: +r.idx, title: r.title, hidden: !!r.hidden }; });
@@ -97,6 +134,38 @@
         saveBtn.disabled = true; undoBtn.disabled = true;
         footMsg.textContent = plan.length ? (ar(plan.length) + ' درس في الخطة') : 'الخطة فاضية — يعني كل المكتبة متاحة';
         footMsg.className = 'm-foot-msg';
+        paint();
+      }).catch(M.errBox);
+    }
+
+    function loadAllPlans() {
+      var combos = {};
+      M.library().forEach(function (o) { combos[o.level + '|' + o.subject] = 1; });
+      return Promise.all(Object.keys(combos).map(function (k) {
+        var p = k.split('|');
+        return db.plan(p[0], p[1]).then(function (rows) { return [k, rows || []]; }).catch(function () { return [k, []]; });
+      })).then(function (res) {
+        planMap = {};
+        res.forEach(function (pair) {
+          (pair[1] || []).forEach(function (r) { planMap[pair[0] + '|' + r.book + '#' + (+r.idx)] = true; });
+        });
+      });
+    }
+
+    function inAll(o) { return !!planMap[o.level + '|' + o.subject + '|' + o.book + '#' + o.idx]; }
+
+    /* في وضع «كل الدروس» التحديد بيتحفظ فورًا للخطة بتاعة مستواه ومادته */
+    function toggleInstant(o, checked) {
+      db.plan(o.level, o.subject).then(function (rows) {
+        var items = (rows || []).map(function (r) { return { book: r.book, idx: +r.idx, title: r.title, hidden: !!r.hidden }; });
+        var k = o.book + '#' + o.idx;
+        var has = items.some(function (p) { return p.book + '#' + p.idx === k; });
+        if (checked && !has) items.push({ book: o.book, idx: o.idx, title: o.title, hidden: false });
+        if (!checked) items = items.filter(function (p) { return p.book + '#' + p.idx !== k; });
+        return db.savePlan(o.level, o.subject, items);
+      }).then(function () {
+        planMap[o.level + '|' + o.subject + '|' + o.book + '#' + o.idx] = !!checked;
+        M.toast(checked ? 'اتضاف للخطة ✓' : 'اتشال من الخطة');
         paint();
       }).catch(M.errBox);
     }
@@ -116,7 +185,26 @@
       libPane.appendChild(lh);
 
       if (!lib.length) {
-        libPane.appendChild(h('div', 'm-empty', 'المادة دي ملهاش دروس جاهزة في المكتبة لسه.'));
+        libPane.appendChild(h('div', 'm-empty', allMode || q ? 'مفيش درس بالاسم ده.' : 'المادة دي ملهاش دروس جاهزة في المكتبة لسه.'));
+      }
+      /* وضع «كل الدروس»: قايمة واحدة فيها كل المستويات والمواد + بحث */
+      if (allMode || q) {
+        libPane.appendChild(h('div', 'm-note', 'بتدوّري في كل الدروس (' + ar(lib.length) + '). التحديد بيتحفظ فورًا لكل مادة لوحدها.'));
+        lib.forEach(function (o) {
+          var row = h('label', 'm-lib-row' + (inAll(o) ? ' on' : ''));
+          var cb = h('input');
+          cb.type = 'checkbox';
+          cb.checked = inAll(o);
+          cb.onchange = function () { toggleInstant(o, cb.checked); };
+          row.appendChild(cb);
+          var t = h('span', 'm-lib-t', o.title);
+          t.appendChild(h('span', 'm-count', '  ' + (o.levelName || o.level) + ' · ' + (o.subjectName || o.subject) + ' · ' + (o.bookName || '')));
+          row.appendChild(t);
+          libPane.appendChild(row);
+        });
+        planPane.innerHTML = '';
+        planPane.appendChild(h('div', 'm-empty', 'في وضع «كل الدروس» التحديد بيتحفظ على طول. ارجعي لوضع المستوى والمادة عشان ترتّبي الخطة.'));
+        return;
       }
       var lastBook = null;
       lib.forEach(function (o) {
