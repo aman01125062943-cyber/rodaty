@@ -329,6 +329,7 @@
           });
           var due = h('input', 'm-input');
           due.type = 'date';
+          due.lang = 'ar-EG'; due.dir = 'rtl';
           var today = new Date();
           due.value = today.toISOString().slice(0, 10);
           var act = M.select([

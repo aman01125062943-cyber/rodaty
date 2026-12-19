@@ -105,6 +105,7 @@
     var dRow = h('div', 'm-row');
     var dDay = M.input({});
     dDay.type = 'date';
+    dDay.lang = 'ar-EG'; dDay.dir = 'rtl';
     dDay.value = new Date().toISOString().slice(0, 10);
     var dCls = M.select([], '', { 'aria-label': 'القاعة' });
     dRow.appendChild(M.field('اليوم', dDay));

@@ -202,6 +202,7 @@
     exCard.appendChild(h('h2', 'm-h2', '📅 امتحان جديد'));
     var eDay = M.input({});
     eDay.type = 'date';
+    eDay.lang = 'ar-EG'; eDay.dir = 'rtl';
     eDay.value = new Date().toISOString().slice(0, 10);
     var eSub = M.select((M.EXAM_SUBJECTS || []).map(function (x) { return { id: x.id, name: x.name }; }), 'ar');
     var eLvl = M.select(M.levels(), 'kg1');

@@ -45,8 +45,8 @@
     cvh.appendChild(vBadge);
     cv.appendChild(cvh);
     cv.appendChild(h('p', 'm-sub', 'حددي الفترة لو الحضانة في إجازة. الشارة بتظهر للمعلمات والأهل، والواجب اليومي ما بيتطلبش خلالها.'));
-    var vFrom = M.input({ placeholder: 'من تاريخ' }); vFrom.type = 'date';
-    var vTo = M.input({ placeholder: 'إلى تاريخ' }); vTo.type = 'date';
+    var vFrom = M.input({ placeholder: 'من تاريخ' }); vFrom.type = 'date'; vFrom.lang = 'ar-EG'; vFrom.dir = 'rtl';
+    var vTo = M.input({ placeholder: 'إلى تاريخ' }); vTo.type = 'date'; vTo.lang = 'ar-EG'; vTo.dir = 'rtl';
     cv.appendChild(M.field('من تاريخ', vFrom));
     cv.appendChild(M.field('إلى تاريخ', vTo));
     var vAllow = h('label', 'm-check-row');
