@@ -1608,3 +1608,18 @@ body.dars-mode .has-verse > .steps,
 .dars-head .lesson-pic{ width:100%; max-width:190px; aspect-ratio:1/1; object-fit:cover; border-radius:16px; background:#FFFDF6; box-shadow:0 4px 0 rgba(0,0,0,.10); margin-bottom:2px }
 @media (max-height:700px){ .dars-head .lesson-pic{ max-width:120px } }
 .letter-page .lp-pic{ width:min(72%,240px); aspect-ratio:1/1; object-fit:cover; border-radius:18px; background:#FFFDF6; box-shadow:0 4px 0 rgba(0,0,0,.10); margin:2px auto 0; display:block }
+
+/* ---------- السبورة: اكتب الحرف ---------- */
+.write-screen{ padding-bottom:90px; }
+.write-head{ display:flex; align-items:center; gap:12px; margin:6px 2px 10px; }
+.write-letter{ width:64px; height:64px; border-radius:18px; display:grid; place-items:center;
+  font-size:38px; font-weight:800; color:#0f6f61; background:#e9f7f3; box-shadow:inset 0 -3px 0 rgba(15,143,126,.18); }
+.write-t{ margin:0; font-size:20px; }
+.write-s{ margin:2px 0 0; font-size:14px; color:#7a6a58; }
+.write-stage{ position:relative; border-radius:22px; background:#fffdf6; box-shadow:0 6px 18px rgba(120,90,40,.10); padding:8px; }
+.write-canvas{ display:block; width:100%; border-radius:16px; touch-action:none; }
+.write-fb{ min-height:24px; margin:10px 4px 0; font-size:16px; font-weight:700; color:#b4552f; opacity:0; transition:opacity .15s; }
+.write-fb.show{ opacity:1; }
+.write-fb.ok{ color:#0f8f7e; }
+.write-actions{ display:flex; gap:10px; margin-top:10px; }
+.write-actions .btn{ flex:1; }

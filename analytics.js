@@ -66,6 +66,10 @@
     } catch (e) { return null; }
   }
 
+  /* للاستخدام من الموديول التاني (نفس الملف) */
+  window.__anFake = isFake;
+  window.__anVerify = isVerify;
+
   function hit(k) {
     try {
       /* فتحة داخلية (فحص أو تحقق) أو جهاز آلي أو من غير بصمة: متزوّدش أي عدّاد */
@@ -336,6 +340,14 @@ window.APP_ANALYTICS = { app: 'kids', url: 'https://shmxwqxejeuyitvfuoie.supabas
   }
 
   /* ---------- إرسال ---------- */
+  /* بصمة الجهاز (نفس المفتاح اللي في عدّاد الأجهزة فوق) — محلية وعشوائية */
+  function deviceId() {
+    try {
+      var v = localStorage.getItem('hamza.device.id');
+      if (!v) { v = randomId(); localStorage.setItem('hamza.device.id', v); }
+      return v;
+    } catch (e) { return null; }
+  }
   var QA = false;
   try {
     QA = /[?&]qa=1\b/.test(location.search) || sessionStorage.getItem('an_qa') === '1';
@@ -501,8 +513,8 @@ window.APP_ANALYTICS = { app: 'kids', url: 'https://shmxwqxejeuyitvfuoie.supabas
     },
     session: function () { return SID; },
     deviceId: deviceId,
-    isFake: isFake,
-    isVerify: isVerify
+    isFake: function () { try { return window.__anFake ? window.__anFake() : false; } catch (e) { return false; } },
+    isVerify: function () { try { return window.__anVerify ? window.__anVerify() : false; } catch (e) { return false; } }
   };
 
   /* ---------- تشغيل ---------- */

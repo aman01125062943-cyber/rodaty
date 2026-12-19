@@ -915,6 +915,7 @@ var App = (function () {
       case 'level': view = Screens.level ? Screens.level(p[1]) : Screens.home(); currentTab = 'home'; break;
       case 'subject': view = Screens.subject ? Screens.subject(p[1], p[2]) : Screens.home(); currentTab = 'home'; break;
       case 'book': view = Screens.book ? Screens.book(p[1]) : Screens.home(); currentTab = 'home'; break;
+      case 'write': view = Screens.write ? Screens.write(p[1]) : Screens.home(); currentTab = 'home'; break;
       case 'sura': view = Screens.sura ? Screens.sura(p[1]) : Screens.home(); currentTab = 'home'; break;
       case 'test':
         view = Screens.test ? Screens.test(p[1]) : Screens.home(); currentTab = 'home'; break;

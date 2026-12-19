@@ -2088,6 +2088,18 @@ const CURRICULUM = [
     }
     /* أزرار ألعاب الدرس — كانت للحروف بس؛ الأرقام محتاجة «اتتبّع» زيها */
     s.appendChild(lessonGames(ls, bookId, idx));
+    /* السبورة: درس حرف عربي → «اكتب الحرف» بصباعه */
+    (function () {
+      var m = String(ls.title || '').trim().match(/^حرف\s*([\u0621-\u064A])/);
+      if (!m) return;
+      if (!window.LetterTrace || !LetterTrace.strokes[LetterTrace.keyOf(m[1])]) return;
+      var a = el('a', 'btn teal wide write-cta', '✍️ اكتب الحرف «' + m[1] + '» بصباعك');
+      a.href = '#/write/' + encodeURIComponent(m[1]);
+      a.style.marginTop = '12px';
+      a.style.display = 'block';
+      a.style.textAlign = 'center';
+      s.appendChild(a);
+    })();
     return s;
   };
 
