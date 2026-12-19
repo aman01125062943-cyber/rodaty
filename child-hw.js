@@ -86,7 +86,19 @@
     return markDone(target.id, score, total).then(function () { return target.id; }).catch(function () { return false; });
   }
 
-  window.KidHW = { cfg: cfg, save: saveCfg, refresh: refresh, cached: cached, markDone: markDone, reportScore: reportScore, base: BASE };
+  /* نتايج الطفل — بتوكن كود الطفل، وبترجع نتايجه هو بس */
+  function results() {
+    if (!token()) return Promise.resolve([]);
+    return api('/api/results', { tok: token() }).then(function (r) {
+      var list = (r.json && r.json.results) || [];
+      try { localStorage.setItem('rodaty.srv.res', JSON.stringify(list.slice(-5))); } catch (e) {}
+      return list;
+    }).catch(function () { return cachedResults(); });
+  }
+  function cachedResults() { try { return JSON.parse(localStorage.getItem('rodaty.srv.res') || '[]'); } catch (e) { return []; } }
+
+  window.KidHW = { cfg: cfg, save: saveCfg, refresh: refresh, cached: cached, markDone: markDone,
+    reportScore: reportScore, results: results, cachedResults: cachedResults, base: BASE };
 
   /* ---------- كارت «واجب النهاردة» فوق الرئيسية ---------- */
   var open = false;
