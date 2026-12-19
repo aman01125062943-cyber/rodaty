@@ -31,7 +31,9 @@ main{max-width:640px;margin:0 auto;padding:14px 12px 0}
   background:linear-gradient(160deg,#FFFDF6,#F6EEDC);border-radius:22px;padding:16px 16px 14px;
   box-shadow:var(--shadow);margin-bottom:14px
 }
-.gh-hero h2{margin:0 0 4px;font-size:19px;color:var(--green)}
+.gh-hero h2{margin:0 0 4px;font-size:19px;color:var(--green);display:flex;align-items:center;gap:8px}
+.gh-hero h2 .h-ico{display:inline-flex;flex:0 0 auto}
+.gh-hero h2 .h-ico svg{width:26px;height:26px}
 .gh-hero p{margin:0;font-size:13px;color:#5B6B62;line-height:1.6}
 .gh-units{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (min-width:520px){ .gh-units{grid-template-columns:1fr 1fr 1fr} }
@@ -58,8 +60,8 @@ main{max-width:640px;margin:0 auto;padding:14px 12px 0}
   background:linear-gradient(160deg,var(--green2),var(--green));color:#F6F1E4;font-weight:700;font-size:15px
 }
 .gh-lesson .l-body{flex:1;min-width:0}
-.gh-lesson .l-title{font-size:15px;font-weight:700;color:var(--green);margin-bottom:2px}
-.gh-lesson .l-meta{font-size:11.5px;color:#6B7C73}
+.gh-lesson .l-title{display:block;font-size:15px;font-weight:700;color:var(--green);margin-bottom:2px}
+.gh-lesson .l-meta{display:block;font-size:11.5px;color:#6B7C73}
 .gh-lesson .l-go{font-size:18px;color:var(--gold)}
 
 /* ===== شاشة ألعاب الدرس ===== */

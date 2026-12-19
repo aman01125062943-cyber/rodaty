@@ -151,7 +151,8 @@
     var u = state.unit;
     app.innerHTML = '';
     var hero = el('div', 'gh-hero');
-    hero.appendChild(el('h2', null, u.emoji + ' ' + u.name));
+    /* أيقونة SVG زي كارت القسم — الإيموجي بيتحول لمربع فاضي على أي جهاز مفيهوش خط إيموجي */
+    hero.appendChild(el('h2', null, '<span class="h-ico">' + icon(u.icon || 'letters') + '</span>' + u.name));
     hero.appendChild(el('p', null, u.sub + ' · اختار درسًا'));
     app.appendChild(hero);
 

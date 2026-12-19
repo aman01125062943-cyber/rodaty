@@ -7,7 +7,7 @@ var App = (function () {
   var store = { profiles: [], currentId: null, sound: true };
 
   var state = {
-    stars: 0, name: '', avatar: '\uD83E\uDD81', color: 'coral', sound: true, level: 2,
+    stars: 0, name: '', avatar: '\uD83E\uDD81', color: 'coral', sound: true, level: 2, levels: null,
     learned: {}, plays: 0, games: {}, created: null, curLevel: 'kg2', lastBook: null, lastLesson: null, grade: null, usage: null
   };
 
@@ -31,6 +31,7 @@ var App = (function () {
       games: src.games || {},
       level: src.level || 2,
       curLevel: src.curLevel || 'kg2',
+      levels: src.levels || null,
       lastBook: src.lastBook || null,
       lastLesson: src.lastLesson || null,
       grade: src.grade || null,
@@ -54,6 +55,7 @@ var App = (function () {
     state.games = p.games;
     state.level = p.level;
     state.curLevel = p.curLevel;
+    state.levels = p.levels || null;
     state.lastBook = p.lastBook;
     state.lastLesson = p.lastLesson || null;
     state.created = p.created;
@@ -93,6 +95,7 @@ var App = (function () {
       p.name = state.name; p.avatar = state.avatar; p.color = state.color;
       p.stars = state.stars; p.learned = state.learned; p.plays = state.plays;
       p.games = state.games; p.level = state.level; p.curLevel = state.curLevel;
+      p.levels = state.levels || null;
       p.lastBook = state.lastBook;
       p.lastLesson = state.lastLesson || null;
       p.grade = state.grade || null;
@@ -112,7 +115,7 @@ var App = (function () {
         learned: p.learned || {}, grade: p.grade || null, usage: p.usage || null,
         games: p.games || {},
         lastBook: p.lastBook || null, lastLesson: p.lastLesson || null,
-        curLevel: p.curLevel || null, created: p.created || null
+        curLevel: p.curLevel || null, levels: p.levels || null, created: p.created || null
       };
     });
   }
@@ -902,6 +905,7 @@ var App = (function () {
       case 'duel': view = Screens.duel ? Screens.duel() : Screens.home(); currentTab = 'games'; break;
       case 'quiz': view = Screens.quiz ? Screens.quiz() : Screens.home(); currentTab = 'games'; break;
       case 'videos': view = Screens.videos ? Screens.videos() : Screens.home(); currentTab = 'videos'; break;
+      case 'watch': view = Screens.watch ? Screens.watch(p[1]) : Screens.home(); currentTab = 'videos'; break;
       case 'hikayat':
         view = Screens.hikayat
           ? (p[2] != null ? Screens.hikayatScene(p[1], p[2])
@@ -938,6 +942,7 @@ var App = (function () {
       case 'game': view = Screens.game(p[1]); currentTab = 'games'; break;
       case 'trace': view = Screens.trace(p[1], p[2]); currentTab = 'ar'; break;
       case 'parents': view = Screens.parents(); currentTab = 'parents'; break;
+      case 'report': view = Screens.report ? Screens.report() : Screens.parents(); currentTab = 'parents'; break;
       case 'roster': view = Screens.roster ? Screens.roster() : Screens.parents(); currentTab = 'parents'; break;
       case 'board': view = Screens.board ? Screens.board() : Screens.home(); currentTab = 'home'; break;
       case 'admin': view = Screens.admin ? Screens.admin() : Screens.parents(); currentTab = 'parents'; break;
@@ -965,6 +970,7 @@ var App = (function () {
     document.body.classList.toggle('game-mode', name === 'game');
     document.body.classList.toggle('dars-mode', name === 'dars');
     document.body.classList.toggle('videos-mode', name === 'videos');
+    document.body.classList.toggle('watch-mode', name === 'watch');
     document.body.classList.toggle('sec-mode', name === 'sections' || name === 'section');
     document.body.classList.toggle('home-mode', name === 'home' || name === '');
     document.body.classList.toggle('browse-mode',

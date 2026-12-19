@@ -257,18 +257,40 @@ const CURRICULUM = [
     return [];
   }
 
+  /* مادة → مجموعة: عربي / إنجليزي / قرآن. الباقي (ألوان، مهارات، آداب) بيتبع العربي. */
+  function groupOfSubject(id) {
+    id = String(id || '');
+    if (/^en-/.test(id)) return 'en';
+    if (id === 'quran' || /^quran-/.test(id)) return 'quran';
+    return 'ar';
+  }
+  function levelForGroup(g) {
+    var L = (window.App && App.state && App.state.levels) || null;
+    var id = (L && L[g]) || (window.App && App.state && App.state.curLevel) || 'pre';
+    return levelById(id);
+  }
+  window.SubjectLevels = { groupOf: groupOfSubject, levelFor: levelForGroup };
+
   function subjectGrid(lv) {
     var g = el('div', 'subj-grid');
     lv.subjects.forEach(function (su) {
-      var gcount = gamesInSubject(su) + subjectLevelGames(lv, su).length, l = lessonsInSubject(su);
-      var scount = surahsInSubject(su), n = gcount + l + scount;
+      /* المستوى بيتحدد لكل مادة لوحدها (عربي/إنجليزي/قرآن) — لو مش متظبط، بيمشي على مستوى الشاشة */
+      var target = lv;
+      var grp = groupOfSubject(su.id);
+      var chosen = levelForGroup(grp);
+      var alt = chosen && chosen.id !== lv.id ? subjectById(chosen, su.id) : null;
+      var useSu = alt || su;
+      if (alt) target = chosen;
+      var gcount = gamesInSubject(useSu) + subjectLevelGames(target, useSu).length, l = lessonsInSubject(useSu);
+      var scount = surahsInSubject(useSu), n = gcount + l + scount;
       var label = gcount ? plays(n) : (l ? arNum(l) + ' درس' : (scount ? arNum(scount) + ' سورة' : 'قريبًا'));
       var a = el('a', 'subj-card ' + su.color,
         '<span class="sc-e">' + su.emoji + '</span>' +
         '<span class="sc-t">' + su.name + '</span>' +
-        '<span class="sc-s">' + label + '</span>');
-      var bks = su.books || [];
-      a.href = (bks.length === 1) ? ('#/book/' + bks[0].id) : ('#/subject/' + lv.id + '/' + su.id);
+        '<span class="sc-s">' + label + '</span>' +
+        (target.id !== lv.id ? '<span class="sc-lv">' + (target.short || target.name) + '</span>' : ''));
+      var bks = useSu.books || [];
+      a.href = (bks.length === 1) ? ('#/book/' + bks[0].id) : ('#/subject/' + target.id + '/' + useSu.id);
       g.appendChild(a);
     });
     return g;
@@ -526,6 +548,22 @@ const CURRICULUM = [
         '<span class="dc-main"><span class="dc-t' + (ls.kind === 'حرف' ? ' dc-letter' : '') + '">' + ls.title + '</span>' +
         '<span class="dc-k' + (ls.kind === 'حرف' ? ' dc-letter' : '') + '">' + (locked ? 'بعد «' + prev.title + '»' : ls.kind) + '</span></span>' +
         '<span class="dc-n">' + (locked ? '🔒' : done ? '✅' : arNum(i + 1)) + '</span>';
+      /* «من هنا»: بيحط الدرس ده بداية الطفل — الرئيسية بعدها بتقول «كمّل من حيث ما وقفت» عليه */
+      if (!locked) {
+        var pin = el('span', 'dc-pin', 'من هنا');
+        pin.setAttribute('role', 'button');
+        pin.setAttribute('tabindex', '0');
+        pin.setAttribute('aria-label', 'ابدأ من درس ' + ls.title);
+        pin.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          state.lastLesson = { book: bk.id, idx: i };
+          App.save();
+          if (App.toast) App.toast('هنبدأ من «' + ls.title + '»');
+          return false;
+        }, false);
+        a.appendChild(pin);
+      }
       if (locked) {
         a.addEventListener('click', function (ev) {
           ev.preventDefault();
