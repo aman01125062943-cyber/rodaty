@@ -2,8 +2,15 @@
 const { Pool } = require('pg');
 const { makeApp } = require('./app');
 const { pgStore } = require('./store');
+const { ensureSchema } = require('./migrate');
 
 const port = +process.env.PORT || 8080;
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const app = makeApp(pgStore(pool));
-app.listen(port, () => console.log('nursery api on ' + port));
+/* ترقية الأعمدة الجديدة قبل ما نستقبل طلبات — من غير ما نمنع القيام لو فشلت */
+ensureSchema(pool).then((r) => {
+  const bad = r.filter(x => !x.ok);
+  if (bad.length) console.error('schema steps failed: ' + bad.map(x => x.error).join(' | '));
+  else console.log('schema ok (' + r.length + ' steps)');
+}).catch((e) => console.error('schema check failed: ' + ((e && e.message) || e)))
+  .then(() => app.listen(port, () => console.log('nursery api on ' + port)));

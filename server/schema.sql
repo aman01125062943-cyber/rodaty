@@ -171,6 +171,9 @@ alter table if exists lessons add column if not exists video_url text;
 
 -- صلاحيات المعلمة (المديرة بتحددها): {"add_lessons":true,"assign":true}
 alter table if exists staff add column if not exists permissions jsonb not null default '{}'::jsonb;
+-- موبايل المعلمة (اختياري) — بيتعرض في تاب القاعات
+-- (نفس السطر بيتنفّذ كمان وقت تشغيل السيرفر من src/migrate.js)
+alter table if exists staff add column if not exists phone text;
 -- نوع نشاط الدرس والواجب: read (قراءة وترديد) · quiz (قراءة واختبار) · game (مع لعبة)
 alter table if exists lessons add column if not exists activity text not null default 'read';
 alter table if exists assignments add column if not exists activity text not null default 'read';

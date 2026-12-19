@@ -195,6 +195,7 @@
       if (!/^\d{6}$/.test(pin)) return Promise.reject(fail('bad_pin', 'رمز الدخول لازم ٦ أرقام'));
       return call('POST', '/api/staff', {
         name: name, role: 'teacher', class_id: (o && o.class_id) || null, pin: pin,
+        phone: (o && o.phone) ? String(o.phone).trim() : null,
         permissions: (o && o.permissions) || {}
       }).then(function (r) { return r.staff; });
     };

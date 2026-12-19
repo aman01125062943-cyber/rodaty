@@ -127,7 +127,7 @@ function makeApp(store) {
     if (req.me.role === 'teacher') rows = rows.filter(s => s.class_id === req.me.class);
     return res.json({
       staff: rows.map(s => ({ id: s.id, user_id: s.user_id, role: s.role, class_id: s.class_id || null,
-        name: s.name || '', has_pin: !!s.pin_hash, permissions: s.permissions || {} }))
+        name: s.name || '', phone: s.phone || null, has_pin: !!s.pin_hash, permissions: s.permissions || {} }))
     });
   });
 
@@ -163,7 +163,8 @@ function makeApp(store) {
       password: crypto.randomUUID(),
       name
     });
-    const row = await store.addStaff({ user_id: user.id, nursery_id: req.me.nursery, role, class_id: classId, name });
+    const phone = b.phone ? String(b.phone).trim() : null;
+    const row = await store.addStaff({ user_id: user.id, nursery_id: req.me.nursery, role, class_id: classId, name, phone });
     const perms = {};
     if (b.permissions && typeof b.permissions === 'object') {
       if (b.permissions.add_lessons === true) perms.add_lessons = true;
@@ -172,7 +173,7 @@ function makeApp(store) {
     if (role === 'teacher' && Object.keys(perms).length) await store.setStaffPerms(row.id, perms);
     const p = hashPassword(pin);
     await store.setStaffPin(row.id, p.salt + ':' + p.hash);
-    return res.status(201).json({ staff: { id: row.id, role: row.role, class_id: row.class_id || null, name: row.name || '', has_pin: true } });
+    return res.status(201).json({ staff: { id: row.id, role: row.role, class_id: row.class_id || null, name: row.name || '', phone: row.phone || null, has_pin: true } });
   });
 
   /* المديرة تحدد صلاحيات المعلمة */

@@ -206,8 +206,20 @@ function pgStore(pool) {
     nursery: (id) => q('select * from nurseries where id=$1', [id]).then(r => r[0] || null),
     createNursery: ({ name, code }) => q('insert into nurseries(name,code) values($1,$2) returning *', [name, code]).then(r => r[0]),
     staffOf: (userId) => q('select * from staff where user_id=$1', [userId]),
-    addStaff: (row) => q('insert into staff(user_id,nursery_id,role,class_id,name) values($1,$2,$3,$4,$5) returning *',
-      [row.user_id, row.nursery_id, row.role, row.class_id || null, row.name || '']).then(r => r[0]),
+    addStaff: async (row) => {
+      const vals = [row.user_id, row.nursery_id, row.role, row.class_id || null, row.name || ''];
+      if (row.phone) {
+        try {
+          const r = await q('insert into staff(user_id,nursery_id,role,class_id,name,phone) values($1,$2,$3,$4,$5,$6) returning *', vals.concat([row.phone]));
+          return r[0];
+        } catch (e) {
+          /* عمود phone لسه مش موجود على داتابيز قديمة — نسجّل الاسم بدل ما نفشل */
+          if (!e || e.code !== '42703') throw e;
+        }
+      }
+      const r = await q('insert into staff(user_id,nursery_id,role,class_id,name) values($1,$2,$3,$4,$5) returning *', vals);
+      return r[0];
+    },
     nurseryByCode: (code) => q('select * from nurseries where code=$1', [code]).then(r => r[0] || null),
     staffOfNursery: (nurseryId) => q('select * from staff where nursery_id=$1', [nurseryId]),
     staffById: (id) => q('select * from staff where id=$1', [id]).then(r => r[0] || null),
