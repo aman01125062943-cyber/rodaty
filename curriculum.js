@@ -601,19 +601,32 @@ const CURRICULUM = [
      بنعيد ترتيبها مرة واحدة هنا: كل رقم بيتنقل لآخر الآية اللي بيعنيه. */
   function fixAyahMarks(t) {
     if (!t) return t;
-    /* العلامة ممكن تكون ۝+الرقم أو ﴿الرقم﴾ — الاتنين بنعيد ترتيبهم لآخر الآية */
-    var MARK = /^\s*(?:\u06DD([\u0660-\u0669]+)|\uFD3F([\u0660-\u0669]+)\uFD3E)\s*/;
-    if (!MARK.test(t)) return t;
-    var out = '', rest = t, guard = 0, m;
-    while ((m = MARK.exec(rest)) && guard++ < 400) {
-      var num = m[1] || m[2];
-      rest = rest.slice(m[0].length);
-      var next = rest.search(/\u06DD[\u0660-\u0669]+|\uFD3F[\u0660-\u0669]+\uFD3E/);
-      var seg = next < 0 ? rest : rest.slice(0, next);
-      out += seg.replace(/\s+$/, '') + ' \u06DD' + num + ' ';
-      rest = next < 0 ? '' : rest.slice(next);
+    var MARKRE = /\u06DD([\u0660-\u0669]+)|\uFD3F([\u0660-\u0669]+)\uFD3E/g;
+    var all = [], m;
+    while ((m = MARKRE.exec(t))) all.push({ index: m.index, len: m[0].length, num: m[1] || m[2] });
+    if (!all.length) return t;
+    var before = t.slice(0, all[0].index);
+    /* الرقم مكتوب قبل الآية (﴿١﴾ أو ۝١ في الأول) ولا بعدها؟ */
+    var prefixStyle = /^\s*$/.test(before) || /\n\s*$/.test(before);
+    var out;
+    if (prefixStyle) {
+      out = before;                                  /* البسملة (أو أي نص قبل أول رقم) تفضل زي ما هي */
+      for (var i = 0; i < all.length; i++) {
+        var stop = (i + 1 < all.length) ? all[i + 1].index : t.length;
+        var seg = t.slice(all[i].index + all[i].len, stop).replace(/[ \t]+$/, '');
+        if (!seg.trim()) continue;
+        out += seg.replace(/^\s+/, '') + ' \u06DD' + all[i].num + ' ';
+      }
+    } else {
+      out = ''; var last = 0;
+      for (var j = 0; j < all.length; j++) {
+        var seg2 = t.slice(last, all[j].index).replace(/[ \t]+$/, '');
+        out += seg2 + ' \u06DD' + all[j].num + ' ';
+        last = all[j].index + all[j].len;
+      }
+      out += t.slice(last);
     }
-    return (out + ' ' + rest).replace(/\s{2,}/g, ' ').trim();
+    return out.replace(/[ \t]{2,}/g, ' ').replace(/\n{2,}/g, '\n').trim();
   }
   function ayahChunks(txt, per) {
     txt = fixAyahMarks(txt);
