@@ -780,7 +780,8 @@ function makeApp(store) {
     const done = await store.doneOf(asg.map(a => a.id));
     const shape = (a) => {
       const l = byId[a.lesson_id];
-      const d = done.filter(x => x.assignment_id === a.id)[0];
+      /* إتمام كل طفل لوحده — قبل كده كان بياخد أول صف للواجب مهما كان الطفل */
+      const d = done.filter(x => x.assignment_id === a.id && x.child_id === ch.id)[0];
       return { id: a.id, due_date: a.due_date, title: l.title || '', book: l.book, idx: l.idx,
         level: l.level, activity: a.activity || 'read', video_url: l.video_url || null,
         done: !!d, score: d && d.score != null ? d.score : null, total: d && d.total != null ? d.total : null };

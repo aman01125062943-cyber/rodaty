@@ -95,3 +95,26 @@ test('واجب النهاردة اللي المديرة كتبته بيوصل ل
   assert.equal(home2.json.homework.items.length, 1, 'السطر الفاضي مش بيتعدّ');
   ctx.srv.close();
 });
+
+test('إتمام واجب طفل مابينتقلش لطفل تاني في نفس القاعة', async () => {
+  const ctx = await boot();
+  const day = new Date().toISOString().slice(0, 10);
+  /* درس + واجب للقاعة */
+  const les = await ctx.store.addLesson({ nursery_id: ctx.n.id, level: 'kg1', subject: 'ar', book: 'kg1-ar-letters', idx: 0, title: 'حرف أ' });
+  await ctx.call('POST', '/api/assignments', { class_id: ctx.c.id, lesson_id: les.id, due_date: day }, ctx.tok);
+  const kid2 = await ctx.store.createChild({ nursery_id: ctx.n.id, class_id: ctx.c.id, name: 'سلمى', level: 'kg1' });
+  const l1 = await ctx.call('POST', '/api/child/login', { code: ctx.kid.code });
+  const l2 = await ctx.call('POST', '/api/child/login', { code: kid2.code });
+  const h1 = await ctx.call('GET', '/api/kid/home', null, l1.json.token);
+  const a1 = h1.json.assignments[0];
+  assert.ok(a1, 'لازم يبقى فيه واجب');
+  const done = await ctx.call('POST', '/api/assignments/' + a1.id + '/done', { score: 2, total: 3 }, l1.json.token);
+  assert.ok(done.status === 200 || done.status === 201, 'تسجيل الإتمام: ' + done.status);
+  const h1b = await ctx.call('GET', '/api/kid/home', null, l1.json.token);
+  assert.equal(h1b.json.assignments[0].done, true, 'الطفل اللي خلّص لازم يبان مخلّص');
+  assert.equal(h1b.json.assignments[0].score, 2);
+  const h2 = await ctx.call('GET', '/api/kid/home', null, l2.json.token);
+  assert.equal(h2.json.assignments[0].done, false, 'طفل تاني في نفس القاعة مابياخدش إتمام غيره');
+  assert.equal(h2.json.assignments[0].score, null);
+  ctx.srv.close();
+});
