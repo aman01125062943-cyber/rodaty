@@ -1546,14 +1546,8 @@ const CURRICULUM = [
     sayAlong.appendChild(el('div', 'sa-h', 'قولها معايا'));
     sayAlong.appendChild(el('div', 'sa-ch', ch));
     step1.appendChild(sayAlong);
-    if (ls.id && window.IMG_IDS && IMG_IDS[ls.id]) {
-      var lp = document.createElement('img');
-      lp.className = 'lesson-pic lp-pic';
-      lp.alt = '';
-      lp.src = 'assets/img/kg1/' + ls.id + '.webp';
-      lp.onerror = function () { if (this.parentNode) this.parentNode.removeChild(this); };
-      step1.appendChild(lp);
-    }
+    /* صورة الدرس بتظهر مرة واحدة بس في رأس الشاشة (الهيرو) — كارت «اسمع» بيعرض
+       الحرف/الرقم الكبير، عشان الصورة ما تتكررش مرتين على نفس الشاشة. */
 
     var listen = el('button', 'btn ghost sm say-again', '🔊 اسمع تاني');
     listen.type = 'button';
