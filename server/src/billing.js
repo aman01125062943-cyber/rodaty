@@ -8,6 +8,9 @@
 */
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const authLib = require('./auth');
+const { hashPassword } = authLib;
 
 const PRICES = {
   launch: +(process.env.PRICE_LAUNCH || 199),
@@ -356,6 +359,113 @@ function mount(app, ctx) {
     if (r.owner_nursery_id === nid) return res.status(400).json({ error: 'same_nursery' });
     const done = await B.saveReferral(r.id, { status: 'used', used_by_nursery_id: nid, used_at: new Date().toISOString() });
     res.json({ referral: done });
+  });
+
+  /* ---------- تسجيل حضانة جديدة (بيع ذاتي من صفحة التسجيل) ---------- */
+  /* كل حاجة في معاملة واحدة: حضانة + مستخدمة + صف مديرة + اشتراك تجربة.
+     لو أي خطوة فشلت → rollback، مفيش حضانة نص-نص.
+     كود الإحالة الغلط مش بيفشّل التسجيل — بيتجاهل والتسجيل بيكمل. */
+  function newNurseryCode() {
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let s = '';
+    for (let i = 0; i < 6; i++) s += A[crypto.randomInt(0, A.length)];
+    return s;
+  }
+
+  /* السعر والتجربة من الإعداد (env) — الصفحة بتقراهم من هنا، مش من الـHTML */
+  app.get('/api/public/price', async (req, res) => {
+    const used = await B.launchUsed(null);
+    const p = priceFor(0, used);
+    res.json({
+      plan: p.plan, price: p.price, child_limit: p.child_limit,
+      prices: PRICES, trial_days: TRIAL_DAYS, launch_slots: LAUNCH_SLOTS,
+      launch_left: Math.max(0, LAUNCH_SLOTS - used),
+      referrals_enabled: REFERRALS_ENABLED
+    });
+  });
+
+  app.post('/api/signup', async (req, res) => {
+    const b = req.body || {};
+    const nurseryName = String(b.nursery || '').trim().slice(0, 80);
+    const managerName = String(b.manager || '').trim().slice(0, 60);
+    const phone = String(b.phone || '').replace(/[^\d]/g, '');
+    const password = String(b.password || '');
+    const refCode = String(b.ref || '').trim().toUpperCase().slice(0, 24);
+
+    if (nurseryName.length < 2) return res.status(400).json({ error: 'bad_nursery', message: 'اكتب اسم الحضانة' });
+    if (managerName.length < 3) return res.status(400).json({ error: 'bad_manager', message: 'اكتب اسم المديرة' });
+    if (!/^01\d{9}$/.test(phone)) return res.status(400).json({ error: 'bad_phone', message: 'رقم الموبايل ١١ رقم ويبدأ بـ01' });
+    if (password.length < 8) return res.status(400).json({ error: 'bad_password', message: 'كلمة السر ٨ حروف على الأقل' });
+
+    const taken = await store.findUserByEmail(phone);
+    if (taken) return res.status(409).json({ error: 'phone_taken', message: 'الرقم ده متسجل قبل كده — ادخل بيه من صفحة الدخول' });
+
+    let code = newNurseryCode();
+    for (let i = 0; i < 6 && (await store.nurseryByCode(code)); i++) code = newNurseryCode();
+
+    const today = iso();
+    const trialEnds = addDays(today, TRIAL_DAYS);
+    const used = await B.launchUsed(null);
+    const p = priceFor(0, used);
+
+    let nursery = null, user = null, sub = null;
+    if (store.kind === 'pg' && store.pool) {
+      const client = await store.pool.connect();
+      try {
+        await client.query('begin');
+        const n = (await client.query('insert into nurseries(name,code) values($1,$2) returning *', [nurseryName, code])).rows[0];
+        const h = hashPassword(password);
+        const u = (await client.query('insert into users(email,name,salt,hash) values($1,$2,$3,$4) returning *', [phone, managerName, h.salt, h.hash])).rows[0];
+        await client.query('insert into staff(user_id,nursery_id,role,name,phone) values($1,$2,$3,$4,$5)', [u.id, n.id, 'manager', managerName, phone]);
+        sub = (await client.query(
+          'insert into subscriptions(nursery_id,status,plan,price,child_limit,children_count,trial_days,activated_at,trial_ends_at,price_locked_until) ' +
+          'values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning *',
+          [n.id, 'trial', p.plan, p.price, p.child_limit, 0, TRIAL_DAYS, today, trialEnds, p.plan === 'launch' ? addMonths(today, LOCK_MONTHS) : null]
+        )).rows[0];
+        await client.query('commit');
+        nursery = n; user = u;
+      } catch (e) {
+        try { await client.query('rollback'); } catch (e2) {}
+        return res.status(500).json({ error: 'signup_failed', message: 'التسجيل مكملش — جرّب تاني بعد شوية' });
+      } finally { client.release(); }
+    } else {
+      /* مخزن الذاكرة (الاختبارات) — نفس الترتيب، ولو حاجة فشلت بنشيل اللي اتعمل */
+      try {
+        nursery = await store.createNursery({ name: nurseryName, code: code });
+        user = await store.createUser({ email: phone, password: password, name: managerName });
+        await store.addStaff({ user_id: user.id, nursery_id: nursery.id, role: 'manager', name: managerName, phone: phone });
+        sub = await B.saveSub(nursery.id, {
+          status: 'trial', plan: p.plan, price: p.price, child_limit: p.child_limit,
+          children_count: 0, trial_days: TRIAL_DAYS, activated_at: today, trial_ends_at: trialEnds,
+          price_locked_until: p.plan === 'launch' ? addMonths(today, LOCK_MONTHS) : null
+        });
+      } catch (e) {
+        try { console.error('signup failed: ' + ((e && e.message) || e)); } catch (e3) {}
+        try { if (nursery) store.db.nurseries = store.db.nurseries.filter(x => x.id !== nursery.id); } catch (e2) {}
+        try { if (user) store.db.users = store.db.users.filter(x => x.id !== user.id); } catch (e2) {}
+        return res.status(500).json({ error: 'signup_failed', message: 'التسجيل مكملش — جرّب تاني بعد شوية' });
+      }
+    }
+
+    /* كود الإحالة: لو غلط أو الإحالة مقفولة → بيتجاهل، والتسجيل بيكمل عادي */
+    let referralUsed = null;
+    if (refCode && REFERRALS_ENABLED) {
+      try {
+        const r = await B.referralByCode(refCode);
+        if (r && r.status === 'open') {
+          referralUsed = await B.saveReferral(r.id, { status: 'used', used_by_nursery_id: nursery.id, used_at: new Date().toISOString() });
+        }
+      } catch (e) { /* الإحالة عمرها ما تفشّل التسجيل */ }
+    }
+
+    const token = authLib.sign({ sub: user.id, role: 'manager', nursery: nursery.id, class: null, name: managerName, perms: {} });
+    return res.status(201).json({
+      token: token,
+      nursery: { id: nursery.id, name: nursery.name, code: nursery.code },
+      manager: { name: managerName, phone: phone },
+      subscription: { status: 'trial', trial_ends_at: trialEnds, plan: p.plan, price: p.price, child_limit: p.child_limit, days_left: daysLeft(trialEnds) },
+      referral: referralUsed ? { code: referralUsed.code, status: referralUsed.status } : null
+    });
   });
 }
 
