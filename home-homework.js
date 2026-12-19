@@ -16,7 +16,7 @@
       if (!hw) {
         /* طفل داخل التطبيق ومفيش واجب النهاردة: نقول مفيش، ما نحيّيهوش بكارت فاضي */
         if (child) {
-          var none = el('div', 'hw-none', 'مفيش واجب النهاردة لسه');
+          var none = el('div', 'hw-none', 'الواجب لسه ما نزلش النهاردة');
           none.style.cssText = 'font-family:inherit;font-size:13px;font-weight:700;color:#8A7F6B;background:#FFFDF8;border:1.5px dashed #E4D8C3;border-radius:14px;padding:9px 12px;margin:0 0 10px;text-align:right';
           s.insertBefore(none, s.firstChild);
         }

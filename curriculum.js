@@ -493,6 +493,13 @@ const CURRICULUM = [
 
   function lessonList(bk, subjectId) {
     var wrap = el('div', 'dars-list');
+    /* الترتيب المعتمد في المنهج هو `order` مش ترتيب الملف — «دَال» كان بيطلع في مكان غلط */
+    if ((bk.lessons || []).some(function (l) { return l && l.order != null; })) {
+      bk.lessons = bk.lessons.slice().sort(function (a, b) {
+        var x = (a && a.order != null) ? +a.order : 999, y = (b && b.order != null) ? +b.order : 999;
+        return x - y;
+      });
+    }
     /* سبب القفل مكتوب بالعربي للطفل/الأهل — مش قفل صامت */
     var _guard0 = { lessons: bk.lessons, subjectId: subjectId || null };
     var _firstLocked = null;
@@ -516,8 +523,8 @@ const CURRICULUM = [
       var a = el('a', 'dars-card ' + ls.color + (done ? ' done' : '') + (locked ? ' locked' : ''));
       a.href = locked ? '#/book/' + bk.id : '#/dars/' + bk.id + '/' + i;
       a.innerHTML = '<span class="dc-e">' + ls.emoji + '</span>' +
-        '<span class="dc-main"><span class="dc-t">' + ls.title + '</span>' +
-        '<span class="dc-k">' + (locked ? 'بعد «' + prev.title + '»' : ls.kind) + '</span></span>' +
+        '<span class="dc-main"><span class="dc-t' + (ls.kind === 'حرف' ? ' dc-letter' : '') + '">' + ls.title + '</span>' +
+        '<span class="dc-k' + (ls.kind === 'حرف' ? ' dc-letter' : '') + '">' + (locked ? 'بعد «' + prev.title + '»' : ls.kind) + '</span></span>' +
         '<span class="dc-n">' + (locked ? '🔒' : done ? '✅' : arNum(i + 1)) + '</span>';
       if (locked) {
         a.addEventListener('click', function (ev) {
