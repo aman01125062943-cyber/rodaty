@@ -54,6 +54,48 @@
     'pre-sur-3': 'يسمع سورة الناس ويقول أول آية مع الكبير.'
   };
 
+  /* Skill ID لكل درس — مرجع ثابت للمراجعة والتقارير */
+  var SKILLS = {
+    'pre-let-0': 'pre.ar.letter.alef',
+    'pre-let-1': 'pre.ar.letter.ba',
+    'pre-let-2': 'pre.ar.letter.meem',
+    'pre-let-3': 'pre.ar.letter.ta',
+    'pre-let-4': 'pre.ar.letter.seen',
+    'pre-let-5': 'pre.ar.letter.noon',
+    'pre-let-6': 'pre.ar.letter.dal',
+    'pre-let-7': 'pre.ar.letter.ra',
+    'pre-num-1': 'pre.ma.num.1',
+    'pre-num-2': 'pre.ma.num.2',
+    'pre-num-3': 'pre.ma.num.3',
+    'pre-num-4': 'pre.ma.num.4',
+    'pre-num-5': 'pre.ma.num.5',
+    'pre-num-6': 'pre.ma.num.6',
+    'pre-num-7': 'pre.ma.num.7',
+    'pre-num-8': 'pre.ma.num.8',
+    'pre-num-9': 'pre.ma.num.9',
+    'pre-num-10': 'pre.ma.num.10',
+    'pre-col-0': 'pre.ma.color.red',
+    'pre-col-1': 'pre.ma.color.blue',
+    'pre-col-2': 'pre.ma.color.yellow',
+    'pre-col-3': 'pre.ma.color.green',
+    'pre-col-4': 'pre.ma.color.white',
+    'pre-col-5': 'pre.ma.color.black',
+    'pre-shp-0': 'pre.ma.shape.circle',
+    'pre-shp-1': 'pre.ma.shape.square',
+    'pre-shp-2': 'pre.ma.shape.triangle',
+    'pre-shp-3': 'pre.ma.shape.star',
+    'pre-skl-0': 'pre.sk.pencil.grip',
+    'pre-skl-1': 'pre.sk.line.straight',
+    'pre-skl-2': 'pre.sk.line.slant',
+    'pre-skl-3': 'pre.sk.line.circle',
+    'pre-skl-4': 'pre.sk.scissors',
+    'pre-skl-5': 'pre.sk.glue.coloring',
+    'pre-sur-0': 'pre.qr.surah.fatiha',
+    'pre-sur-1': 'pre.qr.surah.ikhlas',
+    'pre-sur-2': 'pre.qr.surah.falaq',
+    'pre-sur-3': 'pre.qr.surah.nas'
+  };
+
   function attach() {
     if (typeof CURRICULUM === 'undefined') return;
     var n = 0;
@@ -64,6 +106,7 @@
           (bk.lessons || []).forEach(function (ls) {
             if (!ls || !ls.id || !GOALS[ls.id]) return;
             if (!ls.goal) { ls.goal = GOALS[ls.id]; n++; }
+            if (!ls.skill_id && SKILLS[ls.id]) ls.skill_id = SKILLS[ls.id];
           });
         });
       });
@@ -73,4 +116,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attach);
   else attach();
   window.PRE_GOALS = GOALS;
+  window.PRE_SKILLS = SKILLS;
 })();
