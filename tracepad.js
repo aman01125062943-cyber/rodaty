@@ -10,7 +10,8 @@
   };
 
   var COLORS = ['#F2704F', '#2AA198', '#7C5CD6', '#F2B233'];
-  var GUIDE = '#B79C74';   /* دليل التتبع: أغمق عشان يبان على الأبيض */
+  var GUIDE = '#8A6B3F';   /* دليل التتبع: أغمق عشان يبان على الأبيض */
+  var ONPATH = '#16A34A';  /* اللمسة اللي على المسار بتتلوّن أخضر فورًا */
 
   function TracePad(opts) {
     opts = opts || {};
@@ -76,16 +77,16 @@
         ctx.textBaseline = 'middle';
         size = Math.min(W, H) * 0.74;
         ctx.font = '900 ' + size + 'px "Tajawal","Cairo","Noto Naskh Arabic","Segoe UI",sans-serif';
-        ctx.globalAlpha = 0.14;
-        ctx.fillStyle = GUIDE;
+        ctx.globalAlpha = 0.26;
+        ctx.fillStyle = '#C9AE84';
         ctx.fillText(g, W / 2, H / 2 + H * 0.03);
-        ctx.globalAlpha = 0.85;
-        ctx.lineWidth = 3;
-        ctx.setLineDash([11, 9]);
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.setLineDash([0.1, 12]);      /* نقط مدوّرة كبيرة على مسار الحرف */
         ctx.strokeStyle = GUIDE;
         ctx.strokeText(g, W / 2, H / 2 + H * 0.03);
         ctx.setLineDash([]);
-        ctx.globalAlpha = 1;
         startArrow(g, size);
       }
       ctx.restore();
@@ -108,7 +109,7 @@
       ctx.save();
       ctx.fillStyle = '#16A34A';
       ctx.beginPath();
-      ctx.arc(px, py, 9, 0, Math.PI * 2);
+      ctx.arc(px, py, 11, 0, Math.PI * 2);
       ctx.fill();
       ctx.beginPath();
       ctx.moveTo(px - 7, py + 16); ctx.lineTo(px + 7, py + 16); ctx.lineTo(px, py + 6);
@@ -194,8 +195,10 @@
       if (!drawing) return;
       e.preventDefault();
       var p = pos(e);
-      ctx.strokeStyle = COLORS[colorIdx % COLORS.length];
-      ctx.lineWidth = 14;
+      /* تغذية راجعة لحظية: اللمسة اللي على المسار بتتلوّن أخضر في نفس اللحظة */
+      var onPath = nearInk(p.x, p.y, Math.max(16, Math.round(Math.min(W, H) * 0.10)));
+      ctx.strokeStyle = onPath ? ONPATH : COLORS[colorIdx % COLORS.length];
+      ctx.lineWidth = onPath ? 16 : 12;
       ctx.beginPath();
       ctx.moveTo(lastX, lastY);
       ctx.lineTo(p.x, p.y);
