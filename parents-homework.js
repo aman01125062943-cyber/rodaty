@@ -51,7 +51,25 @@
     try {
       if (window.ParentGate && !ParentGate.isUnlocked()) return s;
       if (!window.KidHW || !KidHW.cfg || !KidHW.cfg()) return s;
-      s.insertBefore(rowsBox(KidHW.cached(), KidHW.cachedResults()), s.firstChild);
+      var card = rowsBox(KidHW.cached(), KidHW.cachedResults());
+      /* واجب اليوم النصي اللي المديرة كتبته — جنب الدروس المتعيّنة */
+      try {
+        var hw = (KidHW.hw && KidHW.hw()) || null;
+        if (hw && (hw.items || []).length) {
+          var box = el('div', 'par-hwtext');
+          box.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1.5px solid #EFE6D6';
+          var h = el('div', null, 'واجب الحضانة النهاردة');
+          h.style.cssText = 'font-weight:800;color:#3B3226;margin-bottom:4px';
+          box.appendChild(h);
+          hw.items.forEach(function (it) {
+            var r = el('div', null, (SUBJ[it.subject] || it.subject) + ': ' + it.body);
+            r.style.cssText = 'font-size:14px;font-weight:700;color:#4A3F2F;line-height:1.5;margin:2px 0';
+            box.appendChild(r);
+          });
+          card.appendChild(box);
+        }
+      } catch (e) {}
+      s.insertBefore(card, s.firstChild);
       /* تحديث هادي في الخلفية — مرة كل دقيقة بالكتير.
          (من غير المهلة دي، إعادة الرسم بعد التحديث بتعمل تحديث تاني → حلقة لا نهائية
           والشاشة تفضل شفافة لأن أنيميشن الدخول بيبدأ من الصفر كل مرة.) */
