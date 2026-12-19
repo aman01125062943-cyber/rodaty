@@ -66,7 +66,7 @@
         m.appendChild(h('span', null, (r.status_now === 'pending' ? 'مستنية تفعيل المديرة' :
           r.status_now === 'trial' ? 'تجربة · ' + daysText(r.days_left) :
           r.status_now === 'overdue' ? 'متأخر · ' + daysText(r.days_left) : 'تجديد · ' + daysText(r.days_left)) +
-          ' · ' + money(r.price)));
+          (r.price ? ' · ' + money(r.price) : '')));
         row.appendChild(m);
         row.appendChild(statusTag(r));
         row.appendChild(btn('فتح', 'ghost sm', function () { A.go('nursery', r.id); }));
