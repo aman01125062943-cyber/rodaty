@@ -6,6 +6,11 @@
   App.Screens.home = function () {
     var s = orig.apply(App.Screens, arguments);
     try {
+      /* لو فيه واجب جاي من السيرفر (كود الطفل)، كارت child-hw هو اللي بيتكلم — مفيش رسالتين */
+      if (window.KidHW && KidHW.cfg && KidHW.cfg() && KidHW.cached) {
+        var live = KidHW.cached().filter(function (a) { return !a.done; });
+        if (live.length) return s;
+      }
       if (!window.HW || !HW.lastHw) return s;
       var el = App.el;
       /* اسم الطفل: من ملف الطفل، وبعدها من حالة التطبيق */
