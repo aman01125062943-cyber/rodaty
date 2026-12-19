@@ -126,18 +126,25 @@
     };
 
     /* ---------- المعلمات ---------- */
+    /* المعلمة في السيرفر = عضوية ستاف (بدور teacher) — عشان تقدر تدخل بكود + PIN */
     db.teachers = function (classId) {
-      var q = classId ? ('?class_id=' + encodeURIComponent(classId)) : '';
-      return call('GET', '/api/teachers' + q).then(function (r) { return r.teachers || []; });
+      return call('GET', '/api/staff').then(function (r) {
+        return (r.staff || []).filter(function (t) {
+          return t.role === 'teacher' && (!classId || t.class_id === classId);
+        });
+      }).catch(function () { return []; });
     };
     db.addTeacher = function (o) {
-      return call('POST', '/api/teachers', {
-        name: String((o && o.name) || '').trim(), class_id: (o && o.class_id) || null,
-        phone: (o && o.phone) ? String(o.phone) : null
-      }).then(function (r) { return r.teacher; });
+      var name = String((o && o.name) || '').trim();
+      var pin = String((o && o.pin) || '').trim();
+      if (!name) return Promise.reject(fail('bad_name', 'اكتبي اسم المعلمة'));
+      if (!/^\d{6}$/.test(pin)) return Promise.reject(fail('bad_pin', 'رمز الدخول لازم ٦ أرقام'));
+      return call('POST', '/api/staff', {
+        name: name, role: 'teacher', class_id: (o && o.class_id) || null, pin: pin
+      }).then(function (r) { return r.staff; });
     };
     db.removeTeacher = function (id) {
-      return call('DELETE', '/api/teachers/' + encodeURIComponent(id)).then(function () { return true; });
+      return call('DELETE', '/api/staff/' + encodeURIComponent(id)).then(function () { return true; });
     };
 
     /* ---------- الأطفال ---------- */
