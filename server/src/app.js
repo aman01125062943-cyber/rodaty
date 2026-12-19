@@ -57,6 +57,17 @@ function makeApp(store) {
   function requireRole(...roles) {
     return (req, res, next) => (roles.includes(req.me.role) ? next() : forbidden(res, 'role:' + req.me.role));
   }
+  /* صلاحية داخل الدور: المديرة دايمًا مسموح لها، المعلمة حسب اللي المديرة حددته */
+  function can(me, perm) {
+    if (!me) return false;
+    if (me.role === 'manager') return true;
+    if (me.role !== 'teacher') return false;
+    var p = me.perms || {};
+    return p[perm] === true;
+  }
+  function requirePerm(perm) {
+    return (req, res, next) => (can(req.me, perm) ? next() : forbidden(res, 'perm:' + perm));
+  }
 
   app.post('/api/login', async (req, res) => {
     const { email, password } = req.body || {};
@@ -66,8 +77,9 @@ function makeApp(store) {
     const s = staff[0];
     if (!s) return forbidden(res, 'no_staff');
     return res.json({
-      token: sign({ sub: u.id, role: s.role, nursery: s.nursery_id, class: s.class_id || null, name: s.name || u.name }),
-      role: s.role, nursery: s.nursery_id, class_id: s.class_id || null, name: s.name || u.name || ''
+      token: sign({ sub: u.id, role: s.role, nursery: s.nursery_id, class: s.class_id || null, name: s.name || u.name, perms: s.permissions || {} }),
+      role: s.role, nursery: s.nursery_id, class_id: s.class_id || null, name: s.name || u.name || '',
+      perms: s.permissions || {}
     });
   });
 
@@ -99,8 +111,9 @@ function makeApp(store) {
     if (!hit) return res.status(401).json({ error: 'bad_credentials' });
     pinClear(key);
     return res.json({
-      token: sign({ sub: hit.user_id, role: hit.role, nursery: hit.nursery_id, class: hit.class_id || null, name: hit.name || '' }),
-      role: hit.role, nursery: hit.nursery_id, class_id: hit.class_id || null, name: hit.name || ''
+      token: sign({ sub: hit.user_id, role: hit.role, nursery: hit.nursery_id, class: hit.class_id || null, name: hit.name || '', perms: hit.permissions || {} }),
+      role: hit.role, nursery: hit.nursery_id, class_id: hit.class_id || null, name: hit.name || '',
+      perms: hit.permissions || {}
     });
   });
 
@@ -111,7 +124,7 @@ function makeApp(store) {
     if (req.me.role === 'teacher') rows = rows.filter(s => s.class_id === req.me.class);
     return res.json({
       staff: rows.map(s => ({ id: s.id, user_id: s.user_id, role: s.role, class_id: s.class_id || null,
-        name: s.name || '', has_pin: !!s.pin_hash }))
+        name: s.name || '', has_pin: !!s.pin_hash, permissions: s.permissions || {} }))
     });
   });
 
@@ -148,9 +161,28 @@ function makeApp(store) {
       name
     });
     const row = await store.addStaff({ user_id: user.id, nursery_id: req.me.nursery, role, class_id: classId, name });
+    const perms = {};
+    if (b.permissions && typeof b.permissions === 'object') {
+      if (b.permissions.add_lessons === true) perms.add_lessons = true;
+      if (b.permissions.assign === true) perms.assign = true;
+    }
+    if (role === 'teacher' && Object.keys(perms).length) await store.setStaffPerms(row.id, perms);
     const p = hashPassword(pin);
     await store.setStaffPin(row.id, p.salt + ':' + p.hash);
     return res.status(201).json({ staff: { id: row.id, role: row.role, class_id: row.class_id || null, name: row.name || '', has_pin: true } });
+  });
+
+  /* المديرة تحدد صلاحيات المعلمة */
+  app.patch('/api/staff/:id/permissions', auth, requireRole('manager'), async (req, res) => {
+    const row = await store.staffById(req.params.id);
+    if (!row || row.nursery_id !== req.me.nursery) return res.status(404).json({ error: 'not_found' });
+    if (row.role !== 'teacher') return res.status(400).json({ error: 'not_teacher' });
+    const b = req.body || {};
+    const perms = {};
+    if (b.add_lessons === true) perms.add_lessons = true;
+    if (b.assign === true) perms.assign = true;
+    const out = await store.setStaffPerms(row.id, perms);
+    return res.json({ staff: { id: out.id, permissions: out.permissions || {} } });
   });
 
   app.delete('/api/staff/:id', auth, requireRole('manager'), async (req, res) => {
@@ -429,7 +461,7 @@ function makeApp(store) {
       lessons: rows.map(l => ({
         id: l.id, level: l.level, subject: l.subject, book: l.book, idx: l.idx,
         title: l.title || '', hidden: !!l.hidden, position: l.position || 0,
-        video_url: l.video_url || null,
+        video_url: l.video_url || null, activity: l.activity || 'read',
         mine: !!l.nursery_id, questions: (l.body && l.body.questions || []).length
       }))
     });
@@ -446,25 +478,56 @@ function makeApp(store) {
     return res.json({
       lesson: { id: l.id, level: l.level, subject: l.subject, book: l.book, idx: l.idx,
         title: l.title || '', hidden: !!l.hidden, position: l.position || 0,
-        video_url: l.video_url || null,
+        video_url: l.video_url || null, activity: l.activity || 'read',
         mine: !isGlobal, body: l.body || {} }
     });
   });
 
-  app.post('/api/lessons', auth, requireRole('manager'), async (req, res) => {
+  app.post('/api/lessons', auth, requireRole('manager', 'teacher'), requirePerm('add_lessons'), async (req, res) => {
     const b = req.body || {};
     const bad = lessonError(b);
     if (bad) return res.status(400).json({ error: 'bad_lesson', why: bad });
+    /* المعلمة بتنزّل لمستوى قاعتها بس */
+    if (req.me.role === 'teacher') {
+      const sc = await levelScope(req.me);
+      if (!sc || b.level !== sc) return forbidden(res, 'other_level');
+    }
     const row = await store.addLesson({
       nursery_id: req.me.nursery, level: b.level, subject: String(b.subject).trim(),
       book: String(b.book).trim(), idx: b.idx, title: b.title || '',
       body: b.body || {}, hidden: !!b.hidden, position: b.position || 0,
+      activity: ['read', 'quiz', 'game'].includes(b.activity) ? b.activity : 'read',
       video_url: b.video_url ? String(b.video_url).trim() : null
     });
     return res.status(201).json({ lesson: row });
   });
 
-  app.patch('/api/lessons/:id', auth, requireRole('manager'), async (req, res) => {
+  /* مدى دروس: من idx لـ idx بنفس الإعدادات → صف لكل درس في المدى */
+  app.post('/api/lessons/bulk', auth, requireRole('manager', 'teacher'), requirePerm('add_lessons'), async (req, res) => {
+    const b = req.body || {};
+    const from = Number(b.from_idx), to = Number(b.to_idx);
+    if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < from || (to - from) > 60) {
+      return res.status(400).json({ error: 'bad_range' });
+    }
+    if (!LEVELS.includes(b.level) || !b.subject || !b.book) return res.status(400).json({ error: 'bad_lesson', why: 'level' });
+    if (req.me.role === 'teacher') {
+      const sc = await levelScope(req.me);
+      if (!sc || b.level !== sc) return forbidden(res, 'other_level');
+    }
+    const activity = ['read', 'quiz', 'game'].includes(b.activity) ? b.activity : 'read';
+    const made = [];
+    for (let i = from; i <= to; i++) {
+      const title = String(b.title || '').trim() ? String(b.title).trim() + ' — ' + (i - from + 1) : (String(b.subject) + ' · درس ' + (i + 1));
+      made.push(await store.addLesson({
+        nursery_id: req.me.nursery, level: b.level, subject: String(b.subject).trim(), book: String(b.book).trim(),
+        idx: i, title: title, body: { questions: [] }, hidden: false, position: i, activity: activity,
+        video_url: b.video_url ? String(b.video_url).trim() : null
+      }));
+    }
+    return res.status(201).json({ created: made.length, lessons: made.map(l => ({ id: l.id, idx: l.idx, title: l.title, activity: l.activity })) });
+  });
+
+  app.patch('/api/lessons/:id', auth, requireRole('manager', 'teacher'), requirePerm('add_lessons'), async (req, res) => {
     const l = await store.lesson(req.params.id);
     if (!l) return res.status(404).json({ error: 'not_found' });
     if (!l.nursery_id) return forbidden(res, 'global_lesson');
@@ -478,6 +541,10 @@ function makeApp(store) {
       patch.video_url = vu || null;
     }
     if (b.hidden != null) patch.hidden = !!b.hidden;
+    if (b.activity != null) {
+      if (!['read', 'quiz', 'game'].includes(b.activity)) return res.status(400).json({ error: 'bad_lesson', why: 'activity' });
+      patch.activity = b.activity;
+    }
     if (b.idx != null) {
       if (!Number.isInteger(b.idx) || b.idx < 0) return res.status(400).json({ error: 'bad_lesson', why: 'idx' });
       patch.idx = b.idx;
@@ -500,7 +567,7 @@ function makeApp(store) {
     return res.json({ lesson: row });
   });
 
-  app.delete('/api/lessons/:id', auth, requireRole('manager'), async (req, res) => {
+  app.delete('/api/lessons/:id', auth, requireRole('manager', 'teacher'), requirePerm('add_lessons'), async (req, res) => {
     const l = await store.lesson(req.params.id);
     if (!l) return res.status(404).json({ error: 'not_found' });
     if (!l.nursery_id) return forbidden(res, 'global_lesson');
@@ -510,7 +577,7 @@ function makeApp(store) {
   });
 
   /* ---------- الواجبات ---------- */
-  app.post('/api/assignments', auth, requireRole('manager', 'teacher'), async (req, res) => {
+  app.post('/api/assignments', auth, requireRole('manager', 'teacher'), requirePerm('assign'), async (req, res) => {
     const b = req.body || {};
     const cls = (await store.classes(req.me.nursery)).find(c => c.id === b.class_id);
     if (!cls) return res.status(400).json({ error: 'bad_class' });
@@ -519,9 +586,11 @@ function makeApp(store) {
     const lesson = await store.lesson(b.lesson_id);
     if (!lesson) return res.status(404).json({ error: 'no_lesson' });
     if (lesson.nursery_id && lesson.nursery_id !== req.me.nursery) return forbidden(res, 'other_nursery');
+    const activity = ['read', 'quiz', 'game'].includes(b.activity) ? b.activity
+      : (['read', 'quiz', 'game'].includes(lesson.activity) ? lesson.activity : 'read');
     const row = await store.addAssignment({
       nursery_id: req.me.nursery, lesson_id: lesson.id, class_id: cls.id,
-      due_date: String(b.due_date), created_by: req.me.sub
+      due_date: String(b.due_date), created_by: req.me.sub, activity: activity
     });
     return res.status(201).json({ assignment: row });
   });
@@ -556,19 +625,26 @@ function makeApp(store) {
     const doneIds = done.map(d => d.child_id);
     return res.json({
       assignment: a,
-      children: kids.map(k => ({ id: k.id, name: k.name, done: doneIds.indexOf(k.id) >= 0 }))
+      children: kids.map(k => {
+        const d = done.filter(x => x.child_id === k.id)[0];
+        return { id: k.id, name: k.name, done: !!d, score: d ? (d.score == null ? null : d.score) : null,
+          total: d ? (d.total == null ? null : d.total) : null };
+      })
     });
   });
 
   /* الطفل يعلّم إنه خلّص — بتوكن ولي الأمر (كود الطفل) */
   app.post('/api/assignments/:id/done', auth, async (req, res) => {
     if (req.me.role !== 'parent') return forbidden(res, 'parent_only');
+    const b = req.body || {};
     const a = await store.assignment(req.params.id);
     if (!a) return res.status(404).json({ error: 'not_found' });
     const ch = await store.child(req.me.child);
     if (!ch || ch.class_id !== a.class_id) return forbidden(res, 'other_class');
-    await store.markDone(a.id, ch.id);
-    return res.json({ ok: true });
+    const score = b.score == null ? null : Math.max(0, +b.score || 0);
+    const total = b.total == null ? null : Math.max(0, +b.total || 0);
+    const row = await store.markDone(a.id, ch.id, score, total);
+    return res.json({ ok: true, done: { assignment_id: a.id, child_id: ch.id, score: row.score, total: row.total } });
   });
 
   /* ---------- محتوى عام للتطبيق (من غير بيانات شخصية) ---------- */
@@ -581,14 +657,15 @@ function makeApp(store) {
     const lessons = mergeLessons(await store.lessons(nursery.id, { level: level }))
       .filter(l => !l.hidden)
       .map(l => ({ level: l.level, subject: l.subject, book: l.book, idx: l.idx,
-        title: l.title || '', video_url: l.video_url || null }));
+        title: l.title || '', video_url: l.video_url || null, activity: l.activity || 'read' }));
     const today = new Date().toISOString().slice(0, 10);
     const asg = await store.assignments(nursery.id, { to: today });
     const byId = {};
     (await store.lessons(nursery.id, {})).forEach(l => { byId[l.id] = l; });
     const assignments = asg.filter(a => byId[a.lesson_id] && byId[a.lesson_id].level === level)
       .map(a => ({ id: a.id, due_date: a.due_date, title: byId[a.lesson_id].title || '',
-        book: byId[a.lesson_id].book, idx: byId[a.lesson_id].idx }));
+        book: byId[a.lesson_id].book, idx: byId[a.lesson_id].idx,
+        activity: a.activity || 'read', video_url: byId[a.lesson_id].video_url || null }));
     return res.json({ nursery: { name: nursery.name }, level: level, lessons: lessons, assignments: assignments });
   });
 

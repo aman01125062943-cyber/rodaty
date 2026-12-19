@@ -466,9 +466,21 @@ test('الواجبات: المديرة تعيّن لأي قاعة، والمعل
   const lessonId = les.json.lesson.id;
   const ok = await ctx.call('POST', '/api/assignments', { lesson_id: lessonId, class_id: s.c1.id, due_date: '2026-12-25' }, m.json.token);
   assert.equal(ok.status, 201);
-  const otherClass = await ctx.call('POST', '/api/assignments', { lesson_id: lessonId, class_id: s.c2.id, due_date: '2026-12-26' }, t.json.token);
+  /* المعلمة من غير صلاحية «تعيّن واجب» → 403 */
+  const noPerm = await ctx.call('POST', '/api/assignments', { lesson_id: lessonId, class_id: s.c1.id, due_date: '2026-12-26' }, t.json.token);
+  assert.equal(noPerm.status, 403);
+  assert.equal(noPerm.json.why, 'perm:assign');
+  /* المديرة تدّيها الصلاحية */
+  const staffList = await ctx.call('GET', '/api/staff', null, m.json.token);
+  const teacherRow = staffList.json.staff.find(x => x.role === 'teacher');
+  const grant = await ctx.call('PATCH', '/api/staff/' + teacherRow.id + '/permissions', { assign: true }, m.json.token);
+  assert.equal(grant.status, 200);
+  const t2 = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '1111' }).catch(() => null);
+  const tl = await ctx.call('POST', '/api/login', { email: 't1@x.com', password: 'pw123456' });
+  assert.equal(tl.json.perms.assign, true);
+  const otherClass = await ctx.call('POST', '/api/assignments', { lesson_id: lessonId, class_id: s.c2.id, due_date: '2026-12-26' }, tl.json.token);
   assert.equal(otherClass.status, 403);
-  const ownClass = await ctx.call('POST', '/api/assignments', { lesson_id: lessonId, class_id: s.c1.id, due_date: '2026-12-27' }, t.json.token);
+  const ownClass = await ctx.call('POST', '/api/assignments', { lesson_id: lessonId, class_id: s.c1.id, due_date: '2026-12-27' }, tl.json.token);
   assert.equal(ownClass.status, 201);
   const badDue = await ctx.call('POST', '/api/assignments', { lesson_id: lessonId, class_id: s.c1.id, due_date: '25-12-2026' }, m.json.token);
   assert.equal(badDue.status, 400);
@@ -513,6 +525,45 @@ test('محتوى عام: /api/content بكود الحضانة والمستوى �
   assert.equal(pub.json.assignments.length, 1);
   assert.equal(pub.json.children, undefined);
   const bad = await ctx.call('GET', '/api/content?code=NOUR1&level=kg9');
+  assert.equal(bad.status, 400);
+  ctx.srv.close();
+});
+
+/* ---------- صلاحيات المعلمة + المدى ---------- */
+test('صلاحيات المعلمة: من غير «تقدر تضيف دروس» → 403، وبعد المنح → تنزّل لمستوى قاعتها بس', async () => {
+  const ctx = await boot();
+  const s = await seed(ctx);
+  const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
+  const t = await ctx.call('POST', '/api/login', { email: 't1@x.com', password: 'pw123456' });
+  assert.equal(t.json.perms.add_lessons, undefined);
+  const denied = await ctx.call('POST', '/api/lessons', LESSON, t.json.token);
+  assert.equal(denied.status, 403);
+  const staffList = await ctx.call('GET', '/api/staff', null, m.json.token);
+  const row = staffList.json.staff.find(x => x.role === 'teacher');
+  await ctx.call('PATCH', '/api/staff/' + row.id + '/permissions', { add_lessons: true }, m.json.token);
+  const tl = await ctx.call('POST', '/api/login', { email: 't1@x.com', password: 'pw123456' });
+  assert.equal(tl.json.perms.add_lessons, true);
+  const otherLevel = await ctx.call('POST', '/api/lessons', Object.assign({}, LESSON, { level: 'kg2' }), tl.json.token);
+  assert.equal(otherLevel.status, 403);
+  const own = await ctx.call('POST', '/api/lessons', LESSON, tl.json.token);
+  assert.equal(own.status, 201);
+  ctx.srv.close();
+});
+
+test('المدى: من درس ٠ لـ ٣ بنوع «لعبة» → ٤ دروس، وكل واحد بنوعه', async () => {
+  const ctx = await boot();
+  await seed(ctx);
+  const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
+  const bulk = await ctx.call('POST', '/api/lessons/bulk',
+    { level: 'kg1', subject: 'ar', book: 'ar-b1', from_idx: 0, to_idx: 3, activity: 'game', title: 'حروفي' }, m.json.token);
+  assert.equal(bulk.status, 201);
+  assert.equal(bulk.json.created, 4);
+  assert.deepEqual(bulk.json.lessons.map(l => l.idx), [0, 1, 2, 3]);
+  assert.ok(bulk.json.lessons.every(l => l.activity === 'game'));
+  const list = await ctx.call('GET', '/api/lessons?level=kg1', null, m.json.token);
+  assert.equal(list.json.lessons.length, 4);
+  assert.ok(list.json.lessons.every(l => l.activity === 'game'));
+  const bad = await ctx.call('POST', '/api/lessons/bulk', { level: 'kg1', subject: 'ar', book: 'b', from_idx: 3, to_idx: 1 }, m.json.token);
   assert.equal(bad.status, 400);
   ctx.srv.close();
 });

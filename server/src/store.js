@@ -30,6 +30,11 @@ function memoryStore() {
       if (i < 0) return false;
       db.staff.splice(i, 1); return true;
     },
+    async setStaffPerms(id, perms) {
+      const s = db.staff.find(x => x.id === id);
+      if (!s) return null;
+      s.permissions = perms || {}; return s;
+    },
     async setStaffPin(id, pinHash) {
       const s = db.staff.find(x => x.id === id);
       if (!s) return null;
@@ -143,10 +148,15 @@ function memoryStore() {
       db.assignment_done = db.assignment_done.filter(d => d.assignment_id !== id);
       return true;
     },
-    async markDone(assignmentId, childId) {
+    async markDone(assignmentId, childId, score, total) {
       const ex = db.assignment_done.find(d => d.assignment_id === assignmentId && d.child_id === childId);
-      if (ex) return ex;
-      const r = { assignment_id: assignmentId, child_id: childId, done_at: new Date().toISOString() };
+      if (ex) {
+        if (score != null) ex.score = +score;
+        if (total != null) ex.total = +total;
+        return ex;
+      }
+      const r = { assignment_id: assignmentId, child_id: childId, done_at: new Date().toISOString(),
+        score: score == null ? null : +score, total: total == null ? null : +total };
       db.assignment_done.push(r); return r;
     },
     async doneOf(assignmentIds) {
@@ -202,6 +212,7 @@ function pgStore(pool) {
     staffOfNursery: (nurseryId) => q('select * from staff where nursery_id=$1', [nurseryId]),
     staffById: (id) => q('select * from staff where id=$1', [id]).then(r => r[0] || null),
     removeStaff: (id) => q('delete from staff where id=$1 returning id', [id]).then(r => r.length > 0),
+    setStaffPerms: (id, perms) => q('update staff set permissions=$2::jsonb where id=$1 returning *', [id, JSON.stringify(perms || {})]).then(r => r[0] || null),
     setStaffPin: (id, pinHash) => q('update staff set pin_hash=$2 where id=$1 returning *', [id, pinHash]).then(r => r[0] || null),
     classes: (nurseryId) => q('select * from classes where nursery_id=$1 order by name', [nurseryId]),
     createClass: ({ nursery_id, name, level }) => q('insert into classes(nursery_id,name,level) values($1,$2,$3) returning *', [nursery_id, name, level || 'pre']).then(r => r[0]),
@@ -256,8 +267,9 @@ function pgStore(pool) {
       on conflict (lesson_id,class_id,due_date) do update set due_date=excluded.due_date
       returning *`, [row.nursery_id, row.lesson_id, row.class_id, row.due_date, row.created_by || null]).then(r => r[0]),
     deleteAssignment: (id) => q('delete from assignments where id=$1 returning id', [id]).then(r => r.length > 0),
-    markDone: (assignmentId, childId) => q(`insert into assignment_done(assignment_id,child_id) values($1,$2)
-      on conflict (assignment_id,child_id) do nothing returning *`, [assignmentId, childId]).then(r => r[0] || { assignment_id: assignmentId, child_id: childId }),
+    markDone: (assignmentId, childId, score, total) => q(`insert into assignment_done(assignment_id,child_id,score,total) values($1,$2,$3,$4)
+      on conflict (assignment_id,child_id) do update set score=coalesce(excluded.score, assignment_done.score), total=coalesce(excluded.total, assignment_done.total) returning *`,
+      [assignmentId, childId, score == null ? null : +score, total == null ? null : +total]).then(r => r[0]),
     doneOf: (ids) => q('select * from assignment_done where assignment_id = any($1::uuid[])', [ids]),
     lessons: (nurseryId, f) => q(`select * from lessons where (nursery_id is null or nursery_id=$1)
       and ($2::text is null or level=$2) and ($3::text is null or subject=$3) and ($4::text is null or book=$4)

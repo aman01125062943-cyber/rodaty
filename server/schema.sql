@@ -168,3 +168,12 @@ create table if not exists assignment_done (
 );
 
 alter table if exists lessons add column if not exists video_url text;
+
+-- صلاحيات المعلمة (المديرة بتحددها): {"add_lessons":true,"assign":true}
+alter table if exists staff add column if not exists permissions jsonb not null default '{}'::jsonb;
+-- نوع نشاط الدرس والواجب: read (قراءة وترديد) · quiz (قراءة واختبار) · game (مع لعبة)
+alter table if exists lessons add column if not exists activity text not null default 'read';
+alter table if exists assignments add column if not exists activity text not null default 'read';
+-- درجة الطفل في الواجب
+alter table if exists assignment_done add column if not exists score int;
+alter table if exists assignment_done add column if not exists total int;
