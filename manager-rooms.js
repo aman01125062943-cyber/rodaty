@@ -210,7 +210,7 @@
       kCard.appendChild(kHead);
 
       var table = h('table', 'm-table');
-      table.innerHTML = '<thead><tr><th>الاسم</th><th>المستوى</th><th>القاعة</th><th></th></tr></thead>';
+      table.innerHTML = '<thead><tr><th>الاسم</th><th>الكود</th><th>المستوى</th><th>القاعة</th><th></th></tr></thead>';
       var tbody = h('tbody');
       table.appendChild(tbody);
       kCard.appendChild(table);
@@ -234,13 +234,25 @@
         if (!kids.length) {
           var tr = h('tr');
           var td = h('td', 'm-empty sm', 'مفيش أطفال في القاعة دي');
-          td.colSpan = 4;
+          td.colSpan = 5;
           tr.appendChild(td); tbody.appendChild(tr);
           return;
         }
         kids.forEach(function (k) {
           var tr = h('tr');
           var tdN = h('td', null, k.name); tdN.dataset.l = 'الاسم';
+          /* كود الطفل: الأهل بيدخلوا بيه التطبيق — بالضغط عليه بيتنسخ */
+          var tdB = h('td', 'm-kidcode'); tdB.dataset.l = 'الكود';
+          var codeBtn = btn(k.code || '—', 'ghost sm m-code-btn', function () {
+            var code = String(k.code || '');
+            if (!code) return;
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code);
+              else { var ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+              M.toast('اتنسخ كود ' + k.name + ': ' + code);
+            } catch (e) { M.toast('الكود: ' + code); }
+          }, { title: 'انسخي كود الطفل', 'aria-label': 'كود الطفل' });
+          tdB.appendChild(codeBtn);
           var tdL = h('td', null, M.levelName(k.level)); tdL.dataset.l = 'المستوى';
           var cl = classes.filter(function (x) { return x.id === k.class_id; })[0];
           var tdC = h('td', null, cl ? cl.name : ''); tdC.dataset.l = 'القاعة';
@@ -263,7 +275,7 @@
             });
           }, { title: 'حذف', 'aria-label': 'حذف' });
           tdA.appendChild(del);
-          tr.appendChild(tdN); tr.appendChild(tdL); tr.appendChild(tdC); tr.appendChild(tdA);
+          tr.appendChild(tdN); tr.appendChild(tdB); tr.appendChild(tdL); tr.appendChild(tdC); tr.appendChild(tdA);
           tbody.appendChild(tr);
         });
       }).catch(M.errBox);
