@@ -493,6 +493,18 @@ const CURRICULUM = [
 
   function lessonList(bk, subjectId) {
     var wrap = el('div', 'dars-list');
+    /* سبب القفل مكتوب بالعربي للطفل/الأهل — مش قفل صامت */
+    var _guard0 = { lessons: bk.lessons, subjectId: subjectId || null };
+    var _firstLocked = null;
+    bk.lessons.forEach(function (ls, i) {
+      var done0 = !!state.learned['dars_' + ls.id];
+      var p0 = (window.Unlock ? Unlock.lessonLock(_guard0, i) : (i > 0 ? bk.lessons[i - 1] : null));
+      if (window.Unlock && !p0) p0 = null;
+      if (!_firstLocked && !done0 && p0) _firstLocked = { lesson: ls, prev: p0 };
+    });
+    if (_firstLocked) {
+      wrap.appendChild(el('div', 'dars-locknote', 'الدرس بيفتح بعد اللي قبله: خلّص «' + _firstLocked.prev.title + '» الأول، وبعده يفتح «' + _firstLocked.lesson.title + '».'));
+    }
     /* الترتيب بيتطبّق على سلسلة الحروف وسلسلة الأرقام بس (Unlock)،
        وباقي المواد مفتوحة. ومفتاح الأهل بيفتح كل حاجة. */
     var guard = { lessons: bk.lessons, subjectId: subjectId || null };
@@ -748,13 +760,28 @@ const CURRICULUM = [
   /* ---------- مخرج بديل دائم لو المايك مقفول أو مش موجود ----------
      ممنوع الطفل يقف في درس ومفيش زرار شغال على الشاشة. */
   function micSkipBtn(onUse) {
-    /* زر التخطّي اتشال بقرار أمين: التقدّم بالإجابة الصح بس.
-       العنصر لسه بيرجع (عشان الأكواد اللي بتستدعيه) بس مخفي دايمًا ومش بيتنفّذ. */
-    var b = el('button', 'btn ghost wide mic-skip', 'كمّل من غير المايك');
+    /* التقدّم الأساسي بالإجابة الصح. المخرج ده بيظهر في حالة واحدة بس:
+       الجهاز مفيهوش مايك أو المتصفح مش بيدعم السمع — عشان الدرس مايتقفلش خالص. */
+    var b = el('button', 'btn ghost wide mic-skip', 'كمّل من غير مايك ←');
     b.type = 'button';
     b.style.display = 'none';
-    b.onclick = function (e) { e.preventDefault(); };
+    b.onclick = function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (typeof onUse === 'function') onUse();
+    };
+    b.__show = function (why) {
+      b.style.display = '';
+      b.textContent = why || 'كمّل من غير مايك ←';
+    };
     return b;
+  }
+  /* المايك متاح؟ Web Speech + getUserMedia. لو أي واحد مش موجود، الطفل ميقدرش يتكلم */
+  function micUsable() {
+    try {
+      if (!(window.Mic && Mic.supported && Mic.supported())) return false;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+      return true;
+    } catch (e) { return false; }
   }
 
 
@@ -1836,6 +1863,14 @@ const CURRICULUM = [
       });
       stepPlay.appendChild(skipWrapG);
       guideG = attachMicGuide(micWrapG, skipWrapG, (rt.targets && rt.targets[0]) || ls.title, ls.id);
+      /* مفيش مايك أو إذن مرفوض: لازم يبقى فيه طريق يعدّي بدل ما الدرس يقف */
+      if (!micUsable()) {
+        skipWrapG.__show('مفيش مايك على الجهاز — كمّل ←');
+      } else {
+        try {
+          navigator.mediaDevices.getUserMedia({ audio: true }).catch(function () { skipWrapG.__show('المايك مش مسموح — كمّل ←'); });
+        } catch (e) {}
+      }
     }
 
     /* بطاقة تلوين لكل دروس «ألوان وأشكال حوالينا» (١٠ دروس) */

@@ -178,10 +178,8 @@
     return s;
   };
 
-  /* ---------------- شاشة الألعاب: نجوم هدف النهارده ---------------- */
-  var origGames = App.Screens.games;
-  App.Screens.games = function () {
-    var s = origGames.apply(App.Screens, arguments);
+  /* ---------------- هدف النهارده: في الرئيسية وفي الألعاب ---------------- */
+  function goalStrip() {
     var d = dread();
     var g = goal();
     var strip = el('div', 'goal-strip');
@@ -189,9 +187,28 @@
     var stars = '';
     for (var i = 0; i < g && i < 10; i++) stars += (i < d.stars ? '⭐' : '☆');
     strip.appendChild(el('div', 'gs-s', stars));
-    if (d.stars >= g) strip.appendChild(el('div', 'gs-ok', 'الهدف خلص 🎉'));
-    var anchor = s.children[2] || null;
-    s.insertBefore(strip, anchor);
+    if (d.stars >= g) strip.appendChild(el('div', 'gs-ok', 'أحسنت يا بطل! خلصت هدف النهارده'));
+    return strip;
+  }
+  window.__goalStrip = goalStrip;
+  var origGames = App.Screens.games;
+  App.Screens.games = function () {
+    var s = origGames.apply(App.Screens, arguments);
+    s.insertBefore(goalStrip(), s.children[2] || null);
+    return s;
+  };
+  /* الهدف لازم يبان للطفل في أول شاشة، مش جوه تبويب الألعاب بس */
+  var origHome = App.Screens.home;
+  App.Screens.home = function () {
+    var s = origHome.apply(App.Screens, arguments);
+    /* الرئيسية بتتبني على مراحل — بنحط الهدف بعد أول رسم، فوق قسم الترحيب */
+    setTimeout(function () {
+      try {
+        if (s.querySelector('.goal-strip')) return;
+        var st = goalStrip();
+        if (s.children[1]) s.insertBefore(st, s.children[1]); else s.appendChild(st);
+      } catch (e) {}
+    }, 0);
     return s;
   };
 })();
