@@ -1838,7 +1838,7 @@ const CURRICULUM = [
       var _lgStart = setTimeout(function () {
         if (!_listenStuck()) return;
         try { console.log('listen_nostart', ls.id, '6s'); } catch (e) {}
-        if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0);
+        goStep(1);
       }, 6000);
       var _lgStall = null;
       all.addEventListener('click', function () {
@@ -1849,12 +1849,12 @@ const CURRICULUM = [
           var moved = !!(a && a.currentTime > 0.2);
           if (!_listenStuck() || moved) return;
           try { console.log('listen_nostart', ls.id, '6s'); } catch (e) {}
-          if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0);
+          goStep(1);
         }, 6000);
         _lgStall = setTimeout(function () {
           if (!_listenStuck()) return;
           try { console.log('listen_timeout', ls.id, '30s'); } catch (e) {}
-          if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0);
+          goStep(1);
         }, 30000);
       });
       Voice.loadIndex().then(function (ix) {
