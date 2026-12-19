@@ -70,3 +70,26 @@ body.in-lesson .steps-next{
 #app .pre-ill,
 #app .pre-ill img,
 #app .lesson-ill{ width: auto !important; max-width: 100% !important; }
+
+/* ===== (٢) سلّم الخطوط الملزم ===== */
+:root{
+  --fs-sm: 14px;   /* ثانوي */
+  --fs-md: 16px;   /* عادي */
+  --fs-lg: 18px;   /* تعليمات */
+  --fs-opt: 20px;  /* خيارات إجابة */
+  --fs-h: 24px;    /* عنوان صفحة */
+}
+body{ line-height: 1.6; }
+.page-title{ font-size: var(--fs-h) !important; line-height: 1.4; }
+.screen .sub, .screen .step-note, .screen .hw-none, .screen .hw-bad,
+.screen .par-hw, .screen .kidhw-note, .screen .m-empty, .screen .m-sub{
+  font-size: var(--fs-sm) !important;
+}
+.screen p{ font-size: var(--fs-md); }
+.screen .step-h, .screen .prompt, .screen .gate-q{ font-size: var(--fs-lg); }
+.ts-opt, .gate-opt{ font-size: var(--fs-opt); }
+
+/* ===== (٣) ثلاث بريكات موحدة: ٤٢٠ · ٧٦٨ · ١٢٠٠ ===== */
+@media (max-width: 420px){ :root{ --app-max: 100%; } }
+@media (min-width: 768px){ :root{ --app-max: 640px; } }
+@media (min-width: 1200px){ :root{ --app-max: 720px; } }

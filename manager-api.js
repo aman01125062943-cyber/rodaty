@@ -11,7 +11,8 @@
     no_nursery: 'كود الحضانة غلط — اتأكدي من الكود',
     offline: 'السيرفر مش متاح دلوقتي — اتأكدي من النت',
     bad_code: 'كود الحضانة غلط',
-    bad_pin: 'الرمز لازم ٦ أرقام',
+    bad_pin: 'الرمز غلط — جرّب تاني',
+    pin_format: 'الرمز لازم ٦ أرقام',
     too_many_attempts: 'محاولات كتير — استني ١٥ دقيقة',
     unauthorized: 'الجلسة انتهت — سجّلي الدخول تاني',
     forbidden: 'مش مسموح لك بالإجراء ده',
@@ -223,7 +224,7 @@
       var name = String((o && o.name) || '').trim();
       var pin = String((o && o.pin) || '').trim();
       if (!name) return Promise.reject(fail('bad_name', 'اكتبي اسم المعلمة'));
-      if (!/^\d{6}$/.test(pin)) return Promise.reject(fail('bad_pin', 'رمز الدخول لازم ٦ أرقام'));
+      if (!/^\d{6}$/.test(pin)) return Promise.reject(fail('pin_format', 'رمز الدخول لازم ٦ أرقام'));
       return call('POST', '/api/staff', {
         name: name, role: 'teacher', class_id: (o && o.class_id) || null, pin: pin,
         phone: (o && o.phone) ? String(o.phone).trim() : null,

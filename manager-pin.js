@@ -61,7 +61,7 @@
       }).catch(function (e) {
         var c = e && e.code;
         msg.textContent = c === 'bad_old_pin' ? 'الرمز الحالي غلط'
-          : c === 'bad_pin' ? 'الرمز الجديد لازم ٦ أرقام'
+          : (c === 'bad_pin' || c === 'pin_format') ? 'الرمز الجديد لازم ٦ أرقام'
           : (e && e.message) || 'مش قادر أغيّر الرمز';
         save.disabled = false;
       });
