@@ -15,6 +15,9 @@
     too_many_attempts: 'محاولات كتير — استني ١٥ دقيقة',
     unauthorized: 'الجلسة انتهت — سجّلي الدخول تاني',
     forbidden: 'مش مسموح لك بالإجراء ده',
+    role: 'الحساب ده مش مسموح له بالإجراء ده — كلّمي المديرة',
+    staff_locked: 'الحساب مقفول ١٥ دقيقة بعد محاولات كتير — استني شوية',
+    nursery_locked: 'دخول الحضانة مقفول ١٥ دقيقة بعد محاولات كتير',
     not_found: 'الحاجة دي مش موجودة',
     duplicate_name: 'فيه حاجة بالاسم ده',
     duplicate_code: 'الكود ده مستخدم',
@@ -71,7 +74,14 @@
       if (st) { token = st.t; expiresAt = st.exp || 0; }
     })();
     function S(v) { return Promise.resolve(v); }
-    function fail(code, msg) { return M.err(code, msg || MSG[code] || 'حصلت مشكلة'); }
+    function fail(code, msg) {
+      var c = String(code || '');
+      var text = msg || MSG[c];
+      if (!text && c.indexOf('role:') === 0) {
+        text = 'الحساب ده (' + (c.slice(5) === 'teacher' ? 'معلمة' : c.slice(5)) + ') مش مسموح له بالإجراء ده — المديرة تقدر تعمله';
+      }
+      return M.err(code, text || 'حصلت مشكلة — جرّبي تاني');
+    }
 
     /* النداء الخام — من غير تحذير */
     function callRaw(method, path, body) {
