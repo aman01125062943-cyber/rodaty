@@ -13,6 +13,7 @@
   var TABS = [
     { k: 'rooms', t: 'القاعات', e: '🏫', h: '#/rooms' },
     { k: 'plan', t: 'خطة الحضانة', e: '📚', h: '#/plan' },
+    { k: 'lessons', t: 'الدروس', e: '📖', h: '#/lessons' },
     { k: 'exams', t: 'الامتحانات', e: '📊', h: '#/exams' },
     { k: 'settings', t: 'الإعدادات', e: '⚙️', h: '#/settings' }
   ];

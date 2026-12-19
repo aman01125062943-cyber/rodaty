@@ -213,6 +213,28 @@
       });
     };
 
+    /* ---------- الدروس (المرحلة أ) ---------- */
+    db.lessons = function (f) {
+      var q = [];
+      if (f && f.level) q.push('level=' + encodeURIComponent(f.level));
+      if (f && f.subject) q.push('subject=' + encodeURIComponent(f.subject));
+      if (f && f.q) q.push('q=' + encodeURIComponent(f.q));
+      return call('GET', '/api/lessons' + (q.length ? '?' + q.join('&') : ''))
+        .then(function (r) { return r.lessons || []; });
+    };
+    db.lesson = function (id) {
+      return call('GET', '/api/lessons/' + encodeURIComponent(id)).then(function (r) { return r.lesson; });
+    };
+    db.addLesson = function (o) {
+      return call('POST', '/api/lessons', o || {}).then(function (r) { return r.lesson; });
+    };
+    db.updateLesson = function (id, patch) {
+      return call('PATCH', '/api/lessons/' + encodeURIComponent(id), patch || {}).then(function (r) { return r.lesson; });
+    };
+    db.deleteLesson = function (id) {
+      return call('DELETE', '/api/lessons/' + encodeURIComponent(id)).then(function () { return true; });
+    };
+
     /* ---------- النتائج ---------- */
     db.results = function (classId) {
       var q = classId ? ('?class_id=' + encodeURIComponent(classId)) : '';

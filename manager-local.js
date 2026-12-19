@@ -304,6 +304,13 @@
       return S(clone(row));
     };
 
+    /* ---------- الدروس: على السيرفر بس ---------- */
+    db.lessons = function () { return S([]); };
+    db.lesson = function () { return Promise.reject(M.err('api_only', 'الدروس على السيرفر بس — اللوحة دلوقتي في الوضع المحلي')); };
+    db.addLesson = function () { return Promise.reject(M.err('api_only', 'إضافة درس محتاجة اتصال بالسيرفر')); };
+    db.updateLesson = function () { return Promise.reject(M.err('api_only', 'تعديل درس محتاج اتصال بالسيرفر')); };
+    db.deleteLesson = function () { return Promise.reject(M.err('api_only', 'حذف درس محتاج اتصال بالسيرفر')); };
+
     /* ---------- نسخة احتياطية ---------- */
     db.exportAll = function () { return S(load()); };
     db.importAll = function (data) {
