@@ -369,3 +369,5 @@ select.m-input{ padding-inline-end:8px; }
 }
 /* لابلز الـnav ١٢px */
 .m-tab, .m-tab span{ font-size: 12px !important; }
+/* نص «متصل بالسيرفر» في اللوحة */
+.m-top-sub, .m-status, .m-conn{ font-size: 12px !important; }
