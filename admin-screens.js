@@ -234,7 +234,7 @@
         acts.appendChild(btn('فعّل المديرة (تجربة ١٤ يوم)', 'teal', function () {
           confirm('تفعيل ' + n.name + '؟ التجربة هتبدأ النهاردة ومدتها ' + R.trial_days + ' يوم.', function () {
             A.db.activate(n.id, { children_count: n.children_count }).then(function (x) {
-              toast('اتفعّلت ✓ · ' + x.plan + ' · ' + money(x.price)); reload();
+              toast('اتفعّلت ✓ · ' + planName(x.plan) + ' · ' + money(x.price)); reload();
             }).catch(errBox);
           }, 'أيوه، فعّلها');
         }));
