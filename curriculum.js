@@ -1650,6 +1650,16 @@ const CURRICULUM = [
     });
     /* R5: إذن المايك — بنطلبه مرة واحدة. مرفوض = بنكمّل تلقائي،
        ولو المتصفح ما ردّش خلال ٢ ثانية بنظهر «كمّل من غير مايك» عشان مفيش طريق مسدود. */
+    /* خطوة المايك مابتقفلش «التالي» أبدًا: الزرار شغال و«كمّل من غير مايك» ظاهر دايمًا */
+    setTimeout(function () {
+      try {
+        var cards = [].slice.call(document.querySelectorAll('.step-card'));
+        var mi = -1;
+        cards.forEach(function (c, k) { if (c.contains(micWrapL)) mi = k; });
+        if (mi >= 0 && stepsWrap && stepsWrap.__complete) stepsWrap.__complete(mi);
+        if (skipWrapL && skipWrapL.__show) skipWrapL.__show('كمّل من غير مايك ←');
+      } catch (e) {}
+    }, 700);
     (function micPermissionPath() {
       var autoOn = function (msg) {
         skipWrapL.__show(msg);

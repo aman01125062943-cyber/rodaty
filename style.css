@@ -379,5 +379,7 @@ h2.section-title{font-size:19px;margin:22px 0 10px;font-weight:800;display:flex;
 .screen.home{justify-content:space-between}
 
 /* ---------- جوه الدرس: شريط التنقل بيختفي عشان الزرار الأساسي مايتغطاش ---------- */
-body.in-lesson #tabs{display:none}
-body.in-lesson{padding-bottom:8px}
+body.in-lesson #tabs{display:none !important}
+body.in-lesson{padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 12px)}
+body.in-lesson .steps-next{position:relative;z-index:60;margin-bottom:72px}
+body.in-lesson .steps{padding-bottom:8px}

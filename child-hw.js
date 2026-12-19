@@ -5,18 +5,40 @@
   var el = App.el;
   var BASE = window.HW_API_BASE || 'https://hamza.187-127-85-232.sslip.io';
   var CFG = 'rodaty.srv.cfg', TOK = 'rodaty.srv.tok', CACHE = 'rodaty.srv.hw', VAC = 'rodaty.srv.vac';
+  /* R12: كل كاش الطفل مفتاحه كود الطفل — مفيش بيانات طفل تتنقل لطفل تاني على نفس الجهاز */
+  function codeNow() { var c = cfg(); return (c && c.kid) ? String(c.kid).toUpperCase() : ''; }
+  function key(base) { var k = codeNow(); return k ? (base + '.' + k) : base; }
+  function clearChild() {
+    try {
+      var kill = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i) || '';
+        if (/^rodaty\.srv\.(hw|hwday|res|vac|tok)(\.|$)/.test(k) || /^rodaty_steps_/.test(k) || /^rodaty\.review(\.|$)/.test(k)) kill.push(k);
+      }
+      kill.forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) {}
+  }
   function ar(n) { return window.App.arNum ? App.arNum(n) : String(n); }
   function cfg() { try { return JSON.parse(localStorage.getItem(CFG) || 'null'); } catch (e) { return null; } }
-  function saveCfg(c) { try { localStorage.setItem(CFG, JSON.stringify(c)); } catch (e) {} }
-  function token() { try { return (JSON.parse(localStorage.getItem(TOK) || '{}') || {}).t || ''; } catch (e) { return ''; } }
-  function saveToken(t) { try { localStorage.setItem(TOK, JSON.stringify({ t: t })); } catch (e) {} }
-  function cache(list) { try { localStorage.setItem(CACHE, JSON.stringify({ at: Date.now(), list: list })); } catch (e) {} }
-  function saveVac(v) { try { localStorage.setItem(VAC, JSON.stringify(v || {})); } catch (e) {} }
-  function vac() { try { return JSON.parse(localStorage.getItem(VAC) || '{}') || {}; } catch (e) { return {}; } }
+  function saveCfg(c) {
+    try {
+      var before = codeNow();
+      var after = (c && c.kid) ? String(c.kid).toUpperCase() : '';
+      /* كود مختلف = جهاز لطفل تاني: نمسح كل أثر الطفل اللي قبله */
+      if (before && after && before !== after) clearChild();
+      if (!after && before) clearChild();
+      localStorage.setItem(CFG, JSON.stringify(c));
+    } catch (e) {}
+  }
+  function token() { try { return (JSON.parse(localStorage.getItem(key(TOK)) || '{}') || {}).t || ''; } catch (e) { return ''; } }
+  function saveToken(t) { try { localStorage.setItem(key(TOK), JSON.stringify({ t: t })); } catch (e) {} }
+  function cache(list) { try { localStorage.setItem(key(CACHE), JSON.stringify({ at: Date.now(), list: list })); } catch (e) {} }
+  function saveVac(v) { try { localStorage.setItem(key(VAC), JSON.stringify(v || {})); } catch (e) {} }
+  function vac() { try { return JSON.parse(localStorage.getItem(key(VAC)) || '{}') || {}; } catch (e) { return {}; } }
   var HWC = 'rodaty.srv.hwday';
-  function saveHw(h) { try { localStorage.setItem(HWC, JSON.stringify(h || null)); } catch (e) {} }
-  function hw() { try { return JSON.parse(localStorage.getItem(HWC) || 'null'); } catch (e) { return null; } }
-  function cached() { try { return (JSON.parse(localStorage.getItem(CACHE) || 'null') || {}).list || []; } catch (e) { return []; } }
+  function saveHw(h) { try { localStorage.setItem(key(HWC), JSON.stringify(h || null)); } catch (e) {} }
+  function hw() { try { return JSON.parse(localStorage.getItem(key(HWC)) || 'null'); } catch (e) { return null; } }
+  function cached() { try { return (JSON.parse(localStorage.getItem(key(CACHE)) || 'null') || {}).list || []; } catch (e) { return []; } }
 
   /* المدخل: ?kid=CH-XXXX أو ?nursery=CODE&level=kg1 — بيتحفظ أول مرة وبعدها مش مطلوب */
   (function readUrl() {
@@ -107,9 +129,9 @@
       return list;
     }).catch(function () { return cachedResults(); });
   }
-  function cachedResults() { try { return JSON.parse(localStorage.getItem('rodaty.srv.res') || '[]'); } catch (e) { return []; } }
+  function cachedResults() { try { return JSON.parse(localStorage.getItem(key('rodaty.srv.res')) || '[]'); } catch (e) { return []; } }
 
-  window.KidHW = { cfg: cfg, save: saveCfg, refresh: refresh, cached: cached, hw: hw, markDone: markDone, vac: vac,
+  window.KidHW = { cfg: cfg, save: saveCfg, refresh: refresh, cached: cached, hw: hw, key: key, clearChild: clearChild, code: codeNow, markDone: markDone, vac: vac,
     reportScore: reportScore, results: results, cachedResults: cachedResults, base: BASE };
 
   /* ---------- كارت «واجب النهاردة» فوق الرئيسية ---------- */

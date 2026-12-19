@@ -14,8 +14,10 @@
     t.setUTCDate(t.getUTCDate() + n);
     return t.toISOString().slice(0, 10);
   }
-  function all() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
-  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o || {})); } catch (e) {} }
+  /* R12: مراجعة كل طفل على حدة — المفتاح مربوط بكود الطفل لما يكون داخل بكود */
+  function k() { try { return (window.KidHW && KidHW.key) ? KidHW.key(KEY) : KEY; } catch (e) { return KEY; } }
+  function all() { try { return JSON.parse(localStorage.getItem(k()) || '{}') || {}; } catch (e) { return {}; } }
+  function save(o) { try { localStorage.setItem(k(), JSON.stringify(o || {})); } catch (e) {} }
 
   /* فهرس أسئلة كل درس من بنك الأسئلة */
   var idx = null;
