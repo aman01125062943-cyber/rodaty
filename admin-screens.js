@@ -287,10 +287,11 @@
       /* ---- الاشتراك ---- */
       var c2 = h('section', 'm-card');
       c2.appendChild(h('h2', 'm-h2', '📄 الاشتراك'));
+      var PR = A.prices();
       var planOpts = [
-        { id: 'launch', name: 'إطلاق — 199 (أول ١٠)' },
-        { id: 'standard', name: 'عادي — 250' },
-        { id: 'large', name: '٥١–١٠٠ طفل — 349' },
+        { id: 'launch', name: 'إطلاق — ' + PR.launch + ' (أول 10)' },
+        { id: 'standard', name: 'عادي — ' + PR.standard },
+        { id: 'large', name: 'من 51 لـ 100 طفل — ' + PR.large },
         { id: 'custom', name: 'عرض خاص' }
       ];
       var fPlan = sel(planOpts, n.plan || 'standard');
