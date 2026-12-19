@@ -4,24 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>مراجعة الدروس — عالم حمزة</title>
-<link rel="stylesheet" href="review.css?v=2">
+<link rel="stylesheet" href="review.css?v=3">
 </head>
 <body>
 <header class="rv-head">
   <h1>مراجعة الدروس</h1>
   <div class="rv-stats" id="rv-stats"></div>
 </header>
-<div class="rv-filters">
+<nav class="rv-tabs">
+  <button class="rv-tab on" data-tab="lessons">الدروس</button>
+  <button class="rv-tab" data-tab="report">التقرير</button>
+</nav>
+<div class="rv-filters" id="rv-filters">
   <label class="rv-sel">
     <span>الكتاب</span>
     <select id="rv-book"></select>
   </label>
   <div class="rv-chips" id="rv-chips"></div>
+  <div class="rv-chips" id="rv-axis"></div>
   <input id="rv-q" class="rv-q" type="search" placeholder="دوّر على درس أو كلمة…" inputmode="search">
 </div>
 <main id="rv-list" class="rv-list"></main>
+<main id="rv-report" class="rv-report" hidden></main>
 <footer class="rv-foot" id="rv-foot"></footer>
 <iframe id="rv-frame" src="index.html?instinct_verify=1" style="position:fixed;width:1px;height:1px;left:-9999px;top:0;border:0" aria-hidden="true"></iframe>
-<script src="review.js?v=2"></script>
+<script src="review.js?v=3"></script>
 </body>
 </html>
