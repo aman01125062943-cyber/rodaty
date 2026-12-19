@@ -290,7 +290,10 @@
     goBtn.classList.add('m-auth-go');
     card.appendChild(goBtn);
 
-    if (M.mode === 'local' && M.db.demoHint) {
+    /* بيانات النسخة التجريبية: بس لو ?demo=1 — مش على صفحة عامة */
+    var demoOn = false;
+    try { demoOn = /[?&]demo=1\b/.test((location.search || '') + '&' + (location.hash || '')); } catch (e) {}
+    if (demoOn && M.mode === 'local' && M.db.demoHint) {
       var hint = M.db.demoHint();
       if (hint) {
         card.appendChild(h('div', 'm-auth-hint',
