@@ -60,6 +60,7 @@ const Voice = (function () {
           a.preload = 'auto';
           try { a.currentTime = 0; } catch (e) {}
           current = a;
+          try { window.__voiceAudio = a; } catch (e) {}
           a.addEventListener('playing', function () {
             if (window.__avLog) window.__avLog.push({ ev: 'playing', key: key, t: Math.round(performance.now()*10)/10, ct: Math.round(a.currentTime*1000)/1000 });
             if (opts.onStart) { try { opts.onStart(a); } catch (e) {} }

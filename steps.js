@@ -107,6 +107,7 @@
     for (var k = 0; k < done.length; k++) { if (!done[k]) { startAt = k; break; } startAt = k; }
     show(startAt);
     wrap.__show = show;
+    wrap.__done = function (i) { return !!done[i]; };
     wrap.__count = function () { return steps.length; };
     /* لو خطوة اتشالت (مفيش مقطع صوت للدرس) نعيد ترقيم الباقي */
     wrap.__drop = function (i) {

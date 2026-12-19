@@ -1829,46 +1829,34 @@ const CURRICULUM = [
       /* دروس الأرقام: الكليب متسجّل باسم ar-num-l01 (بحرف l) مش ar-num-01 */
       var _mn = /(?:^|-)num-(\d\d)$/.exec(String(ls.id));
       if (_mn) { lk.push('ar-num-l' + _mn[1], 'dars-ar-num-l' + _mn[1]); }
-      /* حارس خطوة السماع — حالتين:
-         ١) الصوت مبدأش فعلاً (مفيش تقدّم في زمن التشغيل خلال ٦ ثواني) → الخطوة تتفتح على طول.
-         ٢) الصوت بدأ وبعدين اتقطع → نستنى مدة الكليب + ٤ ثواني، بسقف ٣٠ ثانية.
-         عشان الصوت لو اتقطع على تليفون حقيقي الطفل مايقفش في أول خطوة. */
-      var _listenDone = false, _listenGuard = null, _listenStart = null;
-      function _listenAdvance() {
-        if (_listenDone) return;
-        _listenDone = true;
-        if (_listenGuard) clearTimeout(_listenGuard);
-        if (_listenStart) clearTimeout(_listenStart);
-        setTimeout(function () { goStep(1); }, 400);
+      /* حارس خطوة السماع — عشان الطفل مايقفش في أول خطوة لو الصوت مش شغال:
+         ١) مفيش تقدّم في الصوت خلال ٦ ثواني من الدوسة → الخطوة تتفتح على طول.
+         ٢) الصوت بدأ وبعدين وقف → نستنى لحد ٣٠ ثانية. */
+      function _listenStuck() {
+        return !stepsWrap || !stepsWrap.__done || !stepsWrap.__done(0);
       }
-      function _armListenGuard(ms) {
-        if (_listenGuard) clearTimeout(_listenGuard);
-        _listenGuard = setTimeout(function () {
-          if (_listenDone) return;
-          try { console.log('listen_timeout', ls.id, Math.round(ms / 1000) + 's'); } catch (e) {}
-          _listenAdvance();
-        }, ms);
-      }
-      function _noStart() {
-        if (_listenDone) return;
+      var _lgStart = setTimeout(function () {
+        if (!_listenStuck()) return;
         try { console.log('listen_nostart', ls.id, '6s'); } catch (e) {}
-        _listenAdvance();
-      }
-      Voice.bind(all, lk, _listenAdvance, function (a) {
-        var progressed = false;
-        try {
-          a.addEventListener('timeupdate', function () { if (a.currentTime > 0.15) progressed = true; });
-        } catch (e) {}
-        if (_listenStart) clearTimeout(_listenStart);
-        _listenStart = setTimeout(function () {
-          if (_listenDone) return;
-          if (!progressed) { _noStart(); return; }
-          var dur = (a && isFinite(a.duration) && a.duration > 0) ? a.duration : 26;
-          _armListenGuard(Math.min(30000, dur * 1000 + 4000));
+        if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0);
+      }, 6000);
+      var _lgStall = null;
+      all.addEventListener('click', function () {
+        if (_lgStart) clearTimeout(_lgStart);
+        if (_lgStall) clearTimeout(_lgStall);
+        _lgStart = setTimeout(function () {
+          var a = window.__voiceAudio;
+          var moved = !!(a && a.currentTime > 0.2);
+          if (!_listenStuck() || moved) return;
+          try { console.log('listen_nostart', ls.id, '6s'); } catch (e) {}
+          if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0);
         }, 6000);
+        _lgStall = setTimeout(function () {
+          if (!_listenStuck()) return;
+          try { console.log('listen_timeout', ls.id, '30s'); } catch (e) {}
+          if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0);
+        }, 30000);
       });
-      /* لو الصوت مابدأش خالص (مفيش playing) — نفس مهلة الست ثواني */
-      _listenStart = setTimeout(_noStart, 6000);
       Voice.loadIndex().then(function (ix) {
         if (!(lk.some(function (k) { return ix[k]; }))) {
           all.style.display = 'none';
