@@ -60,7 +60,7 @@
         if (!classId || !classes.some(function (c) { return c.id === classId; })) classId = classes[0].id;
         clsSel.innerHTML = '';
         classes.forEach(function (c) {
-          var o = h('option', null, 'قاعة ' + c.name + ' — ' + M.levelName(c.level));
+          var o = h('option', null, (/^قاعة(\s|$)/.test(String(c.name||'').trim()) ? c.name : 'قاعة ' + c.name) + ' — ' + M.levelName(c.level));
           o.value = c.id;
           if (c.id === classId) o.selected = true;
           clsSel.appendChild(o);

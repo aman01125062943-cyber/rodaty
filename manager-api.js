@@ -91,6 +91,8 @@
             if (res.status === 401 && token) { setToken(null); M.sessionWrite(null); M.expired = true; }
             throw fail(code);
           }
+          /* نجاح = البانر الأحمر يتشال لو كان ظاهر */
+          try { if (window.ApiError) window.ApiError.hide(); } catch (e) {}
           return json;
         });
       }, function () {

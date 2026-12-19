@@ -1,5 +1,11 @@
 /* لوحة الحضانة — القاعات: إنشاء/تعديل/حذف قاعة، معلمات القاعة، أطفالها */
 (function () {
+  /* اسم القاعة بيتعرض مرة واحدة — لو الاسم نفسه بيبدأ بـ«قاعة» مانكررهوش */
+  function clsLabel(n) {
+    var t = String(n == null ? '' : n).trim();
+    return /^قاعة(\s|$)/.test(t) ? t : 'قاعة ' + t;
+  }
+
   'use strict';
   var M = window.Mgr;
   if (!M) return;
@@ -90,7 +96,7 @@
       if (!c) return;
       var head = h('div', 'm-detail-head');
       var ttl = h('div', 'm-detail-ttl');
-      ttl.appendChild(h('b', null, 'قاعة ' + c.name));
+      ttl.appendChild(h('b', null, clsLabel(c.name)));
       ttl.appendChild(h('span', null, M.levelName(c.level) + ' · ' + ar(c.children_count) + ' طفل · ' + ar(c.teachers_count) + ' معلمة'));
       head.appendChild(ttl);
 
@@ -229,7 +235,7 @@
 
       var kForm = h('div', 'm-form');
       var kName = M.input({ placeholder: 'اسم الطفل' });
-      var kClass = M.select(classes.map(function (x) { return { id: x.id, name: 'قاعة ' + x.name }; }), c.id);
+      var kClass = M.select(classes.map(function (x) { return { id: x.id, name: clsLabel(x.name) }; }), c.id);
       var kLevel = M.select(M.levels().map(function (l) { return { id: l.id, name: l.name }; }), c.level || 'pre');
       kForm.appendChild(kName); kForm.appendChild(kClass); kForm.appendChild(kLevel);
       kForm.appendChild(btn('+ ضيفي طفل', 'teal sm', function () {
@@ -270,7 +276,7 @@
           var cl = classes.filter(function (x) { return x.id === k.class_id; })[0];
           var tdC = h('td', null, cl ? cl.name : ''); tdC.dataset.l = 'القاعة';
           var tdA = h('td', 'm-acts'); tdA.dataset.l = '';
-          var mv = M.select(classes.map(function (x) { return { id: x.id, name: 'قاعة ' + x.name }; }), k.class_id, { 'aria-label': 'نقل الطفل' });
+          var mv = M.select(classes.map(function (x) { return { id: x.id, name: clsLabel(x.name) }; }), k.class_id, { 'aria-label': 'نقل الطفل' });
           mv.className = 'm-input m-input-sm m-move';
           mv.onchange = function () {
             db.updateChild(k.id, { class_id: mv.value }).then(function () { M.toast('اتنقل'); load(); }).catch(M.errBox);
