@@ -11,7 +11,7 @@
     b.type = 'button';
     b.style.cssText = 'display:block;width:100%;margin-top:7px;font-family:inherit;font-size:13px;font-weight:800;background:#FFFDF8;color:#0F766E;border:1.5px solid #14B8A6;border-radius:12px;padding:7px 10px';
     b.onclick = function () {
-      try { if (window.KidHW && KidHW.markStale) { } KidHW.refresh().then(function () { App.render(); }).catch(function () { App.render(); }); } catch (e) {}
+      try { (KidHW.retry ? KidHW.retry() : KidHW.refresh()).then(function () { App.render(); }).catch(function () { App.render(); }); } catch (e) {}
     };
     if (!isBad) d.appendChild(b);
     return d;
@@ -41,7 +41,7 @@
           /* R13: الواجب المحفوظ بيفضل ظاهر، وجنبه تحذير إن آخر تحديث فشل */
           var st0 = (KidHW.stale && KidHW.stale()) || null;
           if (st0) s.insertBefore(note(st0.reason === 'bad_code'
-            ? 'الكود ده مش موجود — اتأكد من الكود أو كلّم المعلمة'
+            ? 'كود الطفل مش موجود — اتأكد من الكود اللي وصلك، أو كلّم المعلمة.'
             : 'مش قادر أجيب آخر تحديث — جرّب تاني', st0.reason === 'bad_code'), s.firstChild);
           return s;
         }
@@ -59,7 +59,7 @@
           var st = (KidHW.stale && KidHW.stale()) || null;
           /* R15: الكود مش موجود → تحذير أحمر على الرئيسية كمان · R13: فشل تحديث → تحذير + المحفوظ يفضل
              R14: نصين مختلفين — «مفيش واجب النهاردة» (تأكيد) مقابل «الواجب لسه ما نزلش النهاردة» (لسه بنجيب) */
-          if (st && st.reason === 'bad_code') s.insertBefore(note('الكود ده مش موجود — اتأكد من الكود أو كلّم المعلمة', true), s.firstChild);
+          if (st && st.reason === 'bad_code') s.insertBefore(note('كود الطفل مش موجود — اتأكد من الكود اللي وصلك، أو كلّم المعلمة.', true), s.firstChild);
           else if (st) s.insertBefore(note('مش قادر أجيب آخر تحديث — جرّب تاني', false), s.firstChild);
           else if (KidHW.fetched && KidHW.fetched()) s.insertBefore(note('مفيش واجب النهاردة', false), s.firstChild);
           else s.insertBefore(note('الواجب لسه ما نزلش النهاردة', false), s.firstChild);

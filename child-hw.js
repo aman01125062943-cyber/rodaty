@@ -63,8 +63,24 @@
       .then(function (r) { return r.json().then(function (j) { return { status: r.status, json: j }; }); });
   }
 
+  /* كود الطفل الغلط = خطأ دائم: مفيش إعادة محاولة ولا طلب تاني
+     (على window عشان أي نسخة تانية من الملف تشوف نفس العلم) */
+  function badCode() {
+    try { if (window.__kidBadCode) return true; } catch (e) {}
+    var st = stale();
+    return !!(st && st.reason === 'bad_code');
+  }
+  /* طلب واحد بس في الهوا: أي نداء تاني (التحميل الأول + الريفريش الخلفي) بياخد نفس الوعد */
+  var inflight = null;
+  function refresh(force) {
+    if (!force && badCode()) return Promise.reject(new Error('bad_code'));  /* كود غلط: مفيش طلب تاني */
+    if (inflight) return inflight;
+    inflight = doRefresh().then(function (v) { inflight = null; return v; }, function (e) { inflight = null; throw e; });
+    return inflight;
+  }
+
   /* بيجيب واجب النهاردة من السيرفر وبيخزنه */
-  function refresh() {
+  function doRefresh() {
     var c = cfg();
     if (!c) return Promise.resolve(null);
     if (c.kid) {
@@ -72,6 +88,7 @@
         if (r.status === 401 || r.status === 404 || (r.status !== 200 && !r.json.token)) {
           /* R15: الكود نفسه مش موجود — ده مش «مفيش واجب»، ده تحذير أحمر */
           markStale('bad_code');
+          try { window.__kidBadCode = true; } catch (e) {}
           throw new Error('bad_code');
         }
         if (r.status !== 200 || !r.json.token) throw new Error('login_' + r.status);
@@ -82,6 +99,7 @@
         saveVac(r.json.vacation || {});
         saveHw(r.json.homework || null);
         clearStale();
+        try { window.__kidBadCode = false; } catch (e) {}
         try { localStorage.setItem(key('rodaty.srv.fetched'), String(Date.now())); } catch (e) {}
         try { document.dispatchEvent(new CustomEvent('kidhw', { detail: { at: Date.now() } })); } catch (e) {}
         /* الرئيسية مفتوحة؟ نرسمها تاني عشان كارت واجب النهاردة يظهر على طول */
@@ -104,8 +122,8 @@
   }
 
   /* أي فشل في التحديث بيوسم الحالة عشان الرئيسية تقول الحقيقة (R13) */
-  function refreshSafe() {
-    return refresh().catch(function (e) {
+  function refreshSafe(force) {
+    return refresh(force).catch(function (e) {
       if (String(e && e.message) !== 'bad_code') markStale('net');
       try { document.dispatchEvent(new CustomEvent('kidhfault', { detail: { reason: String(e && e.message || 'net') } })); } catch (x) {}
       throw e;
@@ -153,7 +171,8 @@
   function markStale(reason) { try { localStorage.setItem(key(STALE), JSON.stringify({ reason: reason, at: Date.now() })); } catch (e) {} }
   function clearStale() { try { localStorage.removeItem(key(STALE)); } catch (e) {} }
   function stale() { try { return JSON.parse(localStorage.getItem(key(STALE)) || 'null'); } catch (e) { return null; } }
-  window.KidHW = { cfg: cfg, save: saveCfg, refresh: refreshSafe, stale: stale, markStale: markStale, clearStale: clearStale, cached: cached, hw: hw, key: key, clearChild: clearChild, code: codeNow, fetched: fetched, markDone: markDone, vac: vac,
+  function retry() { try { window.__kidBadCode = false; } catch (e) {} clearStale(); return refreshSafe(true); }
+  window.KidHW = { cfg: cfg, save: saveCfg, refresh: refreshSafe, retry: retry, stale: stale, markStale: markStale, clearStale: clearStale, cached: cached, hw: hw, key: key, clearChild: clearChild, code: codeNow, fetched: fetched, markDone: markDone, vac: vac,
     reportScore: reportScore, results: results, cachedResults: cachedResults, base: BASE };
 
   /* ---------- كارت «واجب النهاردة» فوق الرئيسية ---------- */
@@ -227,16 +246,20 @@
   function render() { try { App.go(location.hash || '#/home'); } catch (e) {} }
 
   /* أول تحميل: نجيب الواجب في الخلفية */
-  function refreshWithWarning(retry) {
-    return refreshSafe().catch(function (e) {
-      var bad = String(e && e.message) === 'bad_code';
-      var text = bad ? 'الكود ده مش موجود — اتأكد من الكود أو كلّم المعلمة'
-                     : 'مش قادر أجيب آخر تحديث — جرّب تاني';
-      if (window.ApiError) ApiError.show(text,
-        retry === false ? null : function () { refreshWithWarning(false).then(function () { render(); }); });
+  function refreshWithWarning(isRetry) {
+    return refreshSafe(!!isRetry).catch(function (e) {
+      var bad = (String(e && e.message) === 'bad_code') || badCode();
+      var text = bad ? 'كود الطفل مش موجود — اتأكد من الكود اللي وصلك، أو كلّم المعلمة.'
+                     : 'مش قادر أجيب واجب النهاردة — اتأكد من النت وجرّب تاني';
+      var again = function () { refreshWithWarning(true).then(function () { render(); }).catch(function () {}); };
+      if (window.Warn && Warn.show) Warn.show({ text: text, retry: again });
+      else if (window.ApiError) ApiError.show(text, again);
       throw new Error('refresh_failed');
     });
   }
   try { refreshWithWarning().catch(function () {}); } catch (e) {}
-  if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(function () { try { refreshSafe().catch(function () {}); } catch (e) {} }, 800);
+  if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(function () {
+    if (badCode()) return;   /* كود غلط: الطلب التاني على نفس الخطأ مالهوش لازمة */
+    try { refreshSafe().catch(function () {}); } catch (e) {}
+  }, 800);
 })();
