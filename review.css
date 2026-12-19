@@ -21,6 +21,7 @@ html,body{margin:0;background:#FBF5E9;color:var(--rv-ink);font-family:'AppArabic
 .rv-badge{font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;border:1.5px solid currentColor}
 .rv-badge.todo{color:var(--rv-todo)}.rv-badge.clean{color:var(--rv-clean)}
 .rv-badge.fixed{color:var(--rv-fixed)}.rv-badge.decision{color:var(--rv-decide)}
+.rv-badge.loading{color:#8A7F6B;opacity:.8}
 .rv-note{font-size:12.5px;color:var(--rv-mut);margin-top:6px;line-height:1.6}
 .rv-q-row{border-top:1px dashed var(--rv-line);margin-top:8px;padding-top:8px}
 .rv-prompt{font-size:14px;font-weight:700;line-height:1.7}

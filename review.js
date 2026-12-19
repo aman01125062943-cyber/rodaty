@@ -19,10 +19,11 @@
     { k: 'fixed', label: 'اتصلح' },
     { k: 'decision', label: 'محتاج قرار أمين' }
   ];
-  var LABEL = { todo: 'لم يُراجع', clean: 'سليم', fixed: 'اتصلح', decision: 'محتاج قرار أمين' };
+  var LABEL = { todo: 'لم يُراجع', clean: 'سليم', fixed: 'اتصلح', decision: 'محتاج قرار أمين', loading: 'بيتحمّل…' };
   var ALIAS = { 'kg1-man-truth': 'kg1-sidq' };
 
   var lessons = [], verdicts = {}, texts = {}, axis2 = {}, filter = { book: 'all', verdict: 'all', axis: 'all', q: '' };
+  var verdictsState = 'loading';   /* loading | ready | failed */
   var AXES = [
     { k: 'all', label: 'كل الأحكام' },
     { k: 'match', label: 'مطابق مؤقت' },
@@ -73,6 +74,7 @@
   }
 
   function verdictOf(id) {
+    if (verdictsState !== 'ready') return { verdict: 'loading', note: '' };
     var v = verdicts[id];
     return (v && v.verdict) ? v : { verdict: 'todo', note: '' };
   }
@@ -124,6 +126,15 @@
   }
 
   function stats_() {
+    /* ممنوع يظهر «٠» قبل ما ملف الأحكام يوصل: الصفر شكله بيانات حقيقية */
+    if (verdictsState === 'loading') {
+      stats.innerHTML = '<span>الدروس <b>' + lessons.length + '</b></span><span>بيتحمّل الأحكام…</span>';
+      return;
+    }
+    if (verdictsState === 'failed') {
+      stats.innerHTML = '<span>الدروس <b>' + lessons.length + '</b></span><span>ملف الأحكام مش راضي يوصل — حدّث الصفحة</span>';
+      return;
+    }
     var c = { all: lessons.length, todo: 0, clean: 0, fixed: 0, decision: 0 };
     lessons.forEach(function (L) { c[verdictOf(L.id).verdict]++; });
     stats.innerHTML = '<span>الدروس <b>' + c.all + '</b></span>' +
@@ -186,8 +197,12 @@
     fetch('axis2-bookmatch.json?t=' + Date.now()).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { if (d && typeof d === 'object') { axis2 = d; buildFilters(); render(); } }).catch(function () {});
     fetch('review-verdicts.json?t=' + Date.now()).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d && typeof d === 'object') { verdicts = d; stats_(); render(); } })
-      .catch(function () {});
+      .then(function (d) {
+        if (d && typeof d === 'object') { verdicts = d; verdictsState = 'ready'; }
+        else verdictsState = 'failed';
+        stats_(); render();
+      })
+      .catch(function () { verdictsState = 'failed'; stats_(); render(); });
   }
 
   /* ---------- تاب التقرير: نفس الملف، معروض على الموبايل ---------- */

@@ -98,7 +98,25 @@
       '.ts-slot.has{border-style:solid;border-color:#0F766E;background:#E6FFFA}',
       '.ts-bank{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}',
       '.ts-opt.ts-chip-l{width:52px;min-height:52px;font-size:22px;margin:0;padding:4px}',
-      '.ts-chip{background:#E6FFFA;color:#0F766E;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:800}'
+      '.ts-chip{background:#E6FFFA;color:#0F766E;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:800}',
+      '.ts-hear{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:44px;border:1.5px solid #BFEDE6;background:#E6FFFA;color:#0F766E;border-radius:13px;font-family:inherit;font-weight:800;font-size:15px;margin-bottom:8px}',
+      '.ts-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:6px}',
+      '.ts-tile{position:relative;min-height:104px;border-radius:18px;border:2px solid #E4D8C3;background:#FFF9EE;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;font-family:inherit;font-weight:800;color:#243B34;margin:0}',
+      '.ts-tile .ts-tile-tx{font-size:34px;line-height:1.1;text-align:center}',
+      '.ts-tile .ts-tile-tx.sm{font-size:17px;line-height:1.25}',
+      '.ts-tile .ts-opt-im{font-size:34px;line-height:1}',
+      '.ts-tile .ts-opt-im svg{width:34px;height:34px;display:block}',
+      '.ts-tile.c0{background:#E6FFFA;border-color:#99E6D9}',
+      '.ts-tile.c1{background:#FFF3D6;border-color:#F5D48A}',
+      '.ts-tile.c2{background:#FFEDEA;border-color:#F5C2BC}',
+      '.ts-tile.ok{background:#DCFCE7;border-color:#86EFAC;color:#166534}',
+      '.ts-tile.try{opacity:.45}',
+      '.ts-ospk{position:absolute;top:5px;left:5px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center;font-size:14px;border:1px solid rgba(0,0,0,.06)}',
+      '.ts-cel{background:linear-gradient(180deg,#FFF9EE,#FFFDF8);border:1.5px solid #EFE6D6;border-radius:20px;padding:14px 12px;text-align:center}',
+      '.ts-cel img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #F5D48A;background:#FFF}',
+      '.ts-cel .h{font-size:23px;font-weight:800;color:#0F766E;margin:8px 0 2px}',
+      '.ts-cel .s{font-size:14px;color:#6B7F76;margin-bottom:6px}',
+      '.ts-cel .stars{font-size:30px;letter-spacing:4px;margin:4px 0 8px}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -193,6 +211,41 @@
     card.appendChild(bankRow);
   }
 
+  /* ---------- الصوت: كليبات الحروف الـ٢٨ + صوت الجهاز العربي ---------- */
+  var LETTER_SND = { 'ا':'alef','أ':'alef','ب':'ba','ت':'ta','ث':'tha','ج':'jeem','ح':'hha','خ':'kha',
+    'د':'dal','ذ':'thal','ر':'ra','ز':'zay','س':'seen','ش':'sheen','ص':'sad','ض':'dad','ط':'taa','ظ':'zaa',
+    'ع':'ain','غ':'ghain','ف':'fa','ق':'qaf','ك':'kaf','ل':'lam','م':'meem','ن':'noon','ه':'ha','و':'waw','ي':'ya' };
+  var LETTER_NAME = { 'أَلِف':'ا','بَاء':'ب','تَاء':'ت','ثَاء':'ث','جِيم':'ج','حَاء':'ح','خَاء':'خ','دَال':'د',
+    'ذَال':'ذ','رَاء':'ر','زَاي':'ز','سِين':'س','شِين':'ش','صَاد':'ص','ضَاد':'ض','طَاء':'ط','ظَاء':'ظ',
+    'عَيْن':'ع','غَيْن':'غ','فَاء':'ف','قَاف':'ق','كَاف':'ك','لَام':'ل','مِيم':'م','نُون':'ن','هَاء':'ه','وَاو':'و','يَاء':'ي' };
+  var _cur = null;
+  function playLetter(ch) {
+    var slug = LETTER_SND[ch];
+    if (!slug) return false;
+    try {
+      if (_cur) { _cur.pause(); _cur = null; }
+      _cur = new Audio('assets/sounds/letter-' + slug + '.mp3');
+      var p = _cur.play();
+      if (p && p.catch) p.catch(function () {});
+      return true;
+    } catch (e) { return false; }
+  }
+  /* بيرجع true لو طلع صوت فعلاً: كليب حرف لو النص حرف/اسم حرف، وإلا صوت الجهاز العربي */
+  function hear(text, fallbackLetter) {
+    var t = String(text == null ? '' : text).trim();
+    if (LETTER_NAME[t]) return playLetter(LETTER_NAME[t]);
+    if (t.length === 1 && LETTER_SND[t]) return playLetter(t);
+    if (window.Speak && Speak.arabic) { try { if (Speak.arabic(t)) return true; } catch (e) {} }
+    if (fallbackLetter) return playLetter(fallbackLetter);
+    return false;
+  }
+  function answerLetter(q) {
+    var a = String(q && q.answer != null ? q.answer : '').trim();
+    if (LETTER_NAME[a]) return LETTER_NAME[a];
+    if (a.length === 1 && LETTER_SND[a]) return a;
+    return '';
+  }
+
   /* ---------- مشغّل الأسئلة ---------- */
   function run(title, qs, key, backHash) {
     var s = el('section', 'screen ts-screen');
@@ -231,36 +284,44 @@
       };
       if (kind === 'match') { paintMatch(card, q, fb, okAll, miss); host.appendChild(card); card.appendChild(fb); return; }
       if (kind === 'order') { paintOrder(card, q, fb, okAll, miss); host.appendChild(card); card.appendChild(fb); return; }
+      var hearBtn = el('button', 'ts-hear', '🔊 اسمع السؤال');
+      hearBtn.type = 'button';
+      hearBtn.onclick = function () { hear(q.prompt, answerLetter(q)); };
+      card.appendChild(hearBtn);
+      var grid = el('div', 'ts-tiles');
+      card.appendChild(grid);
       (q.options || []).forEach(function (opt, oi) {
-        /* الصورة/الإيموجي اللي في البنك كانت بتتكتب ومحدش بيقراها —
-           الطفل ٥ سنين مش بيقرا، فالكلمة لوحدها مش اختيار */
+        /* ٣ مربعات كبيرة ملوّنة: مساحة لمس كبيرة وحرف كبير — الطفل مش بيقرا سطر رفيع */
         var label = (typeof opt === 'number') ? ar(opt) : opt;
         var pic = (q.option_images || [])[oi];
         if (window.WORD_PIC) {
-          /* رسمتنا للكلمة تغلب أي إيموجي قديم في البنك (رُمَّان كان بيطلع تفاحة) */
           var _nk = function (x) { return String(x).replace(/[\u064B-\u065F\u0670]/g, '').replace(/^ال/, '').trim(); };
           if (!window.__WPICN) { window.__WPICN = {}; for (var _k in window.WORD_PIC) window.__WPICN[_nk(_k)] = window.WORD_PIC[_k]; }
           var wp = window.WORD_PIC[label] || window.__WPICN[_nk(label)];
           if (wp) pic = wp;
         }
-        var b = el('button', 'ts-opt');
+        var b = el('button', 'ts-opt ts-tile c' + (oi % 3));
         if (pic) {
           b.classList.add('ts-opt-pic');
           var im = el('span', 'ts-opt-im');
           if (/^\s*<svg/i.test(String(pic))) im.innerHTML = pic; else im.textContent = pic;
-          var tx = el('span', 'ts-opt-tx', label);
-          b.appendChild(im); b.appendChild(tx);
-          b.setAttribute('aria-label', label);
-        } else {
-          b.textContent = label;
+          b.appendChild(im);
         }
+        var tx = el('span', 'ts-tile-tx' + (String(label).length > 3 ? ' sm' : ''), label);
+        b.appendChild(tx);
+        var spk = el('span', 'ts-ospk', '🔊');
+        spk.setAttribute('role', 'button');
+        spk.setAttribute('aria-label', 'اسمع ' + label);
+        spk.onclick = function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); hear(label); };
+        b.appendChild(spk);
+        b.setAttribute('aria-label', label);
         b.type = 'button';
         b.onclick = function () {
           var right = (opt === q.answer) || (String(opt) === String(q.answer));
           if (right) {
             b.classList.add('ok');
             fb.className = 'ts-fb ok';
-            fb.textContent = tried ? 'أحسنت! 💚' : 'أحسنت! 💚';
+            fb.textContent = 'أحسنت! 💚';
             if (!tried) firstTry++;
             if (window.Sound && Sound.sfx && Sound.sfx.win) { try { Sound.sfx.win(); } catch (e) {} }
             Array.prototype.forEach.call(card.querySelectorAll('.ts-opt'), function (x) { x.disabled = true; });
@@ -273,7 +334,7 @@
             tried = true;
           }
         };
-        card.appendChild(b);
+        grid.appendChild(b);
       });
       card.appendChild(fb);
       host.appendChild(card);
