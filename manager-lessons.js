@@ -241,7 +241,8 @@
         draft.title = titleIn.value;
         draft.subject = subIn.value;
         draft.book = bookIn.value;
-        draft.idx = +idxIn.value || 0;
+        /* «من درس» هو اللي بيحدد البداية في الدرس الجديد — «الترتيب» بيفضل للعرض بس */
+        draft.idx = +((isNew && fromIn) ? fromIn.value : idxIn.value) || 0;
         draft.level = lvlSel.value;
         var payload = {
           level: draft.level, subject: String(draft.subject || '').trim(), book: String(draft.book || '').trim(),
