@@ -93,3 +93,34 @@ body{ line-height: 1.6; }
 @media (max-width: 420px){ :root{ --app-max: 100%; } }
 @media (min-width: 768px){ :root{ --app-max: 640px; } }
 @media (min-width: 1200px){ :root{ --app-max: 720px; } }
+
+/* ===== (١) وضع تركيز في الدرس: شريط إجراءات ٧٦px ثابت تحت ===== */
+body.in-lesson #tabs{ display: none !important; }
+body.in-lesson #topbar{
+  position: sticky; top: 0; z-index: 70;
+  background: #FFFDF8; border-bottom: 2px solid #EFE6D6;
+  min-height: 56px;
+}
+body.in-lesson #app{ padding-bottom: 96px !important; }
+body.in-lesson .steps-next{
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: 76px; margin: 0 auto !important;
+  max-width: var(--app-max); z-index: 65;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -6px 18px rgba(58, 46, 30, .12);
+  display: flex; align-items: center; justify-content: center;
+}
+body.in-lesson .steps-lock{ padding-bottom: 84px; }
+
+/* ===== (٤) التابلت والكمبيوتر: تخطيط مش تصغير ===== */
+@media (min-width: 1200px){
+  #tabs{
+    position: fixed; top: 0; right: 0; bottom: 0; left: auto;
+    width: 240px; max-width: 240px;
+    flex-direction: column; justify-content: flex-start; gap: 6px;
+    padding: 18px 10px; border-top: 0; border-left: 3px solid var(--line);
+    margin: 0; overflow-y: auto;
+  }
+  #tabs a{ width: 100%; flex-direction: row; justify-content: flex-start; gap: 10px; font-size: 15px; padding: 10px 12px; }
+  #app{ max-width: 800px !important; margin-left: auto !important; margin-right: 260px !important; }
+}

@@ -583,3 +583,24 @@ test('المدى: من درس ٠ لـ ٣ بنوع «لعبة» → ٤ دروس،
   assert.equal(bad.status, 400);
   ctx.srv.close();
 });
+
+test('تغيير الرمز بيتحفظ: أدخل بالجديد بعد التغيير', async () => {
+  const ctx = await boot();
+  const s = await seed(ctx);
+  const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
+  const staffList = await ctx.call('GET', '/api/staff', null, m.json.token);
+  const mgrRow = staffList.json.staff.find(x => x.role === 'manager');
+  /* رمز أول للمديرة */
+  const set1 = await ctx.call('POST', '/api/staff/' + mgrRow.id + '/pin', { pin: '847291' }, m.json.token);
+  assert.equal(set1.status, 200);
+  const in1 = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '847291' });
+  assert.equal(in1.status, 200, 'الرمز الأول لازم يدخل');
+  /* تغيير الرمز من داخل اللوحة */
+  const ch = await ctx.call('POST', '/api/me/pin', { old_pin: '847291', new_pin: '593817' }, in1.json.token);
+  assert.equal(ch.status, 200, 'تغيير الرمز: ' + ch.status);
+  const old = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '847291' });
+  assert.equal(old.status, 401, 'الرمز القديم مايدخلش بعد التغيير');
+  const neu = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '593817' });
+  assert.equal(neu.status, 200, 'الرمز الجديد لازم يدخل');
+  ctx.srv.close();
+});
