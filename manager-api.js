@@ -73,7 +73,8 @@
     function S(v) { return Promise.resolve(v); }
     function fail(code, msg) { return M.err(code, msg || MSG[code] || 'حصلت مشكلة'); }
 
-    function call(method, path, body) {
+    /* النداء الخام — من غير تحذير */
+    function callRaw(method, path, body) {
       var headers = { 'Content-Type': 'application/json' };
       if (token) headers.Authorization = 'Bearer ' + token;
       return fetch(base + path, {
@@ -94,6 +95,24 @@
         });
       }, function () {
         throw fail('offline', 'مش قادر أوصل للسيرفر — اتأكدي من النت');
+      });
+    }
+
+    /* كل نداء بيمر من هنا: أي فشل اتصال/سيرفر بيطلع تحذير أحمر واضح + إعادة محاولة */
+    function call(method, path, body) {
+      return callRaw(method, path, body).catch(function (e) {
+        var code = String((e && e.code) || '');
+        var isServer = code === 'offline' || code === 'server' || /^http_5/.test(code) || !code;
+        if (isServer && window.ApiError) {
+          window.ApiError.show(
+            code === 'offline' ? 'مفيش اتصال بالسيرفر — اتأكدي من النت وجرّبي تاني' : 'السيرفر مش متاح دلوقتي — جرّبي تاني',
+            function () {
+              try { if (M.render) M.render(); else if (M.go && M.state && M.state.tab) M.go(M.state.tab); } catch (e2) {}
+              call(method, path, body).catch(function () {});
+            }
+          );
+        } else if (window.Haptic) { Haptic.err(); }
+        throw e;
       });
     }
 

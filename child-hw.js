@@ -75,6 +75,7 @@
         if (r.status !== 200) throw new Error('done_' + r.status);
         var list = cached().map(function (a) { return a.id === id ? Object.assign({}, a, { done: true, score: score, total: total }) : a; });
         cache(list);
+        if (window.Haptic) Haptic.ok();
         return true;
       });
   }
@@ -162,7 +163,10 @@
       done.style.cssText = 'font-family:inherit;font-size:13px;font-weight:700;background:#FFFDF8;color:#0F766E;border:1.5px solid #14B8A6;border-radius:12px;padding:6px 10px';
       done.onclick = function () {
         markDone(a.id).then(function () { App.toast ? App.toast('تمام، وصل للمعلمة') : null; open = false; render(); })
-          .catch(function () { App.toast ? App.toast('مش قادر أوصل للسيرفر') : null; });
+          .catch(function () {
+            if (window.ApiError) ApiError.show('مش قادر أسجّل إنك خلّصت — جرّب تاني', function () { done.onclick(); });
+            else if (App.toast) App.toast('مش قادر أوصل للسيرفر');
+          });
       };
       row.appendChild(done);
       box.appendChild(row);
@@ -173,6 +177,13 @@
   function render() { try { App.go(location.hash || '#/home'); } catch (e) {} }
 
   /* أول تحميل: نجيب الواجب في الخلفية */
-  try { refresh().catch(function () {}); } catch (e) {}
+  function refreshWithWarning(retry) {
+    return refresh().catch(function () {
+      if (window.ApiError) ApiError.show('مش قادر أجيب واجب النهاردة — اتأكد من النت وجرّب تاني',
+        retry === false ? null : function () { refreshWithWarning(false).then(function () { render(); }); });
+      throw new Error('refresh_failed');
+    });
+  }
+  try { refreshWithWarning().catch(function () {}); } catch (e) {}
   if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(function () { try { refresh().catch(function () {}); } catch (e) {} }, 800);
 })();

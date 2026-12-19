@@ -59,7 +59,7 @@
     clearTimeout(toastT);
     toastT = setTimeout(function () { t.className = 'm-toast'; }, 2600);
   }
-  M.toast = toast;
+  M.toast = function (msg, ms) { try { if (window.Haptic) Haptic.ok(); } catch (e) {} return toast(msg, ms); };
 
   function confirmBox(msg, onYes, yesLabel) {
     var ov = h('div', 'm-ov');
