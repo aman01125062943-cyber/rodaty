@@ -167,26 +167,16 @@
     var body = document.querySelector('.steps-body');
     if (!body) return;
     if (body.querySelector('[data-book-page="' + ls.id + '"]')) return;
-    var cards = [].slice.call(body.querySelectorAll('.step-card'));
-    if (!cards.length) return;
-    /* الترتيب المطلوب: يسمع → كلمة بالصورة → يرسم/يكتب → صفحة الكتاب → الباقي (ألعاب + إتمام) */
-    var bp = card(ls, 1);
-    if (!body.querySelector('[data-word-pic="' + ls.id + '"]')) {
-      var wc = wordCard(ls);
-      var first = cards[0];
-      var rest = cards.slice(1);
-      body.innerHTML = '';
-      body.appendChild(first);
-      body.appendChild(wc);
-      if (rest.length) body.appendChild(rest[0]);
-      body.appendChild(bp);
-      rest.slice(1).forEach(function (x) { body.appendChild(x); });
-    } else {
-      body.insertBefore(bp, cards[cards.length - 1]);
-    }
-    renumber(body);
     var wrap = document.querySelector('.steps');
-    if (wrap) hookStars(wrap, m[1], +m[2], body.querySelectorAll('.step-card').length);
+    if (!wrap || !wrap.__addStep) return;
+    if (!body.querySelector('[data-word-pic="' + ls.id + '"]')) {
+      wrap.__addStep(wordCard(ls), 1);
+    }
+    if (!body.querySelector('[data-book-page="' + ls.id + '"]')) {
+      /* مكانها ٤: بعد يسمع → كلمة+صورة → يرسم/يكتب */
+      wrap.__addStep(card(ls, 1), 3);
+    }
+    if (wrap) hookStars(wrap, m[1], +m[2], wrap.__count ? wrap.__count() : body.querySelectorAll('.step-card').length);
     try { window.__preBookPage = ls.id; } catch (e) {}
   }
 

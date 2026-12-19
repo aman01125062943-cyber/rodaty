@@ -109,6 +109,30 @@
     wrap.__show = show;
     wrap.__done = function (i) { return !!done[i]; };
     wrap.__count = function () { return steps.length; };
+    /* إضافة خطوة جديدة بعد البناء (بتستخدمها خطوات التمهيدي: كلمة+صورة وصفحة الكتاب)
+       بتتسجّل جوه قايمة الخطوات نفسها، فبتتخفي/تظهر مع «التالي» زي أي خطوة، وبتاخد نقطة. */
+    wrap.__addStep = function (node, at) {
+      if (!node) return;
+      var i = (at == null) ? steps.length : Math.max(0, Math.min(at, steps.length));
+      node.classList.add('step-node');
+      steps.splice(i, 0, { node: node });
+      done.splice(i, 0, false);
+      var d = el('span', 'step-dot');
+      dots.splice(i, 0, d);
+      if (dots[i + 1] && dots[i + 1].parentNode) dots[i + 1].parentNode.insertBefore(d, dots[i + 1]);
+      else bar.appendChild(d);
+      if (steps[i + 1]) body.insertBefore(node, steps[i + 1].node);
+      else body.appendChild(node);
+      bar.style.display = '';
+      dots.forEach(function (x, k) { x.setAttribute('data-step', String(k + 1)); });
+      var ARN = ['\u0661', '\u0662', '\u0663', '\u0664', '\u0665', '\u0666', '\u0667', '\u0668'];
+      steps.forEach(function (st, k) {
+        var h = st.node.querySelector('.step-h');
+        if (h) h.textContent = h.textContent.replace(/^[\u0661-\u0669]\s*\)?\s*/, ARN[k] + ') ');
+      });
+      if (cur >= i) cur = Math.min(cur + 1, steps.length - 1);
+      show(cur);
+    };
     /* لو خطوة اتشالت (مفيش مقطع صوت للدرس) نعيد ترقيم الباقي */
     wrap.__drop = function (i) {
       if (steps.length <= 1 || !steps[i]) return;
