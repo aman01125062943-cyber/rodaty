@@ -133,14 +133,5 @@ body.in-lesson .steps-lock{ padding-bottom: 84px; }
   src:url('assets/fonts/IBMPlexSansArabic-700.woff2') format('woff2');
   font-weight:800 900;
   font-display:swap;
-  unicode-range:U+0000-05FF,U+2000-206F;   /* العربي بيروح لخط النظام */
 }
 
-/* صف الطفل في «الأطفال المسجّلين»: النص في السورس سليم (قِسته كودبوينتس)
-   لكن الرسم بيبدّل حروف. بنشيل AppArabic من السلسلة لهذا الصف بس. */
-.r-title, .r-sub{
-  font-family: 'Tajawal', 'Cairo', 'Noto Naskh Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
-  font-feature-settings: normal !important;
-  font-variant-ligatures: normal !important;
-  text-rendering: auto !important;
-}
