@@ -1857,7 +1857,8 @@ const CURRICULUM = [
     var hasAudio = !!window.Voice, autoSpoken = false;
     if (window.Voice) {
       /* الكليبات أحيانًا متسجّلة باسم مختصر من غير بادئة المستوى (adab-nazafa بدل kg2-adab-nazafa) */
-      var lk = [ls.id, 'dars-' + ls.id];
+      /* كليبات التمهيدي الجديدة (Achernar): <id>-intro / -word / -tip */
+      var lk = [ls.id, 'dars-' + ls.id, ls.id + '-intro', ls.id + '-word', 'dars-' + ls.id + '-intro'];
       var shortId = String(ls.id).replace(/^kg[0-9]+-/, '');
       if (shortId && shortId !== ls.id) { lk.push(shortId, 'dars-' + shortId); }
       /* دروس الأرقام: الكليب متسجّل باسم ar-num-l01 (بحرف l) مش ar-num-01 */
