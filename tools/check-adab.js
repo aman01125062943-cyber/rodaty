@@ -39,7 +39,7 @@ const _DN={};(()=>{for(const k in DICT){_DN[String(k).replace(/[\u064B-\u065F\u0
 const strip=s=>String(s||'').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/^ال/,'').trim();
 const NAMES=['أَلِف','بَاء','تَاء','ثَاء','جِيم','حَاء','خَاء','دَال','ذَال','رَاء','زَاي','سِين','شِين','صَاد','ضَاد','طَاء','ظَاء','عَيْن','غَيْن','فَاء','قَاف','كَاف','لَام','مِيم','نُون','هَاء','وَاو','يَاء'];
 const wc=s=>String(s||'').trim().split(/\s+/).filter(Boolean).length;
-let stats={lessons:0,noBank:0,qs:0,longOpt:0,negPrompt:0,matchMulti:0,noImg:0,dupOpt:0,multiCorrect:0,zeroCorrect:0,imgMatch:0,imgUnmapped:0};
+let stats={lessons:0,noBank:0,qs:0,longOpt:0,negPrompt:0,matchMulti:0,noImg:0,dupOpt:0,multiCorrect:0,zeroCorrect:0,imgMatch:0,imgUnmapped:0,partialImg:0};
 const offenders=[];
 adab.forEach(r=>{
   const qs=qmap[r.id];
@@ -56,6 +56,8 @@ adab.forEach(r=>{
     
     if(opts.length && (!imgs.length || imgs.filter(Boolean).length<opts.length)){stats.noImg++;bad++;}
     const texts=opts.map(o=>String(o.text||o).trim());
+    { var _n=0; for (var _i=0;_i<imgs.length;_i++) if (imgs[_i] && String(imgs[_i]).trim()) _n++;
+      if (_n>0 && _n<opts.length) { stats.partialImg++; bad++; } }
     texts.forEach((t,ix)=>{
       const k=strip(t);
       const want=_DN[k]||DICT[t]||DICT[k];
@@ -77,6 +79,26 @@ Object.keys(TB).forEach(k=>(TB[k].lessons||[]).forEach(L=>(L.questions||[]).forE
     if(bad.length) lnBad.push({lesson:L.lesson_id,q:q.id,bad}); }
 })));
 console.log('LETTER-NAME QUESTIONS BAD',lnBad.length,JSON.stringify(lnBad.slice(0,5)));
+
+function scanPartial(TB){
+  var out=[];
+  for (var bk in TB) {
+    var les = TB[bk].lessons || [];
+    for (var i=0;i<les.length;i++) {
+      var L = les[i], qs = L.questions || [];
+      for (var j=0;j<qs.length;j++) {
+        var q = qs[j], o = q.options || [], im = q.option_images || [], n = 0;
+        for (var k=0;k<im.length;k++) { if (im[k] && String(im[k]).trim()) n++; }
+        if (n > 0 && n < o.length) out.push({lesson: L.lesson_id, q: q.id, imgs: n, opts: o.length});
+      }
+    }
+  }
+  return out;
+}
+var partAll = scanPartial(TB);
+console.log('PARTIAL-IMAGES APP-WIDE', partAll.length, 'في', new Set(partAll.map(function(x){return x.lesson;})).size, 'درس');
+console.log('PARTIAL SAMPLE', JSON.stringify(partAll.slice(0,6)));
+
 console.log('STATS',JSON.stringify(stats));
 console.log('OFFENDER LESSONS',offenders.length);
 console.log('SAMPLE',JSON.stringify(offenders.slice(0,4)));console.log('ZERO-CORRECT IDS',JSON.stringify(offenders.filter(o=>o.bad>0).slice(0,0)));
