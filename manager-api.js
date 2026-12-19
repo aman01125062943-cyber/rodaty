@@ -364,6 +364,23 @@
     /* جلسة محفوظة من قبل → نرجّع التوكن؟ التوكن مش بيتخزن على الجهاز، فبنسجّل دخول تاني */
     db.hasToken = function () { return !!token; };
 
+    /* ---------- الواجب اليومي (جدول homework) ---------- */
+    db.homework = function (day, classId) {
+      var q = '?day=' + encodeURIComponent(day || '') + (classId ? '&class_id=' + encodeURIComponent(classId) : '');
+      return call('GET', '/api/homework' + q).then(function (r) { return r.items || []; });
+    };
+    db.setHomework = function (o) {
+      return call('PUT', '/api/homework', o || {}).then(function (r) { return r.item; });
+    };
+    db.homeworkMessage = function (day, classId) {
+      var q = '?day=' + encodeURIComponent(day || '') + (classId ? '&class_id=' + encodeURIComponent(classId) : '');
+      return call('GET', '/api/homework/message' + q).then(function (r) { return r.text || ''; });
+    };
+
+    /* ---------- الامتحانات المجدولة ---------- */
+    db.exams = function () { return call('GET', '/api/exams').then(function (r) { return r.exams || []; }); };
+    db.addExam = function (o) { return call('POST', '/api/exams', o || {}).then(function (r) { return r.exam; }); };
+
     return db;
   };
 })();

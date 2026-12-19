@@ -86,6 +86,70 @@
     }
     clsSel.onchange = load;
     load();
+
+    /* ---- واجب يومي بالمادة (جدول homework) + رسالة الأهل ---- */
+    var daily = h('section', 'm-card');
+    daily.appendChild(h('h2', 'm-h2', '📅 واجب اليوم بالمواد'));
+    daily.appendChild(h('p', 'm-sub', 'الواجب اليومي اللي بيتكتب هنا هو اللي بيتبعت للأهل في رسالة واتساب.'));
+    var dRow = h('div', 'm-row');
+    var dDay = M.input({});
+    dDay.type = 'date';
+    dDay.value = new Date().toISOString().slice(0, 10);
+    var dCls = M.select([], '', { 'aria-label': 'القاعة' });
+    dRow.appendChild(M.field('اليوم', dDay));
+    dRow.appendChild(M.field('القاعة', dCls));
+    daily.appendChild(dRow);
+    var SUBS = [['ar', 'عربي'], ['ma', 'حساب'], ['en', 'إنجليزي'], ['re', 'دين']];
+    var inputs = {};
+    SUBS.forEach(function (p2) {
+      var ta = h('textarea', 'm-input');
+      ta.rows = 2;
+      ta.placeholder = 'واجب ' + p2[1];
+      inputs[p2[0]] = ta;
+      daily.appendChild(M.field(p2[1], ta));
+    });
+    var dMsg = h('div', 'm-auth-msg');
+    var dAct = h('div', 'm-row');
+    dAct.appendChild(btn('احفظ واجب اليوم', 'teal', function () {
+      var cls = dCls.value;
+      if (!cls) { dMsg.textContent = 'اختاري القاعة'; return; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dDay.value)) { dMsg.textContent = 'اختاري اليوم'; return; }
+      dMsg.textContent = 'بيتحفظ…';
+      Promise.all(SUBS.map(function (p3) {
+        return Promise.resolve(db.setHomework({ day: dDay.value, class_id: cls, subject: p3[0], body: inputs[p3[0]].value || '' }));
+      })).then(function () { M.toast('اتحفظ واجب اليوم'); dMsg.textContent = 'اتحفظ ✓'; })
+        .catch(function (e) { dMsg.textContent = (e && e.message) || 'مش قادر أحفظ'; });
+    }));
+    dAct.appendChild(btn('رسالة الأهل', 'ghost', function () {
+      Promise.resolve(db.homeworkMessage(dDay.value, dCls.value || null)).then(function (txt) {
+        msgBox.textContent = txt;
+        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt); M.toast('الرسالة اتنسخت'); } catch (e) {}
+      }).catch(function (e) { dMsg.textContent = (e && e.message) || 'مش قادر أجيب الرسالة'; });
+    }));
+    daily.appendChild(dAct);
+    var msgBox = h('pre', 'm-hwmsg', '');
+    msgBox.style.cssText = 'white-space:pre-wrap;background:#FFFDF8;border:1.5px dashed #E4D8C3;border-radius:12px;padding:10px;font-family:inherit;font-size:13px;margin:8px 0 0';
+    daily.appendChild(msgBox);
+    daily.appendChild(dMsg);
+    wrap.appendChild(daily);
+
+    function fillDaily() {
+      if (!dCls.value) return;
+      Promise.resolve(db.homework(dDay.value, dCls.value)).then(function (items) {
+        SUBS.forEach(function (p4) {
+          var hit = (items || []).filter(function (x) { return x.subject === p4[0]; })[0];
+          inputs[p4[0]].value = hit ? String(hit.body || '') : '';
+        });
+      }).catch(function () {});
+    }
+    Promise.resolve(db.classes()).then(function (list) {
+      dCls.innerHTML = '';
+      (list || []).forEach(function (c) { var o = h('option', null, c.name); o.value = c.id; dCls.appendChild(o); });
+      if (list && list.length) { dCls.value = list[0].id; fillDaily(); }
+    });
+    dCls.onchange = fillDaily;
+    dDay.onchange = fillDaily;
+
     return wrap;
   };
 })();

@@ -196,6 +196,46 @@
     }
 
     load();
+
+    /* ---- امتحان مجدول: تاريخ + مادة + مستوى ---- */
+    var exCard = h('section', 'm-card');
+    exCard.appendChild(h('h2', 'm-h2', '📅 امتحان جديد'));
+    var eDay = M.input({});
+    eDay.type = 'date';
+    eDay.value = new Date().toISOString().slice(0, 10);
+    var eSub = M.select((M.EXAM_SUBJECTS || []).map(function (x) { return { id: x.id, name: x.name }; }), 'ar');
+    var eLvl = M.select(M.levels(), 'kg1');
+    var eNote = M.input({ placeholder: 'ملاحظة (اختياري)' });
+    var eRow = h('div', 'm-row');
+    eRow.appendChild(M.field('اليوم', eDay));
+    eRow.appendChild(M.field('المادة', eSub));
+    eRow.appendChild(M.field('المستوى', eLvl));
+    exCard.appendChild(eRow);
+    exCard.appendChild(M.field('ملاحظة', eNote));
+    var eMsg = h('div', 'm-auth-msg');
+    var eList = h('div', 'm-rows');
+    exCard.appendChild(btn('ضيفي الامتحان', 'teal', function () {
+      eMsg.textContent = '';
+      Promise.resolve(db.addExam({ day: eDay.value, subject: eSub.value, level: eLvl.value, note: eNote.value || null }))
+        .then(function () { M.toast('اتضاف الامتحان'); eNote.value = ''; paintExams(); })
+        .catch(function (e) { eMsg.textContent = (e && e.message) || 'مش قادر أضيف'; });
+    }));
+    exCard.appendChild(eMsg);
+    exCard.appendChild(eList);
+    wrap.appendChild(exCard);
+    function paintExams() {
+      Promise.resolve(db.exams()).then(function (list) {
+        eList.innerHTML = '';
+        if (!list.length) { eList.appendChild(h('div', 'm-empty sm', 'مفيش امتحانات مجدولة')); return; }
+        list.slice().sort(function (a, b) { return String(b.day).localeCompare(String(a.day)); }).forEach(function (x) {
+          var sub = (M.EXAM_SUBJECTS || []).filter(function (s2) { return s2.id === x.subject; })[0];
+          eList.appendChild(h('div', 'm-row', '<b>' + String(x.day).slice(0, 10) + '</b> · ' +
+            (sub ? sub.name : x.subject) + ' · ' + M.levelName(x.level) + (x.note ? ' · ' + x.note : '')));
+        });
+      }).catch(function () {});
+    }
+    paintExams();
+
     return wrap;
   };
 })();
