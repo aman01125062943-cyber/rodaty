@@ -76,3 +76,22 @@ test('كود طفل مش موجود → 401، والتوكن الغلط على /
   assert.equal(noTok.status, 401);
   ctx.srv.close();
 });
+
+test('واجب النهاردة اللي المديرة كتبته بيوصل للطفل في /api/kid/home', async () => {
+  const ctx = await boot();
+  const day = new Date().toISOString().slice(0, 10);
+  const put = await ctx.call('PUT', '/api/homework', { class_id: ctx.c.id, day, subject: 'ar', body: 'نراجع حرف الألف' }, ctx.tok);
+  assert.equal(put.status, 200);
+  const login = await ctx.call('POST', '/api/child/login', { code: ctx.kid.code });
+  assert.equal(login.status, 200);
+  const home = await ctx.call('GET', '/api/kid/home', null, login.json.token);
+  assert.equal(home.status, 200);
+  assert.ok(home.json.homework, 'لازم يبقى فيه homework في الرد');
+  assert.equal(home.json.homework.items.length, 1);
+  assert.equal(home.json.homework.items[0].subject, 'ar');
+  assert.match(home.json.homework.items[0].body, /حرف الألف/);
+  await ctx.call('PUT', '/api/homework', { class_id: ctx.c.id, day, subject: 'en', body: '   ' }, ctx.tok);
+  const home2 = await ctx.call('GET', '/api/kid/home', null, login.json.token);
+  assert.equal(home2.json.homework.items.length, 1, 'السطر الفاضي مش بيتعدّ');
+  ctx.srv.close();
+});

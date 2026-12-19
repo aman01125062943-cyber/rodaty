@@ -6,6 +6,26 @@
   App.Screens.home = function () {
     var s = orig.apply(App.Screens, arguments);
     try {
+      /* واجب النهاردة اللي الحضانة كتبته (من كود الطفل): بيتخزن أوفلاين وبيبان كارت */
+      if (window.KidHW && KidHW.cfg && KidHW.cfg() && KidHW.hw) {
+        var shw = KidHW.hw();
+        if (shw && (shw.items || []).length) {
+          var SUBJ = { ar: 'عربي', ma: 'حساب', en: 'إنجليزي', re: 'دين' };
+          var box = App.el('div', 'hw-today');
+          box.style.cssText = 'background:#FFFDF8;border:1.5px solid #14B8A6;border-radius:16px;padding:10px 12px;margin:0 0 10px;text-align:right';
+          var hd = App.el('div', 'hw-today-h', 'واجب النهاردة');
+          hd.style.cssText = 'font-family:inherit;font-size:14px;font-weight:900;color:#0F766E;margin-bottom:6px';
+          box.appendChild(hd);
+          shw.items.forEach(function (it) {
+            var row = App.el('div', 'hw-today-row');
+            row.style.cssText = 'font-family:inherit;font-size:13px;font-weight:700;color:#4A3F2F;margin:2px 0;line-height:1.5';
+            row.textContent = (SUBJ[it.subject] || it.subject) + ': ' + it.body;
+            box.appendChild(row);
+          });
+          s.insertBefore(box, s.firstChild);
+          return s;
+        }
+      }
       /* لو فيه واجب جاي من السيرفر (كود الطفل)، كارت child-hw هو اللي بيتكلم — مفيش رسالتين */
       if (window.KidHW && KidHW.cfg && KidHW.cfg() && KidHW.cached) {
         var live = KidHW.cached().filter(function (a) { return !a.done; });

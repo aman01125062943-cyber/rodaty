@@ -781,8 +781,12 @@ function makeApp(store) {
       higher = hAsg.filter(a => byId[a.lesson_id] && byId[a.lesson_id].level === NEXT[ch.level])
         .map(shape).map(x => Object.assign(x, { higher: true }));
     }
+    /* واجب النهاردة اللي المديرة كتبته لقاعة الطفل — من نفس جدول homework */
+    const hwItems = (await store.homework(req.me.nursery, today, ch.class_id))
+      .filter(h => h && String(h.body || '').trim());
     return res.json({ child: { id: ch.id, name: ch.name, level: ch.level, class_id: ch.class_id },
-      assignments: out, vacation: vac, higher_level: NEXT[ch.level] || null, higher: higher });
+      assignments: out, vacation: vac, higher_level: NEXT[ch.level] || null, higher: higher,
+      homework: { day: today, items: hwItems.map(h => ({ subject: h.subject, body: h.body })) } });
   });
 
   /* الطفل يعلّم إنه خلّص — بتوكن ولي الأمر (كود الطفل) */

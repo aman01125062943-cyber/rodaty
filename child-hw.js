@@ -13,6 +13,9 @@
   function cache(list) { try { localStorage.setItem(CACHE, JSON.stringify({ at: Date.now(), list: list })); } catch (e) {} }
   function saveVac(v) { try { localStorage.setItem(VAC, JSON.stringify(v || {})); } catch (e) {} }
   function vac() { try { return JSON.parse(localStorage.getItem(VAC) || '{}') || {}; } catch (e) { return {}; } }
+  var HWC = 'rodaty.srv.hwday';
+  function saveHw(h) { try { localStorage.setItem(HWC, JSON.stringify(h || null)); } catch (e) {} }
+  function hw() { try { return JSON.parse(localStorage.getItem(HWC) || 'null'); } catch (e) { return null; } }
   function cached() { try { return (JSON.parse(localStorage.getItem(CACHE) || 'null') || {}).list || []; } catch (e) { return []; } }
 
   /* المدخل: ?kid=CH-XXXX أو ?nursery=CODE&level=kg1 — بيتحفظ أول مرة وبعدها مش مطلوب */
@@ -51,6 +54,7 @@
       }).then(function (r) {
         if (r.status !== 200) throw new Error('home_' + r.status);
         saveVac(r.json.vacation || {});
+        saveHw(r.json.homework || null);
         var all = (r.json.assignments || []).concat(r.json.higher || []);
         cache(all);
         return r.json;
@@ -103,7 +107,7 @@
   }
   function cachedResults() { try { return JSON.parse(localStorage.getItem('rodaty.srv.res') || '[]'); } catch (e) { return []; } }
 
-  window.KidHW = { cfg: cfg, save: saveCfg, refresh: refresh, cached: cached, markDone: markDone, vac: vac,
+  window.KidHW = { cfg: cfg, save: saveCfg, refresh: refresh, cached: cached, hw: hw, markDone: markDone, vac: vac,
     reportScore: reportScore, results: results, cachedResults: cachedResults, base: BASE };
 
   /* ---------- كارت «واجب النهاردة» فوق الرئيسية ---------- */
