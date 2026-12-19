@@ -119,6 +119,21 @@ function makeApp(store) {
     return res.json({ token: sign({ sub: child.id, role: 'parent', nursery: child.nursery_id, child: child.id }) });
   });
 
+  /* دخول الطفل بكوده — نفس توكن ولي الأمر (نفس الصلاحيات: بياناته هو بس) */
+  app.post('/api/child/login', async (req, res) => {
+    const code = String((req.body || {}).code || '').trim().toUpperCase();
+    if (!code) return res.status(400).json({ error: 'bad_code' });
+    const child = await store.childByCode(code);
+    if (!child) return res.status(401).json({ error: 'bad_code' });
+    const cls = await store.classes(child.nursery_id);
+    const c = (cls || []).filter(x => x.id === child.class_id)[0] || null;
+    return res.json({
+      token: sign({ sub: child.id, role: 'parent', nursery: child.nursery_id, child: child.id }),
+      child: { id: child.id, name: child.name, level: child.level, class_id: child.class_id,
+        class_name: c ? c.name : '' }
+    });
+  });
+
   /* دخول المدرسين: كود الحضانة + PIN ٦ أرقام — نفس شكل توكن /api/login بالحرف */
   app.post('/api/staff/login', async (req, res) => {
     const code = String((req.body || {}).code || '').trim().toUpperCase();

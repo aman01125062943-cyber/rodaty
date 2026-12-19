@@ -93,3 +93,32 @@ test('المعلمة ما بتحذفش طفل — المديرة بس', async ()
   assert.equal(del.status, 403);
   srv.close();
 });
+
+test('دخول الطفل بكوده: 200 + اسمه ومستواه، وكود غلط 401', async () => {
+  const http3 = require('http');
+  const { makeApp: mk2 } = require('../src/app');
+  const { memoryStore: ms2 } = require('../src/store');
+  const store = ms2();
+  const app = mk2(store);
+  const srv = http3.createServer(app);
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  srv.unref();
+  const base = 'http://127.0.0.1:' + srv.address().port;
+  const call = async (m, p, b) => {
+    const r = await fetch(base + p, { method: m, headers: { 'content-type': 'application/json' }, body: b ? JSON.stringify(b) : undefined });
+    let j = null; try { j = await r.json(); } catch (e) {}
+    return { status: r.status, json: j };
+  };
+  const n = await store.createNursery({ name: 'ح', code: 'KID9' });
+  const c = await store.createClass({ nursery_id: n.id, name: 'ب', level: 'kg2' });
+  const kid = await store.createChild({ nursery_id: n.id, class_id: c.id, name: 'سلمى', level: 'kg2' });
+  const ok = await call('POST', '/api/child/login', { code: kid.code });
+  assert.equal(ok.status, 200);
+  assert.ok(ok.json.token);
+  assert.equal(ok.json.child.name, 'سلمى');
+  assert.equal(ok.json.child.level, 'kg2');
+  assert.equal(ok.json.child.class_name, 'ب');
+  const bad = await call('POST', '/api/child/login', { code: 'NOPE-1' });
+  assert.equal(bad.status, 401);
+  srv.close();
+});
