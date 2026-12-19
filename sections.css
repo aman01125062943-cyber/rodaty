@@ -1,7 +1,7 @@
 /* خط عربي واحد للتطبيق كله — مستضاف عندنا مش من CDN.
    IBM Plex Sans Arabic: الحركات بتقعد بعيد عن جسم الحرف، فما تتقريش نقط. */
-@font-face{font-family:'AppArabic';src:url('assets/fonts/IBMPlexSansArabic-400.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'AppArabic';src:url('assets/fonts/IBMPlexSansArabic-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'AppArabic';src:url('assets/fonts/IBMPlexSansArabic-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-05FF,U+2000-206F}
+@font-face{font-family:'AppArabic';src:url('assets/fonts/IBMPlexSansArabic-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-05FF,U+2000-206F}
 body,button,input,select,textarea,.screen{font-family:'AppArabic','Tajawal','Cairo','Noto Naskh Arabic',system-ui,-apple-system,'Segoe UI',sans-serif}
 /* ===== صفحة الأقسام + صفحة القسم — هوية كريمي/برتقالي ===== */
 .sec-screen { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }

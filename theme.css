@@ -1,4 +1,4 @@
-@font-face{font-family:'LetterAmiri';src:url('assets/fonts/Amiri-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'LetterAmiri';src:url('assets/fonts/Amiri-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-05FF,U+2000-206F}
 /* عالم حمزة — ألوان أقوى + مكونات المنهج + حركة إضافية */
 
 /* ---------- ١) باليت أقوى ---------- */
