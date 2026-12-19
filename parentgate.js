@@ -102,9 +102,10 @@
     /* مقفولة: منعرضش أي إعدادات خالص، بوابة بس */
     var s = App.el('section', 'screen');
     s.appendChild(App.el('h1', 'page-title', '🔒 للأهل بس'));
-    s.appendChild(App.el('p', 'sub', 'جاوب السؤال ده عشان تفتح لوحة الأبوين.'));
+    s.appendChild(App.el('p', 'sub', 'السؤال ده للأهل فقط — عشان الطفل ما يفتحش الإعدادات لوحده.'));
+    s.appendChild(App.el('p', 'sub small', 'جاوب السؤال اللي تحت عشان تفتح لوحة الأبوين.'));
     s.appendChild(challenge(function () { App.go('#/parents'); App.render(); }));
-    s.appendChild(App.el('p', 'sub small', 'ده عشان الطفل ما يغيّرش الإعدادات لوحده.'));
+    s.appendChild(App.el('p', 'sub small', 'مش عارف الإجابة؟ كلّم الحضانة — هما يساعدوك.'));
     return s;
   };
 })();

@@ -1,0 +1,53 @@
+/* عالم حمزة — جولة المقاسات (٣٩٠ · ٤٣٠ · ٧٦٨ · ١٤٤٠)
+   بيتحمّل آخر ملف، فبيلغي أي عرض قديم في theme.css/sections.css. */
+:root{ --app-max: 560px; }
+html{ font-size: 16px; }
+
+/* (٣) حد أقصى للعرض على التابلت والديسكتوب — المحتوى مايتمددش على ١١٨٠ */
+#app{
+  max-width: var(--app-max) !important;
+  margin-inline: auto !important;
+  overflow-x: clip;                 /* (٧) مفيش عنصر بيعمل سكرول أفقي */
+}
+/* (٤) شريط التنقل بنفس عرض المحتوى */
+#tabs{
+  max-width: var(--app-max) !important;
+  margin-inline: auto !important;
+  left: 0; right: 0;
+}
+/* (٥) الهيدر full-bleed بس محتواه على نفس خط المحتوى */
+#topbar{
+  padding-inline: max(16px, calc((100vw - var(--app-max)) / 2)) !important;
+}
+
+/* (١) زر الدرس مايتغطاش بالشريط على ٣٩٠ */
+body.in-lesson #app{
+  padding-bottom: calc(63px + env(safe-area-inset-bottom, 0px) + 12px) !important;
+}
+body.in-lesson .dh-test,
+body.in-lesson .letter-test,
+body.in-lesson .steps-next{
+  position: relative;
+  z-index: 60;
+}
+
+/* (٢) صورة الهيرو ما تدفعش الزر تحت الطية */
+.hero img,
+.hero .mascot{ max-height: 38vh; object-fit: contain; }
+
+/* (٨) صفحة الكتاب ما تعملش صفحة ١٥٤٩px */
+.letter-page img,
+.book-page img{ max-height: 45vh; object-fit: contain; }
+
+/* (٦) أصغر نص مسموح ١٢px */
+.sub.small,
+.step-note,
+.hw-none,
+.hw-bad,
+.par-hw,
+.kidhw-note{ font-size: 12px; }
+
+/* الشاشات الكبيرة: هامش جانبي واضح بدل التمدد */
+@media (min-width: 1024px){
+  :root{ --app-max: 620px; }   /* نفس العرض للمحتوى والشريط */
+}
