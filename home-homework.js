@@ -31,6 +31,26 @@
         var live = KidHW.cached().filter(function (a) { return !a.done; });
         if (live.length) return s;
       }
+      /* R16: لو الكود مسجّل، بنجيب واجب النهاردة من السيرفر وبنرسم تاني لما يوصل */
+      if (window.KidHW && KidHW.cfg && KidHW.cfg()) {
+        var serverHw = (KidHW.hw && KidHW.hw()) || null;
+        var hasServer = !!(serverHw && (serverHw.items || []).length);
+        if (!hasServer) {
+          if (KidHW.fetched && KidHW.fetched()) {
+            var none2 = el('div', 'hw-none', 'مفيش واجب النهاردة');
+            none2.style.cssText = 'font-family:inherit;font-size:13px;font-weight:700;color:#8A7F6B;background:#FFFDF8;border:1.5px dashed #E4D8C3;border-radius:14px;padding:9px 12px;margin:0 0 10px;text-align:right';
+            s.insertBefore(none2, s.firstChild);
+          }
+          try {
+            var now2 = Date.now();
+            if (!window.__hwFetchAt || now2 - window.__hwFetchAt > 60000) {
+              window.__hwFetchAt = now2;
+              KidHW.refresh().catch(function () {});
+            }
+          } catch (e) {}
+        }
+        return s;
+      }
       if (!window.HW || !HW.lastHw) return s;
       var el = App.el;
       /* اسم الطفل: من ملف الطفل، وبعدها من حالة التطبيق */
@@ -71,4 +91,12 @@
     } catch (e) {}
     return s;
   };
+
+  /* أول ما بيانات الطفل توصل من السيرفر، الرئيسية تترسم تاني — من غير تدخل */
+  document.addEventListener('kidhw', function () {
+    try {
+      var h = location.hash || '';
+      if (h === '#/home' || h === '') { if (window.App && App.render) App.render(); }
+    } catch (e) {}
+  });
 })();

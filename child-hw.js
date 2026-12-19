@@ -77,6 +77,8 @@
         if (r.status !== 200) throw new Error('home_' + r.status);
         saveVac(r.json.vacation || {});
         saveHw(r.json.homework || null);
+        try { localStorage.setItem(key('rodaty.srv.fetched'), String(Date.now())); } catch (e) {}
+        try { document.dispatchEvent(new CustomEvent('kidhw', { detail: { at: Date.now() } })); } catch (e) {}
         /* الرئيسية مفتوحة؟ نرسمها تاني عشان كارت واجب النهاردة يظهر على طول */
         try { if (window.App && App.render && (location.hash === '#/home' || location.hash === '')) App.render(); } catch (e) {}
         var all = (r.json.assignments || []).concat(r.json.higher || []);
@@ -131,7 +133,8 @@
   }
   function cachedResults() { try { return JSON.parse(localStorage.getItem(key('rodaty.srv.res')) || '[]'); } catch (e) { return []; } }
 
-  window.KidHW = { cfg: cfg, save: saveCfg, refresh: refresh, cached: cached, hw: hw, key: key, clearChild: clearChild, code: codeNow, markDone: markDone, vac: vac,
+  function fetched() { try { return !!localStorage.getItem(key('rodaty.srv.fetched')); } catch (e) { return false; } }
+  window.KidHW = { cfg: cfg, save: saveCfg, refresh: refresh, cached: cached, hw: hw, key: key, clearChild: clearChild, code: codeNow, fetched: fetched, markDone: markDone, vac: vac,
     reportScore: reportScore, results: results, cachedResults: cachedResults, base: BASE };
 
   /* ---------- كارت «واجب النهاردة» فوق الرئيسية ---------- */
