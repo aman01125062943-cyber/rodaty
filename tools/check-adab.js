@@ -34,8 +34,11 @@ const byBook={};adab.forEach(r=>byBook[r.level+'/'+r.book]=(byBook[r.level+'/'+r
 console.log(JSON.stringify(byBook,null,0));
 // bank questions
 const qmap={};Object.keys(TB).forEach(k=>(TB[k].lessons||[]).forEach(L=>{qmap[L.lesson_id]=L.questions||[];}));
+const DICT=JSON.parse(fs.readFileSync(_root+'/tools/word-emoji.json','utf8'));
+const strip=s=>String(s||'').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/^ال/,'').trim();
+const NAMES=['أَلِف','بَاء','تَاء','ثَاء','جِيم','حَاء','خَاء','دَال','ذَال','رَاء','زَاي','سِين','شِين','صَاد','ضَاد','طَاء','ظَاء','عَيْن','غَيْن','فَاء','قَاف','كَاف','لَام','مِيم','نُون','هَاء','وَاو','يَاء'];
 const wc=s=>String(s||'').trim().split(/\s+/).filter(Boolean).length;
-let stats={lessons:0,noBank:0,qs:0,longOpt:0,negPrompt:0,matchMulti:0,noImg:0,dupOpt:0,multiCorrect:0,zeroCorrect:0};
+let stats={lessons:0,noBank:0,qs:0,longOpt:0,negPrompt:0,matchMulti:0,noImg:0,dupOpt:0,multiCorrect:0,zeroCorrect:0,imgMatch:0,imgUnmapped:0};
 const offenders=[];
 adab.forEach(r=>{
   const qs=qmap[r.id];
@@ -45,12 +48,20 @@ adab.forEach(r=>{
   qs.forEach(q=>{
     stats.qs++;
     const opts=q.options||[];
+    const imgs=q.option_images||[];
     opts.forEach(o=>{ if(wc(o.text||o) >3){stats.longOpt++;bad++;} });
     if(/مش من درس|مش من الدرس/.test(q.prompt||'')){stats.negPrompt++;bad++;}
     if((q.type||'')==='match'){stats.matchMulti++;bad++;}
-    const imgs=q.option_images||[];
+    
     if(opts.length && (!imgs.length || imgs.filter(Boolean).length<opts.length)){stats.noImg++;bad++;}
     const texts=opts.map(o=>String(o.text||o).trim());
+    texts.forEach((t,ix)=>{
+      const k=strip(t);
+      const want=DICT[t]||DICT[k]||DICT['ال'+k];
+      const have=(imgs[ix]||'').trim();
+      if(!want){ stats.imgUnmapped++; }
+      else if(have!==want) stats.imgMatch++;
+    });
     if(new Set(texts).size!==texts.length){stats.dupOpt++;bad++;}
     const ai=q.answer_index;
     if(ai===undefined||ai===null){stats.zeroCorrect++;bad++;}
@@ -59,6 +70,12 @@ adab.forEach(r=>{
   });
   if(bad)offenders.push({id:r.id,book:r.level+'/'+r.book,bad});
 });
+let lnBad=[];
+Object.keys(TB).forEach(k=>(TB[k].lessons||[]).forEach(L=>(L.questions||[]).forEach(q=>{
+  if(/اسم الحرف/.test(q.prompt||'')){ const bad=(q.options||[]).filter(o=>!NAMES.includes(String(o).trim()));
+    if(bad.length) lnBad.push({lesson:L.lesson_id,q:q.id,bad}); }
+})));
+console.log('LETTER-NAME QUESTIONS BAD',lnBad.length,JSON.stringify(lnBad.slice(0,5)));
 console.log('STATS',JSON.stringify(stats));
 console.log('OFFENDER LESSONS',offenders.length);
 console.log('SAMPLE',JSON.stringify(offenders.slice(0,4)));console.log('ZERO-CORRECT IDS',JSON.stringify(offenders.filter(o=>o.bad>0).slice(0,0)));
