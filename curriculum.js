@@ -1546,7 +1546,7 @@ const CURRICULUM = [
     sayAlong.appendChild(el('div', 'sa-h', 'قولها معايا'));
     sayAlong.appendChild(el('div', 'sa-ch', ch));
     step1.appendChild(sayAlong);
-    if (ls.id) {
+    if (ls.id && window.IMG_IDS && IMG_IDS[ls.id]) {
       var lp = document.createElement('img');
       lp.className = 'lesson-pic lp-pic';
       lp.alt = '';
@@ -1803,7 +1803,7 @@ const CURRICULUM = [
 
     /* صورة الدرس: بتظهر بس لو الملف موجود فعلاً في assets/img/kg1/<id>.webp */
     var lessonPic = null;
-    if (ls.id) {
+    if (ls.id && window.IMG_IDS && IMG_IDS[ls.id]) {
       lessonPic = document.createElement('img');
       lessonPic.className = 'lesson-pic';
       lessonPic.alt = '';

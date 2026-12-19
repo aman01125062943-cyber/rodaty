@@ -341,7 +341,7 @@
   /* دروس لسه من غير صورة — بنستثنيها من جولة الصور لحد ما صورتها تتحط */
   var NO_IMG = { 'kg1-ar-let-21': 1 };
   function listenPicture(host, onDone) {
-    var all = lettersWithWords().filter(function (x) { return x.id && !NO_IMG[x.id]; });
+    var all = lettersWithWords().filter(function (x) { return x.id && !NO_IMG[x.id] && (!window.IMG_IDS || IMG_IDS[x.id]); });
     if (!all.length) { host.innerHTML = ''; host.appendChild(el('p', 'sub', 'مفيش صور محمّلة.')); return; }
     var LG = window.__lessonGame || {};
     var startId = (LG.data && LG.data.start) || null;
