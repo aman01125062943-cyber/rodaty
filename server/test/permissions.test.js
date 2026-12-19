@@ -325,3 +325,102 @@ test('إضافة معلمة من اللوحة: عضوية + PIN في خطوة و
   assert.equal(gone.status, 401);
   ctx.srv.close();
 });
+
+/* ---------- الدروس (المرحلة أ) ---------- */
+const LESSON = {
+  level: 'kg1', subject: 'ar', book: 'ar-b1', idx: 0, title: 'حروفي الأولى',
+  body: { questions: [{ type: 'choice', prompt: 'إيه أول حرف؟', options: ['أ', 'ب'], answer: 'أ' }] }
+};
+
+test('الدروس: المديرة تضيف درس وترجّعه بالأسئلة، والمعلمة ممنوعة', async () => {
+  const ctx = await boot();
+  const s = await seed(ctx);
+  const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
+  const t = await ctx.call('POST', '/api/login', { email: 't1@x.com', password: 'pw123456' });
+  const add = await ctx.call('POST', '/api/lessons', LESSON, m.json.token);
+  assert.equal(add.status, 201);
+  const byTeacher = await ctx.call('POST', '/api/lessons', LESSON, t.json.token);
+  assert.equal(byTeacher.status, 403);
+  const one = await ctx.call('GET', '/api/lessons/' + add.json.lesson.id, null, m.json.token);
+  assert.equal(one.status, 200);
+  assert.equal(one.json.lesson.mine, true);
+  assert.equal(one.json.lesson.body.questions.length, 1);
+  const list = await ctx.call('GET', '/api/lessons?level=kg1', null, m.json.token);
+  assert.equal(list.status, 200);
+  assert.equal(list.json.lessons.length, 1);
+  assert.equal(list.json.lessons[0].questions, 1);
+  ctx.srv.close();
+});
+
+test('الدروس: صف الحضانة يغلب الدرس الأساسي بنفس المفتاح', async () => {
+  const ctx = await boot();
+  const s = await seed(ctx);
+  await ctx.store.addLesson({ nursery_id: null, level: 'kg1', subject: 'ar', book: 'ar-b1', idx: 0, title: 'الأساسي', body: {}, hidden: false, position: 0 });
+  const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
+  const mine = await ctx.call('POST', '/api/lessons', Object.assign({}, LESSON, { title: 'بتاعنا' }), m.json.token);
+  assert.equal(mine.status, 201);
+  const list = await ctx.call('GET', '/api/lessons?level=kg1', null, m.json.token);
+  assert.equal(list.json.lessons.length, 1);
+  assert.equal(list.json.lessons[0].title, 'بتاعنا');
+  assert.equal(list.json.lessons[0].mine, true);
+  ctx.srv.close();
+});
+
+test('الدروس: الأساسي ما يتعدّلش ولا يتمسح · والمعلمة تشوف مستوى قاعتها وبس', async () => {
+  const ctx = await boot();
+  const s = await seed(ctx);
+  const global = await ctx.store.addLesson({ nursery_id: null, level: 'kg2', subject: 'ar', book: 'ar-b1', idx: 0, title: 'أساسي', body: {}, hidden: false, position: 0 });
+  const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
+  const t = await ctx.call('POST', '/api/login', { email: 't1@x.com', password: 'pw123456' });
+  const patchGlobal = await ctx.call('PATCH', '/api/lessons/' + global.id, { title: 'خلاص' }, m.json.token);
+  assert.equal(patchGlobal.status, 403);
+  const delGlobal = await ctx.call('DELETE', '/api/lessons/' + global.id, null, m.json.token);
+  assert.equal(delGlobal.status, 403);
+  /* المعلمة قاعتها kg1 → مش بتشوف درس kg2 */
+  const forTeacher = await ctx.call('GET', '/api/lessons', null, t.json.token);
+  assert.equal(forTeacher.status, 200);
+  assert.equal(forTeacher.json.lessons.length, 0);
+  /* درس مخفي ما يظهرش للمعلمة */
+  const hidden = await ctx.call('POST', '/api/lessons', Object.assign({}, LESSON, { hidden: true }), m.json.token);
+  assert.equal(hidden.status, 201);
+  const tList = await ctx.call('GET', '/api/lessons', null, t.json.token);
+  assert.equal(tList.json.lessons.length, 0);
+  const mList = await ctx.call('GET', '/api/lessons?level=kg1', null, m.json.token);
+  assert.equal(mList.json.lessons.length, 1);
+  ctx.srv.close();
+});
+
+test('الدروس: تعديل العنوان والإخفاء والحذف · ودرس ناقص البيانات 400', async () => {
+  const ctx = await boot();
+  await seed(ctx);
+  const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
+  const add = await ctx.call('POST', '/api/lessons', LESSON, m.json.token);
+  const id = add.json.lesson.id;
+  const patch = await ctx.call('PATCH', '/api/lessons/' + id, { title: 'عنوان جديد', hidden: true }, m.json.token);
+  assert.equal(patch.status, 200);
+  assert.equal(patch.json.lesson.title, 'عنوان جديد');
+  assert.equal(patch.json.lesson.hidden, true);
+  const bad = await ctx.call('POST', '/api/lessons', { level: 'kg9', subject: 'ar', book: 'b', idx: 0 }, m.json.token);
+  assert.equal(bad.status, 400);
+  const badQ = await ctx.call('POST', '/api/lessons', Object.assign({}, LESSON, { idx: 1, body: { questions: [{ type: 'choice', prompt: 'س', options: ['أ'] }] } }), m.json.token);
+  assert.equal(badQ.status, 400);
+  assert.equal(badQ.json.why, 'question_answer');
+  const del = await ctx.call('DELETE', '/api/lessons/' + id, null, m.json.token);
+  assert.equal(del.status, 200);
+  const gone = await ctx.call('GET', '/api/lessons/' + id, null, m.json.token);
+  assert.equal(gone.status, 404);
+  ctx.srv.close();
+});
+
+test('الدروس: ولي الأمر يشوف مستوى ولاده بس', async () => {
+  const ctx = await boot();
+  const s = await seed(ctx);
+  await ctx.store.addLesson({ nursery_id: null, level: 'kg1', subject: 'ar', book: 'ar-b1', idx: 0, title: 'kg1 درس', body: {}, hidden: false, position: 0 });
+  await ctx.store.addLesson({ nursery_id: null, level: 'kg2', subject: 'ar', book: 'ar-b1', idx: 0, title: 'kg2 درس', body: {}, hidden: false, position: 0 });
+  const pl = await ctx.call('POST', '/api/parent/login', { code: s.ch.code });
+  assert.equal(pl.status, 200);
+  const list = await ctx.call('GET', '/api/lessons', null, pl.json.token);
+  assert.equal(list.status, 200);
+  assert.deepEqual(list.json.lessons.map(l => l.level), ['kg1']);
+  ctx.srv.close();
+});

@@ -326,6 +326,148 @@ function makeApp(store) {
     return res.json({ item: row });
   });
 
+  /* ---------- الدروس (المرحلة أ): المنهج كبيانات في السيرفر ---------- */
+  const LEVELS = ['pre', 'kg1', 'kg2'];
+
+  /* مستوى المستخدم: المديرة كل المستويات · المعلمة مستوى قاعتها · ولي الأمر مستوى ولاده */
+  async function levelScope(me) {
+    if (me.role === 'manager') return null;
+    if (me.role === 'teacher') {
+      const c = (await store.classes(me.nursery)).find(x => x.id === me.class);
+      return c ? c.level : null;
+    }
+    if (me.role === 'parent') {
+      const ch = await store.child(me.child);
+      return ch ? ch.level : null;
+    }
+    return null;
+  }
+
+  function lessonError(b) {
+    if (!b || typeof b !== 'object') return 'body';
+    if (!LEVELS.includes(b.level)) return 'level';
+    if (!b.subject || typeof b.subject !== 'string') return 'subject';
+    if (!b.book || typeof b.book !== 'string') return 'book';
+    if (!Number.isInteger(b.idx) || b.idx < 0) return 'idx';
+    if (b.title != null && typeof b.title !== 'string') return 'title';
+    if (b.body != null) {
+      if (typeof b.body !== 'object' || Array.isArray(b.body)) return 'body_obj';
+      const qs = b.body.questions;
+      if (qs != null) {
+        if (!Array.isArray(qs)) return 'questions';
+        for (const q of qs) {
+          if (!q || typeof q.prompt !== 'string' || !String(q.prompt).trim()) return 'question_prompt';
+          if (q.answer == null || String(q.answer).trim() === '') return 'question_answer';
+          if (q.type === 'match' && !(Array.isArray(q.pairs) && q.pairs.length >= 2)) return 'match_pairs';
+          if (q.type === 'order' && !(Array.isArray(q.options) && q.options.length >= 2)) return 'order_options';
+          if ((q.type === 'choice' || !q.type) && !(Array.isArray(q.options) && q.options.length >= 2)) return 'choice_options';
+        }
+      }
+    }
+    return null;
+  }
+
+  /* دمج: الأساسي الأول وبعدين صف الحضانة يغلب اللي بنفس المفتاح */
+  function mergeLessons(rows) {
+    const key = l => [l.level, l.subject, l.book, l.idx].join('|');
+    const map = new Map();
+    rows.filter(l => !l.nursery_id).forEach(l => map.set(key(l), l));
+    rows.filter(l => l.nursery_id).forEach(l => map.set(key(l), l));
+    return Array.from(map.values()).sort((a, b) =>
+      String(a.level).localeCompare(String(b.level)) ||
+      String(a.subject).localeCompare(String(b.subject)) ||
+      String(a.book).localeCompare(String(b.book)) ||
+      (a.idx - b.idx));
+  }
+
+  app.get('/api/lessons', auth, async (req, res) => {
+    const scope = await levelScope(req.me);
+    if (!scope && req.me.role !== 'manager') return forbidden(res, 'no_level');
+    const filter = { level: scope || req.query.level || null, subject: req.query.subject || null, book: req.query.book || null };
+    let rows = mergeLessons(await store.lessons(req.me.nursery, filter));
+    const q = String(req.query.q || '').trim();
+    if (q) {
+      const needle = q.toLowerCase();
+      rows = rows.filter(l => String(l.title || '').toLowerCase().includes(needle) ||
+        String(l.subject || '').toLowerCase().includes(needle));
+    }
+    if (req.me.role !== 'manager' && req.query.include_hidden !== '1') rows = rows.filter(l => !l.hidden);
+    return res.json({
+      lessons: rows.map(l => ({
+        id: l.id, level: l.level, subject: l.subject, book: l.book, idx: l.idx,
+        title: l.title || '', hidden: !!l.hidden, position: l.position || 0,
+        mine: !!l.nursery_id, questions: (l.body && l.body.questions || []).length
+      }))
+    });
+  });
+
+  app.get('/api/lessons/:id', auth, async (req, res) => {
+    const l = await store.lesson(req.params.id);
+    if (!l) return res.status(404).json({ error: 'not_found' });
+    const isGlobal = !l.nursery_id;
+    if (!isGlobal && l.nursery_id !== req.me.nursery) return forbidden(res, 'other_nursery');
+    const scope = await levelScope(req.me);
+    if (scope && l.level !== scope) return forbidden(res, 'other_level');
+    if (req.me.role !== 'manager' && l.hidden) return res.status(404).json({ error: 'not_found' });
+    return res.json({
+      lesson: { id: l.id, level: l.level, subject: l.subject, book: l.book, idx: l.idx,
+        title: l.title || '', hidden: !!l.hidden, position: l.position || 0,
+        mine: !isGlobal, body: l.body || {} }
+    });
+  });
+
+  app.post('/api/lessons', auth, requireRole('manager'), async (req, res) => {
+    const b = req.body || {};
+    const bad = lessonError(b);
+    if (bad) return res.status(400).json({ error: 'bad_lesson', why: bad });
+    const row = await store.addLesson({
+      nursery_id: req.me.nursery, level: b.level, subject: String(b.subject).trim(),
+      book: String(b.book).trim(), idx: b.idx, title: b.title || '',
+      body: b.body || {}, hidden: !!b.hidden, position: b.position || 0
+    });
+    return res.status(201).json({ lesson: row });
+  });
+
+  app.patch('/api/lessons/:id', auth, requireRole('manager'), async (req, res) => {
+    const l = await store.lesson(req.params.id);
+    if (!l) return res.status(404).json({ error: 'not_found' });
+    if (!l.nursery_id) return forbidden(res, 'global_lesson');
+    if (l.nursery_id !== req.me.nursery) return forbidden(res, 'other_nursery');
+    const b = req.body || {};
+    const patch = {};
+    if (b.title != null) patch.title = String(b.title);
+    if (b.hidden != null) patch.hidden = !!b.hidden;
+    if (b.idx != null) {
+      if (!Number.isInteger(b.idx) || b.idx < 0) return res.status(400).json({ error: 'bad_lesson', why: 'idx' });
+      patch.idx = b.idx;
+    }
+    if (b.position != null) patch.position = +b.position || 0;
+    if (b.body != null) {
+      const bad = lessonError({ level: l.level, subject: l.subject, book: l.book, idx: l.idx, body: b.body });
+      if (bad) return res.status(400).json({ error: 'bad_lesson', why: bad });
+      patch.body = b.body;
+    }
+    if (b.subject != null) {
+      if (!String(b.subject).trim()) return res.status(400).json({ error: 'bad_lesson', why: 'subject' });
+      patch.subject = String(b.subject).trim();
+    }
+    if (b.book != null) {
+      if (!String(b.book).trim()) return res.status(400).json({ error: 'bad_lesson', why: 'book' });
+      patch.book = String(b.book).trim();
+    }
+    const row = await store.updateLesson(l.id, patch);
+    return res.json({ lesson: row });
+  });
+
+  app.delete('/api/lessons/:id', auth, requireRole('manager'), async (req, res) => {
+    const l = await store.lesson(req.params.id);
+    if (!l) return res.status(404).json({ error: 'not_found' });
+    if (!l.nursery_id) return forbidden(res, 'global_lesson');
+    if (l.nursery_id !== req.me.nursery) return forbidden(res, 'other_nursery');
+    await store.deleteLesson(l.id);
+    return res.json({ ok: true });
+  });
+
   /* ---------- النتائج ---------- */
   app.get('/api/results', auth, async (req, res) => {
     const f = {};
