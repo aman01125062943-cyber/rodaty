@@ -67,9 +67,10 @@
       if (KidHW.cfg() && KidHW.cfg().nursery) return;  /* داخل بكود الحضانة */
       if (guest()) return;                              /* اختار «من غير تسجيل» قبل كده */
       if (document.getElementById('kid-entry')) return;
-      /* الرئيسية بس — ما يغطّيش درس أو شاشة كتابة */
+      /* شاشة الترحيب (#/welcome) والرئيسية بس — ما يغطّيش درس أو شاشة كتابة.
+         التطبيق بيفتح على #/welcome، فقبل كده البانل مكانش بيظهر خالص. */
       var h = location.hash || '#/home';
-      if (h !== '#/home' && h !== '') return;
+      if (h !== '#/home' && h !== '' && h !== '#/welcome') return;
       document.body.appendChild(panel());
     } catch (e) {}
   }
@@ -79,7 +80,7 @@
     try {
       var e = document.getElementById('kid-entry');
       var h = location.hash || '#/home';
-      if (e && h !== '#/home' && h !== '') e.remove();
+      if (e && h !== '#/home' && h !== '' && h !== '#/welcome') e.remove();
     } catch (err) {}
   });
 })();
