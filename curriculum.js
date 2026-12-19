@@ -2458,8 +2458,8 @@ const CURRICULUM = [
       if (games.length) { s.appendChild(el('h2', 'section-title', '🎮 الألعاب')); s.appendChild(gamesGrid(bk)); }
     } else if (games.length) {
       /* كتاب أنشطة: مفيش دروس بالتصميم، والألعاب هي المحتوى */
+      s.appendChild(el('h2', 'section-title', 'أنشطة الكتاب'));
       s.appendChild(el('p', 'sub', 'كتاب أنشطة — كل اللي هنا ألعاب، مفيش دروس تحفظ.'));
-      s.appendChild(el('h2', 'section-title', '🎮 أنشطة الكتاب'));
       s.appendChild(gamesGrid(bk));
     } else {
       var soon = el('div', 'soon-card');
