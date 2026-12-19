@@ -103,6 +103,7 @@
   'use strict';
   var API = (window.MGR_API && window.MGR_API.url) || '';
   var TOKEN_KEY = 'rodaty.mgr.token';
+  var SESSION_KEY = 'rodaty.mgr.session';
 
   var form = document.getElementById('sg-form');
   var btn = document.getElementById('sg-submit');
@@ -189,7 +190,19 @@
       return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; });
     }).then(function (out) {
       if (out.ok && out.j && out.j.token) {
-        try { sessionStorage.setItem(TOKEN_KEY, out.j.token); } catch (e) {}
+        /* بنسلّم الجلسة للوحة بالمفاتيح اللي manager-data.js / manager-api.js بيقروها بنفسهم:
+           التوكن في sessionStorage، والجلسة في localStorage — عشان تدخل على طول من غير شاشة دخول. */
+        var j = out.j;
+        var session = {
+          role: 'manager',
+          nursery_id: (j.nursery && j.nursery.id) || j.nursery_id || null,
+          class_id: null,
+          name: (j.manager && j.manager.name) || (j.manager_name || ''),
+          perms: j.perms || {},
+          at: Date.now()
+        };
+        try { sessionStorage.setItem(TOKEN_KEY, j.token); } catch (e) {}
+        try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
         btn.textContent = 'تمام — بندخلك على اللوحة…';
         location.replace('manager.html');
         return;
