@@ -16,6 +16,8 @@
     if (hint) c.appendChild(h('span', 'adm-kpi-h', hint));
     return c;
   }
+  var PLAN_NAME = { launch: 'إطلاق', standard: 'عادي', large: 'من 51 لـ 100', custom: 'عرض خاص' };
+  function planName(p) { return PLAN_NAME[p] || '—'; }
   function nurseryOptions(rows) {
     return rows.map(function (r) { return { id: r.id, name: r.name + ' — ' + r.code }; });
   }
@@ -304,7 +306,7 @@
       var kv2 = h('div', 'm-kv');
       kv2.innerHTML =
         '<div><span>الحالة</span><b>' + n.status_name + '</b></div>' +
-        '<div><span>المقترح</span><b>' + (n.suggest.price ? money(n.suggest.price) + ' · ' + n.suggest.plan : 'عرض خاص') + '</b></div>' +
+        '<div><span>المقترح</span><b>' + (n.suggest.price ? money(n.suggest.price) + ' · ' + planName(n.suggest.plan) : 'عرض خاص') + '</b></div>' +
         '<div><span>آخر يوم</span><b>' + (n.status_now === 'trial' ? dateShort(n.trial_ends_at) : dateShort(n.paid_until)) + ' · ' + daysText(n.days_left) + '</b></div>' +
         '<div><span>مدفوع إجمالي</span><b>' + money(n.paid_total) + '</b></div>';
       c2.appendChild(kv2);
@@ -472,7 +474,7 @@
     A.db.list().then(function (rows) {
       var used = A.launchUsed({ nurseries: rows });
       var priced = rows.filter(function (r) { return r.price; });
-      cards.appendChild(kpi('أماكن الإطلاق المستعملة', used + ' / ' + R.launch_slots, 'السعر المثبت 12 شهر'));
+      cards.appendChild(kpi('أماكن الإطلاق المستعملة', used + ' من ' + R.launch_slots, 'السعر المثبت 12 شهر'));
       cards.appendChild(kpi('متوسط السعر', priced.length ? money(priced.reduce(function (s, r) { return s + r.price; }, 0) / priced.length) : '—', 'بين المشتركين'));
       cnt.textContent = rows.length + ' حضانة';
       holder.appendChild(tbl(['الحضانة', 'الخطة', 'السعر', 'الأطفال', 'الحد', 'مدفوع لحد', 'الحالة', ''], rows, function (r) {
@@ -482,7 +484,7 @@
         name.innerHTML = '<b>' + r.name + '</b><span><bdi class="m-ltr">' + r.code + '</bdi>' +
           (r.price_locked_until ? ' · مثبت لحد ' + dateShort(r.price_locked_until) : '') + '</span>';
         tr.appendChild(name);
-        tr.appendChild(td('الخطة', r.plan === 'launch' ? 'إطلاق' : r.plan === 'standard' ? 'عادي' : r.plan === 'large' ? '51-100' : (r.plan === 'custom' ? 'عرض خاص' : '—')));
+        tr.appendChild(td('الخطة', planName(r.plan)));
         tr.appendChild(td('السعر', r.price ? money(r.price) : '—'));
         tr.appendChild(td('الأطفال', String(r.children_count || 0)));
         tr.appendChild(td('الحد', r.child_limit != null ? String(r.child_limit) : '—'));
