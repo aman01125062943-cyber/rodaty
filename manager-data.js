@@ -142,6 +142,14 @@
       return client.probe().then(function (ok) {
         if (ok) { M.db = client; M.mode = 'api'; M.offline = false; }
         else { M.db = window.MgrLocal(); M.mode = 'local'; M.offline = true; }
+        /* جلسة محفوظة من «افتكرني»: بنتأكد من التوكن قبل ما نفتح اللوحة.
+           لو انتهى، بنرجع لشاشة الدخول بهدوء من غير أي رسالة خطأ. */
+        if (M.mode === 'api' && M.session && M.db.me) {
+          return M.db.me().then(function (me) {
+            if (!me) { M.sessionWrite(null); M.session = null; M.expired = true; }
+            return M.db;
+          });
+        }
         return M.db;
       });
     }

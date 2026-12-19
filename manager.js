@@ -15,7 +15,8 @@
     { k: 'plan', t: 'خطة الحضانة', e: '📚', h: '#/plan' },
     { k: 'lessons', t: 'الدروس', e: '📖', h: '#/lessons' },
     { k: 'exams', t: 'الامتحانات', e: '📊', h: '#/exams' },
-    { k: 'settings', t: 'الإعدادات', e: '⚙️', h: '#/settings' }
+    { k: 'settings', t: 'الإعدادات', e: '⚙️', h: '#/settings' },
+    { k: 'pin', t: 'الرمز', e: '🔑', h: '#/pin', noNav: true }
   ];
   M.TABS = TABS;
   M.screens = M.screens || {};
@@ -128,6 +129,7 @@
     var who = h('div', 'm-who');
     who.id = 'm-who';
     left.appendChild(who);
+    left.appendChild(btn('🔑 الرمز', 'ghost sm', function () { M.go('pin'); }));
     left.appendChild(btn('خروج', 'ghost sm', function () {
       M.db.signOut().then(function () { M.sessionWrite(null); boot(); });
     }));
@@ -137,6 +139,7 @@
     var nav = h('nav', 'm-nav');
     nav.id = 'm-nav';
     TABS.forEach(function (t) {
+      if (t.noNav) return;
       var a = h('a', 'm-tab');
       a.href = t.h;
       a.dataset.tab = t.k;
@@ -240,11 +243,17 @@
     var fPin = field('الرمز', pin);
     var fEmail = field('الإيميل', email);
     var fPass = field('كلمة السر', pass);
+    var rememberWrap = h('label', 'm-check-row');
+    var remember = h('input', 'm-check');
+    remember.type = 'checkbox';
+    rememberWrap.appendChild(remember);
+    rememberWrap.appendChild(h('span', null, 'افتكرني على الجهاز (٣٠ يوم)'));
     card.appendChild(fCode);
     card.appendChild(fWho);
     card.appendChild(fPin);
     card.appendChild(fEmail);
     card.appendChild(fPass);
+    card.appendChild(rememberWrap);
 
     function paint() {
       var remote = M.mode === 'supabase';
@@ -257,6 +266,8 @@
       fCode.style.display = (remote || admin) ? 'none' : '';
       fWho.style.display = (!remote && M.mode !== 'api' && role === 'teacher') ? '' : 'none';
       fPin.style.display = (remote || admin) ? 'none' : '';
+      rememberWrap.style.display = (M.mode === 'api') ? '' : 'none';
+      if (M.mode === 'api') remember.checked = !!remember.checked;
     }
     paint();
 
@@ -266,8 +277,8 @@
       msg.textContent = '';
       goBtn.disabled = true;
       var o = (M.mode === 'supabase' || (M.mode === 'api' && role === 'admin'))
-        ? { role: 'admin', email: email.value, password: pass.value }
-        : { role: role, code: code.value, pin: pin.value, who: who.value };
+        ? { role: 'admin', email: email.value, password: pass.value, remember: remember.checked }
+        : { role: role, code: code.value, pin: pin.value, who: who.value, remember: remember.checked };
       M.db.signIn(o).then(function (s) {
         M.sessionWrite(s);
         boot();

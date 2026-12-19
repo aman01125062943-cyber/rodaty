@@ -122,9 +122,28 @@
         ts.forEach(function (t) {
           var r = h('div', 'm-row');
           r.appendChild(h('div', 'm-row-main', '<b>' + t.name + '</b><span>' + (t.phone || 'من غير رقم') + '</span>'));
-          if (isMgr) r.appendChild(btn('شيل', 'ghost sm', function () {
-            db.removeTeacher(t.id).then(load).catch(M.errBox);
-          }));
+          if (isMgr) {
+            /* reset لرمز المعلمة — المديرة بس */
+            r.appendChild(btn('رمز جديد', 'ghost sm', function () {
+              var box = h('div', 'm-form m-pin-reset');
+              var pin = M.input({ placeholder: 'رمز جديد ٦ أرقام', inputmode: 'numeric' });
+              var msg = h('div', 'm-auth-msg');
+              box.appendChild(pin);
+              box.appendChild(btn('احفظ', 'teal sm', function () {
+                var v = String(pin.value || '').trim();
+                if (!/^\d{6}$/.test(v)) { msg.textContent = 'الرمز لازم ٦ أرقام'; return; }
+                db.resetStaffPin(t.id, v).then(function () {
+                  M.toast('اتغيّر رمز ' + t.name);
+                  box.parentNode && box.parentNode.removeChild(box);
+                }).catch(function (e) { msg.textContent = (e && e.message) || 'مش قادر أغيّر'; });
+              }));
+              box.appendChild(msg);
+              r.parentNode.insertBefore(box, r.nextSibling);
+            }));
+            r.appendChild(btn('شيل', 'ghost sm', function () {
+              db.removeTeacher(t.id).then(load).catch(M.errBox);
+            }));
+          }
           tList.appendChild(r);
         });
       });

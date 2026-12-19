@@ -124,6 +124,10 @@
       return S(s2);
     };
     db.signOut = function () { M.sessionWrite(null); return S(true); };
+    db.me = function () { return S(null); };
+    db.remembered = function () { return false; };
+    db.changePin = function () { return Promise.reject(M.err('api_only', 'تغيير الرمز محتاج اتصال بالسيرفر')); };
+    db.resetStaffPin = function () { return Promise.reject(M.err('api_only', 'تغيير رمز المعلمة محتاج اتصال بالسيرفر')); };
     db.demoHint = function () {
       var d = load();
       return { code: d.nursery.code, pin: d.nursery.pin, teacher: (d.teachers[0] || {}).name, teacherPin: (d.teachers[0] || {}).pin };

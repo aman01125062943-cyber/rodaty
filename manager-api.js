@@ -31,12 +31,43 @@
   window.MgrApi = function (cfg) {
     var base = String((cfg && cfg.url) || '').replace(/\/+$/, '');
     var TOKEN_KEY = 'rodaty.mgr.token';
+    var REMEMBER_DAYS = 30;
     var token = null;
-    try { token = sessionStorage.getItem(TOKEN_KEY) || null; } catch (e) { token = null; }
-    function setToken(t) {
-      token = t || null;
-      try { if (t) sessionStorage.setItem(TOKEN_KEY, t); else sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    var expiresAt = 0;
+    /* التوكن: في sessionStorage افتراضيًا، و«افتكرني» بيحفظه في localStorage ٣٠ يوم */
+    function readStored() {
+      try {
+        var raw = localStorage.getItem(TOKEN_KEY);
+        if (raw) {
+          var o = JSON.parse(raw);
+          if (o && o.t && o.exp && o.exp > Date.now()) return o;
+          localStorage.removeItem(TOKEN_KEY);
+        }
+      } catch (e) {}
+      try {
+        var s = sessionStorage.getItem(TOKEN_KEY);
+        if (s) return { t: s, exp: 0 };
+      } catch (e) {}
+      return null;
     }
+    function setToken(t, remember) {
+      token = t || null;
+      expiresAt = 0;
+      try { sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+      if (!t) return;
+      try {
+        if (remember) {
+          expiresAt = Date.now() + REMEMBER_DAYS * 24 * 60 * 60 * 1000;
+          localStorage.setItem(TOKEN_KEY, JSON.stringify({ t: t, exp: expiresAt }));
+        } else {
+          sessionStorage.setItem(TOKEN_KEY, t);
+        }
+      } catch (e) {}
+    }
+    (function () {
+      var st = readStored();
+      if (st) { token = st.t; expiresAt = st.exp || 0; }
+    })();
     function S(v) { return Promise.resolve(v); }
     function fail(code, msg) { return M.err(code, msg || MSG[code] || 'حصلت مشكلة'); }
 
@@ -53,7 +84,7 @@
           try { json = txt ? JSON.parse(txt) : null; } catch (e) { json = null; }
           if (!res.ok) {
             var code = (json && (json.error || json.why)) || ('http_' + res.status);
-            if (res.status === 401 && token) { setToken(null); M.sessionWrite(null); }
+            if (res.status === 401 && token) { setToken(null); M.sessionWrite(null); M.expired = true; }
             throw fail(code);
           }
           return json;
@@ -79,7 +110,7 @@
         ? call('POST', '/api/login', { email: String(o.email || '').trim(), password: String(o.password || '') })
         : call('POST', '/api/staff/login', { code: String(o.code || '').trim().toUpperCase(), pin: String(o.pin || '').trim() });
       return p.then(function (r) {
-        setToken(r.token);
+        setToken(r.token, !!o.remember);
         var s = { role: r.role, nursery_id: r.nursery, class_id: r.class_id || null, name: r.name || '', at: Date.now() };
         M.sessionWrite(s);
         return s;
@@ -87,6 +118,25 @@
     };
     db.signOut = function () { setToken(null); M.sessionWrite(null); return S(true); };
     db.demoHint = null;
+
+    /* التوكن اللي على الجهاز لسه صالح؟ */
+    db.me = function () {
+      if (!token) return Promise.resolve(null);
+      return call('GET', '/api/me').then(function (r) { return r && r.me ? r.me : null; })
+        .catch(function () { return null; });
+    };
+    db.remembered = function () { return !!expiresAt; };
+
+    /* تغيير الرمز بنفسه */
+    db.changePin = function (oldPin, newPin) {
+      return call('POST', '/api/me/pin', { old_pin: String(oldPin || ''), new_pin: String(newPin || '') })
+        .then(function () { return true; });
+    };
+    /* المديرة تعمل reset لرمز معلمة */
+    db.resetStaffPin = function (staffId, pin) {
+      return call('POST', '/api/staff/' + encodeURIComponent(staffId) + '/pin', { pin: String(pin || '') })
+        .then(function () { return true; });
+    };
 
     /* ---------- الحضانة ---------- */
     db.nursery = function () {
