@@ -62,7 +62,7 @@ const Voice = (function () {
           current = a;
           a.addEventListener('playing', function () {
             if (window.__avLog) window.__avLog.push({ ev: 'playing', key: key, t: Math.round(performance.now()*10)/10, ct: Math.round(a.currentTime*1000)/1000 });
-            if (opts.onStart) { try { opts.onStart(); } catch (e) {} }
+            if (opts.onStart) { try { opts.onStart(a); } catch (e) {} }
           }, { once: true });
           a.onended = function () { finish(true); };
           a.onerror = function () { finish(false); };
@@ -98,7 +98,7 @@ const Voice = (function () {
   }
 
   /* زرار 🔊: يختفي لو الكليب مش موجود */
-  function bind(btn, key, after) {
+  function bind(btn, key, after, onStart) {
     if (!btn) return btn;
     var keys = Object.prototype.toString.call(key) === '[object Array]' ? key.filter(Boolean) : [key];
     btn.style.display = 'none';
@@ -110,7 +110,7 @@ const Voice = (function () {
       btn.onclick = function (e) {
         e.preventDefault();
         if (window.Sound) Sound.unlock();
-        play(hit, { onEnd: after });
+        play(hit, { onEnd: after, onStart: onStart });
       };
     });
     return btn;

@@ -1829,7 +1829,29 @@ const CURRICULUM = [
       /* دروس الأرقام: الكليب متسجّل باسم ar-num-l01 (بحرف l) مش ar-num-01 */
       var _mn = /(?:^|-)num-(\d\d)$/.exec(String(ls.id));
       if (_mn) { lk.push('ar-num-l' + _mn[1], 'dars-ar-num-l' + _mn[1]); }
-      Voice.bind(all, lk, function () { setTimeout(function () { goStep(1); }, 400); });
+      /* حارس خطوة السماع: لو الكليب مخلصش (مكالمة · الصامت في iOS · ملف ناقص)
+         الخطوة تتفتح لوحدها — الطفل مايقفش في أول خطوة ومش بيكمّل الدرس.
+         المدة = مدة الكليب + ٤ ثواني، بسقف ٣٠ ثانية. */
+      var _listenDone = false, _listenGuard = null;
+      function _listenAdvance() {
+        if (_listenDone) return;
+        _listenDone = true;
+        if (_listenGuard) clearTimeout(_listenGuard);
+        setTimeout(function () { goStep(1); }, 400);
+      }
+      function _armListenGuard(ms) {
+        if (_listenGuard) clearTimeout(_listenGuard);
+        _listenGuard = setTimeout(function () {
+          if (_listenDone) return;
+          try { console.log('listen_timeout', ls.id, Math.round(ms / 1000) + 's'); } catch (e) {}
+          _listenAdvance();
+        }, ms);
+      }
+      Voice.bind(all, lk, _listenAdvance, function (a) {
+        var dur = (a && isFinite(a.duration) && a.duration > 0) ? a.duration : 26;
+        _armListenGuard(Math.min(30000, dur * 1000 + 4000));
+      });
+      _armListenGuard(30000);   /* سقف حتى لو الصوت ماشتغلش خالص */
       Voice.loadIndex().then(function (ix) {
         if (!(lk.some(function (k) { return ix[k]; }))) {
           all.style.display = 'none';
