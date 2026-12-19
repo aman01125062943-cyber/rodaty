@@ -383,9 +383,17 @@ window.APP_ANALYTICS = { app: 'kids', url: 'https://shmxwqxejeuyitvfuoie.supabas
     return JSON.stringify([row]);
   }
 
+  /* جلسات مش زوار: فتحات التحقق الداخلية (?instinct_verify=1)، ومتصفحات بلا واجهة،
+     ولينكس ديسكتوب (مفيش طفل بيستخدم التطبيق من لينكس ديسكتوب).
+     دول ما بيتبعتلهم أي حدث خالص — فالعدّاد نضيف من غير أي فلترة في اللوحة. */
+  var NOT_A_VISITOR = !!VERIFY
+    || /HeadlessChrome|PhantomJS|Electron|Puppeteer|Playwright/i.test(UA)
+    || (OS === 'linux' && DEVICE === 'desktop');
+
   function send(o, urgent) {
     try {
       if (!SID) return;
+      if (NOT_A_VISITOR) return;
       var data = payload(o);
       /* مفيش sendBeacon هنا بقصد: بترجع "تم" والسيرفر بيرفض الطلب في صمت،
          فآخر شاشة قبل ما الزائر يمشي كانت بتضيع. fetch + keepalive بيوصل. */
