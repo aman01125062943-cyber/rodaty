@@ -969,6 +969,9 @@ function makeApp(store) {
   });
 
   /* معالج الأخطاء: أي route بيفشل بيرجع 500 JSON، والعملية تفضل عايشة (بتتسجل في اللوج) */
+  /* الاشتراكات والمدفوعات والإحالات — ملف مستقل، صفر تعديل على المسارات الموجودة */
+  require('./billing').mount(app, { store: store, auth: auth });
+
   app.use((err, req, res, next) => {
     try { console.error('route error ' + req.method + ' ' + req.path + ': ' + ((err && err.stack) || err)); } catch (e) {}
     if (res.headersSent) return next(err);
