@@ -914,7 +914,10 @@ function makeApp(store) {
         parts.push('• ' + SUBJ[su] + ': ' + String(h.body).trim() + (h.book ? ' — ' + h.book : ''));
       });
     });
-    const text = parts.length > 1 ? parts.join('\n') : (HEAD + '\n' + 'مفيش واجب مسجّل');
+    /* D11: لينك التطبيق في آخر الرسالة — الأهل يفتحوه ويدخلوا بكود الطفل */
+    const APP_URL = 'https://aminkhaled054-byte.github.io/rodaty/';
+    const tail = ['', 'افتحوا التطبيق واكتبوا كود الطفل عشان تشوفوا الواجب والنجوم:', APP_URL];
+    const text = parts.length > 1 ? parts.concat(tail).join('\n') : (HEAD + '\n' + 'مفيش واجب مسجّل');
     return res.json({ day, text, per_class: classes.map(c => ({ class_id: c.id, name: c.name })) });
   });
 

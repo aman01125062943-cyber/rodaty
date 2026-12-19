@@ -40,6 +40,13 @@
       go.disabled = true;
       api('/api/child/login', { code: code }).then(function (r) {
         go.disabled = false;
+        if (r.status >= 500) {
+          msg.textContent = 'السيرفر مش متاح دلوقتي — جرّب تاني بعد شوية';
+          if (window.Haptic) Haptic.err();
+          if (window.ApiError) ApiError.show('السيرفر مش متاح دلوقتي — جرّب تاني بعد شوية', function () { go.onclick(); });
+          return;
+        }
+        if (r.status === 429) { msg.textContent = 'محاولات كتير — استنى دقيقة وجرّب تاني'; if (window.Haptic) Haptic.err(); return; }
         if (r.status !== 200 || !r.json.token) { msg.textContent = 'الكود مش صح — اتأكد منه أو كلّم الحضانة'; if (window.Haptic) Haptic.err(); return; }
         KidHW.save({ kid: code });
         if (window.Haptic) Haptic.ok();

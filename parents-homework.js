@@ -8,13 +8,22 @@
   var inner = App.Screens.parents;
   var lastRefresh = 0;
 
-  function rowsBox(list, res) {
+  function rowsBox(list, res, hwItems) {
+    var hasText = !!(hwItems && hwItems.length);
     var card = el('div', 'par-hw');
     card.style.cssText = 'background:#FFFDF8;border:1.5px solid #E4D8C3;border-radius:16px;padding:10px 12px;margin:0 0 12px';
     card.appendChild(el('div', 'par-hw-t', 'واجب النهاردة')).style.cssText = 'font-weight:800;color:#3B3226;margin-bottom:6px';
+    /* واجب الحضانة المكتوب الأول — ده اللي الأم محتاجة تشوفه */
+    if (hasText) {
+      hwItems.forEach(function (it) {
+        var r = el('div', 'par-hw-text-row', (SUBJ[it.subject] || it.subject) + ': ' + it.body);
+        r.style.cssText = 'font-size:14px;font-weight:800;color:#3B3226;line-height:1.5;margin:2px 0';
+        card.appendChild(r);
+      });
+    }
     if (!list.length) {
-      var none = el('div', null, 'مفيش واجب النهاردة');
-      none.style.cssText = 'font-size:13px;color:#8A7F6B;font-weight:700';
+      var none = el('div', null, hasText ? 'مفيش دروس متعيّنة النهاردة' : 'مفيش واجب النهاردة');
+      none.style.cssText = 'font-size:13px;color:#8A7F6B;font-weight:700;margin-top:' + (hasText ? '6px' : '0');
       card.appendChild(none);
     }
     list.forEach(function (a) {
@@ -51,25 +60,9 @@
     try {
       if (window.ParentGate && !ParentGate.isUnlocked()) return s;
       if (!window.KidHW || !KidHW.cfg || !KidHW.cfg()) return s;
-      var card = rowsBox(KidHW.cached(), KidHW.cachedResults());
-      /* واجب اليوم النصي اللي المديرة كتبته — جنب الدروس المتعيّنة */
-      try {
-        var hw = (KidHW.hw && KidHW.hw()) || null;
-        if (hw && (hw.items || []).length) {
-          var box = el('div', 'par-hwtext');
-          box.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1.5px solid #EFE6D6';
-          var h = el('div', null, 'واجب الحضانة النهاردة');
-          h.style.cssText = 'font-weight:800;color:#3B3226;margin-bottom:4px';
-          box.appendChild(h);
-          hw.items.forEach(function (it) {
-            var r = el('div', null, (SUBJ[it.subject] || it.subject) + ': ' + it.body);
-            r.style.cssText = 'font-size:14px;font-weight:700;color:#4A3F2F;line-height:1.5;margin:2px 0';
-            box.appendChild(r);
-          });
-          card.appendChild(box);
-        }
-      } catch (e) {}
-      s.insertBefore(card, s.firstChild);
+      var hwNow = null;
+      try { hwNow = (KidHW.hw && KidHW.hw()) || null; } catch (e) {}
+      s.insertBefore(rowsBox(KidHW.cached(), KidHW.cachedResults(), hwNow && hwNow.items), s.firstChild);
       /* تحديث هادي في الخلفية — مرة كل دقيقة بالكتير.
          (من غير المهلة دي، إعادة الرسم بعد التحديث بتعمل تحديث تاني → حلقة لا نهائية
           والشاشة تفضل شفافة لأن أنيميشن الدخول بيبدأ من الصفر كل مرة.) */
