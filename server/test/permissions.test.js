@@ -23,7 +23,7 @@ async function boot() {
     try { json = await res.json(); } catch (e) {}
     return { status: res.status, json };
   };
-  return { store, srv, call };
+  return { store, srv, app, base, call };
 }
 
 async function seed(ctx) {
@@ -156,5 +156,93 @@ test('فحص الصحة /api/health بيرد {ok:true} من غير توكن', as
   const r = await ctx.call('GET', '/api/health');
   assert.equal(r.status, 200);
   assert.deepEqual(r.json, { ok: true });
+  ctx.srv.close();
+});
+
+/* ---------- CORS ---------- */
+async function raw(ctx, method, path, headers) {
+  const res = await fetch(ctx.base + path, { method, headers: headers || {} });
+  return { status: res.status, headers: res.headers };
+}
+
+test('CORS: preflight من github.io → 204 + هيدرز مسموحة', async () => {
+  const ctx = await boot();
+  const r = await raw(ctx, 'OPTIONS', '/api/classes', {
+    origin: 'https://aminkhaled054-byte.github.io',
+    'access-control-request-method': 'GET',
+    'access-control-request-headers': 'authorization,content-type'
+  });
+  assert.equal(r.status, 204);
+  assert.equal(r.headers.get('access-control-allow-origin'), 'https://aminkhaled054-byte.github.io');
+  assert.match(r.headers.get('access-control-allow-methods') || '', /PATCH/);
+  assert.match(r.headers.get('access-control-allow-headers') || '', /Authorization/i);
+  ctx.srv.close();
+});
+
+test('CORS: أصل مش مسموح → مفيش Allow-Origin', async () => {
+  const ctx = await boot();
+  const r = await raw(ctx, 'GET', '/api/health', { origin: 'https://evil.example' });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('access-control-allow-origin'), null);
+  ctx.srv.close();
+});
+
+/* ---------- دخول الستاف بكود + PIN ---------- */
+test('دخول ستاف: المديرة تحدد PIN ٦ أرقام، والمعلمة تدخل بيه وتشوف قاعتها بس', async () => {
+  const ctx = await boot();
+  const s = await seed(ctx);
+  const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
+  assert.equal(m.status, 200);
+  const staffList = await ctx.call('GET', '/api/staff', null, m.json.token);
+  assert.equal(staffList.status, 200);
+  const teacherRow = staffList.json.staff.find(x => x.role === 'teacher');
+  assert.equal(teacherRow.has_pin, false);
+  const set = await ctx.call('POST', '/api/staff/' + teacherRow.id + '/pin', { pin: '123456' }, m.json.token);
+  assert.equal(set.status, 200);
+  const li = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '123456' });
+  assert.equal(li.status, 200);
+  assert.equal(li.json.role, 'teacher');
+  assert.equal(li.json.class_id, s.c1.id);
+  const cls = await ctx.call('GET', '/api/classes', null, li.json.token);
+  assert.equal(cls.status, 200);
+  assert.deepEqual(cls.json.classes.map(c => c.id), [s.c1.id]);
+  ctx.srv.close();
+});
+
+test('دخول ستاف: PIN ٤ أرقام مرفوض · وكود حضانة تانية مرفوض', async () => {
+  const ctx = await boot();
+  await seed(ctx);
+  const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
+  const staffList = await ctx.call('GET', '/api/staff', null, m.json.token);
+  const teacherRow = staffList.json.staff.find(x => x.role === 'teacher');
+  const bad = await ctx.call('POST', '/api/staff/' + teacherRow.id + '/pin', { pin: '1234' }, m.json.token);
+  assert.equal(bad.status, 400);
+  const okPin = await ctx.call('POST', '/api/staff/' + teacherRow.id + '/pin', { pin: '654321' }, m.json.token);
+  assert.equal(okPin.status, 200);
+  const wrongNursery = await ctx.call('POST', '/api/staff/login', { code: 'OTHER1', pin: '654321' });
+  assert.equal(wrongNursery.status, 401);
+  const shortPin = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '1234' });
+  assert.equal(shortPin.status, 401);
+  ctx.srv.close();
+});
+
+test('دخول ستاف: ٥ محاولات غلط → 429 في السادسة', async () => {
+  const ctx = await boot();
+  const s = await seed(ctx);
+  const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
+  const staffList = await ctx.call('GET', '/api/staff', null, m.json.token);
+  const teacherRow = staffList.json.staff.find(x => x.role === 'teacher');
+  await ctx.call('POST', '/api/staff/' + teacherRow.id + '/pin', { pin: '112233' }, m.json.token);
+  for (let i = 0; i < 5; i++) {
+    const r = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '999999' });
+    assert.equal(r.status, 401, 'محاولة ' + (i + 1));
+  }
+  const sixth = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '112233' });
+  assert.equal(sixth.status, 429);
+  /* مسح العدّاد → الرمز الصح بيدخل */
+  ctx.app.locals.pinTries.clear();
+  const after = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '112233' });
+  assert.equal(after.status, 200);
+  assert.equal(after.json.nursery, s.n.id);
   ctx.srv.close();
 });

@@ -121,3 +121,27 @@ create table if not exists events (
   title text not null,
   created_at timestamptz not null default now()
 );
+
+-- الدروس نفسها كبيانات في السيرفر (المرحلة أ): صف لكل درس.
+-- nursery_id فاضي = درس أساسي متاح لكل الحضانات؛ الحضانة تقدر تعمل صفها الخاص
+-- بنفس (level,subject,book,idx) فيغلب الأساسي.
+create table if not exists lessons (
+  id uuid primary key default gen_random_uuid(),
+  nursery_id uuid references nurseries(id) on delete cascade,
+  level text not null check (level in ('pre','kg1','kg2')),
+  subject text not null check (char_length(subject) between 1 and 40),
+  book text not null check (char_length(book) between 1 and 40),
+  idx int not null check (idx >= 0),
+  title text not null default '',
+  body jsonb not null default '{}'::jsonb,
+  hidden boolean not null default false,
+  position int not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create unique index if not exists lessons_key_idx on lessons(coalesce(nursery_id,'00000000-0000-0000-0000-000000000000'::uuid), level, subject, book, idx);
+create index if not exists lessons_level_idx on lessons(level, subject, book, idx);
+
+-- دخول المدرسين بكود الحضانة + PIN ٦ أرقام (المدرسين مش عندهم إيميلات).
+-- pin_hash = salt:hash بـscrypt — مفيش PIN صريح في الداتابيز.
+alter table if exists staff add column if not exists pin_hash text;

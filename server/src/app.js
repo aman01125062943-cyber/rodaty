@@ -1,13 +1,45 @@
 'use strict';
 /* API لوحة الحضانة — الصلاحيات بتتحقق هنا في السيرفر، مش في الشاشة. */
 const express = require('express');
-const { checkPassword, sign, verify } = require('./auth');
+const { hashPassword, checkPassword, sign, verify } = require('./auth');
 
 function forbidden(res, why) { return res.status(403).json({ error: 'forbidden', why: why || null }); }
 
 function makeApp(store) {
   const app = express();
+  /* ورا Caddy: هوب واحد، عشان req.ip يبقى IP العميل الحقيقي (بيساعد الـrate limit) */
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '256kb' }));
+
+  /* ---------- CORS: قائمة أصول مسموحة بالسويت ---------- */
+  const ALLOWED_ORIGINS = ['https://aminkhaled054-byte.github.io', 'http://localhost:5173'];
+  app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin && ALLOWED_ORIGINS.indexOf(origin) >= 0) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      res.setHeader('Access-Control-Max-Age', '600');
+    }
+    if (req.method === 'OPTIONS') return res.status(204).end();
+    return next();
+  });
+
+  /* ---------- حد المحاولات: ٥ لكل (IP + كود) كل ١٥ دقيقة ---------- */
+  const PIN_TRIES = new Map();
+  const PIN_MAX = 5;
+  const PIN_WINDOW_MS = 15 * 60 * 1000;
+  function pinAllowed(key) {
+    const now = Date.now();
+    const row = PIN_TRIES.get(key);
+    if (!row || now > row.until) { PIN_TRIES.set(key, { n: 1, until: now + PIN_WINDOW_MS }); return true; }
+    if (row.n >= PIN_MAX) return false;
+    row.n += 1;
+    return true;
+  }
+  function pinClear(key) { PIN_TRIES.delete(key); }
+  app.locals.pinTries = PIN_TRIES;
 
   /* ---------- فحص الصحة: من غير توكن ---------- */
   app.get('/api/health', (req, res) => res.json({ ok: true }));
@@ -44,6 +76,52 @@ function makeApp(store) {
     const child = await store.childByCode(code);
     if (!child) return res.status(401).json({ error: 'bad_code' });
     return res.json({ token: sign({ sub: child.id, role: 'parent', nursery: child.nursery_id, child: child.id }) });
+  });
+
+  /* دخول المدرسين: كود الحضانة + PIN ٦ أرقام — نفس شكل توكن /api/login بالحرف */
+  app.post('/api/staff/login', async (req, res) => {
+    const code = String((req.body || {}).code || '').trim().toUpperCase();
+    const pin = String((req.body || {}).pin || '').trim();
+    if (!code) return res.status(400).json({ error: 'bad_code' });
+    const key = String(req.ip || '') + '|' + code;
+    if (!pinAllowed(key)) return res.status(429).json({ error: 'too_many_attempts' });
+    if (!/^\d{6}$/.test(pin)) return res.status(401).json({ error: 'bad_credentials' });
+    const nursery = await store.nurseryByCode(code);
+    if (!nursery) return res.status(401).json({ error: 'bad_credentials' });
+    const rows = await store.staffOfNursery(nursery.id);
+    let hit = null;
+    for (const s of rows) {
+      if (!s.pin_hash || s.pin_hash.indexOf(':') < 0) continue;
+      const [salt, hash] = s.pin_hash.split(':');
+      try { if (checkPassword(pin, salt, hash)) { hit = s; break; } } catch (e) { /* هاش تالف → تجاهل */ }
+    }
+    if (!hit) return res.status(401).json({ error: 'bad_credentials' });
+    pinClear(key);
+    return res.json({
+      token: sign({ sub: hit.user_id, role: hit.role, nursery: hit.nursery_id, class: hit.class_id || null, name: hit.name || '' }),
+      role: hit.role, nursery: hit.nursery_id, class_id: hit.class_id || null
+    });
+  });
+
+  /* الستاف: المديرة بس — من غير pin_hash في الرد */
+  app.get('/api/staff', auth, requireRole('manager'), async (req, res) => {
+    const rows = await store.staffOfNursery(req.me.nursery);
+    return res.json({
+      staff: rows.map(s => ({ id: s.id, user_id: s.user_id, role: s.role, class_id: s.class_id || null,
+        name: s.name || '', has_pin: !!s.pin_hash }))
+    });
+  });
+
+  /* المديرة تحدد PIN ٦ أرقام لعضو ستاف في حضانتها */
+  app.post('/api/staff/:id/pin', auth, requireRole('manager'), async (req, res) => {
+    const pin = String((req.body || {}).pin || '').trim();
+    if (!/^\d{6}$/.test(pin)) return res.status(400).json({ error: 'bad_pin', why: 'six_digits' });
+    const s = await store.staffById(req.params.id);
+    if (!s) return res.status(404).json({ error: 'not_found' });
+    if (s.nursery_id !== req.me.nursery) return forbidden(res, 'other_nursery');
+    const p = hashPassword(pin);
+    await store.setStaffPin(s.id, p.salt + ':' + p.hash);
+    return res.json({ ok: true, staff: s.id });
   });
 
   app.get('/api/me', auth, (req, res) => res.json({ me: req.me }));
