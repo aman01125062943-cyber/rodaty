@@ -1,0 +1,147 @@
+/* واجب النهاردة من السيرفر — مدخل الطفل بكوده (أساسي) أو كود الحضانة + المستوى (بديل).
+   الكود بيتحفظ على الجهاز مرة واحدة، والواجب بيتخزن أوفلاين عشان يبان من غير نت. */
+(function () {
+  if (!window.App || !App.Screens) return;
+  var el = App.el;
+  var BASE = window.HW_API_BASE || 'https://hamza.187-127-85-232.sslip.io';
+  var CFG = 'rodaty.srv.cfg', TOK = 'rodaty.srv.tok', CACHE = 'rodaty.srv.hw';
+  function ar(n) { return window.App.arNum ? App.arNum(n) : String(n); }
+  function cfg() { try { return JSON.parse(localStorage.getItem(CFG) || 'null'); } catch (e) { return null; } }
+  function saveCfg(c) { try { localStorage.setItem(CFG, JSON.stringify(c)); } catch (e) {} }
+  function token() { try { return (JSON.parse(localStorage.getItem(TOK) || '{}') || {}).t || ''; } catch (e) { return ''; } }
+  function saveToken(t) { try { localStorage.setItem(TOK, JSON.stringify({ t: t })); } catch (e) {} }
+  function cache(list) { try { localStorage.setItem(CACHE, JSON.stringify({ at: Date.now(), list: list })); } catch (e) {} }
+  function cached() { try { return (JSON.parse(localStorage.getItem(CACHE) || 'null') || {}).list || []; } catch (e) { return []; } }
+
+  /* المدخل: ?kid=CH-XXXX أو ?nursery=CODE&level=kg1 — بيتحفظ أول مرة وبعدها مش مطلوب */
+  (function readUrl() {
+    try {
+      var q = new URLSearchParams(location.search);
+      var kid = q.get('kid'), nursery = q.get('nursery'), level = q.get('level');
+      if (kid || (nursery && level)) {
+        var c = cfg() || {};
+        if (kid) { c.kid = String(kid).trim().toUpperCase(); delete c.nursery; delete c.level; }
+        if (nursery) c.nursery = String(nursery).trim().toUpperCase();
+        if (level) c.level = String(level).trim();
+        saveCfg(c);
+        history.replaceState(null, '', location.pathname + location.hash);
+      }
+    } catch (e) {}
+  })();
+
+  function api(path, opts) {
+    opts = opts || {};
+    var h = { 'content-type': 'application/json' };
+    if (opts.tok) h.authorization = 'Bearer ' + opts.tok;
+    return fetch(BASE + path, { method: opts.method || 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined })
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, json: j }; }); });
+  }
+
+  /* بيجيب واجب النهاردة من السيرفر وبيخزنه */
+  function refresh() {
+    var c = cfg();
+    if (!c) return Promise.resolve(null);
+    if (c.kid) {
+      return api('/api/parent/login', { method: 'POST', body: { code: c.kid } }).then(function (r) {
+        if (r.status !== 200 || !r.json.token) throw new Error('bad_code');
+        saveToken(r.json.token);
+        return api('/api/kid/home', { tok: r.json.token });
+      }).then(function (r) {
+        if (r.status !== 200) throw new Error('home_' + r.status);
+        cache(r.json.assignments || []);
+        return r.json;
+      });
+    }
+    return api('/api/content?code=' + encodeURIComponent(c.nursery) + '&level=' + encodeURIComponent(c.level))
+      .then(function (r) {
+        if (r.status !== 200) throw new Error('content_' + r.status);
+        var list = (r.json.assignments || []).map(function (a) {
+          return { id: a.id, due_date: a.due_date, title: a.title, book: a.book, idx: a.idx, activity: a.activity, done: false };
+        });
+        cache(list);
+        return { child: null, assignments: list };
+      });
+  }
+
+  function markDone(id, score, total) {
+    return api('/api/assignments/' + encodeURIComponent(id) + '/done',
+      { method: 'POST', body: { score: score == null ? null : score, total: total == null ? null : total }, tok: token() })
+      .then(function (r) {
+        if (r.status !== 200) throw new Error('done_' + r.status);
+        var list = cached().map(function (a) { return a.id === id ? Object.assign({}, a, { done: true, score: score, total: total }) : a; });
+        cache(list);
+        return true;
+      });
+  }
+
+  window.KidHW = { cfg: cfg, save: saveCfg, refresh: refresh, cached: cached, markDone: markDone, base: BASE };
+
+  /* ---------- كارت «واجب النهاردة» فوق الرئيسية ---------- */
+  var open = false;
+  var origHome = App.Screens.home;
+  App.Screens.home = function () {
+    var s = origHome.apply(App.Screens, arguments);
+    try {
+      var list = cached().filter(function (a) { return !a.done; });
+      if (!cfg() || !list.length) return s;
+      var first = list[0];
+      var card = el('button', 'kidhw-card');
+      card.type = 'button';
+      card.style.cssText = 'display:flex;align-items:center;gap:10px;width:100%;text-align:right;font-family:inherit;background:#FFFDF8;border:1.5px solid #14B8A6;border-radius:16px;padding:10px 12px;margin:0 0 10px';
+      card.appendChild(el('div', 'kidhw-ic', window.SVGI ? SVGI('clip', 20) : ''));
+      var tx = el('div', 'kidhw-tx');
+      tx.appendChild(el('div', 'kidhw-sub', 'واجب النهاردة'));
+      tx.appendChild(el('div', 'kidhw-ttl', first.title || 'افتح الواجب'));
+      if (list.length > 1) tx.appendChild(el('div', 'kidhw-note', ar(list.length) + ' واجبات'));
+      card.appendChild(tx);
+      card.appendChild(el('div', 'kidhw-go', 'افتح ←'));
+      card.onclick = function () { open = true; App.go('#/home'); render(); };
+      s.insertBefore(card, s.firstChild);
+      if (open) s.insertBefore(panel(list), s.firstChild);
+    } catch (e) {}
+    return s;
+  };
+
+  /* لوحة الواجبات: بتفتح فوق الرئيسية من غير راوتر جديد */
+  function panel(list) {
+    var box = el('div', 'kidhw-panel');
+    box.style.cssText = 'background:#FFFDF8;border:1.5px solid #E4D8C3;border-radius:16px;padding:10px 12px;margin:0 0 10px';
+    var head = el('div', 'kidhw-h');
+    head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:6px';
+    head.appendChild(el('b', null, 'واجب النهاردة'));
+    var close = el('button', 'kidhw-x', '×');
+    close.type = 'button';
+    close.style.cssText = 'border:0;background:none;font-size:20px;line-height:1;color:#8A7F6B;font-family:inherit';
+    close.onclick = function () { open = false; render(); };
+    head.appendChild(close);
+    box.appendChild(head);
+    list.forEach(function (a) {
+      var row = el('div', 'kidhw-row');
+      row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #EFE6D6';
+      var t = el('div', null, a.title || 'درس');
+      t.style.cssText = 'flex:1;font-size:14px;font-weight:700;color:#3B3226';
+      row.appendChild(t);
+      var go = el('button', 'kidhw-open', 'افتح');
+      go.type = 'button';
+      go.style.cssText = 'font-family:inherit;font-size:13px;font-weight:700;background:#14B8A6;color:#fff;border:0;border-radius:12px;padding:6px 12px';
+      go.onclick = function () { if (a.book) App.go('#/dars/' + a.book + '/' + a.idx); };
+      row.appendChild(go);
+      var done = el('button', 'kidhw-done', 'خلّصت');
+      done.type = 'button';
+      done.style.cssText = 'font-family:inherit;font-size:13px;font-weight:700;background:#FFFDF8;color:#0F766E;border:1.5px solid #14B8A6;border-radius:12px;padding:6px 10px';
+      done.onclick = function () {
+        markDone(a.id).then(function () { App.toast ? App.toast('تمام، وصل للمعلمة') : null; open = false; render(); })
+          .catch(function () { App.toast ? App.toast('مش قادر أوصل للسيرفر') : null; });
+      };
+      row.appendChild(done);
+      box.appendChild(row);
+    });
+    return box;
+  }
+
+  function render() { try { App.go(location.hash || '#/home'); } catch (e) {} }
+
+  /* أول تحميل: نجيب الواجب في الخلفية */
+  try { refresh().catch(function () {}); } catch (e) {}
+  if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(function () { try { refresh().catch(function () {}); } catch (e) {} }, 800);
+})();
