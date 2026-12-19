@@ -41,6 +41,9 @@
     lock.setAttribute('aria-live', 'polite');
 
     var dots = [];
+    /* خانات نقط محجوزة للخطوات اللي بتتضاف بعدين — المؤشر يبان كامل من أول فريم */
+    var ghosts = Math.max(0, (+opts.extraDots || 0));
+    for (var g0 = 0; g0 < ghosts; g0++) { bar.appendChild(el('span', 'step-dot is-ghost')); }
     steps.forEach(function (st, i) {
       var d = el('span', 'step-dot' + (i === 0 ? ' is-on' : ''));
       d.setAttribute('data-step', String(i + 1));
@@ -136,10 +139,15 @@
       node.classList.add('step-node');
       steps.splice(i, 0, { node: node });
       done.splice(i, 0, false);
-      var d = el('span', 'step-dot');
+      /* بناخد مكان نقطة محجوزة لو فيه، وإلا نضيف واحدة جديدة */
+      var ghost = bar.querySelector('.step-dot.is-ghost');
+      var d = ghost || el('span', 'step-dot');
+      if (ghost) ghost.classList.remove('is-ghost');
       dots.splice(i, 0, d);
-      if (dots[i + 1] && dots[i + 1].parentNode) dots[i + 1].parentNode.insertBefore(d, dots[i + 1]);
-      else bar.appendChild(d);
+      if (!ghost) {
+        if (dots[i + 1] && dots[i + 1].parentNode) dots[i + 1].parentNode.insertBefore(d, dots[i + 1]);
+        else bar.appendChild(d);
+      }
       if (steps[i + 1]) body.insertBefore(node, steps[i + 1].node);
       else body.appendChild(node);
       bar.style.display = '';

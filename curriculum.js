@@ -1573,14 +1573,14 @@ const CURRICULUM = [
         if (audioDone) return;
         listen.disabled = false;
         listen.textContent = '🔊 اسمع تاني';
-        if (!letterRetried) { letterRetried = true; playLetter(true); return; }
-        if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0, true);   /* سماع تلقائي = مش فعل طفل */
+        if (!letterRetried) { letterRetried = true; playLetter(auto); return; }
+        if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0, auto);
       }, 6000);
       Voice.play(hitKey, { onEnd: function () {
         audioDone = true; clearTimeout(guard);
         listen.disabled = false;
         listen.textContent = '🔊 اسمع تاني';
-        if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0, true);   /* سماع تلقائي = مش فعل طفل */
+        if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0, auto);   /* نجمة لو الطفل هو اللي داس */
         sayAlong.classList.add('is-now');
       } });
     }
@@ -1597,9 +1597,14 @@ const CURRICULUM = [
           return;
         }
         listen.style.display = '';
-        listen.onclick = function (e) { e.preventDefault(); playLetter(false); };
-        /* نطق تلقائي أول ما الخطوة تفتح — مرة واحدة */
-        if (!autoPlayed) { autoPlayed = true; setTimeout(function () { playLetter(true); }, 400); }
+        listen.textContent = '🔊 اسمع الحرف';
+        listen.onclick = function (e) {
+          e.preventDefault();
+          playLetter(false);
+          /* الدوسة نفسها فعل الطفل — النجمة عليها، مش على انتهاء الصوت */
+          try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0); } catch (e2) {}
+        };
+        /* النجمة على فعل الطفل: مفيش نطق تلقائي — الطفل يدوس «اسمع الحرف» */
       }).catch(function () { listenNote.style.display = ''; });
     } else { listenNote.style.display = ''; }
     step1.appendChild(listen);
@@ -1745,6 +1750,9 @@ const CURRICULUM = [
       if (stepGame) stepList.push({ node: stepGame, done: true });
       preLetGames.forEach(function (b) { stepList.push({ node: b, done: true }); });
       stepsWrap = LessonSteps({ steps: stepList,
+        /* التمهيدي: خطوتين (كلمة+صورة وصفحة الكتاب) بيتضافوا بعد البناء —
+           بنحجز مكانهم في المؤشر عشان يبان ٧ من أول فريم */
+        extraDots: /^pre-/.test(String(ls.id || '')) ? 2 : 0,
         storeKey: (window.stepsKey ? window.stepsKey(ls.id) : ('rodaty_steps_' + ls.id)),
         doneUpTo: (function () { try { return +((window.stepsGet ? window.stepsGet(ls.id) : localStorage.getItem('rodaty_steps_' + ls.id)) || 0); } catch (e) { return 0; } })(),
         onStep: function (i) {
@@ -2142,7 +2150,7 @@ const CURRICULUM = [
       } catch (e) {}
     }
     if (window.LessonSteps) {
-      stepsWrap = LessonSteps({ steps: plan.map(function (pp) { return { node: pp[1] }; }),
+      stepsWrap = LessonSteps({ steps: plan.map(function (pp) { return { node: pp[1] }; }), extraDots: /^pre-/.test(String(ls.id || '')) ? 2 : 0,
         onStep: function (i) { if (numGame && plan[i] && plan[i][1] === numGame && numGame.__mount) numGame.__mount(); if (plan[i] && plan[i][1] && plan[i][1].__mount) plan[i][1].__mount(); if (guideG) guideG.arm(); },
         onLast: function () {
           doneBtn.click();
