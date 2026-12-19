@@ -4,13 +4,15 @@
   if (!window.App || !App.Screens) return;
   var el = App.el;
   var BASE = window.HW_API_BASE || 'https://hamza.187-127-85-232.sslip.io';
-  var CFG = 'rodaty.srv.cfg', TOK = 'rodaty.srv.tok', CACHE = 'rodaty.srv.hw';
+  var CFG = 'rodaty.srv.cfg', TOK = 'rodaty.srv.tok', CACHE = 'rodaty.srv.hw', VAC = 'rodaty.srv.vac';
   function ar(n) { return window.App.arNum ? App.arNum(n) : String(n); }
   function cfg() { try { return JSON.parse(localStorage.getItem(CFG) || 'null'); } catch (e) { return null; } }
   function saveCfg(c) { try { localStorage.setItem(CFG, JSON.stringify(c)); } catch (e) {} }
   function token() { try { return (JSON.parse(localStorage.getItem(TOK) || '{}') || {}).t || ''; } catch (e) { return ''; } }
   function saveToken(t) { try { localStorage.setItem(TOK, JSON.stringify({ t: t })); } catch (e) {} }
   function cache(list) { try { localStorage.setItem(CACHE, JSON.stringify({ at: Date.now(), list: list })); } catch (e) {} }
+  function saveVac(v) { try { localStorage.setItem(VAC, JSON.stringify(v || {})); } catch (e) {} }
+  function vac() { try { return JSON.parse(localStorage.getItem(VAC) || '{}') || {}; } catch (e) { return {}; } }
   function cached() { try { return (JSON.parse(localStorage.getItem(CACHE) || 'null') || {}).list || []; } catch (e) { return []; } }
 
   /* المدخل: ?kid=CH-XXXX أو ?nursery=CODE&level=kg1 — بيتحفظ أول مرة وبعدها مش مطلوب */
@@ -48,13 +50,16 @@
         return api('/api/kid/home', { tok: r.json.token });
       }).then(function (r) {
         if (r.status !== 200) throw new Error('home_' + r.status);
-        cache(r.json.assignments || []);
+        saveVac(r.json.vacation || {});
+        var all = (r.json.assignments || []).concat(r.json.higher || []);
+        cache(all);
         return r.json;
       });
     }
     return api('/api/content?code=' + encodeURIComponent(c.nursery) + '&level=' + encodeURIComponent(c.level))
       .then(function (r) {
         if (r.status !== 200) throw new Error('content_' + r.status);
+        saveVac(r.json.vacation || {});
         var list = (r.json.assignments || []).map(function (a) {
           return { id: a.id, due_date: a.due_date, title: a.title, book: a.book, idx: a.idx, activity: a.activity, done: false };
         });
@@ -97,7 +102,7 @@
   }
   function cachedResults() { try { return JSON.parse(localStorage.getItem('rodaty.srv.res') || '[]'); } catch (e) { return []; } }
 
-  window.KidHW = { cfg: cfg, save: saveCfg, refresh: refresh, cached: cached, markDone: markDone,
+  window.KidHW = { cfg: cfg, save: saveCfg, refresh: refresh, cached: cached, markDone: markDone, vac: vac,
     reportScore: reportScore, results: results, cachedResults: cachedResults, base: BASE };
 
   /* ---------- كارت «واجب النهاردة» فوق الرئيسية ---------- */
@@ -114,7 +119,8 @@
       card.style.cssText = 'display:flex;align-items:center;gap:10px;width:100%;text-align:right;font-family:inherit;background:#FFFDF8;border:1.5px solid #14B8A6;border-radius:16px;padding:10px 12px;margin:0 0 10px';
       card.appendChild(el('div', 'kidhw-ic', window.SVGI ? SVGI('clip', 20) : ''));
       var tx = el('div', 'kidhw-tx');
-      tx.appendChild(el('div', 'kidhw-sub', 'واجب النهاردة'));
+      var v = vac();
+      tx.appendChild(el('div', 'kidhw-sub', 'واجب النهاردة' + (v && v.on ? ' · إجازة' : '')));
       tx.appendChild(el('div', 'kidhw-ttl', first.title || 'افتح الواجب'));
       if (list.length > 1) tx.appendChild(el('div', 'kidhw-note', ar(list.length) + ' واجبات'));
       card.appendChild(tx);
@@ -143,7 +149,7 @@
     list.forEach(function (a) {
       var row = el('div', 'kidhw-row');
       row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #EFE6D6';
-      var t = el('div', null, a.title || 'درس');
+      var t = el('div', null, (a.title || 'درس') + (a.higher ? ' · مستوى أعلى' : ''));
       t.style.cssText = 'flex:1;font-size:14px;font-weight:700;color:#3B3226';
       row.appendChild(t);
       var go = el('button', 'kidhw-open', 'افتح');

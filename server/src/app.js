@@ -680,14 +680,28 @@ function makeApp(store) {
     const byId = {};
     all.forEach(l => { byId[l.id] = l; });
     const done = await store.doneOf(asg.map(a => a.id));
-    const out = asg.filter(a => byId[a.lesson_id]).map(a => {
+    const shape = (a) => {
       const l = byId[a.lesson_id];
       const d = done.filter(x => x.assignment_id === a.id)[0];
       return { id: a.id, due_date: a.due_date, title: l.title || '', book: l.book, idx: l.idx,
         level: l.level, activity: a.activity || 'read', video_url: l.video_url || null,
         done: !!d, score: d && d.score != null ? d.score : null, total: d && d.total != null ? d.total : null };
-    });
-    return res.json({ child: { id: ch.id, name: ch.name, level: ch.level, class_id: ch.class_id }, assignments: out });
+    };
+    /* واجبات مستوى الطفل بس — المستوى الأعلى ليه قايمة لوحده (higher) */
+    const out = asg.filter(a => byId[a.lesson_id] && byId[a.lesson_id].level === ch.level).map(shape);
+    /* الإجازة: شارة + لو مسموح، واجبات المستوى الأعلى تبان كمان */
+    const nur = await store.nursery(req.me.nursery);
+    const vac = { on: onVacation(nur), from: (nur && nur.vacation_from) || null, to: (nur && nur.vacation_to) || null,
+      allow_higher_level: !!(nur && nur.allow_higher_level) };
+    const NEXT = { pre: 'kg1', kg1: 'kg2', kg2: null };
+    let higher = [];
+    if (vac.on && vac.allow_higher_level && NEXT[ch.level]) {
+      const hAsg = await store.assignments(req.me.nursery, { class_id: ch.class_id, to: today });
+      higher = hAsg.filter(a => byId[a.lesson_id] && byId[a.lesson_id].level === NEXT[ch.level])
+        .map(shape).map(x => Object.assign(x, { higher: true }));
+    }
+    return res.json({ child: { id: ch.id, name: ch.name, level: ch.level, class_id: ch.class_id },
+      assignments: out, vacation: vac, higher_level: NEXT[ch.level] || null, higher: higher });
   });
 
   /* الطفل يعلّم إنه خلّص — بتوكن ولي الأمر (كود الطفل) */
