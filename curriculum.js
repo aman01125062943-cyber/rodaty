@@ -1137,8 +1137,8 @@ const CURRICULUM = [
     stay.type = 'button';
     bar.appendChild(t); bar.appendChild(s2); bar.appendChild(stay);
     /* جوه التدفق تحت المحتوى مباشرة: مفيش أي تغطية، والصفحة بتعمل سكرول ليه */
-    host.appendChild(bar);
-    setTimeout(function () { pinNext(host, 10, '.next-bar'); }, 200);
+    /* R10/R11: مفيش شريط منفصل — زر الدرس الجاي جوّه لوحة النهاية */
+    bar.style.display = 'none';
     /* الشخصية والفقاعة بيخلصوا شغلهم هنا — الشريط أهم وميلمسهمش */
     try { if (window.LevelKid) LevelKid.hide(); } catch (e) {}
     /* الزرار الأساسي بيختفي بعد ما الدرس يخلص — الشريط بياخد مكانه */
@@ -1169,6 +1169,11 @@ const CURRICULUM = [
         try { gotN = +(window.__lessonStars || 0); } catch (e) { gotN = 0; }
         gotN = stN || gotN || stD;   /* الدرس مكوّن من stN خطوة، وكل خطوة = نجمة */
         if (gotN) wc.appendChild(el('div', 'wc-s wc-stars', 'نجومك في الدرس: ' + arNum(gotN)));
+        /* زر الدرس الجاي — الفعل الوحيد في الشاشة، وبيشتغل بالدوس بس */
+        var goNext = el('button', 'btn sun wide wc-next', 'الدرس الجاي: ' + nx.title + ' ←');
+        goNext.type = 'button';
+        goNext.onclick = function (e) { e.preventDefault(); App.go('#/dars/' + nx.book + '/' + nx.idx); };
+        wc.appendChild(goNext);
         host.appendChild(wc);
       }
     } catch (e) {}

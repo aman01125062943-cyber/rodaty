@@ -59,7 +59,7 @@
       next.setAttribute('aria-disabled', ok ? 'false' : 'true');
       var todo = (steps[cur] && steps[cur].todo) || 'خلّص اللي في إيدك الأول';
       lock.textContent = ok ? '' : ('فاضل: ' + todo);
-      lock.style.display = ok ? 'none' : '';
+      lock.style.display = (ok || window.__lessonDone) ? 'none' : '';
       /* الزرار ميقولش «خلّص الدرس» وهو مقفول — يقول اللي المفروض يتعمل */
       var last = (cur === steps.length - 1);
       next.textContent = last ? (ok ? 'خلّص الدرس' : 'العب الأول') : 'التالي ←';
