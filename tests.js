@@ -377,6 +377,10 @@
     function done() {
       saveResult(key, firstTry, qs.length);
       paintTop();
+      /* الهيدر في شاشة النتيجة ميقولش «سؤال ٣ من ٣» — ده عنوان النتيجة */
+      top.innerHTML = '';
+      top.appendChild(el('b', null, title));
+      top.appendChild(el('span', null, 'خلصت!'));
       host.innerHTML = '';
       var kid = {};
       try { kid = (window.KidProfile && KidProfile.get && KidProfile.get()) || {}; } catch (e) {}
@@ -405,16 +409,18 @@
         else if (window.Speak && Speak.arabic) Speak.arabic('برافو يا ' + nm);
       } catch (e) { try { if (window.Speak) Speak.arabic('برافو يا ' + nm); } catch (e2) {} }
       var nh = nextHashFor(backHash);
+      /* النتيجة الضعيفة: الأولوية إنه يعيد، مش إنه يعدّي */
+      var nx = null;
       if (nh) {
-        var nx = el('button', 'ts-btn', 'الدرس اللي بعده ←');
+        nx = el('button', 'ts-btn' + (full ? '' : ' alt'), 'الدرس اللي بعده ←');
         nx.type = 'button';
         nx.onclick = function () { App.go(nh); };
-        cel.appendChild(nx);
       }
-      var again = el('button', 'ts-btn alt', 'العب مرة تانية');
+      var again = el('button', 'ts-btn' + (full ? ' alt' : ''), 'العب مرة تانية');
       again.type = 'button';
       again.onclick = function () { i = 0; firstTry = 0; tried = false; paint(); };
       cel.appendChild(again);
+      if (nx) cel.appendChild(nx);
       var back = el('button', 'ts-btn alt', 'ارجع');
       back.type = 'button';
       back.onclick = function () { App.go(backHash || '#/home'); };
