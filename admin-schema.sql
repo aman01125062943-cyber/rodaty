@@ -136,7 +136,19 @@ create table if not exists public.family_payments (
   created_at timestamptz not null default now()
 );
 
--- ٨) سجل الحركة
+-- ٨) سجل الموافقات (بند 6.1) - تاريخ ومين سجل، ومفيش أي بيانات حساسة
+create table if not exists public.consents (
+  id         uuid primary key default gen_random_uuid(),
+  nursery_id uuid not null references public.nurseries(id) on delete cascade,
+  child_ref  text not null,
+  at         date not null default current_date,
+  by         text,
+  version    int  not null default 1,
+  created_at timestamptz not null default now()
+);
+create index if not exists consents_nursery_idx on public.consents(nursery_id, at desc);
+
+-- ٩) سجل الحركة
 create table if not exists public.admin_log (
   id      uuid primary key default gen_random_uuid(),
   at      timestamptz not null default now(),
@@ -166,6 +178,7 @@ alter table public.credits         enable row level security;
 alter table public.families        enable row level security;
 alter table public.family_payments enable row level security;
 alter table public.admin_log       enable row level security;
+alter table public.consents        enable row level security;
 
 -- المدفوعات: السوبر أدمن بس
 drop policy if exists pay_admin on public.payments;
@@ -193,6 +206,10 @@ drop policy if exists fampay_admin on public.family_payments;
 create policy fampay_admin on public.family_payments for all
   using (public.is_superadmin()) with check (public.is_superadmin());
 
+drop policy if exists cons_admin on public.consents;
+create policy cons_admin on public.consents for all
+  using (public.is_superadmin()) with check (public.is_superadmin());
+
 drop policy if exists log_admin on public.admin_log;
 create policy log_admin on public.admin_log for all
   using (public.is_superadmin()) with check (public.is_superadmin());
@@ -208,7 +225,7 @@ create policy nur_admin_write on public.nurseries for all
 
 grant select, insert, update, delete on
   public.payments, public.referrals, public.grants, public.credits,
-  public.families, public.family_payments, public.admin_log
+  public.families, public.family_payments, public.consents, public.admin_log
   to authenticated;
 
 -- ==================================================================

@@ -63,12 +63,22 @@
   /* ---------- السعر ----------
      فوق ١٠٠ طفل: عرض خاص (null). ٥١–١٠٠: ٣٤٩.
      لحد ٥٠: سعر الإطلاق ١٩٩ لو فيه مكان في أول ١٠، وإلا ٢٥٠. */
+  /* الأسعار بتتقرا من إعداد واحد في اللوحة — تغييرها مش محتاج كود */
+  A.prices = function () {
+    var st = (A.store && A.store.settings) || {};
+    return {
+      launch: st.price_launch != null ? +st.price_launch : R.price.launch,
+      standard: st.price_standard != null ? +st.price_standard : R.price.standard,
+      large: st.price_large != null ? +st.price_large : R.price.large,
+      family: st.family_price != null ? +st.family_price : R.family_price
+    };
+  };
   R.priceFor = function (children, launchUsed) {
-    var c = +children || 0;
+    var c = +children || 0, P = A.prices();
     if (c > R.band.medium) return { plan: 'custom', price: null, child_limit: null };
-    if (c > R.band.small) return { plan: 'large', price: R.price.large, child_limit: R.band.medium };
-    if (launchUsed < R.launch_slots) return { plan: 'launch', price: R.price.launch, child_limit: R.band.small };
-    return { plan: 'standard', price: R.price.standard, child_limit: R.band.small };
+    if (c > R.band.small) return { plan: 'large', price: P.large, child_limit: R.band.medium };
+    if (launchUsed < R.launch_slots) return { plan: 'launch', price: P.launch, child_limit: R.band.small };
+    return { plan: 'standard', price: P.standard, child_limit: R.band.small };
   };
 
   /* ---------- الحالة ----------
@@ -137,7 +147,7 @@
       v: 1,
       settings: { trial_days: R.trial_days, grace_days: R.grace_days, family_price: R.family_price, pin: A.DEMO_PIN, instapay: 'amin@instapay' },
       nurseries: [], payments: [], referrals: [], grants: [], credits: [],
-      families: [], family_payments: [], log: []
+      families: [], family_payments: [], consents: [], log: []
     };
     function nur(o) { d.nurseries.push(o); return o; }
     nur({ id: 'nur_1', name: 'حضانة عالم حمزة', code: 'HAMZA-2026', city: 'أسيوط', phone: '01000000001',
@@ -198,6 +208,10 @@
       { id: 'fp_2', family_id: 'fam_2', gross: 29, pct: 50, discount: 14.5, credit: 0, net: 14.5, months: 1, ref: 'IP-78002', paid_at: R.addDays(t, -20) }
     );
     d.credits.push({ id: 'cr_2', nursery_id: 'nur_1', family: true, family_id: 'fam_1', amount: 29, used_payment_id: null, source: 'ref_2' });
+    d.consents.push(
+      { id: 'cns_1', nursery_id: 'nur_1', child_ref: 'kid_1', at: R.addMonths(t, -2), by: 'أ. نورا', version: 1 },
+      { id: 'cns_2', nursery_id: 'nur_1', child_ref: 'kid_2', at: R.addMonths(t, -2), by: 'أ. نورا', version: 1 }
+    );
     log(d, 'seed', 'كل الحضانات', 'بيانات تجريبية');
     return d;
   }
@@ -207,7 +221,7 @@
     if (A.mode === 'supabase') return A.store;
     var d = readLocal();
     if (!d) { d = seed(); writeLocal(d); }
-    ['payments', 'referrals', 'grants', 'credits', 'families', 'family_payments', 'log'].forEach(function (k) {
+    ['payments', 'referrals', 'grants', 'credits', 'families', 'family_payments', 'consents', 'log'].forEach(function (k) {
       if (!d[k]) d[k] = [];
     });
     if (!d.settings) d.settings = { trial_days: R.trial_days, grace_days: R.grace_days, family_price: R.family_price, pin: A.DEMO_PIN };
@@ -579,6 +593,27 @@
       return S({ from: from, to: to, rows: rows, totals: tot, families: clone(famP) });
     };
 
+    db.consents = function (nurseryId) {
+      var d = A.load();
+      var rows = (d.consents || []).filter(function (c) { return !nurseryId || c.nursery_id === nurseryId; });
+      var byNur = {};
+      d.nurseries.forEach(function (n) { byNur[n.id] = n.name; });
+      return S(rows.map(function (c) {
+        var o = clone(c); o.nursery_name = byNur[c.nursery_id] || ''; return o;
+      }).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); }));
+    };
+    db.addConsent = function (o) {
+      var d = A.load();
+      if (!o || !o.nursery_id) return Promise.reject(M.err('bad_nursery', 'اختار حضانة'));
+      if (!o.child_ref) return Promise.reject(M.err('bad_child', 'اكتب كود الطفل'));
+      var row = { id: M.uid('cns'), nursery_id: o.nursery_id, child_ref: String(o.child_ref).trim(),
+        at: o.at || R.today(), by: String(o.by || (A.session && A.session.name) || ''), version: 1 };
+      d.consents.push(row);
+      log(d, 'consent', row.child_ref, 'موافقة ولي أمر محفوظة');
+      A.save();
+      return S(clone(row));
+    };
+
     db.log = function () { return S(clone(A.load().log || [])); };
     db.exportAll = function () { return S(clone(A.load())); };
     db.importAll = function (data) {
@@ -833,6 +868,15 @@
           family_gross: 0, family_discount: 0, family_net: 0, family_payments: 0 });
         return { from: from, to: to, rows: rows, totals: tot, families: [] };
       });
+    };
+    db.consents = function (nurseryId) {
+      var p = 'consents?select=*&order=at.desc' + (nurseryId ? '&nursery_id=eq.' + q(nurseryId) : '');
+      return rest(p);
+    };
+    db.addConsent = function (o) {
+      return rest('consents', { method: 'POST', prefer: 'return=representation',
+        body: { nursery_id: o.nursery_id, child_ref: o.child_ref, at: o.at || R.today(), by: o.by || '', version: 1 }
+      }).then(function (r) { return r[0]; });
     };
     db.log = function () { return rest('admin_log?select=*&order=at.desc&limit=200'); };
     db.exportAll = function () { return load(); };

@@ -187,7 +187,7 @@
           tr.appendChild(name);
           tr.appendChild(td('المدينة', r.city || '—'));
           tr.appendChild(td('الأطفال', String(r.children_count || 0)));
-          tr.appendChild(td('الخطة', r.plan ? (r.plan === 'launch' ? 'إطلاق' : r.plan === 'standard' ? 'عادي' : r.plan === 'large' ? '٥١–١٠٠' : 'عرض خاص') : '—'));
+          tr.appendChild(td('الخطة', planName(r.plan)));
           tr.appendChild(td('السعر', r.price ? money(r.price) : '—'));
           var st = td('الحالة', '');
           st.appendChild(statusTag(r));
@@ -464,10 +464,39 @@
     var cnt = h('span', 'm-count', '');
     bar.appendChild(cnt);
     wrap.appendChild(bar);
-    wrap.appendChild(h('p', 'm-sub', 'السعر حسب عدد الأطفال: لحد 50 = إطلاق 199 لأول 10 حضانات وبعدهم 250 · 51-100 = 349 · فوق 100 عرض خاص. السعر المثبت مش بيتغير لحد ما يخلص.'));
+    var PP = A.prices();
+    wrap.appendChild(h('p', 'm-sub', 'السعر حسب عدد الأطفال: لحد 50 = إطلاق ' + PP.launch + ' لأول 10 حضانات وبعدهم ' + PP.standard +
+      ' · من 51 لـ 100 = ' + PP.large + ' · فوق 100 عرض خاص · الأسرة ' + PP.family +
+      '. السعر المثبت مش بيتغير لحد ما يخلص.'));
 
     var cards = h('div', 'adm-kpis');
     wrap.appendChild(cards);
+
+    /* 4.4 — السعر في إعداد واحد، وتغييره مش محتاج كود */
+    var P = A.prices();
+    var setCard = h('section', 'm-card adm-wide');
+    setCard.appendChild(h('h2', 'm-h2', 'الأسعار - من هنا وبس'));
+    setCard.appendChild(h('div', 'm-note', 'أي رقم هنا بيتغير في كل اللوحة على طول من غير كود. السعر المتفق عليه مع حضانة قديمة مش بيتغير - التغيير على الجديد.'));
+    var pg = h('div', 'adm-fgrid');
+    var fL = inp({ value: String(P.launch), inputmode: 'numeric' });
+    var fS = inp({ value: String(P.standard), inputmode: 'numeric' });
+    var fG = inp({ value: String(P.large), inputmode: 'numeric' });
+    var fF = inp({ value: String(P.family), inputmode: 'numeric' });
+    pg.appendChild(field('إطلاق (لحد 50 طفل)', fL));
+    pg.appendChild(field('بعد أول 10 حضانات', fS));
+    pg.appendChild(field('من 51 لـ 100 طفل', fG));
+    pg.appendChild(field('اشتراك الأسرة', fF));
+    setCard.appendChild(pg);
+    var setRow = h('div', 'm-form');
+    setRow.appendChild(btn('احفظ الأسعار', 'teal', function () {
+      A.db.saveSettings({ price_launch: +fL.value, price_standard: +fS.value,
+        price_large: +fG.value, family_price: +fF.value })
+        .then(function () { toast('الأسعار اتغيرت'); A.render(); }).catch(errBox);
+    }));
+    setRow.appendChild(h('span', 'm-foot-msg', 'التجربة ' + R.trial_days + ' يوم · السماح ' + R.grace_days + ' أيام'));
+    setCard.appendChild(setRow);
+    wrap.appendChild(setCard);
+
     var holder = h('div', 'adm-table-wrap');
     wrap.appendChild(holder);
 
@@ -974,6 +1003,72 @@
       '<div><span>النشر</span><b>اللوحة دي على فرع لوحدها - مش على اللايف</b></div>';
     c4.appendChild(kv2);
     wrap.appendChild(c4);
+
+    /* 6.1 - سجل الموافقات */
+    var c6 = h('section', 'm-card');
+    c6.appendChild(h('h2', 'm-h2', 'سجل الموافقات المكتوبة'));
+    c6.appendChild(h('div', 'm-note', 'الموافقة بتتحفظ بتاريخها ومين سجلها. مفيش طفل بيتسجل من غير سطر هنا.'));
+    var cons = h('div', 'm-rows');
+    var fNurC = sel([], '');
+    var fKidC = inp({ placeholder: 'كود الطفل' });
+    var fAtC = inp({ value: R.today() });
+    var cg = h('div', 'adm-fgrid');
+    cg.appendChild(field('الحضانة', fNurC));
+    cg.appendChild(field('كود الطفل', fKidC));
+    cg.appendChild(field('تاريخ الموافقة', fAtC));
+    c6.appendChild(cg);
+    var crow = h('div', 'm-form');
+    crow.appendChild(btn('سجل موافقة', 'teal', function () {
+      A.db.addConsent({ nursery_id: fNurC.value, child_ref: fKidC.value, at: fAtC.value })
+        .then(function () { toast('الموافقة اتسجلت'); fKidC.value = ''; fillCons(); })
+        .catch(errBox);
+    }));
+    c6.appendChild(crow);
+    c6.appendChild(cons);
+    wrap.appendChild(c6);
+
+    /* 4.2 - سجل التفعيلات */
+    var c7 = h('section', 'm-card');
+    c7.appendChild(h('h2', 'm-h2', 'سجل التفعيلات والحركة'));
+    var logs = h('div', 'm-rows');
+    c7.appendChild(logs);
+    wrap.appendChild(c7);
+
+    function fillCons() {
+      A.db.consents().then(function (rows) {
+        cons.innerHTML = '';
+        if (!rows.length) { cons.appendChild(h('div', 'm-empty', 'مفيش موافقات مسجلة')); return; }
+        cons.appendChild(tbl(['الحضانة', 'الطفل', 'التاريخ', 'سجلها'], rows.slice(0, 8), function (r) {
+          var tr = h('tr');
+          tr.appendChild(td('الحضانة', r.nursery_name || ''));
+          tr.appendChild(td('الطفل', '<bdi class="m-ltr">' + r.child_ref + '</bdi>'));
+          tr.appendChild(td('التاريخ', dateShort(r.at)));
+          tr.appendChild(td('سجلها', r.by || ''));
+          return tr;
+        }, ''));
+        cons.appendChild(h('div', 'm-note', rows.length + ' موافقة محفوظة'));
+      }).catch(errBox);
+    }
+    A.db.list().then(function (rows) {
+      nurseryOptions(rows).forEach(function (o) {
+        var op = h('option', null, o.name); op.value = o.id; fNurC.appendChild(op);
+      });
+    }).catch(errBox);
+    fillCons();
+
+    A.db.log().then(function (rows) {
+      logs.innerHTML = '';
+      var acts = (rows || []).filter(function (x) { return x.action !== 'seed'; }).slice(0, 12);
+      if (!acts.length) { logs.appendChild(h('div', 'm-empty', 'مفيش حركة لسه')); return; }
+      acts.forEach(function (x) {
+        var row = h('div', 'm-row');
+        var m = h('div', 'm-row-main');
+        m.appendChild(h('b', null, x.action + ' · ' + (x.target || '')));
+        m.appendChild(h('span', null, (x.detail || '') + ' · ' + String(x.at).slice(0, 16).replace('T', ' ')));
+        row.appendChild(m);
+        logs.appendChild(row);
+      });
+    }).catch(errBox);
 
     var c5 = h('section', 'm-card');
     c5.appendChild(h('h2', 'm-h2', 'نسخة احتياطية'));
