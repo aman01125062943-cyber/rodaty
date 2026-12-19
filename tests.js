@@ -409,6 +409,13 @@
     }
     function done() {
       saveResult(key, firstTry, qs.length);
+      /* الدرجة بترجع للمعلمة لو الدرس ده واجب النهاردة (كود الطفل) */
+      try {
+        if (window.KidHW && KidHW.reportScore) {
+          var m = /^#\/dars\/([^\/]+)\/(\d+)/.exec(backHash || '');
+          KidHW.reportScore(firstTry, qs.length, m ? { book: m[1], idx: +m[2] } : null);
+        }
+      } catch (e) {}
       paintTop();
       /* الهيدر في شاشة النتيجة ميقولش «سؤال ٣ من ٣» — ده عنوان النتيجة */
       top.innerHTML = '';

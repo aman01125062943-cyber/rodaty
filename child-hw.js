@@ -74,7 +74,19 @@
       });
   }
 
-  window.KidHW = { cfg: cfg, save: saveCfg, refresh: refresh, cached: cached, markDone: markDone, base: BASE };
+  /* نتيجة النشاط بترجع للواجب: بندوّر على الواجب بنفس الكتاب والترتيب، وإلا أول واجب لسه ما خلصش */
+  function reportScore(score, total, ref) {
+    var list = cached();
+    var target = null;
+    if (ref && ref.book != null) {
+      target = list.filter(function (a) { return String(a.book) === String(ref.book) && String(a.idx) === String(ref.idx); })[0] || null;
+    }
+    if (!target) target = list.filter(function (a) { return !a.done; })[0] || null;
+    if (!target) return Promise.resolve(false);
+    return markDone(target.id, score, total).then(function () { return target.id; }).catch(function () { return false; });
+  }
+
+  window.KidHW = { cfg: cfg, save: saveCfg, refresh: refresh, cached: cached, markDone: markDone, reportScore: reportScore, base: BASE };
 
   /* ---------- كارت «واجب النهاردة» فوق الرئيسية ---------- */
   var open = false;
@@ -96,8 +108,9 @@
       card.appendChild(tx);
       card.appendChild(el('div', 'kidhw-go', 'افتح ←'));
       card.onclick = function () { open = true; App.go('#/home'); render(); };
-      s.insertBefore(card, s.firstChild);
+      /* لما اللوحة مفتوحة، الكارت بيختفي — عنصر واحد بس بيتكلم */
       if (open) s.insertBefore(panel(list), s.firstChild);
+      else s.insertBefore(card, s.firstChild);
     } catch (e) {}
     return s;
   };
