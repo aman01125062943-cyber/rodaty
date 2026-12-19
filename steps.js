@@ -131,6 +131,7 @@
        بتتسجّل جوه قايمة الخطوات نفسها، فبتتخفي/تظهر مع «التالي» زي أي خطوة، وبتاخد نقطة. */
     wrap.__addStep = function (node, at) {
       if (!node) return;
+      var prevNode = steps[cur] ? steps[cur].node : null;
       var i = (at == null) ? steps.length : Math.max(0, Math.min(at, steps.length));
       node.classList.add('step-node');
       steps.splice(i, 0, { node: node });
@@ -148,7 +149,14 @@
         var h = st.node.querySelector('.step-h');
         if (h) h.textContent = h.textContent.replace(/^[\u0661-\u0669]\s*\)?\s*/, ARN[k] + ') ');
       });
-      if (cur >= i) cur = Math.min(cur + 1, steps.length - 1);
+      /* R4: منمسكش الرقم — نمسك نفس عقدة الخطوة الحالية وندوّر عليها بعد الإضافة.
+         قبل كده كانت الإضافة قبل الخطوة الحالية بتزقّ الرقم وتنطّ الطفل خطوات لقدام. */
+      var keep = prevNode;
+      if (keep) {
+        var at2 = -1;
+        for (var q = 0; q < steps.length; q++) if (steps[q].node === keep) { at2 = q; break; }
+        if (at2 >= 0) cur = at2;
+      }
       show(cur);
     };
     /* لو خطوة اتشالت (مفيش مقطع صوت للدرس) نعيد ترقيم الباقي */

@@ -1131,9 +1131,9 @@ const CURRICULUM = [
     var bar = el('div', 'next-bar');
     var t = el('div', 'nb-t', 'الدرس اللي بعده: ' + nx.title);
     var s2 = el('div', 'nb-s');
-    var deadline = Date.now() + 3000;
-    s2.innerHTML = 'هيبدأ بعد <b class="nb-n">' + arNum(3) + '</b> ثانية';
-    var stay = el('button', 'btn ghost nb-stay', 'استنى');
+    /* R10: مفيش عدّاد ومفيش انتقال لوحده — الطفل هو اللي يدوس */
+    s2.textContent = 'جاهز لما تحب';
+    var stay = el('button', 'btn sun nb-stay', 'يلا نكمّل ←');
     stay.type = 'button';
     bar.appendChild(t); bar.appendChild(s2); bar.appendChild(stay);
     /* جوه التدفق تحت المحتوى مباشرة: مفيش أي تغطية، والصفحة بتعمل سكرول ليه */
@@ -1153,6 +1153,17 @@ const CURRICULUM = [
         wc.appendChild(starWrap);
         wc.appendChild(el('div', 'wc-t', 'برافو يا بَطَل!'));
         wc.appendChild(el('div', 'wc-s', 'خلصت الدرس وكسبت نجمة'));
+        /* R11: عدد نجوم الدرس (كل خطوة = نجمة) — مقيس من نقاط الخطوات نفسها */
+        var stN = 0, stD = 0;
+        try {
+          var swN = host.querySelector('.steps');
+          if (swN && swN.__count) { stN = swN.__count(); for (var qN = 0; qN < stN; qN++) if (swN.__done(qN)) stD++; }
+        } catch (e) {}
+        /* النجوم اللي طلعت فعلاً في الدرس ده (مقيسة من عدّاد النجوم نفسه) */
+        var gotN = 0;
+        try { gotN = +(window.__lessonStars || 0); } catch (e) { gotN = 0; }
+        if (!gotN) gotN = stD;
+        if (gotN) wc.appendChild(el('div', 'wc-s wc-stars', 'نجومك في الدرس: ' + arNum(gotN)));
         host.appendChild(wc);
       }
     } catch (e) {}
@@ -1163,26 +1174,8 @@ const CURRICULUM = [
       });
     } catch (e) {}
     setTimeout(function () { try { bar.scrollIntoView({ block: 'end' }); } catch (e) {} }, 60);
-    function stop() {
-      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
-      bar.classList.add('is-stopped');
-      s2.innerHTML = 'تمام، خد وقتك. لما تخلص دوس «التالي».';
-      stay.textContent = 'يلا نكمّل';
-      stay.onclick = function (e) { e.preventDefault(); App.go('#/dars/' + nx.book + '/' + nx.idx); };
-    }
-    stay.onclick = function (e) { e.preventDefault(); stop(); };
-    /* بنحسب على الساعة مش على عدد النبضات — المتصفح بيبطّأ الـtimers في الخلفية */
-    autoTimer = setInterval(function () {
-      var left = Math.ceil((deadline - Date.now()) / 1000);
-      if (left <= 0) {
-        clearInterval(autoTimer); autoTimer = null;
-        document.body.classList.remove('nextbar-on');
-        App.go('#/dars/' + nx.book + '/' + nx.idx);
-        return;
-      }
-      var n = bar.querySelector('.nb-n');
-      if (n && n.textContent !== arNum(left)) n.textContent = arNum(left);
-    }, 200);
+    /* R10: الزرار هو اللي بينقل — مفيش أي مؤقّت بيمشي لوحده */
+    stay.onclick = function (e) { e.preventDefault(); App.go('#/dars/' + nx.book + '/' + nx.idx); };
   }
 
   /* ---------- صفحة درس الحرف: الحرف → اسمع → قول → تدرّب ---------- */
@@ -1788,7 +1781,20 @@ const CURRICULUM = [
 
   S.micBtn = micBtn;
 
+  /* R11: نجوم الدرس — بنعدّ النجوم اللي طلعت في الدرس ده من أول ما فتح */
+  function lessonStarHook() {
+    window.__lessonStars = 0;
+    if (window.__lessonStarHook) return;
+    window.__lessonStarHook = true;
+    var orig = App.addStars;
+    App.addStars = function (n) {
+      try { window.__lessonStars = (window.__lessonStars || 0) + (+n || 0); } catch (e) {}
+      return orig.apply(App, arguments);
+    };
+  }
+
   S.dars = function (bookId, idx) {
+    try { lessonStarHook(); } catch (e) {}
     var f = findBook(bookId);
     var s = el('section', 'screen');
     if (!f || !(f.book.lessons || []).length) return S.home();

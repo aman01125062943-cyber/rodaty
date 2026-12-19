@@ -437,10 +437,15 @@
         starHtml += (si < filled) ? one : ('<span class="off">' + one + '</span>');
       }
       var cel = el('div', 'ts-cel');
+      /* R11: نتيجة الاختبار ونجوم الدرس في نفس اللوحة — مش واحدة بدل التانية */
+      var lstars = 0;
+      try { lstars = +(window.__lessonStars || 0); } catch (e) { lstars = 0; }
+      if (!lstars) { try { lstars = +(document.querySelectorAll('.step-dot.is-done').length || 0); } catch (e) {} }   /* النجوم الفعلية للدرس؛ لو مفيش، عدد الخطوات المنجزة */
       cel.innerHTML =
         '<img src="' + pic + '" alt="">' +
         '<div class="h">' + head + '</div>' +
         '<div class="s">' + sub + '</div>' +
+        '<div class="s ts-mystars">نجومك في الدرس: ' + ar(lstars) + '</div>' +
         (filled ? ('<div class="stars">' + starHtml + '</div>') : '');
       host.appendChild(cel);
       /* صوت الاحتفال: كليب جاهز لو موجود، وإلا صوت الجهاز */
