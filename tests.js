@@ -121,6 +121,11 @@
       '.ts-cel .stars{font-size:30px;letter-spacing:4px;margin:4px 0 8px;display:flex;justify-content:center;gap:4px}',
       '.ts-cel .stars svg{fill:#F5B301;stroke:#C98A00;stroke-width:1.4}',
       '.ts-cel .stars .off svg{fill:none;stroke:#D8CDBB;stroke-width:1.4}',
+      '.ts-half{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 26px 8px 8px!important;min-height:60px!important;position:relative}',
+      '.ts-half .ts-half-im{font-size:26px;line-height:1}',
+      '.ts-half .ts-half-im svg{width:26px;height:26px;display:block}',
+      '.ts-half .ts-half-tx{font-size:14.5px;font-weight:800;line-height:1.2;text-align:center;word-break:break-word}',
+      '.ts-half .ts-half-tx.lg{font-size:24px}',
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -133,6 +138,14 @@
     return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3l5 4V5.5l-5 4H4Z"/><path d="M16 9a4.2 4.2 0 0 1 0 6"/><path d="M18.6 6.4a7.8 7.8 0 0 1 0 11.2"/></svg>';
   }
   function shuffle(a) { var x = a.slice(); for (var i = x.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = x[i]; x[i] = x[j]; x[j] = t; } return x; }
+  function _bareWord(x) { return String(x).replace(/[\u064B-\u065F\u0670]/g, '').replace(/^ال/, '').trim(); }
+  /* صورة الكلمة من قاموس word-pics.js — نفس التطابق اللي في شاشة الاختيار */
+  function picFor(label) {
+    if (!window.WORD_PIC) return null;
+    if (window.WORD_PIC[label]) return window.WORD_PIC[label];
+    if (!window.__WPICN) { window.__WPICN = {}; for (var _k in window.WORD_PIC) window.__WPICN[_bareWord(_k)] = window.WORD_PIC[_k]; }
+    return window.__WPICN[_bareWord(label)] || null;
+  }
   function paintMatch(card, q, fb, okAll, miss) {
     var pairs = q.pairs || [];
     var left = shuffle(pairs.map(function (p, i) { return { t: p.left, i: i }; }));
@@ -141,9 +154,21 @@
     var wrap = el('div', 'ts-match');
     var colL = el('div', 'ts-col'), colR = el('div', 'ts-col');
     function btn(item, side) {
-      var b = el('button', 'ts-opt ts-half', item.t);
+      var b = el('button', 'ts-opt ts-half');
       b.type = 'button';
       b.dataset.i = item.i;
+      var pic = picFor(item.t);
+      if (pic) {
+        var im = el('span', 'ts-half-im');
+        if (/^\s*<svg/i.test(String(pic))) im.innerHTML = pic; else im.textContent = pic;
+        b.appendChild(im);
+      }
+      b.appendChild(el('span', 'ts-half-tx' + (String(item.t).length <= 2 ? ' lg' : ''), item.t));
+      var spk = el('span', 'ts-ospk', _svgSound(13));
+      spk.setAttribute('role', 'button');
+      spk.setAttribute('aria-label', 'اسمع ' + item.t);
+      spk.onclick = function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); hear(item.t); };
+      b.appendChild(spk);
       b.onclick = function () {
         if (b.disabled) return;
         if (side === 'l') {
@@ -291,11 +316,11 @@
         fb.textContent = q.wrong_feedback || 'قربت، جرّب تاني';
         tried = true;
       };
-      if (kind === 'match') { paintMatch(card, q, fb, okAll, miss); host.appendChild(card); card.appendChild(fb); return; }
-      if (kind === 'order') { paintOrder(card, q, fb, okAll, miss); host.appendChild(card); card.appendChild(fb); return; }
       var hearBtn = el('button', 'ts-hear', _svgSound(18) + '<span>اسمع السؤال</span>');
       hearBtn.type = 'button';
       hearBtn.onclick = function () { hear(q.prompt, answerLetter(q)); };
+      if (kind === 'match') { card.appendChild(hearBtn); paintMatch(card, q, fb, okAll, miss); host.appendChild(card); card.appendChild(fb); return; }
+      if (kind === 'order') { card.appendChild(hearBtn); paintOrder(card, q, fb, okAll, miss); host.appendChild(card); card.appendChild(fb); return; }
       card.appendChild(hearBtn);
       var grid = el('div', 'ts-tiles');
       var _nOpt = (q.options || []).length;
