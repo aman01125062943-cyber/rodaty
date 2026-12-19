@@ -44,13 +44,21 @@ function readMap(file) {
   return map;
 }
 
+/* نفس قاعدة Voice.wordKey(): نشيل التشكيل والعلامات اللي مش بتنطق */
+function stripTashkeel(w) {
+  return String(w || '').replace(/[\u064B-\u0652\u0670]/g, '').trim();
+}
+
 const map = readMap(mapFile);
 const entries = Object.keys(map);
-const report = { mapped: entries.length, converted: 0, skipped: 0, missingSrc: [], emptyWord: [], bytes: 0 };
+const report = { mapped: entries.length, converted: 0, skipped: 0, missingSrc: [], emptyWord: [], duplicateWord: [], bytes: 0 };
+const seen = {};
 
 for (const key of entries) {
-  const word = String(map[key] || '').trim();
+  const word = stripTashkeel(map[key]);
   if (!word) { report.emptyWord.push(key); continue; }
+  if (seen[word]) { report.duplicateWord.push(key + '→' + word); continue; }
+  seen[word] = key;
   const candidates = [key + '.wav', key + '.WAV'].map(f => path.join(src, f));
   const input = candidates.find(f => fs.existsSync(f));
   if (!input) { report.missingSrc.push(key); continue; }
