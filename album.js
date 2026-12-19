@@ -25,7 +25,7 @@
   }
 
   function stepsDone(id) {
-    try { return +(localStorage.getItem('rodaty_steps_' + id) || 0); } catch (e) { return 0; }
+    try { return +((window.stepsGet ? window.stepsGet(id) : localStorage.getItem('rodaty_steps_' + id)) || 0); } catch (e) { return 0; }
   }
 
   function levelProgress() {

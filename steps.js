@@ -1,6 +1,24 @@
 /* عالم حمزة — مكوّن خطوات الدرس (١ اسمع → ٢ اكتب → ٣ العب/كرّر)
    مكوّن واحد لكل الدروس: بيخفي كل خطوة لحد ما الطفل يخلص اللي قبلها. */
 (function () {
+  /* R12b: مفتاح الخطوات لكل طفل — عزل بالمفتاح، مش مسح عند التبديل */
+  window.stepsKey = function (id) {
+    var code = '';
+    try { code = String(JSON.parse(localStorage.getItem('rodaty.srv.cfg') || '{}').kid || '').toUpperCase(); } catch (e) { code = ''; }
+    return code ? ('rodaty_steps_' + code + '__' + id) : ('rodaty_steps_' + id);
+  };
+  window.stepsGet = function (id) {
+    var k = window.stepsKey(id), v = null;
+    try { v = localStorage.getItem(k); } catch (e) { v = null; }
+    if (v === null) {                     /* ترقية: نقل خطوات الطفل الحالي من المفتاح القديم */
+      try {
+        var old = localStorage.getItem('rodaty_steps_' + id);
+        if (old !== null && k !== ('rodaty_steps_' + id)) { localStorage.setItem(k, old); v = old; }
+      } catch (e) {}
+    }
+    return v;
+  };
+
   function el(tag, cls, html) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;

@@ -24,9 +24,8 @@
     try {
       var before = codeNow();
       var after = (c && c.kid) ? String(c.kid).toUpperCase() : '';
-      /* كود مختلف = جهاز لطفل تاني: نمسح كل أثر الطفل اللي قبله */
-      if (before && after && before !== after) clearChild();
-      if (!after && before) clearChild();
+      /* عزل بالمفتاح مش مسح: بيانات كل طفل بتفضل في مفاتيحها،
+         والتبديل مايمسحش بيانات الطفل التاني (R12b). المسح بس عند «خروج ومسح البيانات». */
       localStorage.setItem(CFG, JSON.stringify(c));
     } catch (e) {}
   }

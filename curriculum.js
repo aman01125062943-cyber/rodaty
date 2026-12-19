@@ -1743,8 +1743,8 @@ const CURRICULUM = [
       if (stepGame) stepList.push({ node: stepGame, done: true });
       preLetGames.forEach(function (b) { stepList.push({ node: b, done: true }); });
       stepsWrap = LessonSteps({ steps: stepList,
-        storeKey: 'rodaty_steps_' + ls.id,
-        doneUpTo: (function () { try { return +(localStorage.getItem('rodaty_steps_' + ls.id) || 0); } catch (e) { return 0; } })(),
+        storeKey: (window.stepsKey ? window.stepsKey(ls.id) : ('rodaty_steps_' + ls.id)),
+        doneUpTo: (function () { try { return +((window.stepsGet ? window.stepsGet(ls.id) : localStorage.getItem('rodaty_steps_' + ls.id)) || 0); } catch (e) { return 0; } })(),
         onStep: function (i) {
           if (i === 3 && stepGame && stepGame.__mount) stepGame.__mount();
           var _nd = stepList[i] && stepList[i].node;
