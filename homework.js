@@ -306,6 +306,11 @@
     }
     return s;
   };
+
+  /* مودال «الواجب جاهز» ما يفضلش فوق الشاشة: أي تنقّل بيقفله */
+  window.addEventListener('hashchange', function () {
+    try { Array.prototype.forEach.call(document.querySelectorAll('.hw-out'), function (x) { x.remove(); }); } catch (e) {}
+  });
 })();
 /* ================= شاشة المدير: تختار درس من المكتبة، مفيش كتابة أسماء ================= */
 (function () {
@@ -526,4 +531,9 @@
 
     return s;
   };
+
+  /* مودال «الواجب جاهز» ما يفضلش فوق الشاشة: أي تنقّل بيقفله */
+  window.addEventListener('hashchange', function () {
+    try { Array.prototype.forEach.call(document.querySelectorAll('.hw-out'), function (x) { x.remove(); }); } catch (e) {}
+  });
 })();
