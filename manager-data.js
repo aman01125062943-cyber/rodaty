@@ -135,7 +135,8 @@
     M.sessionRead();
     var cfg = window.MGR_SUPABASE;
     var api = window.MGR_API;
-    if (api && api.url && window.MgrApi) {
+    /* url فاضي = نفس الأصل (relative) — لازم نتقبلها، مش شرط تكون مليانة */
+    if (api && ('url' in api) && window.MgrApi) {
       /* سيرفر حقيقي: بنفحص /api/health الأول. لو مش متاح، اللوحة بتنزل للوضع المحلي
          وبتقول ده بوضوح — مش بنوهم حد إنه متصل. */
       var client = window.MgrApi(api);

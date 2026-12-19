@@ -14,6 +14,7 @@
     { k: 'rooms', t: 'القاعات', e: '🏫', h: '#/rooms' },
     { k: 'plan', t: 'خطة الحضانة', e: '📚', h: '#/plan' },
     { k: 'lessons', t: 'الدروس', e: '📖', h: '#/lessons' },
+    { k: 'hw', t: 'الواجبات', e: '📋', h: '#/hw' },
     { k: 'exams', t: 'الامتحانات', e: '📊', h: '#/exams' },
     { k: 'settings', t: 'الإعدادات', e: '⚙️', h: '#/settings' },
     { k: 'pin', t: 'الرمز', e: '🔑', h: '#/pin', noNav: true }
@@ -219,6 +220,12 @@
     var card = h('div', 'm-auth-card');
     card.appendChild(h('div', 'm-auth-logo', 'عالم حمزة'));
     card.appendChild(h('div', 'm-auth-sub', 'لوحة الحضانة — للمديرة والمعلمات'));
+    /* تحذير الوضع المحلي: قبل أي «الرمز غلط» لازم يبان إن مفيش سيرفر */
+    if (M.mode !== 'api') {
+      var warn = h('div', 'm-auth-warn',
+        '⚠️ مفيش اتصال بالسيرفر — ده وضع محلي تجريبي. الكود والرمز هنا غير اللي على السيرفر.');
+      card.appendChild(warn);
+    }
 
     var role = 'manager';
     var seg = h('div', 'm-seg');
@@ -283,7 +290,9 @@
         M.sessionWrite(s);
         boot();
       }).catch(function (e) {
-        msg.textContent = (e && e.message) || 'مش عارف أدخّلك';
+        var m0 = (e && e.message) || 'مش عارف أدخّلك';
+        if (M.mode !== 'api') m0 = 'مفيش اتصال بالسيرفر (وضع محلي) — ' + m0;
+        msg.textContent = m0;
         goBtn.disabled = false;
       });
     });

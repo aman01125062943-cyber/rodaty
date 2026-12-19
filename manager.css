@@ -303,3 +303,7 @@ select.m-input{ padding-inline-end:8px; }
 .m-pin-card .m-ltr::placeholder{ direction:rtl; letter-spacing:0; font-size:15px; }
 .m-pin-save{ margin-top:14px; }
 .m-pin-reset{ margin:6px 0 10px; padding:10px; border-radius:12px; background:#f7f4ea; }
+
+/* تحذير الوضع المحلي في شاشة الدخول */
+.m-auth-warn{ margin:10px 2px 4px; padding:10px 12px; border-radius:12px; background:#fff3e0; color:#8a5a12;
+  font-size:13px; font-weight:700; line-height:1.5; }
