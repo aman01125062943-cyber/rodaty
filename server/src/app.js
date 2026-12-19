@@ -105,8 +105,10 @@ function makeApp(store) {
   });
 
   /* الستاف: المديرة بس — من غير pin_hash في الرد */
-  app.get('/api/staff', auth, requireRole('manager'), async (req, res) => {
-    const rows = await store.staffOfNursery(req.me.nursery);
+  app.get('/api/staff', auth, requireRole('manager', 'teacher'), async (req, res) => {
+    let rows = await store.staffOfNursery(req.me.nursery);
+    /* المعلمة بتشوف ستاف قاعتها بس — مش كل الحضانة */
+    if (req.me.role === 'teacher') rows = rows.filter(s => s.class_id === req.me.class);
     return res.json({
       staff: rows.map(s => ({ id: s.id, user_id: s.user_id, role: s.role, class_id: s.class_id || null,
         name: s.name || '', has_pin: !!s.pin_hash }))
