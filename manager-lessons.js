@@ -339,6 +339,20 @@
           var msg2 = h('div', 'm-auth-msg');
           box.appendChild(field('القاعة', clsSel));
           box.appendChild(field('تاريخ التسليم', due));
+          /* حقل التاريخ بيبان بصيغة المتصفح (12/19/2026) — بنكتب التاريخ بالعربي تحته */
+          var dueNote = h('div', 'm-empty sm');
+          dueNote.style.cssText = 'font-size:12px;font-weight:700;color:#8A7F6B;margin:-4px 0 8px';
+          function dueText() {
+            try {
+              var d = new Date(due.value + 'T00:00:00');
+              if (isNaN(d.getTime())) { dueNote.textContent = ''; return; }
+              var days = ['الأحد', 'الاتنين', 'التلاتا', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+              var mon = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+              dueNote.textContent = 'التسليم: ' + days[d.getDay()] + ' ' + d.getDate() + ' ' + mon[d.getMonth()];
+            } catch (e) { dueNote.textContent = ''; }
+          }
+          due.addEventListener('change', dueText); dueText();
+          box.appendChild(dueNote);
           box.appendChild(field('النوع', act));
           box.appendChild(btn('عيّني الواجب', 'teal sm', function () {
             if (!clsSel.value) { msg2.textContent = 'اختاري القاعة'; return; }

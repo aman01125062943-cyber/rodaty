@@ -6,6 +6,17 @@
   M.screens = M.screens || {};
   var h = M.h, btn = M.btn, ar = M.ar;
 
+  /* تاريخ مصري مفهوم بدل ISO الخام */
+  function fmtDay(v) {
+    if (!v) return '';
+    try {
+      var d = new Date(v);
+      if (isNaN(d.getTime())) return String(v);
+      var days = ['الأحد', 'الاتنين', 'التلاتا', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+      var mon = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      return days[d.getDay()] + ' ' + d.getDate() + ' ' + mon[d.getMonth()];
+    } catch (e) { return String(v); }
+  }
   var ACT = { read: 'قراءة وترديد', quiz: 'قراءة واختبار', game: 'مع لعبة' };
 
   M.screens.hw = function (main) {
@@ -54,11 +65,11 @@
           byClass[cid].forEach(function (a) {
             var row = h('div', 'm-row');
             row.appendChild(h('div', 'm-row-main',
-              '<b>درس ' + ar((a.lesson_id ? 1 : 1)) + '</b><span>تسليم ' + a.due_date + ' · ' + (ACT[a.activity] || 'قراءة') + '</span>'));
+              '<b>درس ' + ar((a.lesson_id ? 1 : 1)) + '</b><span>تسليم ' + fmtDay(a.due_date) + ' · ' + (ACT[a.activity] || 'قراءة') + '</span>'));
             row.appendChild(btn('مين خلّص', 'ghost sm', function () {
               Promise.resolve(db.assignmentDone(a.id)).then(function (r) {
                 var box = h('div', 'm-card m-done-box');
-                box.appendChild(h('div', 'm-box-t', 'مين خلّص — تسليم ' + a.due_date));
+                box.appendChild(h('div', 'm-box-t', 'مين خلّص — تسليم ' + fmtDay(a.due_date)));
                 (r.children || []).forEach(function (k) {
                   var kr = h('div', 'm-row');
                   var mark = k.done ? '✅ خلّص' : '⏳ لسه';
