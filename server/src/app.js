@@ -637,6 +637,26 @@ function makeApp(store) {
     });
   });
 
+  /* الرئيسية عند الطفل: واجبات النهاردة بعناوينها + اللي خلص — بتوكن كود الطفل */
+  app.get('/api/kid/home', auth, requireRole('parent'), async (req, res) => {
+    const ch = await store.child(req.me.child);
+    if (!ch) return res.status(404).json({ error: 'not_found' });
+    const today = new Date().toISOString().slice(0, 10);
+    const asg = await store.assignments(req.me.nursery, { class_id: ch.class_id, to: today });
+    const all = await store.lessons(req.me.nursery, {});
+    const byId = {};
+    all.forEach(l => { byId[l.id] = l; });
+    const done = await store.doneOf(asg.map(a => a.id));
+    const out = asg.filter(a => byId[a.lesson_id]).map(a => {
+      const l = byId[a.lesson_id];
+      const d = done.filter(x => x.assignment_id === a.id)[0];
+      return { id: a.id, due_date: a.due_date, title: l.title || '', book: l.book, idx: l.idx,
+        level: l.level, activity: a.activity || 'read', video_url: l.video_url || null,
+        done: !!d, score: d && d.score != null ? d.score : null, total: d && d.total != null ? d.total : null };
+    });
+    return res.json({ child: { id: ch.id, name: ch.name, level: ch.level, class_id: ch.class_id }, assignments: out });
+  });
+
   /* الطفل يعلّم إنه خلّص — بتوكن ولي الأمر (كود الطفل) */
   app.post('/api/assignments/:id/done', auth, async (req, res) => {
     if (req.me.role !== 'parent') return forbidden(res, 'parent_only');
