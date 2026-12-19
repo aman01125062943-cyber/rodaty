@@ -904,6 +904,7 @@ var App = (function () {
       case 'welcome': view = (window.KidProfile ? KidProfile.screen(p[1] === 'edit') : Screens.home()); currentTab = 'home'; break;
       case 'duel': view = Screens.duel ? Screens.duel() : Screens.home(); currentTab = 'games'; break;
       case 'quiz': view = Screens.quiz ? Screens.quiz() : Screens.home(); currentTab = 'games'; break;
+      case 'review': view = Screens.review ? Screens.review(p[1]) : Screens.home(); currentTab = 'home'; break;
       case 'videos': view = Screens.videos ? Screens.videos() : Screens.home(); currentTab = 'videos'; break;
       case 'watch': view = Screens.watch ? Screens.watch(p[1]) : Screens.home(); currentTab = 'videos'; break;
       case 'hikayat':
