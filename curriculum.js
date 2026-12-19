@@ -1829,14 +1829,16 @@ const CURRICULUM = [
       /* دروس الأرقام: الكليب متسجّل باسم ar-num-l01 (بحرف l) مش ar-num-01 */
       var _mn = /(?:^|-)num-(\d\d)$/.exec(String(ls.id));
       if (_mn) { lk.push('ar-num-l' + _mn[1], 'dars-ar-num-l' + _mn[1]); }
-      /* حارس خطوة السماع: لو الكليب مخلصش (مكالمة · الصامت في iOS · ملف ناقص)
-         الخطوة تتفتح لوحدها — الطفل مايقفش في أول خطوة ومش بيكمّل الدرس.
-         المدة = مدة الكليب + ٤ ثواني، بسقف ٣٠ ثانية. */
-      var _listenDone = false, _listenGuard = null;
+      /* حارس خطوة السماع — حالتين:
+         ١) الصوت مبدأش فعلاً (مفيش تقدّم في زمن التشغيل خلال ٦ ثواني) → الخطوة تتفتح على طول.
+         ٢) الصوت بدأ وبعدين اتقطع → نستنى مدة الكليب + ٤ ثواني، بسقف ٣٠ ثانية.
+         عشان الصوت لو اتقطع على تليفون حقيقي الطفل مايقفش في أول خطوة. */
+      var _listenDone = false, _listenGuard = null, _listenStart = null;
       function _listenAdvance() {
         if (_listenDone) return;
         _listenDone = true;
         if (_listenGuard) clearTimeout(_listenGuard);
+        if (_listenStart) clearTimeout(_listenStart);
         setTimeout(function () { goStep(1); }, 400);
       }
       function _armListenGuard(ms) {
@@ -1847,11 +1849,26 @@ const CURRICULUM = [
           _listenAdvance();
         }, ms);
       }
+      function _noStart() {
+        if (_listenDone) return;
+        try { console.log('listen_nostart', ls.id, '6s'); } catch (e) {}
+        _listenAdvance();
+      }
       Voice.bind(all, lk, _listenAdvance, function (a) {
-        var dur = (a && isFinite(a.duration) && a.duration > 0) ? a.duration : 26;
-        _armListenGuard(Math.min(30000, dur * 1000 + 4000));
+        var progressed = false;
+        try {
+          a.addEventListener('timeupdate', function () { if (a.currentTime > 0.15) progressed = true; });
+        } catch (e) {}
+        if (_listenStart) clearTimeout(_listenStart);
+        _listenStart = setTimeout(function () {
+          if (_listenDone) return;
+          if (!progressed) { _noStart(); return; }
+          var dur = (a && isFinite(a.duration) && a.duration > 0) ? a.duration : 26;
+          _armListenGuard(Math.min(30000, dur * 1000 + 4000));
+        }, 6000);
       });
-      _armListenGuard(30000);   /* سقف حتى لو الصوت ماشتغلش خالص */
+      /* لو الصوت مابدأش خالص (مفيش playing) — نفس مهلة الست ثواني */
+      _listenStart = setTimeout(_noStart, 6000);
       Voice.loadIndex().then(function (ix) {
         if (!(lk.some(function (k) { return ix[k]; }))) {
           all.style.display = 'none';
