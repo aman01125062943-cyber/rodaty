@@ -36,6 +36,45 @@
     c1.appendChild(row1);
     wrap.appendChild(c1);
 
+    /* ---- وضع الإجازة: فترة + شارة + السماح بالمستوى الأعلى ---- */
+    var cv = h('section', 'm-card');
+    var cvh = h('div', 'm-card-head');
+    cvh.appendChild(h('h2', 'm-h2', '🌴 وضع الإجازة'));
+    var vBadge = h('span', 'm-badge vac', 'إجازة');
+    vBadge.style.cssText = 'display:none;background:#FFF1C9;color:#8A6D1B;border:1px solid #E8CF8A;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800';
+    cvh.appendChild(vBadge);
+    cv.appendChild(cvh);
+    cv.appendChild(h('p', 'm-sub', 'حددي الفترة لو الحضانة في إجازة. الشارة بتظهر للمعلمات والأهل، والواجب اليومي ما بيتطلبش خلالها.'));
+    var vFrom = M.input({ placeholder: 'من تاريخ' }); vFrom.type = 'date';
+    var vTo = M.input({ placeholder: 'إلى تاريخ' }); vTo.type = 'date';
+    cv.appendChild(M.field('من تاريخ', vFrom));
+    cv.appendChild(M.field('إلى تاريخ', vTo));
+    var vAllow = h('label', 'm-check-row');
+    var vCb = h('input', 'm-check'); vCb.type = 'checkbox';
+    vAllow.appendChild(vCb);
+    vAllow.appendChild(h('span', null, 'اسمح بالمستوى الأعلى في الإجازة'));
+    cv.appendChild(vAllow);
+    var vMsg = h('div', 'm-auth-msg');
+    var vRow = h('div', 'm-form');
+    vRow.appendChild(btn('احفظ الإجازة', 'teal', function () {
+      vMsg.textContent = '';
+      db.updateNursery({ vacation_from: vFrom.value || null, vacation_to: vTo.value || null, allow_higher_level: !!vCb.checked })
+        .then(function (n) {
+          M.toast('اتحفظت الإجازة');
+          vBadge.style.display = (n && n.on_vacation) ? '' : 'none';
+        })
+        .catch(function (e) { vMsg.textContent = (e && e.message) || 'مش قادر أحفظ'; });
+    }));
+    vRow.appendChild(btn('شيل الإجازة', 'ghost', function () {
+      vFrom.value = ''; vTo.value = ''; vCb.checked = false;
+      db.updateNursery({ vacation_from: null, vacation_to: null, allow_higher_level: false })
+        .then(function () { M.toast('اتشالت الإجازة'); vBadge.style.display = 'none'; })
+        .catch(function (e) { vMsg.textContent = (e && e.message) || 'مش قادر أشيل'; });
+    }));
+    cv.appendChild(vRow);
+    cv.appendChild(vMsg);
+    wrap.appendChild(cv);
+
     /* ---- أسماء القاعات ---- */
     var c2 = h('section', 'm-card');
     var c2h = h('div', 'm-card-head');
@@ -134,6 +173,14 @@
 
     function fill() {
       db.nursery().then(function (n) {
+        try {
+          if (n) {
+            vFrom.value = n.vacation_from ? String(n.vacation_from).slice(0, 10) : '';
+            vTo.value = n.vacation_to ? String(n.vacation_to).slice(0, 10) : '';
+            vCb.checked = !!n.allow_higher_level;
+            vBadge.style.display = n.on_vacation ? '' : 'none';
+          }
+        } catch (e) {}
         name.value = n.name; code.value = n.code;
       }).catch(M.errBox);
       db.classes().then(function (cs) {
