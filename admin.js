@@ -208,7 +208,7 @@
     var pin = inp({ placeholder: 'رمز السوبر أدمن', type: 'password', inputmode: 'numeric', autocomplete: 'off' });
     var email = inp({ placeholder: 'الإيميل', type: 'email', autocomplete: 'username' });
     var pass = inp({ placeholder: 'كلمة السر', type: 'password', autocomplete: 'current-password' });
-    var remote = A.mode === 'supabase';
+    var remote = (A.mode === 'supabase' || A.mode === 'api');
     if (remote) { card.appendChild(field('الإيميل', email)); card.appendChild(field('كلمة السر', pass)); }
     else card.appendChild(field('الرمز', pin));
     var msg = h('div', 'm-auth-msg');
@@ -240,9 +240,11 @@
 
   function start() {
     A.init();
-    if (A.mode === 'supabase' && A.db._restore) A.db._restore();
-    window.addEventListener('hashchange', render);
-    boot();
+    A.probeApi().then(function () {
+      if (A.db && A.db._restore) A.db._restore();
+      window.addEventListener('hashchange', render);
+      boot();
+    }).catch(function () { window.addEventListener('hashchange', render); boot(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

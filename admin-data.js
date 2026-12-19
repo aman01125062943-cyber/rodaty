@@ -901,11 +901,23 @@
   A.init = function () {
     A.sessionRead();
     var cfg = window.MGR_SUPABASE;
-    if (cfg && cfg.url && cfg.key) { A.db = SupaDB(cfg); A.mode = 'supabase'; }
-    else { A.db = LocalDB(); A.mode = 'local'; }
+    if (cfg && cfg.url && cfg.key) { A.db = SupaDB(cfg); A.mode = 'supabase'; return A.db; }
+    var api = window.MGR_API;
+    if (api && ('url' in api) && A.ApiDB) { A.db = A.ApiDB(api); A.mode = 'api'; return A.db; }
+    A.db = LocalDB(); A.mode = 'local';
     return A.db;
   };
+  /* فحص السيرفر: لو مش متاح بنرجع للمحلي وبنقولها في الهيدر — مش بنوهم حد */
+  A.probeApi = function () {
+    if (A.mode !== 'api' || !A.db || !A.db.probe) return Promise.resolve(A.mode);
+    var fallback = function () { A.db = LocalDB(); A.mode = 'local'; return A.mode; };
+    try {
+      return A.db.probe().then(function (ok) { return ok ? A.mode : fallback(); })
+        .catch(fallback);
+    } catch (e) { return Promise.resolve(fallback()); }
+  };
   A.modeLabel = function () {
+    if (A.mode === 'api') return 'متصل بسيرفر الحضانة';
     return A.mode === 'supabase' ? 'متصل بالسيرفر' : 'وضع محلي (بيانات اللوحة على الجهاز ده)';
   };
 })();
