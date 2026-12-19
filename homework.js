@@ -238,8 +238,16 @@
   var el = App.el;
   App.Screens.homework = function (payload) {
     var hw = payload ? HW.decode(payload) : null;
-    if (!hw) hw = HW.lastHw();
+    var badLink = !!payload && !hw;      /* لينك موجود بس مش مفهوم = «مش موجود»، مش «مفيش محفوظ» */
+    if (!hw && !badLink) hw = HW.lastHw();
     var s = el('section', 'screen hw-screen');
+    if (!hw && badLink) {
+      s.appendChild(el('div', 'hw-top', '<b>الواجب ده مش موجود</b><span>اتأكد إن اللينك كامل، أو اطلبه من المعلمة تاني</span>'));
+      var b1 = el('button', 'btn primary wide', 'ارجع للبيت');
+      b1.onclick = function () { App.go('#/home'); };
+      s.appendChild(b1);
+      return s;
+    }
     if (!hw) {
       s.appendChild(el('div', 'hw-top', '<b>مفيش واجب محفوظ</b><span>افتح لينك الواجب اللي وصلك من الحضانة</span>'));
       var b0 = el('button', 'btn primary wide', 'ارجع للبيت');

@@ -998,7 +998,10 @@ var App = (function () {
     if (!('serviceWorker' in navigator)) return;
     if (location.protocol === 'file:') return;
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').catch(function () {});
+      /* updateViaCache:'none' = المتصفح يسأل عن sw.js نفسه دايمًا، والإصلاح يوصل من أول فتحة */
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        try { reg.update(); } catch (e) {}
+      }).catch(function () {});
     });
     /* لو نسخة جديدة من الـ SW مسكت الصفحة وأحنا لسه في أول ثواني التحميل:
        نعمل refresh واحد عشان المستخدم يشوف النسخة الجديدة من أول فتحة */
