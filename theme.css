@@ -1498,7 +1498,7 @@ body.dars-mode::after{ display:none !important }
 .mic-step .steps-next{ position:fixed; left:10px; right:10px; bottom:88px; z-index:115; margin:0 }
 @supports (bottom: env(safe-area-inset-bottom)){ .mic-step .steps-next{ bottom:calc(88px + env(safe-area-inset-bottom)) } }
 .mic-step .steps-body{ display:flex; flex-direction:column; justify-content:center; flex:1 1 auto }
-.mic-step .steps-lock{ position:fixed; left:10px; right:10px; bottom:72px; z-index:115; margin:0; text-align:center }
+.mic-step .steps-lock{ position:sticky; left:auto; right:auto; bottom:6px; z-index:60; margin:6px auto 0; text-align:center }
 body.dars-mode .letter-page.mic-step > .steps{ padding-bottom:0; min-height:0 }
 
 /* مؤشر الصوت الحي + «اسمع نفسك» — في المساحة اللي كانت فاضية تحت المايك */

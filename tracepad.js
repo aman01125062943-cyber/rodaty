@@ -46,7 +46,7 @@
 
     var ctx = cv.getContext('2d');
     var drawing = false, lastX = 0, lastY = 0, dpr = 1, W = 0, H = 0;
-    var colorIdx = 0, marks = 0;
+    var colorIdx = 0, marks = 0, pts = [];
 
     function guide(g) {
       var size;
@@ -71,13 +71,84 @@
         if (g === 'line-d') { ctx.beginPath(); ctx.moveTo(W * 0.2, H * 0.84); ctx.lineTo(W * 0.8, H * 0.16); ctx.stroke(); }
         if (g === 'circle') { ctx.beginPath(); ctx.arc(W / 2, H / 2, Math.min(W, H) * 0.32, 0, Math.PI * 2); ctx.stroke(); }
       } else if (g) {
+        /* مسار متقطّع: الطفل بيمشي عليه — مش حرف باهت في النص */
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         size = Math.min(W, H) * 0.74;
         ctx.font = '900 ' + size + 'px "Tajawal","Cairo","Noto Naskh Arabic","Segoe UI",sans-serif';
+        ctx.globalAlpha = 0.14;
+        ctx.fillStyle = GUIDE;
         ctx.fillText(g, W / 2, H / 2 + H * 0.03);
+        ctx.globalAlpha = 0.85;
+        ctx.lineWidth = 3;
+        ctx.setLineDash([11, 9]);
+        ctx.strokeStyle = GUIDE;
+        ctx.strokeText(g, W / 2, H / 2 + H * 0.03);
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+        startArrow(g, size);
       }
       ctx.restore();
+    }
+
+    /* نقطة/سهم البداية: أعلى نقطة في الحرف، وناحية اليمين للعربي */
+    function startArrow(g, size) {
+      var px = null, py = null;
+      try {
+        var w = cv.width, h = cv.height;
+        var d = ctx.getImageData(0, 0, w, h).data;
+        outer:
+        for (var y = 0; y < h; y += 2) {
+          for (var x = w - 1; x >= 0; x -= 2) {
+            if (d[(y * w + x) * 4 + 3] > 40) { px = x / dpr; py = y / dpr; break outer; }
+          }
+        }
+      } catch (e) {}
+      if (px == null) { px = W / 2; py = H * 0.22; }
+      ctx.save();
+      ctx.fillStyle = '#16A34A';
+      ctx.beginPath();
+      ctx.arc(px, py, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(px - 7, py + 16); ctx.lineTo(px + 7, py + 16); ctx.lineTo(px, py + 6);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    /* قناع الحرف: بنحكم على مسار الطفل إنه مشي على الحرف فعلاً */
+    var gcv = document.createElement('canvas'), gctx = gcv.getContext('2d'), ink = null;
+    function buildInk() {
+      ink = null;
+      var g = opts.guide;
+      if (!g || String(g).length > 2) return;
+      gcv.width = cv.width; gcv.height = cv.height;
+      gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      gctx.clearRect(0, 0, W, H);
+      var size = Math.min(W, H) * 0.74;
+      gctx.font = '900 ' + size + 'px "Tajawal","Cairo","Noto Naskh Arabic","Segoe UI",sans-serif';
+      gctx.textAlign = 'center'; gctx.textBaseline = 'middle';
+      gctx.fillStyle = '#000';
+      gctx.fillText(g, W / 2, H / 2 + H * 0.03);
+      try { ink = gctx.getImageData(0, 0, gcv.width, gcv.height); } catch (e) { ink = null; }
+    }
+    function nearInk(x, y, r) {
+      if (!ink) return true;
+      var w = ink.width, d = ink.data;
+      var cx = Math.round(x * dpr), cy = Math.round(y * dpr);
+      for (var dy = -r; dy <= r; dy += 3) {
+        var yy = cy + dy; if (yy < 0 || yy >= ink.height) continue;
+        for (var dx = -r; dx <= r; dx += 3) {
+          var xx = cx + dx; if (xx < 0 || xx >= w) continue;
+          if (d[(yy * w + xx) * 4 + 3] > 40) return true;
+        }
+      }
+      return false;
+    }
+    function coverage() {
+      if (!ink || !pts.length) return 1;
+      var r = Math.max(16, Math.round(Math.min(W, H) * 0.10)), hit = 0;
+      for (var i = 0; i < pts.length; i++) if (nearInk(pts[i].x, pts[i].y, r)) hit++;
+      return hit / pts.length;
     }
 
     function redraw() {
@@ -93,6 +164,7 @@
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       redraw();
+      buildInk();
     }
 
     function pos(e) {
@@ -106,6 +178,7 @@
       drawing = true;
       var p = pos(e);
       lastX = p.x; lastY = p.y;
+      pts.push({ x: p.x, y: p.y });
       ctx.strokeStyle = COLORS[colorIdx % COLORS.length];
       ctx.lineWidth = 14;
       ctx.lineCap = 'round';
@@ -128,6 +201,7 @@
       ctx.lineTo(p.x, p.y);
       ctx.stroke();
       lastX = p.x; lastY = p.y;
+      pts.push({ x: p.x, y: p.y });
       marks++;
     }
 
@@ -145,11 +219,13 @@
     cv.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') move(e); });
     cv.addEventListener('pointerup', function (e) { if (e.pointerType === 'mouse') end(e); });
 
-    clear.onclick = function (e) { e.preventDefault(); redraw(); marks = 0; };
+    clear.onclick = function (e) { e.preventDefault(); redraw(); marks = 0; pts = []; };
     colorBtn.onclick = function (e) { e.preventDefault(); colorIdx++; colorBtn.textContent = '🎨 لون'; };
     done.onclick = function (e) {
       e.preventDefault();
-      if (marks < 3) { head.textContent = 'جرّب تكتب أكتر شوية ✍️'; return; }
+      if (marks < 8) { head.textContent = 'امشي بإيدك على الحرف المتقطّع'; return; }
+      var cov = coverage();
+      if (cov < 0.55) { head.textContent = 'قرّب إيدك من المسار المتقطّع ومشي عليه (' + Math.round(cov * 100) + '٪ على المسار)'; return; }
       if (window.Sound) Sound.sfx.pop();
       if (window.App && App.addStars) App.addStars(1);
       if (window.Praise) Praise.show();
@@ -157,7 +233,11 @@
       if (opts.onDone) setTimeout(function () { opts.onDone(); }, 900);
     };
 
-    setTimeout(setup, 30);
+    setTimeout(function () {
+      setup();
+      /* الكارت كان بيفتح مقصوص من فوق لو الصفحة متسكرولنها */
+      try { wrap.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { try { wrap.scrollIntoView(); } catch (e2) {} }
+    }, 30);
     window.addEventListener('resize', function () { setTimeout(setup, 60); });
     return wrap;
   }
