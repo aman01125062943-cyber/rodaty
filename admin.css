@@ -1,0 +1,61 @@
+body.mgr-body { background:#FFFBF3; background-image:none; }
+/* لوحة السوبر أدمن — تنسيق
+   نفس لغة لوحة الحضانة (كريمي، كروت، أخضر منتّي)، وزيادات خاصة بالسوبر أدمن. */
+
+.adm-kpis { display:grid; grid-template-columns:repeat(auto-fill,minmax(165px,1fr)); gap:10px; margin:4px 0 16px; }
+.adm-kpi {
+  background:var(--m-paper); border:1.5px solid var(--m-line); border-radius:16px;
+  padding:11px 13px; display:flex; flex-direction:column; gap:1px; min-width:0;
+}
+.adm-kpi-l { font-size:12.5px; font-weight:800; color:var(--m-muted); }
+.adm-kpi-v { font-size:22px; font-weight:900; color:var(--m-ink); line-height:1.25; }
+.adm-kpi-h { font-size:11.5px; color:var(--m-muted); }
+.adm-kpi.ok { border-color:#BBE6C8; background:#F4FFF7; }
+.adm-kpi.ok .adm-kpi-v { color:var(--m-green); }
+.adm-kpi.teal { border-color:#BFE9E2; background:#F2FFFC; }
+.adm-kpi.teal .adm-kpi-v { color:var(--m-teal); }
+.adm-kpi.warn { border-color:#F6DDB8; background:#FFF9EF; }
+.adm-kpi.warn .adm-kpi-v { color:var(--m-amber); }
+.adm-kpi.bad { border-color:#F3C9C4; background:#FFF6F5; }
+.adm-kpi.bad .adm-kpi-v { color:var(--m-red); }
+
+.adm-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+@media (max-width: 900px) { .adm-grid { grid-template-columns:1fr; } }
+.adm-wide { grid-column:1 / -1; }
+
+.m-card { background:var(--m-paper); border:1.5px solid var(--m-line); border-radius:var(--m-r); padding:16px 18px; min-width:0; }
+.m-nav { flex-wrap:wrap; row-gap:4px; }
+
+.adm-fgrid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:6px; }
+@media (max-width: 640px) { .adm-fgrid { grid-template-columns:1fr; } }
+.adm-form { border:1.5px dashed var(--m-line-2); border-radius:16px; padding:14px; margin-bottom:16px; background:#FFFCF4; }
+
+.adm-note {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  background:var(--m-teal-soft); border-radius:14px; padding:10px 14px; font-size:13.5px; margin-bottom:14px;
+}
+.adm-note .m-btn { margin-inline-start:auto; }
+
+.adm-preview { background:var(--m-soft); border-radius:14px; padding:10px 14px; margin:10px 0; font-size:13.5px; }
+.adm-preview div { display:flex; justify-content:space-between; gap:12px; padding:3px 0; color:#5F5142; }
+.adm-preview .adm-net { border-top:1.5px dashed var(--m-line-2); margin-top:6px; padding-top:7px; font-weight:900; color:var(--m-ink); font-size:15px; }
+
+.adm-consent {
+  background:#FFF9EE; border:1.5px dashed var(--m-line-2); border-radius:14px;
+  padding:14px 16px; font-size:14px; line-height:2; color:var(--m-ink);
+}
+.adm-list { margin:6px 0 0; padding-inline-start:20px; font-size:14px; line-height:2.1; color:#4A3B22; }
+
+.adm-table-wrap { overflow-x:auto; margin-top:6px; }
+.adm-sum {
+  margin-top:10px; padding:10px 14px; border-radius:14px; background:var(--m-soft);
+  font-size:13.5px; color:#4A3B22; font-weight:800;
+}
+.adm-box { max-width:460px; }
+.adm-box .m-field { margin-bottom:10px; }
+
+/* جداول السوبر أدمن على الموبايل: نفس سلوك لوحة الحضانة (كارت لكل صف) */
+@media (max-width: 760px) {
+  .adm-table-wrap .m-table thead { display:none; }
+}
+.m-narrow { margin-inline:auto; }
