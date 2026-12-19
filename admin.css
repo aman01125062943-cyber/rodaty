@@ -58,3 +58,4 @@ body.mgr-body { background:#FFFBF3; background-image:none; }
 @media (max-width: 760px) {
   .adm-table-wrap .m-table thead { display:none; }
 }
+.m-narrow { margin-inline:auto; }
