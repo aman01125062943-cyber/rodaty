@@ -338,3 +338,9 @@ select.m-input{ padding-inline-end:8px; }
 /* M3 على كل المقاسات: زرار المديرة ≥ ٤٤px */
 .m-btn, .m-icon, .m-tab, .m-code-btn, .m-chip{ min-height: 44px; }
 .m-main button{ min-height: 44px; }
+/* M3 (كل المقاسات): الزرار الصغير في اللوحة ما ينزلش تحت ٤٤px */
+.m-btn, .m-btn.sm, .m-icon, .m-tab, .m-code-btn, .m-chip{
+  min-height: 44px !important;
+  height: auto !important;
+  padding-block: 9px !important;
+}
