@@ -84,7 +84,7 @@
     },
     {
       id: 'kg1-ar-let-15', letter: 'ر', name: 'رَاء', order: 14,
-      emoji: '🍎', color: 'coral', word: 'رُمَّان', wordEmoji: '🍎',
+      emoji: '🍎', color: 'coral', word: 'رُمَّان', wordEmoji: '',
       pos: { first: { w: 'رُمَّان' }, middle: { w: 'قِرْد' }, last: { w: 'بَحْر' } },
       findChoices: ['ز', 'د', 'و'],
       say: { l: 'ar-kg1-l15', w: 'ar-kg1-w15', p: 'ar-kg1-p15' },
