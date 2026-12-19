@@ -40,6 +40,13 @@
   }
 
   App.Screens.parents = function () {
+    /* البوابة أول حاجة: مقفولة = مفيش أي حاجة من لوحة الأهل على الشاشة
+       (كانت الشاشات اللي فوق البوابة بتحط محتواها برضه، فالطفل كان بيغيّر المستوى من غير ما يحل) */
+    if (window.ParentGate && ParentGate.isUnlocked && !ParentGate.isUnlocked() && ParentGate.ask) {
+      var gate = el('section', 'screen');
+      gate.appendChild(ParentGate.ask(function () { try { App.go('#/parents'); } catch (e) {} }));
+      return gate;
+    }
     var s = inner.apply(App.Screens, arguments);
     try {
       if (window.ParentGate && !ParentGate.isUnlocked()) return s;
