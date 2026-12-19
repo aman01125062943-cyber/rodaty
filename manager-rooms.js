@@ -44,12 +44,13 @@
       box.appendChild(M.field('المستوى', level));
       var row = h('div', 'm-box-b');
       row.appendChild(btn('أضيفي', 'teal', function () {
+        var self = this; if (self && self.disabled) return; if (self) self.disabled = true;
         db.createClass({ name: name.value, level: level.value }).then(function (c) {
           ov.remove();
           M.state.classId = c.id;
           M.toast('اتعملت قاعة «' + c.name + '»');
           load();
-        }).catch(M.errBox);
+        }).catch(function (e) { if (self) self.disabled = false; M.errBox(e); });
       }));
       row.appendChild(btn('إلغاء', 'ghost', function () { ov.remove(); }));
       box.appendChild(row);
@@ -198,6 +199,7 @@
         tForm.appendChild(pLessons.el);
         tForm.appendChild(pAssign.el);
         tForm.appendChild(btn('ضيفي معلمة', 'teal sm', function () {
+          var self = this; if (self && self.disabled) return; if (self) self.disabled = true;
           db.addTeacher({ class_id: c.id, name: tName.value, phone: tPhone.value, pin: tPin.value || '0000',
             permissions: { add_lessons: !!pLessons.cb.checked, assign: !!pAssign.cb.checked } })
             .then(function (st) {
@@ -205,7 +207,7 @@
               M.toast(st && st.login_code ? ('اتضافت · كود دخولها ' + st.login_code) : 'اتضافت');
               load();
             })
-            .catch(M.errBox);
+            .catch(function (e) { if (self) self.disabled = false; M.errBox(e); });
         }));
         tCard.appendChild(tForm);
       }
@@ -231,9 +233,10 @@
       var kLevel = M.select(M.levels().map(function (l) { return { id: l.id, name: l.name }; }), c.level || 'pre');
       kForm.appendChild(kName); kForm.appendChild(kClass); kForm.appendChild(kLevel);
       kForm.appendChild(btn('+ ضيفي طفل', 'teal sm', function () {
+        var self = this; if (self && self.disabled) return; if (self) self.disabled = true;
         db.addChild({ name: kName.value, class_id: kClass.value, level: kLevel.value })
-          .then(function () { kName.value = ''; M.toast('اتضاف'); load(); })
-          .catch(M.errBox);
+          .then(function () { kName.value = ''; if (self) self.disabled = false; M.toast('اتضاف'); load(); })
+          .catch(function (e) { if (self) self.disabled = false; M.errBox(e); });
       }));
       kCard.appendChild(kForm);
       detail.appendChild(kCard);

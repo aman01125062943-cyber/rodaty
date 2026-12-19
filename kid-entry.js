@@ -44,7 +44,14 @@
         KidHW.save({ kid: code });
         if (window.Haptic) Haptic.ok();
         wrap.remove();
-        try { KidHW.refresh().then(function () { App.go('#/home'); }); } catch (e) {}
+        /* بعد ما الواجب يتخزن لازم الشاشة تترسم تاني — من غير كده الكارت مش بيظهر
+           غير لما الطفل يغيّر تاب ويرجع */
+        try {
+          KidHW.refresh().then(function () {
+            App.go('#/home');
+            if (App.render) App.render();
+          });
+        } catch (e) {}
       }).catch(function () {
         go.disabled = false;
         msg.textContent = 'مش قادر أوصل للسيرفر — جرّب تاني';

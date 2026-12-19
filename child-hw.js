@@ -55,6 +55,8 @@
         if (r.status !== 200) throw new Error('home_' + r.status);
         saveVac(r.json.vacation || {});
         saveHw(r.json.homework || null);
+        /* الرئيسية مفتوحة؟ نرسمها تاني عشان كارت واجب النهاردة يظهر على طول */
+        try { if (window.App && App.render && (location.hash === '#/home' || location.hash === '')) App.render(); } catch (e) {}
         var all = (r.json.assignments || []).concat(r.json.higher || []);
         cache(all);
         return r.json;

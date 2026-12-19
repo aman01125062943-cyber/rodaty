@@ -37,7 +37,9 @@ test('route بيفشل (جدول ناقص) → 500 JSON والسيرفر لسه 
   const broken = await ctx.call('GET', '/api/kid/home', null, p.token);
   assert.equal(broken.status, 500);
   assert.equal(broken.json.error, 'server');
-  assert.match(String(broken.json.detail), /assignments/);
+  /* مفيش تفاصيل داتابيز بتطلع للعميل — الرسالة عربية عامة، والتفاصيل في اللوج بس */
+  assert.ok(!broken.json.detail, 'مافيش detail في الرد');
+  assert.match(String(broken.json.message || ''), /مشكلة في السيرفر/);
   /* العملية عايشة: طلب تاني عادي بيرد */
   const after = await ctx.call('POST', '/api/parent/login', { code: ctx.kid.code });
   assert.equal(after.status, 200);
@@ -120,5 +122,37 @@ test('دخول الطفل بكوده: 200 + اسمه ومستواه، وكود �
   assert.equal(ok.json.child.class_name, 'ب');
   const bad = await call('POST', '/api/child/login', { code: 'NOPE-1' });
   assert.equal(bad.status, 401);
+  srv.close();
+});
+
+test('امتحان مكرر → ٤٠٩ برسالة عربية، والمستوى بيتبع القاعة', async () => {
+  const http = require('http');
+  const { makeApp } = require('../src/app');
+  const { memoryStore } = require('../src/store');
+  const store = memoryStore();
+  const app = makeApp(store);
+  const srv = http.createServer(app);
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  srv.unref();
+  const base = 'http://127.0.0.1:' + srv.address().port;
+  const call = async (m, p, b, t) => {
+    const r = await fetch(base + p, { method: m,
+      headers: Object.assign({ 'content-type': 'application/json' }, t ? { authorization: 'Bearer ' + t } : {}),
+      body: b ? JSON.stringify(b) : undefined });
+    let j = null; try { j = await r.json(); } catch (e) {}
+    return { status: r.status, json: j };
+  };
+  const n = await store.createNursery({ name: 'حضانة', code: 'EX1' });
+  const u = await store.createUser({ email: 'e@x.com', password: 'pw123456' });
+  await store.addStaff({ user_id: u.id, nursery_id: n.id, role: 'manager', name: 'م' });
+  const cls = await store.createClass({ nursery_id: n.id, name: 'أ', level: 'pre' });
+  const tok = (await call('POST', '/api/login', { email: 'e@x.com', password: 'pw123456' })).json.token;
+  const first = await call('POST', '/api/exams', { day: '2026-12-27', subject: 'ar', level: 'kg1', class_id: cls.id }, tok);
+  assert.equal(first.status, 201);
+  assert.equal(first.json.exam.level, 'pre', 'المستوى اتبع القاعة مش الفورم');
+  const dup = await call('POST', '/api/exams', { day: '2026-12-27', subject: 'ar', level: 'kg1', class_id: cls.id }, tok);
+  assert.equal(dup.status, 409);
+  assert.equal(dup.json.error, 'exists');
+  assert.match(dup.json.message, /بالفعل/);
   srv.close();
 });

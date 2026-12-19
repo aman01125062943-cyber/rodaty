@@ -228,18 +228,25 @@ test('دخول ستاف: PIN ٤ أرقام مرفوض · وكود حضانة ت�
   ctx.srv.close();
 });
 
-test('دخول ستاف: ٥ محاولات غلط → 429 في السادسة', async () => {
+test('دخول ستاف: كود الحضانة بيتقفل بعد ١٠ محاولات غلط (قفل قصير مش ١٥ دقيقة)', async () => {
   const ctx = await boot();
   const s = await seed(ctx);
   const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
   const staffList = await ctx.call('GET', '/api/staff', null, m.json.token);
   const teacherRow = staffList.json.staff.find(x => x.role === 'teacher');
   await ctx.call('POST', '/api/staff/' + teacherRow.id + '/pin', { pin: '473829' }, m.json.token);
+  /* ٥ محاولات غلط مش بتقفل — عشان غلطة معلمة ماتقفلش المديرة */
   for (let i = 0; i < 5; i++) {
     const r = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '999999' });
     assert.equal(r.status, 401, 'محاولة ' + (i + 1));
   }
-  const sixth = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '473829' });
+  const still = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '473829' });
+  assert.equal(still.status, 200, 'بعد ٥ غلط لسه بيدخل');
+  /* القفل الحقيقي على كود المعلمة نفسها: ٥ غلط → 429 */
+  ctx.app.locals.pinTries.clear();
+  const teacherCode = (await ctx.call('GET', '/api/staff', null, m.json.token)).json.staff.find(x => x.role === 'teacher').login_code;
+  for (let i = 0; i < 5; i++) await ctx.call('POST', '/api/staff/login', { code: teacherCode, pin: '918273' });
+  const sixth = await ctx.call('POST', '/api/staff/login', { code: teacherCode, pin: '473829' });
   assert.equal(sixth.status, 429);
   /* مسح العدّاد → الرمز الصح بيدخل */
   ctx.app.locals.pinTries.clear();

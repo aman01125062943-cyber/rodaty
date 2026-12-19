@@ -81,11 +81,12 @@ function makeApp(store) {
   const PIN_TRIES = new Map();
   const PIN_MAX = 5;
   const PIN_WINDOW_MS = 15 * 60 * 1000;
-  function pinAllowed(key) {
+  function pinAllowed(key, max, windowMs) {
     const now = Date.now();
+    const lim = max || PIN_MAX;
     const row = PIN_TRIES.get(key);
-    if (!row || now > row.until) { PIN_TRIES.set(key, { n: 1, until: now + PIN_WINDOW_MS }); return true; }
-    if (row.n >= PIN_MAX) return false;
+    if (!row || now > row.until) { PIN_TRIES.set(key, { n: 1, until: now + (windowMs || PIN_WINDOW_MS) }); return true; }
+    if (row.n >= lim) return false;
     row.n += 1;
     return true;
   }
@@ -186,8 +187,10 @@ function makeApp(store) {
     }
 
     /* ٢) كود الحضانة (الطريقة القديمة) — حد محاولات لكل IP+كود */
+    /* مسار كود الحضانة مش منسوب لحساب معيّن، فالقفل هنا قصير (٦٠ ثانية) وبعد ١٠ محاولات
+       عشان غلطة معلمة ماتقفلش المديرة ١٥ دقيقة. القفل الحقيقي على حساب المعلمة في المسار فوق. */
     const key = String(req.ip || '') + '|' + code;
-    if (!pinAllowed(key)) return res.status(429).json({ error: 'too_many_attempts' });
+    if (!pinAllowed(key, 10, 60 * 1000)) return res.status(429).json({ error: 'too_many_attempts' });
     if (!/^\d{6}$/.test(pin)) return res.status(401).json({ error: 'bad_credentials' });
     const nursery = await store.nurseryByCode(code);
     if (!nursery) return res.status(401).json({ error: 'bad_credentials', why: 'no_nursery' });
@@ -921,8 +924,18 @@ function makeApp(store) {
     const b = req.body || {};
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.day || ''))) return res.status(400).json({ error: 'bad_day' });
     if (!SUBJ_ORDER.includes(b.subject)) return res.status(400).json({ error: 'bad_subject' });
-    if (!['pre', 'kg1', 'kg2'].includes(b.level)) return res.status(400).json({ error: 'bad_level' });
-    return res.status(201).json({ exam: await store.addExam({ nursery_id: req.me.nursery, day: b.day, subject: b.subject, level: b.level, note: b.note }) });
+    /* المستوى بيتبع القاعة لو اتبعتت — مش المستوى المختار في الفورم */
+    let level = b.level;
+    if (b.class_id) {
+      const cls = (await store.classes(req.me.nursery)).find(c => c.id === b.class_id);
+      if (!cls) return res.status(404).json({ error: 'no_class', message: 'القاعة مش موجودة' });
+      level = cls.level;
+    }
+    if (!['pre', 'kg1', 'kg2'].includes(level)) return res.status(400).json({ error: 'bad_level' });
+    const dup = (await store.exams(req.me.nursery))
+      .some(e => String(e.day || '').slice(0, 10) === b.day && e.subject === b.subject && e.level === level);
+    if (dup) return res.status(409).json({ error: 'exists', message: 'فيه امتحان للمادة دي في اليوم ده بالفعل' });
+    return res.status(201).json({ exam: await store.addExam({ nursery_id: req.me.nursery, day: b.day, subject: b.subject, level: level, note: b.note }) });
   });
 
   app.get('/api/events', auth, async (req, res) => res.json({ events: await store.events(req.me.nursery) }));
@@ -936,7 +949,7 @@ function makeApp(store) {
   app.use((err, req, res, next) => {
     try { console.error('route error ' + req.method + ' ' + req.path + ': ' + ((err && err.stack) || err)); } catch (e) {}
     if (res.headersSent) return next(err);
-    res.status(500).json({ error: 'server', detail: String((err && err.message) || 'error') });
+    res.status(500).json({ error: 'server', message: 'حصلت مشكلة في السيرفر — جرّب تاني' });
   });
   return app;
 }
