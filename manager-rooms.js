@@ -35,6 +35,17 @@ window.noTashkeel = noTashkeel;
     bar.appendChild(h('div', 'm-bar-sp'));
     wrap.appendChild(bar);
 
+    /* J2: توجيه أول مرة — يختفي بعد أول قاعة فيها أطفال */
+    (function firstRun() {
+      var hint = h('div', 'm-hint-first', 'ابدأي بقاعة، بعدين ضيفي أطفالك، وهنطلعلك كود لكل طفل');
+      hint.style.cssText = 'font-size:14px;font-weight:800;color:#0F766E;background:#E6FFFA;border:1.5px solid #14B8A6;border-radius:14px;padding:10px 12px;margin:0 0 10px;text-align:right';
+      wrap.appendChild(hint);
+      setTimeout(function () {
+        var kids = document.querySelectorAll('#m-rooms-detail .m-kidcode').length;
+        if (kids > 0) hint.style.display = 'none';
+      }, 2500);
+    })();
+
     var cols = h('div', 'm-cols');
     var aside = h('div', 'm-aside');
     var list = h('div', 'm-list');
@@ -243,7 +254,10 @@ window.noTashkeel = noTashkeel;
         }));
         tCard.appendChild(tForm);
       }
-      detail.appendChild(tCard);
+      /* قاعة من غير معلمات: كارت الأطفال الأول — ده اللي المديرة محتاجاه */
+      var teachersNow = 0;
+      try { teachersNow = (tList.querySelectorAll('.m-row') || []).length; } catch (e) {}
+      if (!teachersNow) { /* kCard هيتضاف قبل tCard بعد بنائه */ } else detail.appendChild(tCard);
 
       /* ---- الأطفال ---- */
       var kCard = h('section', 'm-card');
@@ -271,7 +285,8 @@ window.noTashkeel = noTashkeel;
           .catch(function (e) { if (self) self.disabled = false; M.errBox(e); });
       }));
       kCard.appendChild(kForm);
-      detail.appendChild(kCard);
+      if (!teachersNow) detail.insertBefore(kCard, tCard);
+      else detail.appendChild(kCard);
 
       /* (٤) هيكل تحميل بدل جدول فاضي ٦ ثواني — المعلمة تشوف إن فيه شغل بيحصل */
       (function skeleton() {

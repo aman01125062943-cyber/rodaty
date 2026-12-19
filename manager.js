@@ -232,11 +232,8 @@
     var bM = btn('مديرة', 'on', function () { role = 'manager'; paint(); });
     var bT = btn('معلمة', '', function () { role = 'teacher'; paint(); });
     seg.appendChild(bM); seg.appendChild(bT);
+    /* J4: تاب «أدمن» اتشال — مفيش باك-إند وراه في البيلد الحالي */
     var bA = null;
-    if (M.mode === 'api') {
-      bA = btn('أدمن', '', function () { role = 'admin'; paint(); });
-      seg.appendChild(bA);
-    }
     card.appendChild(seg);
 
     var code = input({ placeholder: 'كود الحضانة', autocomplete: 'off', inputmode: 'text' });

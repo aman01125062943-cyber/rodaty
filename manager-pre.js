@@ -61,7 +61,7 @@
       var miss = d.rows.filter(function (r) { return !r.ok; });
       var html = '<div style="font-size:22px;font-weight:900;color:#0F766E">' + ar(d.full) + ' من ' + ar(d.total) + '</div>';
       /* الرقم بيعرض اللي بيتقاس فعلاً — مفيش شرط مكتوب ومش محسوب */
-      html += '<div style="font-size:13px;font-weight:700;color:#8A7F6B;margin:4px 0 8px">اللي بيتقاس هنا: هدف · Skill ID · صورة · صوت · لعبتين (٥ شروط). النجوم والمراجعة بيتقاسوا في الاختبار مش هنا.</div>';
+      html += '<div style="font-size:13px;font-weight:700;color:#8A7F6B;margin:4px 0 8px">دروس جاهزة للتعلّم</div>';
       [['goal', 'هدف'], ['skill', 'Skill'], ['img', 'صورة'], ['audio', 'صوت']].forEach(function (c) {
         var n = d.rows.filter(function (r) { return r[c[0]]; }).length;
         html += '<div style="font-size:14px;font-weight:800;color:#3B3226">' + c[1] + ': ' + ar(n) + ' من ' + ar(d.total) + '</div>';
@@ -79,6 +79,8 @@
 
   function place() {
     if (document.getElementById('pre-check')) return;
+    /* J3: مفيش پانل مراجعة على شاشة الدخول */
+    if (document.querySelector('.m-auth') || !document.querySelector('.m-main')) return;
     var host = document.querySelector('.m-grid') || document.querySelector('main') || document.body;
     var firstCard = host.querySelector('.m-card');
     var c = card();
