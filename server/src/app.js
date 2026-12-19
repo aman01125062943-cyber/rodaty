@@ -6,6 +6,9 @@ const { hashPassword, checkPassword, sign, verify } = require('./auth');
 
 function forbidden(res, why) { return res.status(403).json({ error: 'forbidden', why: why || null }); }
 
+/* أرقام عربية-هندية في أي نص بيظهر للمستخدم */
+function arNum(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+
 function makeApp(store) {
   const app = express();
   /* ورا Caddy: هوب واحد، عشان req.ip يبقى IP العميل الحقيقي (بيساعد الـrate limit) */
@@ -517,7 +520,7 @@ function makeApp(store) {
     const activity = ['read', 'quiz', 'game'].includes(b.activity) ? b.activity : 'read';
     const made = [];
     for (let i = from; i <= to; i++) {
-      const title = String(b.title || '').trim() ? String(b.title).trim() + ' — ' + (i - from + 1) : (String(b.subject) + ' · درس ' + (i + 1));
+      const title = String(b.title || '').trim() ? String(b.title).trim() + ' — ' + arNum(i - from + 1) : (String(b.subject) + ' · درس ' + arNum(i + 1));
       made.push(await store.addLesson({
         nursery_id: req.me.nursery, level: b.level, subject: String(b.subject).trim(), book: String(b.book).trim(),
         idx: i, title: title, body: { questions: [] }, hidden: false, position: i, activity: activity,
