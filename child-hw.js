@@ -69,13 +69,19 @@
     if (!c) return Promise.resolve(null);
     if (c.kid) {
       return api('/api/parent/login', { method: 'POST', body: { code: c.kid } }).then(function (r) {
-        if (r.status !== 200 || !r.json.token) throw new Error('bad_code');
+        if (r.status === 401 || r.status === 404 || (r.status !== 200 && !r.json.token)) {
+          /* R15: الكود نفسه مش موجود — ده مش «مفيش واجب»، ده تحذير أحمر */
+          markStale('bad_code');
+          throw new Error('bad_code');
+        }
+        if (r.status !== 200 || !r.json.token) throw new Error('login_' + r.status);
         saveToken(r.json.token);
         return api('/api/kid/home', { tok: r.json.token });
       }).then(function (r) {
         if (r.status !== 200) throw new Error('home_' + r.status);
         saveVac(r.json.vacation || {});
         saveHw(r.json.homework || null);
+        clearStale();
         try { localStorage.setItem(key('rodaty.srv.fetched'), String(Date.now())); } catch (e) {}
         try { document.dispatchEvent(new CustomEvent('kidhw', { detail: { at: Date.now() } })); } catch (e) {}
         /* الرئيسية مفتوحة؟ نرسمها تاني عشان كارت واجب النهاردة يظهر على طول */
@@ -95,6 +101,15 @@
         cache(list);
         return { child: null, assignments: list };
       });
+  }
+
+  /* أي فشل في التحديث بيوسم الحالة عشان الرئيسية تقول الحقيقة (R13) */
+  function refreshSafe() {
+    return refresh().catch(function (e) {
+      if (String(e && e.message) !== 'bad_code') markStale('net');
+      try { document.dispatchEvent(new CustomEvent('kidhfault', { detail: { reason: String(e && e.message || 'net') } })); } catch (x) {}
+      throw e;
+    });
   }
 
   function markDone(id, score, total) {
@@ -133,7 +148,12 @@
   function cachedResults() { try { return JSON.parse(localStorage.getItem(key('rodaty.srv.res')) || '[]'); } catch (e) { return []; } }
 
   function fetched() { try { return !!localStorage.getItem(key('rodaty.srv.fetched')); } catch (e) { return false; } }
-  window.KidHW = { cfg: cfg, save: saveCfg, refresh: refresh, cached: cached, hw: hw, key: key, clearChild: clearChild, code: codeNow, fetched: fetched, markDone: markDone, vac: vac,
+  /* R13/R15: آخر محاولة تحديث فشلت ليه؟ (bad_code = الكود مش موجود · net = الشبكة/السيرفر) */
+  var STALE = 'rodaty.srv.stale';
+  function markStale(reason) { try { localStorage.setItem(key(STALE), JSON.stringify({ reason: reason, at: Date.now() })); } catch (e) {} }
+  function clearStale() { try { localStorage.removeItem(key(STALE)); } catch (e) {} }
+  function stale() { try { return JSON.parse(localStorage.getItem(key(STALE)) || 'null'); } catch (e) { return null; } }
+  window.KidHW = { cfg: cfg, save: saveCfg, refresh: refreshSafe, stale: stale, markStale: markStale, clearStale: clearStale, cached: cached, hw: hw, key: key, clearChild: clearChild, code: codeNow, fetched: fetched, markDone: markDone, vac: vac,
     reportScore: reportScore, results: results, cachedResults: cachedResults, base: BASE };
 
   /* ---------- كارت «واجب النهاردة» فوق الرئيسية ---------- */
@@ -208,12 +228,15 @@
 
   /* أول تحميل: نجيب الواجب في الخلفية */
   function refreshWithWarning(retry) {
-    return refresh().catch(function () {
-      if (window.ApiError) ApiError.show('مش قادر أجيب واجب النهاردة — اتأكد من النت وجرّب تاني',
+    return refreshSafe().catch(function (e) {
+      var bad = String(e && e.message) === 'bad_code';
+      var text = bad ? 'الكود ده مش موجود — اتأكد من الكود أو كلّم المعلمة'
+                     : 'مش قادر أجيب آخر تحديث — جرّب تاني';
+      if (window.ApiError) ApiError.show(text,
         retry === false ? null : function () { refreshWithWarning(false).then(function () { render(); }); });
       throw new Error('refresh_failed');
     });
   }
   try { refreshWithWarning().catch(function () {}); } catch (e) {}
-  if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(function () { try { refresh().catch(function () {}); } catch (e) {} }, 800);
+  if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(function () { try { refreshSafe().catch(function () {}); } catch (e) {} }, 800);
 })();
