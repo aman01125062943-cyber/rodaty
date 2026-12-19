@@ -125,10 +125,10 @@ main{max-width:640px;margin:0 auto;padding:14px 12px 0}
 .gh-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* ===== خط الحروف والأرقام: عربي صحيح وعلامات في مكانها ===== */
-@font-face{font-family:'HubAmiri';src:url('assets/fonts/Amiri-400.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'HubAmiri';src:url('assets/fonts/Amiri-700.woff2') format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:'HubPlex';src:url('assets/fonts/IBMPlexSansArabic-700.woff2') format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:'HubPlex';src:url('assets/fonts/IBMPlexSansArabic-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'HubAmiri';src:url('assets/fonts/Amiri-400.woff2?v=2b9e53bf') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'HubAmiri';src:url('assets/fonts/Amiri-700.woff2?v=3f11477c') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'HubPlex';src:url('assets/fonts/IBMPlexSansArabic-700.woff2?v=e822687d') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'HubPlex';src:url('assets/fonts/IBMPlexSansArabic-400.woff2?v=5ed71500') format('woff2');font-weight:400;font-display:swap}
 /* الحروف في Amiri عشان العلامات تقعد في مكانها، والأرقام في Plex أوضح للقراءة */
 .play-ask b,.balloon{font-family:'HubAmiri','Segoe UI',Tahoma,sans-serif}
 .play-top .p-round,.play-top .p-score,.result-card .r-line,.gh-lesson .l-num,.gh-unit .u-sub,.gh-lesson .l-meta{
