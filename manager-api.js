@@ -8,6 +8,8 @@
 
   var MSG = {
     bad_credentials: 'الكود أو الرمز غلط',
+    no_nursery: 'كود الحضانة غلط — اتأكدي من الكود',
+    offline: 'السيرفر مش متاح دلوقتي — اتأكدي من النت',
     bad_code: 'كود الحضانة غلط',
     bad_pin: 'الرمز لازم ٦ أرقام',
     too_many_attempts: 'محاولات كتير — استني ١٥ دقيقة',
@@ -83,7 +85,8 @@
           var json = null;
           try { json = txt ? JSON.parse(txt) : null; } catch (e) { json = null; }
           if (!res.ok) {
-            var code = (json && (json.error || json.why)) || ('http_' + res.status);
+            /* الأخطاء: كود الحضانة غلط / الرمز غلط / السيرفر مش متاح — كل واحدة برسالة */
+            var code = (json && (json.why || json.error)) || ('http_' + res.status);
             if (res.status === 401 && token) { setToken(null); M.sessionWrite(null); M.expired = true; }
             throw fail(code);
           }
@@ -111,7 +114,8 @@
         : call('POST', '/api/staff/login', { code: String(o.code || '').trim().toUpperCase(), pin: String(o.pin || '').trim() });
       return p.then(function (r) {
         setToken(r.token, !!o.remember);
-        var s = { role: r.role, nursery_id: r.nursery, class_id: r.class_id || null, name: r.name || '', at: Date.now() };
+        var s = { role: r.role, nursery_id: r.nursery, class_id: r.class_id || null, name: r.name || '',
+          perms: r.perms || {}, at: Date.now() };
         M.sessionWrite(s);
         return s;
       });
@@ -190,7 +194,8 @@
       if (!name) return Promise.reject(fail('bad_name', 'اكتبي اسم المعلمة'));
       if (!/^\d{6}$/.test(pin)) return Promise.reject(fail('bad_pin', 'رمز الدخول لازم ٦ أرقام'));
       return call('POST', '/api/staff', {
-        name: name, role: 'teacher', class_id: (o && o.class_id) || null, pin: pin
+        name: name, role: 'teacher', class_id: (o && o.class_id) || null, pin: pin,
+        permissions: (o && o.permissions) || {}
       }).then(function (r) { return r.staff; });
     };
     db.removeTeacher = function (id) {
@@ -283,6 +288,34 @@
     };
     db.deleteLesson = function (id) {
       return call('DELETE', '/api/lessons/' + encodeURIComponent(id)).then(function () { return true; });
+    };
+
+    /* ---------- الواجبات ---------- */
+    db.assignments = function (f) {
+      var q = [];
+      if (f && f.class_id) q.push('class_id=' + encodeURIComponent(f.class_id));
+      if (f && f.from) q.push('from=' + encodeURIComponent(f.from));
+      if (f && f.to) q.push('to=' + encodeURIComponent(f.to));
+      return call('GET', '/api/assignments' + (q.length ? '?' + q.join('&') : ''))
+        .then(function (r) { return r.assignments || []; });
+    };
+    db.assign = function (o) {
+      return call('POST', '/api/assignments', {
+        lesson_id: o.lesson_id, class_id: o.class_id, due_date: o.due_date, activity: o.activity || 'read'
+      }).then(function (r) { return r.assignment; });
+    };
+    db.deleteAssignment = function (id) {
+      return call('DELETE', '/api/assignments/' + encodeURIComponent(id)).then(function () { return true; });
+    };
+    db.assignmentDone = function (id) {
+      return call('GET', '/api/assignments/' + encodeURIComponent(id) + '/done').then(function (r) { return r; });
+    };
+    db.bulkLessons = function (o) {
+      return call('POST', '/api/lessons/bulk', o || {}).then(function (r) { return r; });
+    };
+    db.setStaffPerms = function (id, perms) {
+      return call('PATCH', '/api/staff/' + encodeURIComponent(id) + '/permissions', perms || {})
+        .then(function (r) { return r.staff; });
     };
 
     /* ---------- النتائج ---------- */

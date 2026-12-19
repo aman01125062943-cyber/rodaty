@@ -100,7 +100,7 @@ function makeApp(store) {
     if (!pinAllowed(key)) return res.status(429).json({ error: 'too_many_attempts' });
     if (!/^\d{6}$/.test(pin)) return res.status(401).json({ error: 'bad_credentials' });
     const nursery = await store.nurseryByCode(code);
-    if (!nursery) return res.status(401).json({ error: 'bad_credentials' });
+    if (!nursery) return res.status(401).json({ error: 'bad_credentials', why: 'no_nursery' });
     const rows = await store.staffOfNursery(nursery.id);
     let hit = null;
     for (const s of rows) {
@@ -108,7 +108,7 @@ function makeApp(store) {
       const [salt, hash] = s.pin_hash.split(':');
       try { if (checkPassword(pin, salt, hash)) { hit = s; break; } } catch (e) { /* هاش تالف → تجاهل */ }
     }
-    if (!hit) return res.status(401).json({ error: 'bad_credentials' });
+    if (!hit) return res.status(401).json({ error: 'bad_credentials', why: 'bad_pin' });
     pinClear(key);
     return res.json({
       token: sign({ sub: hit.user_id, role: hit.role, nursery: hit.nursery_id, class: hit.class_id || null, name: hit.name || '', perms: hit.permissions || {} }),

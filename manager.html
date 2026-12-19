@@ -21,7 +21,7 @@ window.MGR_SUPABASE = { url: 'https://xxxx.supabase.co', key: 'sb_publishable_..
 <script>window.MGR_SUPABASE = null;</script>
 <!-- سيرفر الحضانة الحقيقي. اللوحة بتفحص /api/health الأول: لو مش متاح بترجع
      للوضع المحلي وبتقول ده في الهيدر (مش بتوهم إنها متصلة). -->
-<script>window.MGR_API = { url: 'https://nursery.187-127-85-232.sslip.io' };</script>
+<script>window.MGR_API = { url: 'http://127.0.0.1:3050' };</script>
 
 <!-- محتوى المنهج: نفس الملفات اللي التطبيق بيقرا منها، عشان الخطة تبقى من نفس المكتبة -->
 <script src="data.js?v=702"></script>
@@ -44,13 +44,13 @@ window.MGR_SUPABASE = { url: 'https://xxxx.supabase.co', key: 'sb_publishable_..
 
 <!-- اللوحة نفسها: بيانات ← تخزين ← شل ← شاشات (الشل لازم قبلها: الشاشات بتاخد منه h/btn) -->
 <script src="manager-data.js?v=3"></script>
-<script src="manager-local.js?v=3"></script>
-<script src="manager-api.js?v=3"></script>
+<script src="manager-local.js?v=4"></script>
+<script src="manager-api.js?v=5"></script>
 <script src="manager-supabase.js?v=1"></script>
 <script src="manager.js?v=5"></script>
 <script src="manager-pin.js?v=1"></script>
-<script src="manager-lessons.js?v=3"></script>
-<script src="manager-rooms.js?v=2"></script>
+<script src="manager-lessons.js?v=4"></script>
+<script src="manager-rooms.js?v=3"></script>
 <script src="manager-plan.js?v=2"></script>
 <script src="manager-exams.js?v=3"></script>
 <script src="manager-settings.js?v=5"></script>
