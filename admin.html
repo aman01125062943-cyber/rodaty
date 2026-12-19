@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F766E">
+<meta name="robots" content="noindex,nofollow">
+<title>السوبر أدمن — عالم حمزة</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="style.css?v=523">
+<link rel="stylesheet" href="theme.css?v=523">
+<link rel="stylesheet" href="manager.css?v=6">
+<link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body class="mgr-body">
+<div id="adm-root"></div>
+
+<!-- إعدادات السيرفر: نفس فكرة لوحة الحضانة.
+     لو حطينا مشروع سوبابيز هنا، اللوحة بتحوّل عليه لوحدها. السكيما في admin-schema.sql.
+window.MGR_SUPABASE = { url: 'https://xxxx.supabase.co', key: 'sb_publishable_...' };
+-->
+<script>window.MGR_SUPABASE = null;</script>
+
+<!-- أدوات مشتركة (M.uid / M.err / M.ar) — نفس ملف لوحة الحضانة، مش نسخة تانية -->
+<script src="manager-data.js?v=1"></script>
+
+<!-- اللوحة -->
+<script src="admin-data.js?v=1"></script>
+<script src="admin.js?v=1"></script>
+<script src="admin-screens.js?v=1"></script>
+</body>
+</html>
