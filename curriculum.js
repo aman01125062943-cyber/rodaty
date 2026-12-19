@@ -2605,7 +2605,7 @@ const CURRICULUM = [
     var a = el('button', 'who ' + (state.color || 'coral'));
     a.type = 'button';
     a.innerHTML = '<span class="who-av">' + (state.avatar || '\uD83E\uDD81') + '</span>' +
-      '<span class="who-txt"><b>' + (state.name || 'بَطَل') + '</b><i>تبديل الطفل</i></span>' +
+      '<span class="who-txt"><b>' + (state.name || 'بَطَل') + '</b><i>تغيير الطفل</i></span>' +
       '<span class="who-stars">⭐ ' + arNum(state.stars || 0) + '</span>' +
       '<span class="who-sw">\u21C4</span>';
     a.onclick = function () { if (window.Sound) Sound.sfx.tap(); picker('switch'); };

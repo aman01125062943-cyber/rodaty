@@ -80,6 +80,16 @@
 
   function ask(force) {
     if (!force && (name() || get(ASKED_KEY) === '1')) return;
+    /* طفل متسجل على الجهاز: اسمه في البروفايل — مفيش سؤال تاني عن الاسم */
+    try {
+      if (!force && window.App && App.profiles) {
+        var list = App.profiles() || [];
+        if (list.length) {
+          var cur = list.filter(function (p) { return p.id === (App.currentProfileId && App.currentProfileId()); })[0] || list[0];
+          if (cur && cur.name) { set(NAME_KEY, cur.name); set(ASKED_KEY, '1'); return; }
+        }
+      }
+    } catch (e) {}
     style();
     if (document.getElementById('stu-ov')) return;
     var ov = document.createElement('div');
