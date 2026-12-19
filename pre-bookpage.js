@@ -107,6 +107,48 @@
     return c;
   }
 
+
+  /* نجوم لكل خطوة + خطوة أخيرة فيها النجوم وزر الدرس الجاي */
+  function hookStars(wrap, bookId, idx, count) {
+    if (!wrap || wrap.__starHooked) return;
+    wrap.__starHooked = true;
+    var earned = {};
+    var orig = wrap.__complete;
+    wrap.__complete = function (i) {
+      var first = !earned[i];
+      if (typeof orig === 'function') orig(i);
+      if (first && i >= 0 && i < count) {
+        earned[i] = true;
+        try { if (window.App && App.addStars) App.addStars(1); } catch (e) {}
+        var dots = [].slice.call(wrap.querySelectorAll('.step-dot'));
+        if (dots[i]) { dots[i].classList.add('is-star'); dots[i].setAttribute('title', 'نجمة'); }
+      }
+      if (i >= count - 1) finish(wrap, bookId, idx, Object.keys(earned).length);
+    };
+  }
+
+  function finish(wrap, bookId, idx, n) {
+    if (wrap.querySelector('[data-finish]')) return;
+    var box = document.createElement('div');
+    box.setAttribute('data-finish', '1');
+    box.style.cssText = 'margin:10px 0 4px;padding:12px;border-radius:16px;background:#FFFDF8;border:1.5px solid #E8C15A;text-align:center';
+    var t = document.createElement('div');
+    t.textContent = 'نجومك في الدرس: ' + ar(n);
+    t.style.cssText = 'font-size:15px;font-weight:900;color:#3B3226;margin-bottom:6px';
+    box.appendChild(t);
+    var st = document.createElement('div');
+    st.textContent = new Array(Math.max(n, 0) + 1).join('★');
+    st.style.cssText = 'font-size:26px;color:#E8C15A;letter-spacing:2px;margin-bottom:8px;min-height:26px';
+    box.appendChild(st);
+    var nx = document.createElement('button');
+    nx.type = 'button';
+    nx.className = 'btn teal wide';
+    nx.textContent = 'الدرس الجاي ←';
+    nx.onclick = function () { location.hash = '#/dars/' + bookId + '/' + (idx + 1); };
+    box.appendChild(nx);
+    wrap.appendChild(box);
+  }
+
   function renumber(body) {
     var cards = [].slice.call(body.querySelectorAll('.step-card'));
     cards.forEach(function (c, i) {
@@ -143,6 +185,8 @@
       body.insertBefore(bp, cards[cards.length - 1]);
     }
     renumber(body);
+    var wrap = document.querySelector('.steps');
+    if (wrap) hookStars(wrap, m[1], +m[2], body.querySelectorAll('.step-card').length);
     try { window.__preBookPage = ls.id; } catch (e) {}
   }
 
