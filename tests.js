@@ -111,12 +111,16 @@
       '.ts-tile.c2{background:#FFEDEA;border-color:#F5C2BC}',
       '.ts-tile.ok{background:#DCFCE7;border-color:#86EFAC;color:#166534}',
       '.ts-tile.try{opacity:.45}',
-      '.ts-ospk{position:absolute;top:5px;left:5px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center;font-size:14px;border:1px solid rgba(0,0,0,.06)}',
+      '.ts-ospk{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;border:1px solid rgba(0,0,0,.07);opacity:.85}',
+      '.ts-ospk svg{width:13px;height:13px}',
+      '.ts-tile{padding-top:30px!important}',
       '.ts-cel{background:linear-gradient(180deg,#FFF9EE,#FFFDF8);border:1.5px solid #EFE6D6;border-radius:20px;padding:14px 12px;text-align:center}',
       '.ts-cel img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #F5D48A;background:#FFF}',
       '.ts-cel .h{font-size:23px;font-weight:800;color:#0F766E;margin:8px 0 2px}',
       '.ts-cel .s{font-size:14px;color:#6B7F76;margin-bottom:6px}',
-      '.ts-cel .stars{font-size:30px;letter-spacing:4px;margin:4px 0 8px}'
+      '.ts-cel .stars{font-size:30px;letter-spacing:4px;margin:4px 0 8px;display:flex;justify-content:center;gap:4px}',
+      '.ts-cel .stars svg{fill:#F5B301;stroke:#C98A00;stroke-width:1.4}',
+      '.ts-cel .stars .off svg{fill:none;stroke:#D8CDBB;stroke-width:1.4}',
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -307,7 +311,9 @@
           if (/^\s*<svg/i.test(String(pic))) im.innerHTML = pic; else im.textContent = pic;
           b.appendChild(im);
         }
-        var tx = el('span', 'ts-tile-tx' + (String(label).length > 3 ? ' sm' : ''), label);
+        var _L = String(label).length;
+        var tx = el('span', 'ts-tile-tx' + (_L > 3 ? ' sm' : ''), label);
+        tx.style.fontSize = (_L <= 2 ? 44 : _L <= 5 ? 30 : _L <= 8 ? 24 : 18) + 'px';
         b.appendChild(tx);
         var spk = el('span', 'ts-ospk', (window.SVGI ? SVGI('sound', 13) : '🔊'));
         spk.setAttribute('role', 'button');
@@ -348,7 +354,7 @@
         var h = String(hash || '');
         var dm = /^#\/dars\/([^\/]+)\/(\d+)/.exec(h);
         var tm = /^#\/test\/(.+)$/.exec(h);
-        var C = window.CURRICULUM || [];
+        var C = window.CURRICULUM || (typeof CURRICULUM !== 'undefined' ? CURRICULUM : []) || [];
         for (var a = 0; a < C.length; a++) {
           var subs = C[a].subjects || [];
           for (var b = 0; b < subs.length; b++) {
@@ -376,14 +382,22 @@
       try { kid = (window.KidProfile && KidProfile.get && KidProfile.get()) || {}; } catch (e) {}
       var nm = kid.name || 'بطل';
       var pic = kid.img || 'img/hamza.png';
-      var stars = qs.length ? Math.max(1, Math.round((firstTry / qs.length) * 5)) : 5;
+      var ratio = qs.length ? (firstTry / qs.length) : 1;
+      var full = ratio >= 1, mid = ratio >= 0.5 && ratio < 1;
+      var filled = full ? 5 : (mid ? Math.max(1, Math.round(ratio * 5)) : 0);
+      var head = full ? ('برافو يا ' + nm + '!') : (mid ? ('حلو يا ' + nm + '!') : ('تعالى نجرب تاني يا ' + nm));
+      var sub = full ? 'كله صح من أول مرة' : (mid ? ('فاضل شوية — ' + ar(firstTry) + ' من ' + ar(qs.length) + ' من أول مرة') : 'محاولة تانية وتبقى أحسن');
+      var starHtml = '';
+      for (var si = 0; si < 5; si++) {
+        var one = window.SVGI ? SVGI('star', 26) : '★';
+        starHtml += (si < filled) ? one : ('<span class="off">' + one + '</span>');
+      }
       var cel = el('div', 'ts-cel');
       cel.innerHTML =
         '<img src="' + pic + '" alt="">' +
-        '<div class="h">برافو يا ' + nm + '!</div>' +
-        '<div class="s">خلّصت النشاط كله — ' + ar(firstTry) + ' من ' + ar(qs.length) + ' من أول مرة</div>' +
-        '<div class="stars">' + (window.SVGI ? new Array(stars + 1).join(SVGI('star', 26)) : new Array(stars + 1).join('★')) +
-        (window.SVGI ? new Array(6 - stars).join('<span style="opacity:.28">' + SVGI('star', 26) + '</span>') : new Array(6 - stars).join('☆')) + '</div>';
+        '<div class="h">' + head + '</div>' +
+        '<div class="s">' + sub + '</div>' +
+        (filled ? ('<div class="stars">' + starHtml + '</div>') : '');
       host.appendChild(cel);
       /* صوت الاحتفال: كليب جاهز لو موجود، وإلا صوت الجهاز */
       try {
