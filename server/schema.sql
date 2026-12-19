@@ -84,3 +84,40 @@ create table if not exists results (
 create index if not exists results_class_idx on results(class_id, subject);
 create index if not exists children_class_idx on children(class_id);
 create index if not exists plan_key_idx on plan_items(nursery_id, level, subject, position);
+
+-- ---------- إضافات من طريقة شغل الحضانة الحقيقية ----------
+-- واجب يومي: صف = مادة، عمود = قاعة، ونص حر + اسم الكتاب
+create table if not exists homework (
+  id uuid primary key default gen_random_uuid(),
+  nursery_id uuid not null references nurseries(id) on delete cascade,
+  class_id uuid not null references classes(id) on delete cascade,
+  day date not null,
+  subject text not null check (subject in ('ar','ma','en','re')),
+  body text not null default '',
+  book text,
+  created_at timestamptz not null default now(),
+  unique (class_id, day, subject)
+);
+create index if not exists homework_day_idx on homework(nursery_id, day);
+
+-- جدول الامتحانات: تاريخ + مادة + مرحلة
+create table if not exists exams (
+  id uuid primary key default gen_random_uuid(),
+  nursery_id uuid not null references nurseries(id) on delete cascade,
+  day date not null,
+  subject text not null check (subject in ('ar','ma','en','re')),
+  level text not null check (level in ('pre','kg1','kg2')),
+  note text,
+  created_at timestamptz not null default now(),
+  unique (nursery_id, day, subject, level)
+);
+
+-- مناسبات وحفلات
+create table if not exists events (
+  id uuid primary key default gen_random_uuid(),
+  nursery_id uuid not null references nurseries(id) on delete cascade,
+  day date not null,
+  level text check (level in ('pre','kg1','kg2')),
+  title text not null,
+  created_at timestamptz not null default now()
+);
