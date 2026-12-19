@@ -11,6 +11,7 @@ async function boot() {
   const app = makeApp(store);
   const srv = http.createServer(app);
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  srv.unref();   /* لو اختبار فشل قبل close، العملية تقفل ومتعلّقش */
   const base = 'http://127.0.0.1:' + srv.address().port;
   const call = async (method, path, body, token) => {
     const res = await fetch(base + path, {
@@ -105,5 +106,47 @@ test('من غير توكن → 401', async () => {
   const ctx = await boot();
   const r = await ctx.call('GET', '/api/classes');
   assert.equal(r.status, 401);
+  ctx.srv.close();
+});
+
+test('الواجب: المديرة تكتب لكل قاعة، والمعلمة لقاعتها بس', async () => {
+  const ctx = await boot(); const s = await seed(ctx);
+  const m = (await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' })).json;
+  const t = (await ctx.call('POST', '/api/login', { email: 't1@x.com', password: 'pw123456' })).json;
+  const okM = await ctx.call('PUT', '/api/homework', { day: '2026-12-20', class_id: s.c1.id, subject: 'ar', body: 'مواضع الحروف في الكراسة', book: 'كراسة التدريبات' }, m.token);
+  const badT = await ctx.call('PUT', '/api/homework', { day: '2026-12-20', class_id: s.c2.id, subject: 'ar', body: 'x' }, t.token);
+  const okT = await ctx.call('PUT', '/api/homework', { day: '2026-12-20', class_id: s.c1.id, subject: 'ma', body: '+ في الكتاب' }, t.token);
+  assert.equal(okM.status, 200);
+  assert.equal(badT.status, 403);
+  assert.equal(okT.status, 200);
+  ctx.srv.close();
+});
+
+test('رسالة الأهل بتتولد من البيانات: قاعة قاعة والمواد الأربعة واسم الكتاب', async () => {
+  const ctx = await boot(); const s = await seed(ctx);
+  const m = (await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' })).json;
+  await ctx.call('PUT', '/api/homework', { day: '2026-12-20', class_id: s.c1.id, subject: 'ar', body: 'إملاء خمس كلمات على التنوين بالكسر', book: 'مذكرة العربي' }, m.token);
+  await ctx.call('PUT', '/api/homework', { day: '2026-12-20', class_id: s.c1.id, subject: 'en', body: 'Apple و ant و Ball' }, m.token);
+  const r = await ctx.call('GET', '/api/homework/message?day=2026-12-20', null, m.token);
+  assert.equal(r.status, 200);
+  assert.match(r.json.text, /قاعة أ/);
+  assert.match(r.json.text, /لغة عربية: إملاء خمس كلمات على التنوين بالكسر — مذكرة العربي/);
+  assert.match(r.json.text, /لغة إنجليزية: Apple و ant و Ball/);
+  assert.ok(r.json.text.indexOf('قاعة أ') < r.json.text.indexOf('لغة إنجليزية'), 'المواد بترتيبها جوه القاعة');
+  ctx.srv.close();
+});
+
+test('ولي الأمر يقرا واجب قاعة ولاده بس · والامتحانات والمناسبات للمديرة بس', async () => {
+  const ctx = await boot(); const s = await seed(ctx);
+  const m = (await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' })).json;
+  await ctx.call('PUT', '/api/homework', { day: '2026-12-20', class_id: s.c2.id, subject: 're', body: 'سورة الهمزة' }, m.token);
+  const p = (await ctx.call('POST', '/api/parent/login', { code: s.ch.code })).json;
+  const ph = await ctx.call('GET', '/api/homework?day=2026-12-20', null, p.token);
+  assert.equal(ph.status, 200);
+  assert.equal(ph.json.items.length, 0);
+  const ex = await ctx.call('POST', '/api/exams', { day: '2026-12-27', subject: 'ar', level: 'kg1' }, p.token);
+  assert.equal(ex.status, 403);
+  const exM = await ctx.call('POST', '/api/exams', { day: '2026-12-27', subject: 'ar', level: 'kg1' }, m.token);
+  assert.equal(exM.status, 201);
   ctx.srv.close();
 });

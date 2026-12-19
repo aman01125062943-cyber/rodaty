@@ -8,7 +8,7 @@ const { hashPassword } = require('./auth');
 function uid() { return crypto.randomUUID(); }
 
 function memoryStore() {
-  const db = { users: [], nurseries: [], staff: [], classes: [], teachers: [], children: [], plan_items: [], results: [] };
+  const db = { users: [], nurseries: [], staff: [], classes: [], teachers: [], children: [], plan_items: [], results: [], homework: [], exams: [], events: [] };
   const api = {
     kind: 'memory',
     db,
@@ -50,7 +50,19 @@ function memoryStore() {
         (!filter.child_id || r.child_id === filter.child_id) &&
         (!filter.subject || r.subject === filter.subject));
     },
-    async addResult(row) { const r = Object.assign({ id: uid(), at: new Date().toISOString(), kind: 'exam' }, row); db.results.push(r); return r; }
+    async addResult(row) { const r = Object.assign({ id: uid(), at: new Date().toISOString(), kind: 'exam' }, row); db.results.push(r); return r; },
+    async homework(nurseryId, day, classId) {
+      return db.homework.filter(h => h.nursery_id === nurseryId && h.day === day && (!classId || h.class_id === classId));
+    },
+    async setHomework(row) {
+      const ex = db.homework.find(h => h.class_id === row.class_id && h.day === row.day && h.subject === row.subject);
+      if (ex) { Object.assign(ex, row); return ex; }
+      const r = Object.assign({ id: uid(), created_at: new Date().toISOString() }, row); db.homework.push(r); return r;
+    },
+    async exams(nurseryId) { return db.exams.filter(e => e.nursery_id === nurseryId).sort((a,b)=>a.day<b.day?-1:1); },
+    async addExam(row) { const r = Object.assign({ id: uid() }, row); db.exams.push(r); return r; },
+    async events(nurseryId) { return db.events.filter(e => e.nursery_id === nurseryId).sort((a,b)=>a.day<b.day?-1:1); },
+    async addEvent(row) { const r = Object.assign({ id: uid() }, row); db.events.push(r); return r; }
   };
   return api;
 }
@@ -86,7 +98,18 @@ function pgStore(pool) {
     results: (f) => q('select * from results where ($1::uuid is null or class_id=$1) and ($2::uuid is null or child_id=$2) order by at desc',
       [f.class_id || null, f.child_id || null]),
     addResult: (row) => q('insert into results(nursery_id,class_id,child_id,subject,kind,score,total) values($1,$2,$3,$4,$5,$6,$7) returning *',
-      [row.nursery_id, row.class_id, row.child_id, row.subject, row.kind || 'exam', row.score, row.total]).then(r => r[0])
+      [row.nursery_id, row.class_id, row.child_id, row.subject, row.kind || 'exam', row.score, row.total]).then(r => r[0]),
+    homework: (nurseryId, day, classId) => q('select * from homework where nursery_id=$1 and day=$2 and ($3::uuid is null or class_id=$3) order by class_id, subject',
+      [nurseryId, day, classId || null]),
+    setHomework: (row) => q(`insert into homework(nursery_id,class_id,day,subject,body,book) values($1,$2,$3,$4,$5,$6)
+      on conflict (class_id,day,subject) do update set body=excluded.body, book=excluded.book returning *`,
+      [row.nursery_id, row.class_id, row.day, row.subject, row.body || '', row.book || null]).then(r => r[0]),
+    exams: (nurseryId) => q('select * from exams where nursery_id=$1 order by day, level, subject', [nurseryId]),
+    addExam: (row) => q('insert into exams(nursery_id,day,subject,level,note) values($1,$2,$3,$4,$5) returning *',
+      [row.nursery_id, row.day, row.subject, row.level, row.note || null]).then(r => r[0]),
+    events: (nurseryId) => q('select * from events where nursery_id=$1 order by day', [nurseryId]),
+    addEvent: (row) => q('insert into events(nursery_id,day,level,title) values($1,$2,$3,$4) returning *',
+      [row.nursery_id, row.day, row.level || null, row.title]).then(r => r[0])
   };
 }
 

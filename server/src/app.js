@@ -138,6 +138,81 @@ function makeApp(store) {
     return res.status(201).json({ result: r });
   });
 
+  /* ---------- الواجب اليومي + رسالة الأهل ---------- */
+  const SUBJ = { ar: 'لغة عربية', ma: 'حساب', en: 'لغة إنجليزية', re: 'تربية دينية إسلامية' };
+  const SUBJ_ORDER = ['ar', 'ma', 'en', 're'];
+
+  app.get('/api/homework', auth, async (req, res) => {
+    const day = String(req.query.day || new Date().toISOString().slice(0, 10));
+    if (req.me.role === 'parent') {
+      const c = await store.child(req.me.child);
+      if (!c) return res.status(404).json({ error: 'not_found' });
+      return res.json({ day, items: await store.homework(req.me.nursery, day, c.class_id) });
+    }
+    if (req.me.role === 'teacher') return res.json({ day, items: await store.homework(req.me.nursery, day, req.me.class) });
+    return res.json({ day, items: await store.homework(req.me.nursery, day, req.query.class_id || null) });
+  });
+
+  app.put('/api/homework', auth, requireRole('manager', 'teacher'), async (req, res) => {
+    const b = req.body || {};
+    const day = String(b.day || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return res.status(400).json({ error: 'bad_day' });
+    if (!SUBJ_ORDER.includes(b.subject)) return res.status(400).json({ error: 'bad_subject' });
+    const classId = b.class_id;
+    if (req.me.role === 'teacher' && classId !== req.me.class) return forbidden(res, 'other_class');
+    const cls = (await store.classes(req.me.nursery)).find(c => c.id === classId);
+    if (!cls) return res.status(404).json({ error: 'no_class' });
+    const row = await store.setHomework({
+      nursery_id: req.me.nursery, class_id: classId, day, subject: b.subject,
+      body: String(b.body || ''), book: b.book ? String(b.book) : null
+    });
+    return res.json({ item: row });
+  });
+
+  /* رسالة الأهل: نص جاهز للنسخ على واتساب — بيتولد من البيانات، مش مكتوب بالإيد */
+  app.get('/api/homework/message', auth, requireRole('manager', 'teacher'), async (req, res) => {
+    const day = String(req.query.day || new Date().toISOString().slice(0, 10));
+    const classes = (await store.classes(req.me.nursery))
+      .filter(c => req.me.role === 'manager' || c.id === req.me.class)
+      .sort((a, b) => String(a.name).localeCompare(String(b.name), 'en'));
+    const items = await store.homework(req.me.nursery, day, req.me.role === 'teacher' ? req.me.class : null);
+    const only = req.query.class_id || null;
+    const parts = [];
+    const HEAD = 'واجب يوم ' + day;
+    parts.push(HEAD);
+    classes.forEach(c => {
+      if (only && c.id !== only) return;
+      const mine = items.filter(h => h.class_id === c.id);
+      if (!mine.length) return;
+      parts.push('');
+      parts.push('قاعة ' + c.name + ':');
+      SUBJ_ORDER.forEach(su => {
+        const h = mine.find(x => x.subject === su);
+        if (!h || !String(h.body || '').trim()) return;
+        parts.push('• ' + SUBJ[su] + ': ' + String(h.body).trim() + (h.book ? ' — ' + h.book : ''));
+      });
+    });
+    const text = parts.length > 1 ? parts.join('\n') : (HEAD + '\n' + 'مفيش واجب مسجّل');
+    return res.json({ day, text, per_class: classes.map(c => ({ class_id: c.id, name: c.name })) });
+  });
+
+  /* ---------- الامتحانات والمناسبات ---------- */
+  app.get('/api/exams', auth, async (req, res) => res.json({ exams: await store.exams(req.me.nursery) }));
+  app.post('/api/exams', auth, requireRole('manager'), async (req, res) => {
+    const b = req.body || {};
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.day || ''))) return res.status(400).json({ error: 'bad_day' });
+    if (!SUBJ_ORDER.includes(b.subject)) return res.status(400).json({ error: 'bad_subject' });
+    if (!['pre', 'kg1', 'kg2'].includes(b.level)) return res.status(400).json({ error: 'bad_level' });
+    return res.status(201).json({ exam: await store.addExam({ nursery_id: req.me.nursery, day: b.day, subject: b.subject, level: b.level, note: b.note }) });
+  });
+
+  app.get('/api/events', auth, async (req, res) => res.json({ events: await store.events(req.me.nursery) }));
+  app.post('/api/events', auth, requireRole('manager'), async (req, res) => {
+    const b = req.body || {};
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.day || '')) || !b.title) return res.status(400).json({ error: 'bad_event' });
+    return res.status(201).json({ event: await store.addEvent({ nursery_id: req.me.nursery, day: b.day, level: b.level || null, title: String(b.title) }) });
+  });
+
   app.use((err, req, res, next) => { res.status(500).json({ error: 'server', detail: String(err && err.message) }); });
   return app;
 }
