@@ -1,0 +1,111 @@
+/* عالم حمزة — خطوة «صفحة الكتاب» في دروس التمهيدي.
+   الصفحة مصممة جوّه التطبيق (مفيش سكان كتب — الكتب ليها حقوق نشر):
+   كلمة كبيرة + صورة الدرس + سطر تتبّع + رقم صفحة.
+   لو فيه assets/img/book/<lesson-id>.webp بنستخدمه، وإلا بنستخدم صورة الدرس
+   بنفس التخطيط — الخطوة مابتبانش ناقصة ولا مكسورة. */
+(function () {
+  'use strict';
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+
+  function lessonAt(bookId, idx) {
+    if (typeof CURRICULUM === 'undefined') return null;
+    var pre = CURRICULUM.filter(function (l) { return l.id === 'pre'; })[0];
+    if (!pre) return null;
+    var found = null;
+    (pre.subjects || []).forEach(function (su) {
+      (su.books || []).forEach(function (bk) {
+        if (bk.id !== bookId) return;
+        found = (bk.lessons || [])[+idx] || null;
+      });
+    });
+    return found;
+  }
+
+  /* بديل لما مفيش صورة خالص (دروس السور): رسم مصحف بسيط، مفيش أي نص جوّاه */
+  var MUSHAF = '<svg viewBox="0 0 120 90" width="180" height="135" aria-hidden="true" style="display:block;margin:0 auto">' +
+    '<rect x="12" y="18" width="96" height="60" rx="8" fill="#FFFDF8" stroke="#C9B99A" stroke-width="3"/>' +
+    '<path d="M60 18v60" stroke="#C9B99A" stroke-width="2"/>' +
+    '<path d="M26 34h24M26 44h24M26 54h18" stroke="#E4D8C3" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M70 34h24M70 44h24M70 54h18" stroke="#E4D8C3" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M60 8l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#E8C15A"/></svg>';
+  function tryImg(el, list, i) {
+    if (i >= list.length) {
+      var box = document.createElement('div');
+      box.innerHTML = MUSHAF;
+      el.parentNode.replaceChild(box, el);
+      return;
+    }
+    el.onerror = function () { tryImg(el, list, i + 1); };
+    el.src = list[i];
+  }
+
+  function card(ls, num) {
+    var c = document.createElement('div');
+    c.className = 'step-card step-node book-page';
+    c.setAttribute('data-book-page', ls.id);
+    var h = document.createElement('div');
+    h.className = 'step-h';
+    h.textContent = ar(num) + ') صفحة الكتاب';
+    c.appendChild(h);
+
+    var word = document.createElement('div');
+    word.textContent = String(ls.title || '').replace(/^(حرف|رقم|لون|شكل)\s*/, '');
+    word.style.cssText = 'font-size:34px;font-weight:900;text-align:center;margin:6px 0 4px;color:#3B3226';
+    c.appendChild(word);
+
+    var pic = document.createElement('img');
+    pic.alt = '';
+    pic.style.cssText = 'display:block;width:100%;max-width:230px;margin:0 auto 6px;border-radius:14px;background:#FFFDF8';
+    tryImg(pic, ['assets/img/book/' + ls.id + '.webp', 'assets/img/kg1/' + ls.id + '.webp'], 0);
+    c.appendChild(pic);
+
+    var line = document.createElement('div');
+    line.style.cssText = 'height:56px;border-radius:12px;border:2px dashed #E4D8C3;background:#FFFDF8;margin:4px 0 6px;position:relative';
+    var dot = document.createElement('div');
+    dot.style.cssText = 'position:absolute;left:10px;right:10px;bottom:10px;border-bottom:3px dotted #C9B99A;height:0';
+    line.appendChild(dot);
+    c.appendChild(line);
+
+    var hint = document.createElement('div');
+    hint.textContent = 'امشي بإصبعك على السطر وانت بتقول الكلمة';
+    hint.style.cssText = 'font-size:13px;font-weight:700;color:#8A7F6B;text-align:center';
+    c.appendChild(hint);
+
+    var page = document.createElement('div');
+    page.textContent = 'صفحة ' + ar(num);
+    page.style.cssText = 'font-size:12px;font-weight:800;color:#B9AA8E;text-align:center;margin-top:6px';
+    c.appendChild(page);
+    return c;
+  }
+
+  function renumber(body) {
+    var cards = [].slice.call(body.querySelectorAll('.step-card'));
+    cards.forEach(function (c, i) {
+      var h = c.querySelector('.step-h');
+      if (!h) return;
+      var t = String(h.textContent || '');
+      h.textContent = ar(i + 1) + t.replace(/^[٠-٩0-9]+\s*\)?/, '');
+    });
+  }
+
+  function run() {
+    var m = /^#\/dars\/(pre-[a-z]+)\/(\d+)$/.exec(location.hash || '');
+    if (!m) return;
+    var ls = lessonAt(m[1], m[2]);
+    if (!ls) return;
+    var body = document.querySelector('.steps-body');
+    if (!body) return;
+    if (body.querySelector('[data-book-page="' + ls.id + '"]')) return;
+    var cards = [].slice.call(body.querySelectorAll('.step-card'));
+    if (!cards.length) return;
+    body.insertBefore(card(ls, cards.length), cards[cards.length - 1]);
+    renumber(body);
+    try { window.__preBookPage = ls.id; } catch (e) {}
+  }
+
+  function schedule() { setTimeout(run, 700); setTimeout(run, 1500); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', schedule);
+  else schedule();
+  window.addEventListener('hashchange', schedule);
+})();
