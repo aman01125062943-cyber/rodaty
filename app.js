@@ -940,6 +940,7 @@ var App = (function () {
           } catch (e) {}
         }
         break;
+      case 'lessons': view = Screens.lessonsTab ? Screens.lessonsTab() : Screens.home(); currentTab = 'lessons'; break;
       case 'game': view = Screens.game(p[1]); currentTab = 'games'; break;
       case 'trace': view = Screens.trace(p[1], p[2]); currentTab = 'ar'; break;
       case 'parents': view = Screens.parents(); currentTab = 'parents'; break;
