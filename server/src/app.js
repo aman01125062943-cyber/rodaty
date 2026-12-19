@@ -91,6 +91,14 @@ function makeApp(store) {
     return true;
   }
   function pinClear(key) { PIN_TRIES.delete(key); }
+  /* قفل الحساب على كود الحضانة: ٥ محاولات غلط / ١٥ دقيقة، والمديرة ما تتقفلش */
+  const NUR_MAX = 5, NUR_WINDOW_MS = 15 * 60 * 1000;
+  function nurFails(key) { const r = PIN_TRIES.get(key); return (r && Date.now() <= r.until) ? r.n : 0; }
+  function nurFail(key) {
+    const r = PIN_TRIES.get(key);
+    if (!r || Date.now() > r.until) PIN_TRIES.set(key, { n: 1, until: Date.now() + NUR_WINDOW_MS });
+    else r.n += 1;
+  }
   app.locals.pinTries = PIN_TRIES;
 
   /* ---------- فحص الصحة: من غير توكن ---------- */
@@ -194,6 +202,7 @@ function makeApp(store) {
     if (!/^\d{6}$/.test(pin)) return res.status(401).json({ error: 'bad_credentials' });
     const nursery = await store.nurseryByCode(code);
     if (!nursery) return res.status(401).json({ error: 'bad_credentials', why: 'no_nursery' });
+    const nkey = 'nur|' + nursery.id;
     const rows = await store.staffOfNursery(nursery.id);
     let hit = null;
     for (const s2 of rows) {
@@ -201,7 +210,12 @@ function makeApp(store) {
       const [salt2, hash2] = s2.pin_hash.split(':');
       if (checkPassword(pin, salt2, hash2)) { hit = s2; break; }
     }
-    if (!hit) return res.status(401).json({ error: 'bad_credentials', why: 'bad_pin' });
+    /* البند الأمني: ٥ محاولات غلط على نفس الحضانة = قفل ١٥ دقيقة.
+       المديرة مستثناة (بتدخل عادي) والقفل بيتصفّر مع دخولها. */
+    const isManager = !!(hit && hit.role === 'manager');
+    if (nurFails(nkey) >= NUR_MAX && !isManager) return res.status(429).json({ error: 'locked', why: 'nursery_locked' });
+    if (!hit) { nurFail(nkey); return res.status(401).json({ error: 'bad_credentials', why: 'bad_pin' }); }
+    if (isManager) pinClear(nkey);
     return res.json({
       token: sign({ sub: hit.user_id, role: hit.role, nursery: hit.nursery_id, staff: hit.id, class: hit.class_id || null, name: hit.name || '' }),
       role: hit.role, name: hit.name || '', staff_id: hit.id, class_id: hit.class_id || null, nursery: hit.nursery_id

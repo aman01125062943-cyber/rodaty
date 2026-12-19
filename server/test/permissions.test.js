@@ -235,13 +235,21 @@ test('دخول ستاف: كود الحضانة بيتقفل بعد ١٠ محاو
   const staffList = await ctx.call('GET', '/api/staff', null, m.json.token);
   const teacherRow = staffList.json.staff.find(x => x.role === 'teacher');
   await ctx.call('POST', '/api/staff/' + teacherRow.id + '/pin', { pin: '473829' }, m.json.token);
-  /* ٥ محاولات غلط مش بتقفل — عشان غلطة معلمة ماتقفلش المديرة */
+  /* المديرة ليها PIN كمان (القفل مايمسّهاش) */
+  const mgrRow = staffList.json.staff.find(x => x.role === 'manager');
+  await ctx.call('POST', '/api/staff/' + mgrRow.id + '/pin', { pin: '847291' }, m.json.token);
+  /* القفل بقى على الحساب: ٥ محاولات غلط → ٤٢٩ لمدة ١٥ دقيقة */
   for (let i = 0; i < 5; i++) {
     const r = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '999999' });
     assert.equal(r.status, 401, 'محاولة ' + (i + 1));
   }
+  const locked = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '473829' });
+  assert.equal(locked.status, 429, 'بعد ٥ غلط لازم يقفل');
+  /* المديرة ما تتقفلش — بتدخل عادي والقفل بيتصفّر */
+  const mgr = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '847291' });
+  assert.equal(mgr.status, 200, 'المديرة لازم تدخل حتى والقفل شغال');
   const still = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '473829' });
-  assert.equal(still.status, 200, 'بعد ٥ غلط لسه بيدخل');
+  assert.equal(still.status, 200, 'بعد دخول المديرة القفل اتصفّر');
   /* القفل الحقيقي على كود المعلمة نفسها: ٥ غلط → 429 */
   ctx.app.locals.pinTries.clear();
   const teacherCode = (await ctx.call('GET', '/api/staff', null, m.json.token)).json.staff.find(x => x.role === 'teacher').login_code;
