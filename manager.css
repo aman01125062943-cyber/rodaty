@@ -307,3 +307,34 @@ select.m-input{ padding-inline-end:8px; }
 /* تحذير الوضع المحلي في شاشة الدخول */
 .m-auth-warn{ margin:10px 2px 4px; padding:10px 12px; border-radius:12px; background:#fff3e0; color:#8a5a12;
   font-size:13px; font-weight:700; line-height:1.5; }
+
+/* ===== M1–M6: إصلاحات لوحة المديرة على ٣٩٠/٤٣٠/٧٦٨ ===== */
+@media (max-width: 767px){
+  .m-grid, .m-cols, .m-plan-grid, .m-les-grid, .m-cards, .m-tiles{
+    grid-template-columns: 1fr !important;
+  }
+  .m-card, .m-les, .m-tile{ min-width: 0 !important; }
+  .m-list{
+    flex-direction: row; overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-inline: 12px; gap: 8px;
+  }
+  .m-cls{ min-width: 160px; flex: 0 0 160px; scroll-snap-align: start; }
+  .m-btn, .m-icon, .m-tab, .m-code-btn, .m-chip{ min-height: 44px; }
+  .m-btn.sm{ min-height: 44px; padding-block: 10px; }
+  .m-sub, .m-empty, .m-cls-m, .m-tab, .m-note, .m-auth-sub, .m-auth-msg, .m-hint{ font-size: 12px !important; }
+  .m-main{ padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+}
+@media (min-width: 768px) and (max-width: 1199px){
+  .m-main{ max-width: 680px; margin-inline: auto; }
+}
+
+/* M1 (تاب الدروس): قايمة الدروس عمود واحد على الموبايل */
+@media (max-width: 767px){
+  .m-lessons{ display: flex !important; flex-direction: column !important; }
+  .m-lessons > *{ width: 100% !important; min-width: 0 !important; display: block; }
+  .m-lessons *, .m-card *{ writing-mode: horizontal-tb !important; word-break: normal; overflow-wrap: anywhere; }
+}
+/* M3 على كل المقاسات: زرار المديرة ≥ ٤٤px */
+.m-btn, .m-icon, .m-tab, .m-code-btn, .m-chip{ min-height: 44px; }
+.m-main button{ min-height: 44px; }
