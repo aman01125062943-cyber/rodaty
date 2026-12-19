@@ -431,3 +431,88 @@ test('الدروس: ولي الأمر يشوف مستوى ولاده بس', asyn
   assert.deepEqual(list.json.lessons.map(l => l.level), ['kg1']);
   ctx.srv.close();
 });
+
+test('تغيير الرمز: القديم صح → الجديد شغال، والقديم بيترفض · والقديم الغلط 401', async () => {
+  const ctx = await boot();
+  const s = await seed(ctx);
+  const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
+  const staffList = await ctx.call('GET', '/api/staff', null, m.json.token);
+  const teacherRow = staffList.json.staff.find(x => x.role === 'teacher');
+  await ctx.call('POST', '/api/staff/' + teacherRow.id + '/pin', { pin: '111222' }, m.json.token);
+  const t = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '111222' });
+  assert.equal(t.status, 200);
+  const wrongOld = await ctx.call('POST', '/api/me/pin', { old_pin: '999999', new_pin: '333444' }, t.json.token);
+  assert.equal(wrongOld.status, 401);
+  const short = await ctx.call('POST', '/api/me/pin', { old_pin: '111222', new_pin: '333' }, t.json.token);
+  assert.equal(short.status, 400);
+  const ok = await ctx.call('POST', '/api/me/pin', { old_pin: '111222', new_pin: '333444' }, t.json.token);
+  assert.equal(ok.status, 200);
+  ctx.app.locals.pinTries.clear();
+  const withOld = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '111222' });
+  assert.equal(withOld.status, 401);
+  const withNew = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '333444' });
+  assert.equal(withNew.status, 200);
+  assert.equal(withNew.json.class_id, s.c1.id);
+  ctx.srv.close();
+});
+
+/* ---------- الواجبات ---------- */
+test('الواجبات: المديرة تعيّن لأي قاعة، والمعلمة لقاعتها بس، وولي الأمر يشوف واجب ولاده', async () => {
+  const ctx = await boot();
+  const s = await seed(ctx);
+  const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
+  const t = await ctx.call('POST', '/api/login', { email: 't1@x.com', password: 'pw123456' });
+  const les = await ctx.call('POST', '/api/lessons', LESSON, m.json.token);
+  const lessonId = les.json.lesson.id;
+  const ok = await ctx.call('POST', '/api/assignments', { lesson_id: lessonId, class_id: s.c1.id, due_date: '2026-12-25' }, m.json.token);
+  assert.equal(ok.status, 201);
+  const otherClass = await ctx.call('POST', '/api/assignments', { lesson_id: lessonId, class_id: s.c2.id, due_date: '2026-12-26' }, t.json.token);
+  assert.equal(otherClass.status, 403);
+  const ownClass = await ctx.call('POST', '/api/assignments', { lesson_id: lessonId, class_id: s.c1.id, due_date: '2026-12-27' }, t.json.token);
+  assert.equal(ownClass.status, 201);
+  const badDue = await ctx.call('POST', '/api/assignments', { lesson_id: lessonId, class_id: s.c1.id, due_date: '25-12-2026' }, m.json.token);
+  assert.equal(badDue.status, 400);
+  const pl = await ctx.call('POST', '/api/parent/login', { code: s.ch.code });
+  const forParent = await ctx.call('GET', '/api/assignments', null, pl.json.token);
+  assert.equal(forParent.status, 200);
+  assert.ok(forParent.json.assignments.length >= 1);
+  ctx.srv.close();
+});
+
+test('الواجبات: مين خلّص — الطفل يعلّم، والمديرة تشوف', async () => {
+  const ctx = await boot();
+  const s = await seed(ctx);
+  const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
+  const les = await ctx.call('POST', '/api/lessons', LESSON, m.json.token);
+  const a = await ctx.call('POST', '/api/assignments', { lesson_id: les.json.lesson.id, class_id: s.c1.id, due_date: '2026-12-28' }, m.json.token);
+  const aid = a.json.assignment.id;
+  const pl = await ctx.call('POST', '/api/parent/login', { code: s.ch.code });
+  const mark = await ctx.call('POST', '/api/assignments/' + aid + '/done', null, pl.json.token);
+  assert.equal(mark.status, 200);
+  const view = await ctx.call('GET', '/api/assignments/' + aid + '/done', null, m.json.token);
+  assert.equal(view.status, 200);
+  const me = view.json.children.find(c => c.id === s.ch.id);
+  assert.equal(me.done, true);
+  const other = view.json.children.find(c => c.id !== s.ch.id);
+  assert.ok(!other || other.done === false);
+  ctx.srv.close();
+});
+
+test('محتوى عام: /api/content بكود الحضانة والمستوى — دروس وواجبات من غير أي بيانات شخصية', async () => {
+  const ctx = await boot();
+  const s = await seed(ctx);
+  const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
+  const les = await ctx.call('POST', '/api/lessons', Object.assign({}, LESSON, { video_url: 'https://www.youtube.com/watch?v=abc123' }), m.json.token);
+  /* «واجب النهاردة» = المستحق النهاردة أو اللي فات (مش الجاي) */
+  await ctx.call('POST', '/api/assignments', { lesson_id: les.json.lesson.id, class_id: s.c1.id, due_date: '2026-12-01' }, m.json.token);
+  await ctx.call('POST', '/api/assignments', { lesson_id: les.json.lesson.id, class_id: s.c1.id, due_date: '2027-01-15' }, m.json.token);
+  const pub = await ctx.call('GET', '/api/content?code=NOUR1&level=kg1');
+  assert.equal(pub.status, 200);
+  assert.equal(pub.json.lessons.length, 1);
+  assert.equal(pub.json.lessons[0].video_url, 'https://www.youtube.com/watch?v=abc123');
+  assert.equal(pub.json.assignments.length, 1);
+  assert.equal(pub.json.children, undefined);
+  const bad = await ctx.call('GET', '/api/content?code=NOUR1&level=kg9');
+  assert.equal(bad.status, 400);
+  ctx.srv.close();
+});

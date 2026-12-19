@@ -145,3 +145,26 @@ create index if not exists lessons_level_idx on lessons(level, subject, book, id
 -- دخول المدرسين بكود الحضانة + PIN ٦ أرقام (المدرسين مش عندهم إيميلات).
 -- pin_hash = salt:hash بـscrypt — مفيش PIN صريح في الداتابيز.
 alter table if exists staff add column if not exists pin_hash text;
+
+-- الواجبات: درس معيّن على قاعة بتاريخ تسليم
+create table if not exists assignments (
+  id uuid primary key default gen_random_uuid(),
+  nursery_id uuid not null references nurseries(id) on delete cascade,
+  lesson_id uuid not null references lessons(id) on delete cascade,
+  class_id uuid not null references classes(id) on delete cascade,
+  due_date date not null,
+  created_by uuid,
+  created_at timestamptz not null default now(),
+  unique (lesson_id, class_id, due_date)
+);
+create index if not exists assignments_class_idx on assignments(class_id, due_date);
+
+-- خلص/لسه: صف لكل (واجب، طفل)
+create table if not exists assignment_done (
+  assignment_id uuid not null references assignments(id) on delete cascade,
+  child_id uuid not null references children(id) on delete cascade,
+  done_at timestamptz not null default now(),
+  primary key (assignment_id, child_id)
+);
+
+alter table if exists lessons add column if not exists video_url text;

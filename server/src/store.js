@@ -8,7 +8,7 @@ const { hashPassword } = require('./auth');
 function uid() { return crypto.randomUUID(); }
 
 function memoryStore() {
-  const db = { users: [], nurseries: [], staff: [], classes: [], teachers: [], children: [], plan_items: [], results: [], homework: [], exams: [], events: [], lessons: [] };
+  const db = { users: [], nurseries: [], staff: [], classes: [], teachers: [], children: [], plan_items: [], results: [], homework: [], exams: [], events: [], lessons: [], assignments: [], assignment_done: [] };
   const api = {
     kind: 'memory',
     db,
@@ -120,6 +120,39 @@ function memoryStore() {
       if (ex) { Object.assign(ex, row); return ex; }
       const r = Object.assign({ id: uid(), created_at: new Date().toISOString() }, row); db.homework.push(r); return r;
     },
+    /* ---------- الواجبات ---------- */
+    async assignments(nurseryId, f) {
+      f = f || {};
+      return db.assignments.filter(a => a.nursery_id === nurseryId &&
+        (!f.class_id || a.class_id === f.class_id) &&
+        (!f.lesson_id || a.lesson_id === f.lesson_id) &&
+        (!f.from || a.due_date >= f.from) &&
+        (!f.to || a.due_date <= f.to));
+    },
+    async assignment(id) { return db.assignments.find(a => a.id === id) || null; },
+    async addAssignment(row) {
+      const ex = db.assignments.find(a => a.lesson_id === row.lesson_id && a.class_id === row.class_id && a.due_date === row.due_date);
+      if (ex) return ex;
+      const r = Object.assign({ id: uid(), created_at: new Date().toISOString() }, row);
+      db.assignments.push(r); return r;
+    },
+    async deleteAssignment(id) {
+      const i = db.assignments.findIndex(a => a.id === id);
+      if (i < 0) return false;
+      db.assignments.splice(i, 1);
+      db.assignment_done = db.assignment_done.filter(d => d.assignment_id !== id);
+      return true;
+    },
+    async markDone(assignmentId, childId) {
+      const ex = db.assignment_done.find(d => d.assignment_id === assignmentId && d.child_id === childId);
+      if (ex) return ex;
+      const r = { assignment_id: assignmentId, child_id: childId, done_at: new Date().toISOString() };
+      db.assignment_done.push(r); return r;
+    },
+    async doneOf(assignmentIds) {
+      return db.assignment_done.filter(d => assignmentIds.indexOf(d.assignment_id) >= 0);
+    },
+
     /* ---------- الدروس (المرحلة أ) ---------- */
     async lessons(nurseryId, f) {
       f = f || {};
@@ -212,6 +245,20 @@ function pgStore(pool) {
     exams: (nurseryId) => q('select * from exams where nursery_id=$1 order by day, level, subject', [nurseryId]),
     addExam: (row) => q('insert into exams(nursery_id,day,subject,level,note) values($1,$2,$3,$4,$5) returning *',
       [row.nursery_id, row.day, row.subject, row.level, row.note || null]).then(r => r[0]),
+    assignments: (nurseryId, f) => q(`select * from assignments where nursery_id=$1
+      and ($2::uuid is null or class_id=$2) and ($3::uuid is null or lesson_id=$3)
+      and ($4::date is null or due_date >= $4) and ($5::date is null or due_date <= $5)
+      order by due_date, created_at`,
+      [nurseryId, f.class_id || null, f.lesson_id || null, f.from || null, f.to || null]),
+    assignment: (id) => q('select * from assignments where id=$1', [id]).then(r => r[0] || null),
+    addAssignment: (row) => q(`insert into assignments(nursery_id,lesson_id,class_id,due_date,created_by)
+      values($1,$2,$3,$4,$5)
+      on conflict (lesson_id,class_id,due_date) do update set due_date=excluded.due_date
+      returning *`, [row.nursery_id, row.lesson_id, row.class_id, row.due_date, row.created_by || null]).then(r => r[0]),
+    deleteAssignment: (id) => q('delete from assignments where id=$1 returning id', [id]).then(r => r.length > 0),
+    markDone: (assignmentId, childId) => q(`insert into assignment_done(assignment_id,child_id) values($1,$2)
+      on conflict (assignment_id,child_id) do nothing returning *`, [assignmentId, childId]).then(r => r[0] || { assignment_id: assignmentId, child_id: childId }),
+    doneOf: (ids) => q('select * from assignment_done where assignment_id = any($1::uuid[])', [ids]),
     lessons: (nurseryId, f) => q(`select * from lessons where (nursery_id is null or nursery_id=$1)
       and ($2::text is null or level=$2) and ($3::text is null or subject=$3) and ($4::text is null or book=$4)
       order by level, subject, book, idx`, [nurseryId, f.level || null, f.subject || null, f.book || null]),
