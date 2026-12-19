@@ -371,3 +371,16 @@ select.m-input{ padding-inline-end:8px; }
 .m-tab, .m-tab span{ font-size: 12px !important; }
 /* نص «متصل بالسيرفر» في اللوحة */
 .m-top-sub, .m-status, .m-conn{ font-size: 12px !important; }
+
+/* ===== S1: صف المعلمة على الموبايل — النص مايتعصرش ===== */
+@media (max-width: 767px){
+  .m-row{ flex-wrap: wrap !important; }
+  .m-row-main{ flex: 1 1 100% !important; min-width: 200px !important; }
+  .m-row-main b, .m-row-main span{ white-space: normal; overflow-wrap: anywhere; }
+  .m-row > .m-btn, .m-row > button{ flex: 0 0 auto; }
+}
+/* ===== S2: ليبلز الـnav في سطر واحد ===== */
+.m-tab, .m-tab span{ white-space: nowrap !important; }
+.m-nav{ overflow-x: auto; }
+/* ===== S4: أي لينك/زرار في اللوحة ≥ ٤٤px ===== */
+.m-top a, .m-main a.m-btn, .m-link{ min-height: 44px; display: inline-flex; align-items: center; }
