@@ -1,6 +1,7 @@
 'use strict';
 /* API لوحة الحضانة — الصلاحيات بتتحقق هنا في السيرفر، مش في الشاشة. */
 const express = require('express');
+const crypto = require('crypto');
 const { hashPassword, checkPassword, sign, verify } = require('./auth');
 
 function forbidden(res, why) { return res.status(403).json({ error: 'forbidden', why: why || null }); }
@@ -66,7 +67,7 @@ function makeApp(store) {
     if (!s) return forbidden(res, 'no_staff');
     return res.json({
       token: sign({ sub: u.id, role: s.role, nursery: s.nursery_id, class: s.class_id || null, name: s.name || u.name }),
-      role: s.role, nursery: s.nursery_id, class_id: s.class_id || null
+      role: s.role, nursery: s.nursery_id, class_id: s.class_id || null, name: s.name || u.name || ''
     });
   });
 
@@ -99,7 +100,7 @@ function makeApp(store) {
     pinClear(key);
     return res.json({
       token: sign({ sub: hit.user_id, role: hit.role, nursery: hit.nursery_id, class: hit.class_id || null, name: hit.name || '' }),
-      role: hit.role, nursery: hit.nursery_id, class_id: hit.class_id || null
+      role: hit.role, nursery: hit.nursery_id, class_id: hit.class_id || null, name: hit.name || ''
     });
   });
 
@@ -124,11 +125,47 @@ function makeApp(store) {
     return res.json({ ok: true, staff: s.id });
   });
 
+  /* المديرة تضيف معلمة/مديرة جديدة: عضوية ستاف + PIN ٦ أرقام في خطوة واحدة.
+     المدرسين مش عندهم إيميل، فبنعمل مستخدم داخلي بإيميل مولّد (مش بيتعرض ولا بيتستخدم). */
+  app.post('/api/staff', auth, requireRole('manager'), async (req, res) => {
+    const b = req.body || {};
+    const name = String(b.name || '').trim();
+    if (!name || name.length > 60) return res.status(400).json({ error: 'bad_name' });
+    const role = b.role === 'manager' ? 'manager' : 'teacher';
+    const pin = String(b.pin || '').trim();
+    if (!/^\d{6}$/.test(pin)) return res.status(400).json({ error: 'bad_pin', why: 'six_digits' });
+    let classId = null;
+    if (role === 'teacher') {
+      const cls = (await store.classes(req.me.nursery)).find(c => c.id === b.class_id);
+      if (!cls) return res.status(400).json({ error: 'bad_class' });
+      classId = cls.id;
+    }
+    const user = await store.createUser({
+      email: 'staff-' + crypto.randomUUID() + '@nursery.local',
+      password: crypto.randomUUID(),
+      name
+    });
+    const row = await store.addStaff({ user_id: user.id, nursery_id: req.me.nursery, role, class_id: classId, name });
+    const p = hashPassword(pin);
+    await store.setStaffPin(row.id, p.salt + ':' + p.hash);
+    return res.status(201).json({ staff: { id: row.id, role: row.role, class_id: row.class_id || null, name: row.name || '', has_pin: true } });
+  });
+
+  app.delete('/api/staff/:id', auth, requireRole('manager'), async (req, res) => {
+    const row = await store.staffById(req.params.id);
+    if (!row || row.nursery_id !== req.me.nursery) return res.status(404).json({ error: 'not_found' });
+    if (row.user_id === req.me.sub) return forbidden(res, 'self');
+    await store.removeStaff(row.id);
+    return res.json({ ok: true });
+  });
+
   app.get('/api/me', auth, (req, res) => res.json({ me: req.me }));
 
   /* ---------- القاعات ---------- */
   async function decorateClasses(rows, nurseryId) {
-    const teachers = await store.teachers(nurseryId);
+    const staff = (await store.staffOfNursery(nurseryId)).filter(x => x.role === 'teacher');
+    const legacy = await store.teachers(nurseryId);
+    const teachers = staff.length ? staff : legacy;
     const out = [];
     for (const c of rows) {
       const kids = await store.childrenOfClass(c.id);

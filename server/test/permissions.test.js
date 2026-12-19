@@ -203,6 +203,7 @@ test('دخول ستاف: المديرة تحدد PIN ٦ أرقام، والمع�
   assert.equal(li.status, 200);
   assert.equal(li.json.role, 'teacher');
   assert.equal(li.json.class_id, s.c1.id);
+  assert.equal(li.json.name, 'معلمة أ');
   const cls = await ctx.call('GET', '/api/classes', null, li.json.token);
   assert.equal(cls.status, 200);
   assert.deepEqual(cls.json.classes.map(c => c.id), [s.c1.id]);
@@ -298,5 +299,29 @@ test('الأطفال: المعلمة تعدّل طفل قاعتها · وطفل 
   assert.equal(nur.json.nursery.name, 'حضانة النور ٢');
   const byTeacher = await ctx.call('PATCH', '/api/nursery', { name: 'تغيير' }, t.json.token);
   assert.equal(byTeacher.status, 403);
+  ctx.srv.close();
+});
+
+test('إضافة معلمة من اللوحة: عضوية + PIN في خطوة واحدة، تدخل بيه على قاعتها', async () => {
+  const ctx = await boot();
+  const s = await seed(ctx);
+  const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
+  const add = await ctx.call('POST', '/api/staff', { name: 'أ. سارة', role: 'teacher', class_id: s.c1.id, pin: '445566' }, m.json.token);
+  assert.equal(add.status, 201);
+  assert.equal(add.json.staff.class_id, s.c1.id);
+  assert.equal(add.json.staff.has_pin, true);
+  const li = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '445566' });
+  assert.equal(li.status, 200);
+  assert.equal(li.json.class_id, s.c1.id);
+  const cls = await ctx.call('GET', '/api/classes', null, li.json.token);
+  assert.deepEqual(cls.json.classes.map(c => c.id), [s.c1.id]);
+  /* المعلمة مش بتضيف ستاف */
+  const byTeacher = await ctx.call('POST', '/api/staff', { name: 'أ. نورة', role: 'teacher', class_id: s.c1.id, pin: '778899' }, li.json.token);
+  assert.equal(byTeacher.status, 403);
+  /* المديرة تشيلها → الدخول يبقى 401 */
+  const del = await ctx.call('DELETE', '/api/staff/' + add.json.staff.id, null, m.json.token);
+  assert.equal(del.status, 200);
+  const gone = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '445566' });
+  assert.equal(gone.status, 401);
   ctx.srv.close();
 });

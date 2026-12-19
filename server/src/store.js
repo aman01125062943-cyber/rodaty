@@ -25,6 +25,11 @@ function memoryStore() {
     async nurseryByCode(code) { return db.nurseries.find(n => n.code === code) || null; },
     async staffOfNursery(nurseryId) { return db.staff.filter(s => s.nursery_id === nurseryId); },
     async staffById(id) { return db.staff.find(s => s.id === id) || null; },
+    async removeStaff(id) {
+      const i = db.staff.findIndex(s => s.id === id);
+      if (i < 0) return false;
+      db.staff.splice(i, 1); return true;
+    },
     async setStaffPin(id, pinHash) {
       const s = db.staff.find(x => x.id === id);
       if (!s) return null;
@@ -163,6 +168,7 @@ function pgStore(pool) {
     nurseryByCode: (code) => q('select * from nurseries where code=$1', [code]).then(r => r[0] || null),
     staffOfNursery: (nurseryId) => q('select * from staff where nursery_id=$1', [nurseryId]),
     staffById: (id) => q('select * from staff where id=$1', [id]).then(r => r[0] || null),
+    removeStaff: (id) => q('delete from staff where id=$1 returning id', [id]).then(r => r.length > 0),
     setStaffPin: (id, pinHash) => q('update staff set pin_hash=$2 where id=$1 returning *', [id, pinHash]).then(r => r[0] || null),
     classes: (nurseryId) => q('select * from classes where nursery_id=$1 order by name', [nurseryId]),
     createClass: ({ nursery_id, name, level }) => q('insert into classes(nursery_id,name,level) values($1,$2,$3) returning *', [nursery_id, name, level || 'pre']).then(r => r[0]),
