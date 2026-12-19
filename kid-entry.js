@@ -33,21 +33,32 @@
     go.textContent = 'دخول';
     go.style.cssText = 'width:100%;font-family:inherit;font-size:16px;font-weight:900;background:#0F766E;color:#fff;border:0;' +
       'border-radius:14px;padding:13px;margin-bottom:8px';
+    var busy = false;      /* R9: طلب واحد بس — مفيش POST مكرر */
+    function showError(text) {
+      msg.textContent = text;
+      try { if (window.Warn) { Warn.show({ text: text }); Warn.shake(inp); } } catch (e) {}
+      if (window.Haptic) Haptic.err();
+      if (window.ApiError) { try { ApiError.show(text, function () { go.onclick(); }); } catch (e) {} }
+      go.textContent = 'جرّب تاني';
+    }
     go.onclick = function () {
+      if (busy) return;
       var code = String(inp.value || '').trim().toUpperCase();
       msg.textContent = '';
       if (!code) { msg.textContent = 'اكتب الكود الأول'; if (window.Haptic) Haptic.err(); return; }
+      busy = true;
       go.disabled = true;
       api('/api/child/login', { code: code }).then(function (r) {
+        busy = false;
         go.disabled = false;
-        if (r.status >= 500) {
-          msg.textContent = 'السيرفر مش متاح دلوقتي — جرّب تاني بعد شوية';
-          if (window.Haptic) Haptic.err();
-          if (window.ApiError) ApiError.show('السيرفر مش متاح دلوقتي — جرّب تاني بعد شوية', function () { go.onclick(); });
+        if (r.status >= 500) { showError('السيرفر مش متاح دلوقتي — جرّب تاني بعد شوية'); return; }
+        if (r.status === 429) { showError('محاولات كتير — استنى دقيقة وجرّب تاني'); return; }
+        if (r.status !== 200 || !r.json.token) {
+          /* R9: رسالة واضحة + نفضل على شاشة الإدخال (مفيش رجوع للترحيب) */
+          showError('الكود ده مش موجود — اتأكد من الكود أو كلّم المعلمة');
+          try { inp.focus(); inp.select(); } catch (e) {}
           return;
         }
-        if (r.status === 429) { msg.textContent = 'محاولات كتير — استنى دقيقة وجرّب تاني'; if (window.Haptic) Haptic.err(); return; }
-        if (r.status !== 200 || !r.json.token) { msg.textContent = 'الكود مش صح — اتأكد منه أو كلّم الحضانة'; if (window.Haptic) Haptic.err(); return; }
         KidHW.save({ kid: code });
         if (window.Haptic) Haptic.ok();
         wrap.remove();

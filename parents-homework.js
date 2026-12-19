@@ -26,10 +26,34 @@
       none.style.cssText = 'font-size:13px;color:#8A7F6B;font-weight:700;margin-top:' + (hasText ? '6px' : '0');
       card.appendChild(none);
     }
+    /* خريطة هدف كل درس من المنهج — عشان ولي الأمر يشوف «هيتعلم إيه» */
+    function goalOf(title) {
+      try {
+        if (typeof CURRICULUM === 'undefined') return null;
+        var found = null;
+        CURRICULUM.forEach(function (lv) {
+          (lv.subjects || []).forEach(function (su) {
+            (su.books || []).forEach(function (bk) {
+              (bk.lessons || []).forEach(function (ls) {
+                if (!found && ls && ls.title === title && ls.goal) found = ls.goal;
+              });
+            });
+          });
+        });
+        return found;
+      } catch (e) { return null; }
+    }
     list.forEach(function (a) {
       var row = el('div', 'par-hw-row');
       row.style.cssText = 'display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px dashed #EFE6D6;font-size:14px';
-      row.appendChild(el('span', null, a.title || 'درس'));
+      var cell = el('span', null, a.title || 'درس');
+      var g = goalOf(a.title);
+      if (g) {
+        var sub = el('span', null, 'هيتعلم إيه: ' + g);
+        sub.style.cssText = 'display:block;font-size:12px;font-weight:700;color:#8A7F6B;margin-top:2px;line-height:1.4';
+        cell.appendChild(sub);
+      }
+      row.appendChild(cell);
       var state = a.done
         ? ('خلّص' + (a.score != null && a.total != null ? ' · ' + ar(a.score) + ' من ' + ar(a.total) : ''))
         : 'لسه';

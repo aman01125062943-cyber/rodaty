@@ -173,6 +173,17 @@
     var body = document.querySelector('.steps-body');
     if (!body) return;
     if (body.querySelector('[data-book-page="' + ls.id + '"]')) return;
+    /* R8: هدف الدرس مكتوب قبل ما يبدأ */
+    try {
+      if (ls.goal && !document.querySelector('[data-goal]')) {
+        var g = document.createElement('div');
+        g.setAttribute('data-goal', ls.id);
+        g.style.cssText = 'margin:8px 0 6px;padding:8px 12px;border-radius:14px;background:#FFFDF8;border:1.5px dashed #E4D8C3;font-size:13px;font-weight:800;color:#3B3226;text-align:right;line-height:1.5';
+        g.innerHTML = '<span style="color:#0F766E">هيتعلم إيه: </span>' + ls.goal;
+        var host = document.querySelector('.steps');
+        if (host && host.parentNode) host.parentNode.insertBefore(g, host);
+      }
+    } catch (e) {}
     var wrap = document.querySelector('.steps');
     if (!wrap || !wrap.__addStep) return;
     if (!body.querySelector('[data-word-pic="' + ls.id + '"]')) {
