@@ -120,6 +120,7 @@
         (ax ? '<span class="rv-axis ' + axisKind(ax.match) + '">' + esc(ax.match) + '</span>' : '') + '</div>' +
         '<div class="rv-book">' + esc(L.level) + ' · ' + esc(L.subject) + ' · ' + esc(L.bookName) + ' · ' + esc(L.id) + '</div>' +
         (v.note ? '<div class="rv-note">' + esc(v.note) + '</div>' : '') +
+        (v.by ? '<div class="rv-by">حكم: ' + esc(v.by) + (v.date ? ' · ' + esc(v.date) : '') + (v.round ? ' · ' + esc(v.round) : '') + '</div>' : '') +
         stepHtml(L.id) +
         (qs || '<div class="rv-note">مفيش أسئلة في البنك لهذا الدرس</div>') + '</article>';
     }).join('');

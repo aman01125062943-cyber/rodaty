@@ -54,3 +54,4 @@ html,body{margin:0;background:#FBF5E9;color:var(--rv-ink);font-family:'AppArabic
 .rv-axis.match{color:#0F766E}.rv-axis.add{color:#2563EB}.rv-axis.ministry{color:#7C3AED}.rv-axis.none{color:#B45309}
 
 [hidden]{display:none!important}
+.rv-by{font-size:11.5px;color:#8A7A62;margin:2px 0 6px;font-weight:700}
