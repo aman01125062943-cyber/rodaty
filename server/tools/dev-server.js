@@ -36,6 +36,7 @@ const port = +process.argv[2] || +process.env.PORT || 3050;
   await store.addStaff({ user_id: tu.id, nursery_id: nursery.id, role: 'teacher', class_id: classes[0].id, name: 'أ. منى' });
   const trow = (await store.staffOf(tu.id))[0];
   await store.setStaffPin(trow.id, tp.salt + ':' + tp.hash);
+  await store.setStaffPerms(trow.id, { add_lessons: true, assign: true });
 
   const kids = [
     ['حمزة', 'تسنيم', 'مالك', 'جنى', 'يوسف'],

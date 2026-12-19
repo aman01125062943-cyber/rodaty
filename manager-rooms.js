@@ -121,8 +121,35 @@
         if (!ts.length) tList.appendChild(h('div', 'm-empty sm', 'مفيش معلمة على القاعة دي'));
         ts.forEach(function (t) {
           var r = h('div', 'm-row');
-          r.appendChild(h('div', 'm-row-main', '<b>' + t.name + '</b><span>' + (t.phone || 'من غير رقم') + '</span>'));
+          var permTxt = (t.permissions && (t.permissions.add_lessons || t.permissions.assign))
+            ? [t.permissions.add_lessons ? 'بتضيف دروس' : '', t.permissions.assign ? 'بتعيّن واجب' : ''].filter(Boolean).join(' · ')
+            : 'قراءة بس';
+          r.appendChild(h('div', 'm-row-main', '<b>' + t.name + '</b><span>' + (t.phone || 'من غير رقم') + ' · ' + permTxt + '</span>'));
           if (isMgr) {
+            /* صلاحيات المعلمة: بتضيف دروس؟ بتعيّن واجب؟ */
+            r.appendChild(btn('صلاحيات', 'ghost sm', function () {
+              var box = h('div', 'm-form m-perm-box');
+              function chk(label, on) {
+                var lab = h('label', 'm-check-row');
+                var cb = h('input', 'm-check');
+                cb.type = 'checkbox';
+                cb.checked = !!on;
+                lab.appendChild(cb);
+                lab.appendChild(h('span', null, label));
+                return { el: lab, cb: cb };
+              }
+              var a1 = chk('تقدر تضيف دروس', t.permissions && t.permissions.add_lessons);
+              var a2 = chk('تقدر تعيّن واجب', t.permissions && t.permissions.assign);
+              var msg = h('div', 'm-auth-msg');
+              box.appendChild(a1.el); box.appendChild(a2.el);
+              box.appendChild(btn('احفظ', 'teal sm', function () {
+                db.setStaffPerms(t.id, { add_lessons: !!a1.cb.checked, assign: !!a2.cb.checked })
+                  .then(function () { M.toast('اتحفظت الصلاحيات'); load(); })
+                  .catch(function (e) { msg.textContent = (e && e.message) || 'مش قادر أحفظ'; });
+              }));
+              box.appendChild(msg);
+              r.parentNode.insertBefore(box, r.nextSibling);
+            }));
             /* reset لرمز المعلمة — المديرة بس */
             r.appendChild(btn('رمز جديد', 'ghost sm', function () {
               var box = h('div', 'm-form m-pin-reset');
@@ -153,8 +180,20 @@
         var tPhone = M.input({ placeholder: 'الموبايل (اختياري)', inputmode: 'tel' });
         var tPin = M.input({ placeholder: 'رمز دخولها', inputmode: 'numeric' });
         tForm.appendChild(tName); tForm.appendChild(tPhone); tForm.appendChild(tPin);
+        function pchk(label) {
+          var lab = h('label', 'm-check-row');
+          var cb = h('input', 'm-check');
+          cb.type = 'checkbox';
+          lab.appendChild(cb); lab.appendChild(h('span', null, label));
+          return { el: lab, cb: cb };
+        }
+        var pLessons = pchk('تقدر تضيف دروس');
+        var pAssign = pchk('تقدر تعيّن واجب');
+        tForm.appendChild(pLessons.el);
+        tForm.appendChild(pAssign.el);
         tForm.appendChild(btn('ضيفي معلمة', 'teal sm', function () {
-          db.addTeacher({ class_id: c.id, name: tName.value, phone: tPhone.value, pin: tPin.value || '0000' })
+          db.addTeacher({ class_id: c.id, name: tName.value, phone: tPhone.value, pin: tPin.value || '0000',
+            permissions: { add_lessons: !!pLessons.cb.checked, assign: !!pAssign.cb.checked } })
             .then(function () { tName.value = tPhone.value = tPin.value = ''; M.toast('اتضافت'); load(); })
             .catch(M.errBox);
         }));

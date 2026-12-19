@@ -62,6 +62,9 @@
   M.screens.lessons = function (main) {
     var db = M.db;
     var isManager = M.session && M.session.role === 'manager';
+    var perms = (M.session && M.session.perms) || {};
+    var canAdd = isManager || perms.add_lessons === true;
+    var canAssign = isManager || perms.assign === true;
     var state = { level: M.state.lessonLevel || '', q: '', list: [], busy: false, editId: null, addOpen: false, draft: null };
 
     var wrap = h('div', 'm-screen');
@@ -71,7 +74,7 @@
     bar.appendChild(count);
     bar.appendChild(h('div', 'm-bar-sp'));
     var addBtn = null;
-    if (isManager) {
+    if (canAdd) {
       addBtn = btn('+ درس جديد', 'teal', function () { state.addOpen = !state.addOpen; state.editId = null; state.draft = blank(); paint(); });
       bar.appendChild(addBtn);
     }
@@ -97,7 +100,7 @@
     function blank() {
       return {
         level: state.level || 'kg1', subject: '', book: '', idx: 0, title: '',
-        questions: []
+        activity: 'read', toIdx: 0, questions: []
       };
     }
 
@@ -159,6 +162,26 @@
       var lvlSel = M.select(LEVELS.slice(1), draft.level);
       lvlSel.disabled = !isNew;
       box.appendChild(field('المستوى', lvlSel));
+      /* المدى ونوع النشاط — للدرس الجديد بس */
+      var actSel = null, fromIn = null, toIn = null;
+      if (isNew) {
+        var rangeRow = h('div', 'm-row');
+        fromIn = textInput(draft.idx, 'من درس', 'm-input-num');
+        fromIn.oninput = function () { draft.idx = +fromIn.value || 0; };
+        toIn = textInput(draft.toIdx == null ? draft.idx : draft.toIdx, 'إلى درس', 'm-input-num');
+        toIn.oninput = function () { draft.toIdx = +toIn.value || 0; };
+        rangeRow.appendChild(field('من درس', fromIn));
+        rangeRow.appendChild(field('إلى درس', toIn));
+        box.appendChild(rangeRow);
+        box.appendChild(h('p', 'm-sub', 'لو «إلى» أكبر من «من»، بيتعمل درس لكل واحد في المدى بنفس الإعدادات.'));
+        actSel = M.select([
+          { id: 'read', name: 'قراءة مع ترديد' },
+          { id: 'quiz', name: 'قراءة مع اختبار' },
+          { id: 'game', name: 'مع لعبة' }
+        ], draft.activity || 'read');
+        actSel.onchange = function () { draft.activity = actSel.value; };
+        box.appendChild(field('نوع النشاط', actSel));
+      }
 
       var qsBox = h('div', 'm-lesson-qs');
       box.appendChild(h('div', 'm-lesson-qs-t', 'الأسئلة'));
@@ -230,7 +253,20 @@
           save.disabled = false;
           return;
         }
-        var p = isNew ? db.addLesson(payload) : db.updateLesson(draft.id, { title: payload.title, body: payload.body, idx: payload.idx, subject: payload.subject, book: payload.book });
+        var from = +payload.idx || 0;
+        var to = (draft.toIdx == null) ? from : +draft.toIdx;
+        if (to < from) to = from;
+        var p;
+        if (isNew && to > from) {
+          p = db.bulkLessons({
+            level: payload.level, subject: payload.subject, book: payload.book,
+            from_idx: from, to_idx: to, activity: draft.activity || 'read', title: payload.title
+          });
+        } else if (isNew) {
+          p = db.addLesson(Object.assign({}, payload, { activity: draft.activity || 'read' }));
+        } else {
+          p = db.updateLesson(draft.id, { title: payload.title, body: payload.body, idx: payload.idx, subject: payload.subject, book: payload.book });
+        }
         Promise.resolve(p).then(function () {
           M.toast(isNew ? 'اتضاف الدرس' : 'اتحفظ الدرس');
           state.editId = null; state.addOpen = false;
@@ -277,7 +313,47 @@
         M.levelName(l.level) + ' · ' + (l.subject || '—') + ' · ' + (l.book || '—') +
         ' · درس ' + ar((l.idx || 0) + 1) + ' · ' + ar(l.questions || 0) + ' سؤال' + (l.mine ? ' · بتاعنا' : ' · أساسي'));
       c.appendChild(meta);
-      if (isManager && l.mine) {
+      if (canAssign) {
+        var arow = h('div', 'm-row');
+        arow.appendChild(btn('تعيين كواجب', 'teal sm', function () {
+          var box = h('div', 'm-form m-assign-box');
+          var clsSel = M.select([{ id: '', name: 'اختاري القاعة' }], '');
+          Promise.resolve(db.classes()).then(function (list) {
+            clsSel.innerHTML = '';
+            var ph = h('option', null, 'اختاري القاعة'); ph.value = ''; clsSel.appendChild(ph);
+            (list || []).forEach(function (c) {
+              var o = h('option', null, c.name); o.value = c.id; clsSel.appendChild(o);
+            });
+            if (list && list.length === 1) clsSel.value = list[0].id;
+          });
+          var due = h('input', 'm-input');
+          due.type = 'date';
+          var today = new Date();
+          due.value = today.toISOString().slice(0, 10);
+          var act = M.select([
+            { id: 'read', name: 'قراءة وترديد' },
+            { id: 'quiz', name: 'قراءة واختبار' },
+            { id: 'game', name: 'مع لعبة' }
+          ], l.activity || 'read');
+          var msg2 = h('div', 'm-auth-msg');
+          box.appendChild(field('القاعة', clsSel));
+          box.appendChild(field('تاريخ التسليم', due));
+          box.appendChild(field('النوع', act));
+          box.appendChild(btn('عيّني الواجب', 'teal sm', function () {
+            if (!clsSel.value) { msg2.textContent = 'اختاري القاعة'; return; }
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(due.value)) { msg2.textContent = 'اختاري تاريخ التسليم'; return; }
+            db.assign({ lesson_id: l.id, class_id: clsSel.value, due_date: due.value, activity: act.value })
+              .then(function () {
+                M.toast('اتعيّن الواجب');
+                if (box.parentNode) box.parentNode.removeChild(box);
+              }).catch(function (e) { msg2.textContent = (e && e.message) || 'مش قادر أعيّن'; });
+          }));
+          box.appendChild(msg2);
+          c.appendChild(box);
+        }));
+        c.appendChild(arow);
+      }
+      if (canAdd && l.mine) {
         var row = h('div', 'm-row');
         row.appendChild(btn('تعديل', 'ghost sm', function () {
           state.addOpen = false;

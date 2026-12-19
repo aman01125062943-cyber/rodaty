@@ -127,6 +127,12 @@
     db.me = function () { return S(null); };
     db.remembered = function () { return false; };
     db.changePin = function () { return Promise.reject(M.err('api_only', 'تغيير الرمز محتاج اتصال بالسيرفر')); };
+    db.assignments = function () { return S([]); };
+    db.assign = function () { return Promise.reject(M.err('api_only', 'تعيين واجب محتاج اتصال بالسيرفر')); };
+    db.deleteAssignment = function () { return Promise.reject(M.err('api_only', 'الواجبات محتاجة اتصال بالسيرفر')); };
+    db.assignmentDone = function () { return Promise.reject(M.err('api_only', 'الواجبات محتاجة اتصال بالسيرفر')); };
+    db.bulkLessons = function () { return Promise.reject(M.err('api_only', 'المدى محتاج اتصال بالسيرفر')); };
+    db.setStaffPerms = function () { return Promise.reject(M.err('api_only', 'الصلاحيات محتاجة اتصال بالسيرفر')); };
     db.resetStaffPin = function () { return Promise.reject(M.err('api_only', 'تغيير رمز المعلمة محتاج اتصال بالسيرفر')); };
     db.demoHint = function () {
       var d = load();
