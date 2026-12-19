@@ -299,6 +299,7 @@ select.m-input{ padding-inline-end:8px; }
 .m-check-row{ display:flex; align-items:center; gap:10px; margin:10px 2px 2px; font-size:15px; color:#3a3a3a; cursor:pointer; }
 .m-check-row .m-check{ width:22px; height:22px; accent-color:#0f8f7e; }
 .m-pin-card{ max-width:460px; }
-.m-pin-card .m-ltr{ direction:ltr; text-align:center; letter-spacing:6px; font-size:20px; }
+.m-pin-card .m-ltr{ direction:ltr; text-align:center; letter-spacing:2px; font-size:20px; }
+.m-pin-card .m-ltr::placeholder{ direction:rtl; letter-spacing:0; font-size:15px; }
 .m-pin-save{ margin-top:14px; }
 .m-pin-reset{ margin:6px 0 10px; padding:10px; border-radius:12px; background:#f7f4ea; }
