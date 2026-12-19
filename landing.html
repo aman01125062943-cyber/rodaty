@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F766E">
+<meta name="description" content="عالم حمزة — تعلّم ولعب للأطفال، ولوحة كاملة للحضانة. جرّب 14 يوم مجانًا.">
+<title>عالم حمزة — تعلّم ولعب، ولوحة كاملة لحضانتك</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="style.css?v=523">
+<link rel="stylesheet" href="theme.css?v=523">
+<style>
+  .ld-body{margin:0;min-height:100vh;background:linear-gradient(180deg,#EAF9F5 0%,#FFFFFF 34%,#F7FAF9 100%);
+    font-family:"Tajawal","Cairo","Noto Naskh Arabic","Segoe UI",system-ui,-apple-system,sans-serif;color:#12312C}
+  .ld-wrap{max-width:520px;margin:0 auto;padding:20px 16px calc(30px + env(safe-area-inset-bottom))}
+  .ld-top{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+  .ld-logo{width:44px;height:44px;border-radius:14px;background:var(--teal,#00B39B);color:#fff;display:grid;place-items:center;
+    font-weight:900;font-size:20px;box-shadow:0 8px 18px rgba(0,179,155,.28)}
+  .ld-top b{font-size:18px;font-weight:900}
+  .ld-top span{display:block;font-size:12px;color:#5C7A75;font-weight:600;margin-top:2px}
+  .ld-top .ld-login{margin-inline-start:auto;font-size:13px;font-weight:800;color:var(--teal-d,#007F6F);text-decoration:none;
+    border:1.5px solid #BFE9E0;border-radius:999px;padding:8px 14px;background:#fff}
+  h1{font-size:27px;line-height:1.35;margin:0 0 10px;font-weight:900;letter-spacing:-.3px}
+  h1 em{font-style:normal;color:var(--teal-d,#007F6F)}
+  .ld-sub{margin:0 0 18px;font-size:15px;line-height:1.75;color:#42605B}
+  .ld-cta{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+  .ld-btn{display:block;text-align:center;text-decoration:none;border-radius:15px;font-weight:900;font-size:17px;
+    padding:16px 18px;background:var(--teal,#00B39B);color:#fff;box-shadow:0 8px 0 #009683;transition:transform .12s,box-shadow .12s}
+  .ld-btn:active{transform:translateY(3px);box-shadow:0 5px 0 #009683}
+  .ld-btn.ghost{background:#fff;color:#0C5E54;border:1.5px solid #CBEAE3;box-shadow:0 6px 0 #E4F4F0}
+  .ld-btn small{display:block;font-size:12px;font-weight:700;opacity:.85;margin-top:3px}
+  .ld-price{border:1px solid #CFEDE6;background:#F0FBF8;border-radius:18px;padding:16px;margin-bottom:22px}
+  .ld-price .top{display:flex;align-items:baseline;gap:8px}
+  .ld-price .amount{font-size:30px;font-weight:900;color:var(--teal-d,#007F6F);line-height:1}
+  .ld-price .unit{font-size:13px;font-weight:800;color:#4C6B66}
+  .ld-price .line{font-size:13px;color:#3F5F5A;margin-top:8px;line-height:1.75}
+  .ld-price .line a{color:var(--teal-d,#007F6F);font-weight:800}
+  .ld-price .lock{display:inline-block;margin-top:10px;font-size:12px;font-weight:800;color:#8A5A00;background:#FFF4DC;
+    border:1px solid #F5DEAE;border-radius:999px;padding:5px 11px}
+  .ld-price.is-loading .amount{opacity:.3}
+  h2{font-size:16px;font-weight:900;margin:0 0 12px;color:#1B3E39}
+  .ld-paths{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+  .ld-path{display:block;text-decoration:none;color:inherit;background:#fff;border:1.5px solid #E3EFEC;border-radius:16px;
+    padding:14px;min-height:104px;transition:border-color .15s,transform .12s;box-shadow:0 4px 14px rgba(16,72,64,.05)}
+  .ld-path:active{transform:scale(.985)}
+  .ld-path .ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;margin-bottom:9px;
+    background:#EAF8F5;color:#0C7A69}
+  .ld-path b{display:block;font-size:14.5px;font-weight:900;margin-bottom:4px}
+  .ld-path span{display:block;font-size:12px;color:#5C7A75;line-height:1.6}
+  .ld-path.hi{border-color:#9FE0D3;background:#F4FCFA}
+  .ld-ref{display:none;margin-bottom:14px;padding:10px 14px;border-radius:12px;background:#FFF8E6;border:1px solid #F3DFAE;
+    font-size:13px;font-weight:800;color:#7A5200}
+  .ld-ref.on{display:block}
+  .ld-trust{display:grid;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+  .ld-trust li{font-size:13px;color:#3F5F5A;line-height:1.7;padding-inline-start:24px;position:relative}
+  .ld-trust li::before{content:"✓";position:absolute;inset-inline-start:0;top:0;color:var(--teal,#00B39B);font-weight:900}
+  .ld-foot{border-top:1px solid #E7F1EE;padding-top:16px;display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+  .ld-foot a{color:var(--teal-d,#007F6F);font-weight:800;text-decoration:none}
+  .ld-note{margin:14px 0 0;font-size:11.5px;color:#7A918D;line-height:1.8}
+  @media (max-width:360px){ h1{font-size:23px} .ld-paths{gap:10px} }
+</style>
+</head>
+<body class="ld-body">
+<main class="ld-wrap">
+  <div class="ld-top">
+    <div class="ld-logo">ح</div>
+    <div><b>عالم حمزة</b><span>تعلّم ولعب للأطفال</span></div>
+    <a class="ld-login" href="manager.html">دخول الحضانات</a>
+  </div>
+
+  <h1>تعلّم ولعب في مكان واحد — <em>وحضانتك كلها مظبوطة</em></h1>
+  <p class="ld-sub">دروس وألعاب للأطفال، ومتابعة لولي الأمر، ولوحة كاملة للحضانة: قاعات، أطفال، واجبات، امتحانات، وحساب الاشتراك.</p>
+
+  <p class="ld-ref" id="ld-ref"></p>
+
+  <div class="ld-cta">
+    <a class="ld-btn" id="ld-try" href="signup.html">جرّب 14 يوم مجانًا<small>من غير كارت بنكي — للحضانات</small></a>
+    <a class="ld-btn ghost" href="index.html">جرّب من غير تسجيل<small>افتح الدروس والألعاب على طول</small></a>
+  </div>
+
+  <section class="ld-price is-loading" id="ld-price" aria-live="polite">
+    <div class="top"><span class="amount" id="ld-amount">—</span><span class="unit" id="ld-unit">جنيه / شهر</span></div>
+    <div class="line" id="ld-line">بنقرأ السعر من السيرفر…</div>
+    <span class="lock" id="ld-lock" hidden></span>
+  </section>
+
+  <h2>ادخل من بابك</h2>
+  <div class="ld-paths">
+    <a class="ld-path" href="index.html">
+      <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C10.4 5 7.9 4.4 4 4.4v12.9c3.9 0 6.4.6 8 2.2 1.6-1.6 4.1-2.2 8-2.2V4.4c-3.9 0-6.4.6-8 2.2z"/><path d="M12 6.6v12.9"/></svg></span>
+      <b>طالب</b>
+      <span>الدروس والألعاب بكود الحضانة</span>
+    </a>
+    <a class="ld-path" href="index.html">
+      <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M2.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><path d="M15 15.2c2.6 0 4.5 1.6 4.5 4.3"/></svg></span>
+      <b>ولي أمر</b>
+      <span>تابع واجبات ابنك ونتايجه بكود الطفل</span>
+    </a>
+    <a class="ld-path hi" id="ld-nursery" href="signup.html">
+      <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V9.5L12 4l9 5.5V20"/><path d="M9 20v-6h6v6"/><path d="M3 20h18"/></svg></span>
+      <b>حضانة</b>
+      <span>لوحة كاملة + تجربة 14 يوم</span>
+    </a>
+    <a class="ld-path" href="manager.html">
+      <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="3.2"/><path d="M4.5 20c0-3.6 3.3-6 7.5-6s7.5 2.4 7.5 6"/></svg></span>
+      <b>مدرّس</b>
+      <span>كود الحضانة + الرمز</span>
+    </a>
+  </div>
+
+  <ul class="ld-trust">
+    <li>مفيش إعلانات ولا تتبّع لبيانات الأطفال.</li>
+    <li>مش بنجمع رقم قومي ولا عنوان بيت ولا صور أطفال.</li>
+    <li>بيانات حضانتك تفضل بتاعتك، ولو مشيت بتاخدها معاك.</li>
+  </ul>
+
+  <div class="ld-foot">
+    <a href="signup.html">سجّل حضانتك</a>
+    <a href="manager.html">لوحة الحضانة</a>
+    <a href="index.html">الدروس والألعاب</a>
+  </div>
+  <p class="ld-note">عالم حمزة — محتوى تعليمي عربي للأطفال. الأسعار والخطة بتظهر من إعداد السيرفر، وممكن تتغير حسب عدد الأطفال.</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var API = (window.MGR_API && window.MGR_API.url) || '';
+  var ref = '';
+  try {
+    var q = new URLSearchParams(location.search);
+    ref = (q.get('ref') || q.get('code') || '').trim().toUpperCase().slice(0, 24);
+  } catch (e) {}
+
+  /* كود الإحالة من الرابط بيتمرر لكل زر تسجيل — ومش بيظهر لو مش موجود */
+  function withRef(href) {
+    if (!ref) return href;
+    return href + (href.indexOf('?') >= 0 ? '&' : '?') + 'ref=' + encodeURIComponent(ref);
+  }
+  if (ref) {
+    var badge = document.getElementById('ld-ref');
+    badge.textContent = 'كود إحالة مطبّق: ' + ref + ' — هيتسجل مع تسجيل الحضانة.';
+    badge.classList.add('on');
+    ['ld-try', 'ld-nursery'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.setAttribute('href', withRef(el.getAttribute('href')));
+    });
+    document.querySelectorAll('a[href="signup.html"]').forEach(function (a) {
+      a.setAttribute('href', withRef('signup.html'));
+    });
+  }
+
+  var box = document.getElementById('ld-price');
+  var amountEl = document.getElementById('ld-amount');
+  var unitEl = document.getElementById('ld-unit');
+  var lineEl = document.getElementById('ld-line');
+  var lockEl = document.getElementById('ld-lock');
+
+  function money(n) { return String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '،'); }
+
+  function loadPrice() {
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
+    box.classList.add('is-loading');
+    fetch(API + '/api/public/price', { signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (p) {
+        clearTimeout(t);
+        box.classList.remove('is-loading');
+        if (!p || p.price == null) {
+          amountEl.textContent = 'سعر مخصوص';
+          unitEl.textContent = '';
+          lineEl.textContent = 'حضانتك كبيرة — بنكلمك على السعر المناسب. والتجربة 14 يوم مجانًا.';
+          return;
+        }
+        amountEl.textContent = money(p.price);
+        unitEl.textContent = 'جنيه / شهر';
+        lineEl.textContent = 'لحد ' + (p.child_limit || 50) + ' طفل · تجربة ' + (p.trial_days || 14) + ' يوم مجانًا · إلغاء في أي وقت.';
+        if (p.launch_left > 0) {
+          lockEl.hidden = false;
+          lockEl.textContent = 'السعر مثبّت 12 شهر لأول ' + p.launch_slots + ' حضانة — فاضل ' + p.launch_left;
+        }
+      })
+      .catch(function () {
+        clearTimeout(t);
+        box.classList.remove('is-loading');
+        amountEl.textContent = '—';
+        unitEl.textContent = '';
+        lineEl.innerHTML = 'مش قادرين نقرأ السعر دلوقتي. <a href="#" id="ld-retry">جرّب تاني</a>';
+        var r2 = document.getElementById('ld-retry');
+        if (r2) r2.addEventListener('click', function (e) { e.preventDefault(); loadPrice(); });
+      });
+  }
+  loadPrice();
+})();
+</script>
+</body>
+</html>
