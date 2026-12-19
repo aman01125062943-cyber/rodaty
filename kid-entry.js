@@ -67,9 +67,19 @@
       if (KidHW.cfg() && KidHW.cfg().nursery) return;  /* داخل بكود الحضانة */
       if (guest()) return;                              /* اختار «من غير تسجيل» قبل كده */
       if (document.getElementById('kid-entry')) return;
+      /* الرئيسية بس — ما يغطّيش درس أو شاشة كتابة */
+      var h = location.hash || '#/home';
+      if (h !== '#/home' && h !== '') return;
       document.body.appendChild(panel());
     } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(maybe, 1200); });
   else setTimeout(maybe, 1200);
+  window.addEventListener('hashchange', function () {
+    try {
+      var e = document.getElementById('kid-entry');
+      var h = location.hash || '#/home';
+      if (e && h !== '#/home' && h !== '') e.remove();
+    } catch (err) {}
+  });
 })();

@@ -74,22 +74,44 @@
       } else if (g) {
         /* مسار متقطّع: الطفل بيمشي عليه — مش حرف باهت في النص */
         ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        size = Math.min(W, H) * 0.74;
+        ctx.textBaseline = 'alphabetic';
+        var fit = glyphFit(g, W, H);
+        size = fit.size;
         ctx.font = '900 ' + size + 'px "Tajawal","Cairo","Noto Naskh Arabic","Segoe UI",sans-serif';
         ctx.globalAlpha = 0.26;
         ctx.fillStyle = '#C9AE84';
-        ctx.fillText(g, W / 2, H / 2 + H * 0.03);
+        ctx.fillText(g, W / 2, fit.y);
         ctx.globalAlpha = 1;
         ctx.lineWidth = 8;
         ctx.lineCap = 'round';
         ctx.setLineDash([0.1, 12]);      /* نقط مدوّرة كبيرة على مسار الحرف */
         ctx.strokeStyle = GUIDE;
-        ctx.strokeText(g, W / 2, H / 2 + H * 0.03);
+        ctx.strokeText(g, W / 2, fit.y);
         ctx.setLineDash([]);
         startArrow(g, size);
       }
       ctx.restore();
+    }
+
+    /* قياس الحرف: بنقيس الصندوق الحقيقي للحرف (مش تقدير) عشان ما يتقصّش من فوق،
+       وبنوسّطه رأسيًا على نص المربع — نفس مكان الخط المتقطّع. */
+    function glyphFit(g, W, H) {
+      var base = Math.min(W, H) * 0.74;
+      ctx.save();
+      ctx.font = '900 ' + base + 'px "Tajawal","Cairo","Noto Naskh Arabic","Segoe UI",sans-serif';
+      var m = ctx.measureText(g);
+      var asc = (m.actualBoundingBoxAscent != null) ? m.actualBoundingBoxAscent : base * 0.72;
+      var desc = (m.actualBoundingBoxDescent != null) ? m.actualBoundingBoxDescent : base * 0.2;
+      ctx.restore();
+      var total = asc + desc;
+      var boxH = H * 0.78;                       /* هامش ١١٪ فوق وتحت */
+      var scale = total > 0 ? Math.min(1, boxH / total) : 1;
+      var size = base * scale;
+      var a2 = asc * scale, d2 = desc * scale;
+      /* خط الأساس = alphabetic، فبنحط الحرف بحيث منتصف حبره هو منتصف المربع بالظبط:
+         الحبر من (y - a2) لـ (y + d2)، فمنتصفه y + (d2 - a2)/2 = H/2 */
+      var y = H / 2 + (a2 - d2) / 2;
+      return { size: size, y: y, asc: a2, desc: d2, top: y - a2, bottom: y + d2 };
     }
 
     /* نقطة/سهم البداية: أعلى نقطة في الحرف، وناحية اليمين للعربي */
@@ -125,11 +147,11 @@
       gcv.width = cv.width; gcv.height = cv.height;
       gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       gctx.clearRect(0, 0, W, H);
-      var size = Math.min(W, H) * 0.74;
-      gctx.font = '900 ' + size + 'px "Tajawal","Cairo","Noto Naskh Arabic","Segoe UI",sans-serif';
-      gctx.textAlign = 'center'; gctx.textBaseline = 'middle';
+      var fit2 = glyphFit(g, W, H);
+      gctx.font = '900 ' + fit2.size + 'px "Tajawal","Cairo","Noto Naskh Arabic","Segoe UI",sans-serif';
+      gctx.textAlign = 'center'; gctx.textBaseline = 'alphabetic';
       gctx.fillStyle = '#000';
-      gctx.fillText(g, W / 2, H / 2 + H * 0.03);
+      gctx.fillText(g, W / 2, fit2.y);
       try { ink = gctx.getImageData(0, 0, gcv.width, gcv.height); } catch (e) { ink = null; }
     }
     function nearInk(x, y, r) {
