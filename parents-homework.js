@@ -4,7 +4,9 @@
   if (!window.App || !App.Screens || !App.Screens.parents) return;
   var el = App.el;
   function ar(n) { return window.App.arNum ? App.arNum(n) : String(n); }
+  var SUBJ = { ar: 'عربي', ma: 'حساب', en: 'إنجليزي', re: 'دين' };
   var inner = App.Screens.parents;
+  var lastRefresh = 0;
 
   function rowsBox(list, res) {
     var card = el('div', 'par-hw');
@@ -31,7 +33,7 @@
     if (last) {
       var r2 = el('div', 'par-res');
       r2.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1.5px solid #EFE6D6;font-size:14px;font-weight:700;color:#3B3226';
-      r2.textContent = 'آخر نتيجة: ' + (last.subject || 'اختبار') + ' — ' + ar(last.score) + ' من ' + ar(last.total);
+      r2.textContent = 'آخر نتيجة: ' + (SUBJ[last.subject] || last.subject || 'اختبار') + ' — ' + ar(last.score) + ' من ' + ar(last.total);
       card.appendChild(r2);
     }
     return card;
@@ -43,11 +45,13 @@
       if (window.ParentGate && !ParentGate.isUnlocked()) return s;
       if (!window.KidHW || !KidHW.cfg || !KidHW.cfg()) return s;
       s.insertBefore(rowsBox(KidHW.cached(), KidHW.cachedResults()), s.firstChild);
-      /* تحديث هادي في الخلفية — مرة واحدة عند الفتح */
-      if (!App.Screens.parents.__busy) {
-        App.Screens.parents.__busy = true;
+      /* تحديث هادي في الخلفية — مرة كل دقيقة بالكتير.
+         (من غير المهلة دي، إعادة الرسم بعد التحديث بتعمل تحديث تاني → حلقة لا نهائية
+          والشاشة تفضل شفافة لأن أنيميشن الدخول بيبدأ من الصفر كل مرة.) */
+      var now = Date.now();
+      if (!lastRefresh || now - lastRefresh > 60000) {
+        lastRefresh = now;
         KidHW.refresh().then(function () { return KidHW.results(); }).catch(function () {}).then(function () {
-          App.Screens.parents.__busy = false;
           try { App.go(location.hash || '#/parents'); } catch (e) {}
         });
       }
