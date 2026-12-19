@@ -307,8 +307,10 @@ const CURRICULUM = [
     main.appendChild(el('div', 'bc-name', bk.name));
     main.appendChild(el('div', 'bc-meta', bk.author + ' · ' + su.name));
     a.appendChild(main);
+    /* كتاب فيه ألعاب بس (زي «أرقامي ٢») = كتاب أنشطة — يتكتب عليه كده بدل ما يبان فاضي */
     a.appendChild(el('div', 'bc-count' + (n || surahs || les ? '' : ' soon'),
-      surahs ? arNum(surahs) + ' سورة' : (les ? arNum(les) + ' درس' : (n ? plays(n) : 'قريبًا'))));
+      surahs ? arNum(surahs) + ' سورة'
+        : (les ? arNum(les) + ' درس' : (n ? 'أنشطة · ' + plays(n) : 'قريبًا'))));
     return a;
   }
 
@@ -2445,7 +2447,7 @@ const CURRICULUM = [
     var les = (bk.lessons || []).length;
     head.appendChild(el('div', 'bh-badge',
       (bk.surahs && bk.surahs.length) ? arNum(bk.surahs.length) + ' سورة'
-        : (les ? arNum(les) + ' درس' : (games.length ? plays(games.length) : 'قريبًا'))));
+        : (les ? arNum(les) + ' درس' : (games.length ? 'أنشطة · ' + plays(games.length) : 'قريبًا'))));
     s.appendChild(head);
 
     if (bk.surahs && bk.surahs.length) {
@@ -2455,7 +2457,9 @@ const CURRICULUM = [
       s.appendChild(lessonList(bk, f.subject ? f.subject.id : null));
       if (games.length) { s.appendChild(el('h2', 'section-title', '🎮 الألعاب')); s.appendChild(gamesGrid(bk)); }
     } else if (games.length) {
-      s.appendChild(el('h2', 'section-title', '🎮 الألعاب'));
+      /* كتاب أنشطة: مفيش دروس بالتصميم، والألعاب هي المحتوى */
+      s.appendChild(el('p', 'sub', 'كتاب أنشطة — كل اللي هنا ألعاب، مفيش دروس تحفظ.'));
+      s.appendChild(el('h2', 'section-title', '🎮 أنشطة الكتاب'));
       s.appendChild(gamesGrid(bk));
     } else {
       var soon = el('div', 'soon-card');
