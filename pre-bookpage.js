@@ -60,12 +60,18 @@
     tryImg(pic, ['assets/img/book/' + ls.id + '.webp', 'assets/img/kg1/' + ls.id + '.webp'], 0);
     c.appendChild(pic);
 
-    var line = document.createElement('div');
-    line.style.cssText = 'height:56px;border-radius:12px;border:2px dashed #E4D8C3;background:#FFFDF8;margin:4px 0 6px;position:relative';
-    var dot = document.createElement('div');
-    dot.style.cssText = 'position:absolute;left:10px;right:10px;bottom:10px;border-bottom:3px dotted #C9B99A;height:0';
-    line.appendChild(dot);
-    c.appendChild(line);
+    /* سطر تتبّع واضح: الحرف/الكلمة بشكل باهت فوق، وتحته سطر متقطع سميك نمشي عليه */
+    var guide = document.createElement('div');
+    guide.style.cssText = 'margin:4px 0 6px;background:#FFFDF8;border-radius:12px;padding:6px 4px';
+    var glyph = String(ls.title || '').replace(/^(حرف|رقم|لون|شكل)\s*/, '').trim();
+    var safe = glyph.replace(/[<>&]/g, '');
+    var svg = '<svg viewBox="0 0 260 96" width="100%" height="96" aria-hidden="true" style="display:block">' +
+      '<text x="130" y="56" text-anchor="middle" font-size="46" font-weight="900" fill="#EFE6D6">' + safe + '</text>' +
+      '<path d="M18 80 H242" stroke="#C9B99A" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 10"/>' +
+      '<circle cx="18" cy="80" r="7" fill="#0F766E"/>' +
+      '</svg>';
+    guide.innerHTML = svg;
+    c.appendChild(guide);
 
     var hint = document.createElement('div');
     hint.textContent = 'امشي بإصبعك على السطر وانت بتقول الكلمة';

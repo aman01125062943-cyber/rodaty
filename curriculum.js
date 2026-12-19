@@ -1557,18 +1557,21 @@ const CURRICULUM = [
     listenNote.style.display = 'none';
     var hitKey = null, autoPlayed = false;
 
+    var letterRetried = false;
     function playLetter(auto) {
       if (!hitKey || listen.disabled) return;
       listen.disabled = true;
       if (!auto) listen.textContent = '🔊 بيقول الحرف…';
       if (window.Sound) Sound.unlock();
-      /* شبكة أمان: لو الصوت مشتغلش، الخطوة تتعلّم خلصت والطفل مايتحبسش */
+      /* شبكة أمان: إعادة محاولة صامتة مرة واحدة، وبعدها الخطوة تتفتح —
+         مفيش أي نص خطأ بيظهر للطفل. */
       var audioDone = false;
       var guard = setTimeout(function () {
         if (audioDone) return;
+        listen.disabled = false;
+        listen.textContent = '🔊 اسمع تاني';
+        if (!letterRetried) { letterRetried = true; playLetter(true); return; }
         if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0);
-        listenNote.textContent = 'الصوت مش شغال — دوس «التالي» وكمّل';
-        listenNote.style.display = '';
       }, 6000);
       Voice.play(hitKey, { onEnd: function () {
         audioDone = true; clearTimeout(guard);

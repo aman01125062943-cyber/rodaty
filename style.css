@@ -377,3 +377,7 @@ h2.section-title{font-size:19px;margin:22px 0 10px;font-weight:800;display:flex;
 /* شاشة الترحيب: نفس توزيع الفراغ (٦٠ فوق الزرار / ٦٠ تحته) */
 .screen.home .wc-play{margin:auto auto 28px;display:block}
 .screen.home{justify-content:space-between}
+
+/* ---------- جوه الدرس: شريط التنقل بيختفي عشان الزرار الأساسي مايتغطاش ---------- */
+body.in-lesson #tabs{display:none}
+body.in-lesson{padding-bottom:8px}
