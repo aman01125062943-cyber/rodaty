@@ -60,11 +60,14 @@
       var body = box.querySelector('#pre-check-body');
       var miss = d.rows.filter(function (r) { return !r.ok; });
       var html = '<div style="font-size:22px;font-weight:900;color:#0F766E">' + ar(d.full) + ' من ' + ar(d.total) + '</div>';
-      html += '<div style="font-size:13px;font-weight:700;color:#8A7F6B;margin:4px 0 8px">هدف · Skill ID · صورة · صوت · لعبتين</div>';
+      /* الرقم بيعرض اللي بيتقاس فعلاً — مفيش شرط مكتوب ومش محسوب */
+      html += '<div style="font-size:13px;font-weight:700;color:#8A7F6B;margin:4px 0 8px">اللي بيتقاس هنا: هدف · Skill ID · صورة · صوت · لعبتين (٥ شروط). النجوم والمراجعة بيتقاسوا في الاختبار مش هنا.</div>';
       [['goal', 'هدف'], ['skill', 'Skill'], ['img', 'صورة'], ['audio', 'صوت']].forEach(function (c) {
         var n = d.rows.filter(function (r) { return r[c[0]]; }).length;
         html += '<div style="font-size:14px;font-weight:800;color:#3B3226">' + c[1] + ': ' + ar(n) + ' من ' + ar(d.total) + '</div>';
       });
+      var g2 = d.rows.filter(function (r) { return (+r.games || 0) >= 2; }).length;
+      html += '<div style="font-size:14px;font-weight:800;color:#3B3226">لعبتين: ' + ar(g2) + ' من ' + ar(d.total) + '</div>';
       if (miss.length) {
         html += '<div style="margin-top:8px;font-size:13px;color:#8A7F6B;font-weight:700">ناقص: ' +
           miss.slice(0, 8).map(function (r) { return r.title; }).join(' · ') + (miss.length > 8 ? ' …' : '') + '</div>';
