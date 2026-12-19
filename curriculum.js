@@ -651,6 +651,7 @@ const CURRICULUM = [
       var v = el('div', 'blk ' + (b.t === 'verse' ? 'blk-verse' : 'blk-hadith'));
       if (b.ref && !b.noRef) v.appendChild(el('div', 'blk-ref', b.ref));
       v.appendChild(el('div', 'blk-txt', b.t === 'verse' ? fixAyahMarks(b.x) : b.x));
+      if (b.t === 'verse') v.querySelector('.blk-txt').style.whiteSpace = 'pre-line';
       /* نص قرآني: مفيش صوت ومفيش TTS — الصوت بيتضاف بس من مصدر مرخّص أو تسجيل أمين */
       if (b.t !== 'verse') v.appendChild(sayBtn(b.x));
       return v;
