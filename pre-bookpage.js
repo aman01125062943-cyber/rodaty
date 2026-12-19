@@ -79,6 +79,34 @@
     return c;
   }
 
+  /* خطوة ٢: يشوف الكلمة بالصورة ويقولها */
+  function wordCard(ls) {
+    var c = document.createElement('div');
+    c.className = 'step-card step-node word-pic';
+    c.setAttribute('data-word-pic', ls.id);
+    var h = document.createElement('div');
+    h.className = 'step-h';
+    h.textContent = '٢) شوف الكلمة وقولها';
+    c.appendChild(h);
+
+    var pic = document.createElement('img');
+    pic.alt = '';
+    pic.style.cssText = 'display:block;width:100%;max-width:220px;margin:4px auto 8px;border-radius:16px;background:#FFFDF8';
+    tryImg(pic, ['assets/img/kg1/' + ls.id + '.webp', 'assets/img/book/' + ls.id + '.webp'], 0);
+    c.appendChild(pic);
+
+    var word = document.createElement('div');
+    word.textContent = String(ls.title || '').replace(/^(حرف|رقم|لون|شكل)\s*/, '');
+    word.style.cssText = 'font-size:40px;font-weight:900;text-align:center;color:#3B3226;line-height:1.2';
+    c.appendChild(word);
+
+    var hint = document.createElement('div');
+    hint.textContent = 'قولها بصوت عالي — وانتَ بتشاور على الصورة';
+    hint.style.cssText = 'font-size:13px;font-weight:700;color:#8A7F6B;text-align:center;margin-top:4px';
+    c.appendChild(hint);
+    return c;
+  }
+
   function renumber(body) {
     var cards = [].slice.call(body.querySelectorAll('.step-card'));
     cards.forEach(function (c, i) {
@@ -99,7 +127,21 @@
     if (body.querySelector('[data-book-page="' + ls.id + '"]')) return;
     var cards = [].slice.call(body.querySelectorAll('.step-card'));
     if (!cards.length) return;
-    body.insertBefore(card(ls, cards.length), cards[cards.length - 1]);
+    /* الترتيب المطلوب: يسمع → كلمة بالصورة → يرسم/يكتب → صفحة الكتاب → الباقي (ألعاب + إتمام) */
+    var bp = card(ls, 1);
+    if (!body.querySelector('[data-word-pic="' + ls.id + '"]')) {
+      var wc = wordCard(ls);
+      var first = cards[0];
+      var rest = cards.slice(1);
+      body.innerHTML = '';
+      body.appendChild(first);
+      body.appendChild(wc);
+      if (rest.length) body.appendChild(rest[0]);
+      body.appendChild(bp);
+      rest.slice(1).forEach(function (x) { body.appendChild(x); });
+    } else {
+      body.insertBefore(bp, cards[cards.length - 1]);
+    }
     renumber(body);
     try { window.__preBookPage = ls.id; } catch (e) {}
   }
