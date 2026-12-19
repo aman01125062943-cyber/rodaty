@@ -142,7 +142,14 @@ window.noTashkeel = noTashkeel;
       tCard.appendChild(tList);
       db.teachers(c.id).then(function (ts) {
         tList.innerHTML = '';
-        if (!ts.length) tList.appendChild(h('div', 'm-empty sm', 'مفيش معلمة على القاعة دي'));
+        if (!ts.length) {
+          tList.appendChild(h('div', 'm-empty sm', 'مفيش معلمة على القاعة دي'));
+          /* قاعة ب٠ معلمة: كارت الأطفال يطلع فوق كارت المعلمات */
+          try {
+            var kc = document.getElementById('m-kids-card');
+            if (kc && tCard && tCard.parentNode) tCard.parentNode.insertBefore(kc, tCard);
+          } catch (e) {}
+        }
         ts.forEach(function (t) {
           var r = h('div', 'm-row');
           var permTxt = (t.permissions && (t.permissions.add_lessons || t.permissions.assign))
@@ -254,13 +261,11 @@ window.noTashkeel = noTashkeel;
         }));
         tCard.appendChild(tForm);
       }
-      /* قاعة من غير معلمات: كارت الأطفال الأول — ده اللي المديرة محتاجاه */
-      var teachersNow = 0;
-      try { teachersNow = (tList.querySelectorAll('.m-row') || []).length; } catch (e) {}
-      if (!teachersNow) { /* kCard هيتضاف قبل tCard بعد بنائه */ } else detail.appendChild(tCard);
+      detail.appendChild(tCard);
 
       /* ---- الأطفال ---- */
       var kCard = h('section', 'm-card');
+      kCard.id = 'm-kids-card';
       var kHead = h('div', 'm-card-head');
       kHead.appendChild(h('h2', 'm-h2', '🧒 أطفال القاعة'));
       var kCount = h('span', 'm-count', '');
@@ -285,8 +290,7 @@ window.noTashkeel = noTashkeel;
           .catch(function (e) { if (self) self.disabled = false; M.errBox(e); });
       }));
       kCard.appendChild(kForm);
-      if (!teachersNow) detail.insertBefore(kCard, tCard);
-      else detail.appendChild(kCard);
+      detail.appendChild(kCard);
 
       /* (٤) هيكل تحميل بدل جدول فاضي ٦ ثواني — المعلمة تشوف إن فيه شغل بيحصل */
       (function skeleton() {

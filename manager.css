@@ -384,3 +384,6 @@ select.m-input{ padding-inline-end:8px; }
 .m-nav{ overflow-x: auto; }
 /* ===== S4: أي لينك/زرار في اللوحة ≥ ٤٤px ===== */
 .m-top a, .m-main a.m-btn, .m-link{ min-height: 44px; display: inline-flex; align-items: center; }
+
+/* S4: لينك اللوجو في اللوحة ≥ ٤٤px */
+.m-logo{ min-height:44px; display:inline-flex; align-items:center; padding-block:6px; }
