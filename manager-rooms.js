@@ -134,7 +134,27 @@
           var main = h('div', 'm-row-main', '<b>' + t.name + '</b><span>' + (t.phone || 'من غير رقم') + ' · ' + permTxt + '</span>');
           /* كود الدخول القصير بتاع المعلمة — المديرة هي اللي بتشوفه وتقوله لها */
           if (t.login_code) main.appendChild(h('span', null, 'كود دخولها: <b>' + t.login_code + '</b>'));
+          /* قرار أمين: المديرة تدّي المعلمة رمز جديد من نفس المكان */
+          main.appendChild(h('span', null, t.has_pin ? 'رمزها: <b>محدَّد</b> (مش بيتعرض للأمان)' : 'رمزها: <b>لسه مفيش</b>'));
           r.appendChild(main);
+          if (isMgr) {
+            r.appendChild(btn('رمز جديد', 'ghost sm', function () {
+              var pin = '';
+              for (var i = 0; i < 6; i++) pin += String(Math.floor(Math.random() * 10));
+              if (['123456', '654321', '111111', '000000', '222222', '333333'].indexOf(pin) >= 0) pin = '847291';
+              db.resetStaffPin(t.id, pin).then(function () {
+                var box = h('div', 'm-box');
+                box.appendChild(h('div', 'm-box-t', 'رمز ' + t.name + ' الجديد'));
+                var big = h('div', null, pin);
+                big.style.cssText = 'font-size:26px;font-weight:900;letter-spacing:4px;text-align:center;color:#0F766E;margin:6px 0';
+                box.appendChild(big);
+                box.appendChild(h('div', 'm-empty sm', 'قوليه للمعلمة دلوقتي — الرمز مش بيتعرض تاني.'));
+                box.appendChild(btn('تمام', 'teal sm', function () { if (box.parentNode) box.parentNode.removeChild(box); }));
+                if (r.parentNode) r.parentNode.insertBefore(box, r.nextSibling);
+                M.toast('اتعمل رمز جديد');
+              }).catch(function (e) { M.errBox(e); });
+            }));
+          }
           if (isMgr) {
             /* صلاحيات المعلمة: بتضيف دروس؟ بتعيّن واجب؟ */
             r.appendChild(btn('صلاحيات', 'ghost sm', function () {
@@ -247,6 +267,29 @@
       kCard.appendChild(kForm);
       detail.appendChild(kCard);
 
+      /* (٤) هيكل تحميل بدل جدول فاضي ٦ ثواني — المعلمة تشوف إن فيه شغل بيحصل */
+      (function skeleton() {
+        try {
+          tbody.innerHTML = '';
+          for (var i = 0; i < 4; i++) {
+            var tr = h('tr', 'm-skel-row');
+            for (var j = 0; j < 5; j++) {
+              var td = h('td');
+              var bar = h('span', 'm-skel');
+              bar.style.cssText = 'display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#EFE6D6 25%,#F8F2E6 50%,#EFE6D6 75%);background-size:200% 100%;animation:mskel 1.2s infinite';
+              td.appendChild(bar);
+              tr.appendChild(td);
+            }
+            tbody.appendChild(tr);
+          }
+          if (!document.getElementById('mskel-kf')) {
+            var st = document.createElement('style');
+            st.id = 'mskel-kf';
+            st.textContent = '@keyframes mskel{0%{background-position:200% 0}100%{background-position:-200% 0}}';
+            (document.head || document.documentElement).appendChild(st);
+          }
+        } catch (e) {}
+      })();
       db.children(c.id).then(function (kids) {
         kCount.textContent = ar(kids.length) + ' طفل';
         tbody.innerHTML = '';
