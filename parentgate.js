@@ -7,6 +7,29 @@
 
   function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
 
+  /* R17: التحذير بيتحط في قايمة وبيتنده أول ما warn.js يجهز.
+     قبل كده: الضغط في أول ثانية (قبل ما warn.js يتحمّل) كان بيبلع الشريط والهزة. */
+  var pending = [];
+  function flushWarn() {
+    if (!window.Warn || !pending.length) return;
+    var q = pending.splice(0, pending.length);
+    q.forEach(function (it) {
+      try { Warn.show(it.opts); if (it.btn) Warn.shake(it.btn); } catch (e) {}
+    });
+  }
+  function warnNow(opts, btn) {
+    if (window.Warn) {
+      try { Warn.show(opts); if (btn) Warn.shake(btn); } catch (e) {}
+      return;
+    }
+    pending.push({ opts: opts, btn: btn });
+    var n = 0;
+    (function wait() {
+      if (window.Warn) { flushWarn(); return; }
+      if (n++ < 60) setTimeout(wait, 80);
+    })();
+  }
+
   /* الشاشات الكبيرة: كارت البوابة كان في الركن فوق يمين والصفحة فاضية تحته. */
   (function wideFix() {
     try {
@@ -49,10 +72,8 @@
           if (window.Sound && Sound.sfx && Sound.sfx.wrong) Sound.sfx.wrong();
           btn.classList.add('bad');
           /* تحذير أحمر واضح + صوت + هزة (warn.js) */
-          if (window.Warn) {
-            Warn.show({ text: 'الإجابة غلط — جرّب سؤال تاني.', sub: 'دي بوابة الأهل، عشان الطفل ما يغيّرش الإعدادات لوحده.' });
-            Warn.shake(btn);
-          } else if (window.navigator && navigator.vibrate) navigator.vibrate(60);
+          warnNow({ text: 'الإجابة غلط — جرّب سؤال تاني.', sub: 'دي بوابة الأهل، عشان الطفل ما يغيّرش الإعدادات لوحده.' }, btn);
+          if (window.navigator && navigator.vibrate) navigator.vibrate(60);
           /* سؤال جديد بدل ما البوابة تفضل مقفولة */
           var fresh = challenge(onPass, 'مش صح — جرّب سؤال تاني.');
           if (box.parentNode) box.parentNode.replaceChild(fresh, box);

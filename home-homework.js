@@ -37,6 +37,36 @@
             row.textContent = (SUBJ[it.subject] || it.subject) + ': ' + it.body;
             box.appendChild(row);
           });
+          /* R18: الكارت لازم يبقى فيه صف الدرس و«افتح» و«خلّصت» — مش نص بس */
+          try {
+            var asg = (window.KidHW && KidHW.cached) ? KidHW.cached().filter(function (a) { return !a.done; }) : [];
+            if (asg.length) {
+              var a0 = asg[0];
+              var rowA = App.el('div', 'hw-today-act');
+              rowA.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:8px';
+              var ttl = App.el('div', 'hw-today-lesson', a0.title || 'درس النهاردة');
+              ttl.style.cssText = 'flex:1;font-family:inherit;font-size:13px;font-weight:800;color:#3B3226;text-align:right';
+              rowA.appendChild(ttl);
+              var openB = App.el('button', 'hw-open', 'افتح');
+              openB.type = 'button';
+              openB.style.cssText = 'font-family:inherit;font-size:13px;font-weight:800;background:#14B8A6;color:#fff;border:0;border-radius:12px;padding:7px 14px';
+              openB.onclick = function () {
+                if (a0.book != null) App.go('#/dars/' + a0.book + '/' + a0.idx);
+                else App.go('#/home');
+              };
+              rowA.appendChild(openB);
+              var doneB = App.el('button', 'hw-done', 'خلّصت');
+              doneB.type = 'button';
+              doneB.style.cssText = 'font-family:inherit;font-size:13px;font-weight:800;background:#FFFDF8;color:#0F766E;border:1.5px solid #14B8A6;border-radius:12px;padding:7px 12px';
+              doneB.onclick = function () {
+                if (!window.KidHW || !KidHW.markDone) return;
+                KidHW.markDone(a0.id).then(function () { if (App.toast) App.toast('تمام، وصل للمعلمة'); App.render(); })
+                  .catch(function () { if (window.ApiError) ApiError.show('مش قادر أسجّل إنك خلّصت — جرّب تاني', function () { doneB.onclick(); }); });
+              };
+              rowA.appendChild(doneB);
+              box.appendChild(rowA);
+            }
+          } catch (e) {}
           s.insertBefore(box, s.firstChild);
           /* R13: الواجب المحفوظ بيفضل ظاهر، وجنبه تحذير إن آخر تحديث فشل */
           var st0 = (KidHW.stale && KidHW.stale()) || null;
