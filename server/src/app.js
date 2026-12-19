@@ -357,10 +357,21 @@ function makeApp(store) {
         if (!Array.isArray(qs)) return 'questions';
         for (const q of qs) {
           if (!q || typeof q.prompt !== 'string' || !String(q.prompt).trim()) return 'question_prompt';
-          if (q.answer == null || String(q.answer).trim() === '') return 'question_answer';
-          if (q.type === 'match' && !(Array.isArray(q.pairs) && q.pairs.length >= 2)) return 'match_pairs';
-          if (q.type === 'order' && !(Array.isArray(q.options) && q.options.length >= 2)) return 'order_options';
-          if ((q.type === 'choice' || !q.type) && !(Array.isArray(q.options) && q.options.length >= 2)) return 'choice_options';
+          const t = q.type || 'choice';
+          if (t === 'match') {
+            if (!(Array.isArray(q.pairs) && q.pairs.length >= 2)) return 'match_pairs';
+            for (const pr of q.pairs) {
+              if (!pr || !String(pr.left || '').trim() || !String(pr.right || '').trim()) return 'match_pair_shape';
+            }
+          } else if (t === 'order') {
+            if (!(Array.isArray(q.answer) && q.answer.length >= 2)) return 'order_answer';
+            if (!(Array.isArray(q.options) && q.options.length >= 2)) return 'order_options';
+          } else {
+            if (!(Array.isArray(q.options) && q.options.length >= 2)) return 'choice_options';
+            if (q.answer == null || String(q.answer).trim() === '') return 'question_answer';
+            /* الإجابة لازم تكون واحدة من الخيارات — نفس قاعدة المحتوى */
+            if (!q.options.map(String).includes(String(q.answer))) return 'answer_not_in_options';
+          }
         }
       }
     }

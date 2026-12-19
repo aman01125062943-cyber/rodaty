@@ -404,7 +404,14 @@ test('الدروس: تعديل العنوان والإخفاء والحذف · �
   assert.equal(bad.status, 400);
   const badQ = await ctx.call('POST', '/api/lessons', Object.assign({}, LESSON, { idx: 1, body: { questions: [{ type: 'choice', prompt: 'س', options: ['أ'] }] } }), m.json.token);
   assert.equal(badQ.status, 400);
-  assert.equal(badQ.json.why, 'question_answer');
+  assert.equal(badQ.json.why, 'choice_options');
+  const notInOptions = await ctx.call('POST', '/api/lessons', Object.assign({}, LESSON, { idx: 2, body: { questions: [{ type: 'choice', prompt: 'س', options: ['أ', 'ب'], answer: 'ج' }] } }), m.json.token);
+  assert.equal(notInOptions.status, 400);
+  assert.equal(notInOptions.json.why, 'answer_not_in_options');
+  const okMatch = await ctx.call('POST', '/api/lessons', Object.assign({}, LESSON, { idx: 3, body: { questions: [{ type: 'match', prompt: 'وصّل', pairs: [{ left: 'A', right: 'apple' }, { left: 'B', right: 'ball' }] }] } }), m.json.token);
+  assert.equal(okMatch.status, 201);
+  const okOrder = await ctx.call('POST', '/api/lessons', Object.assign({}, LESSON, { idx: 4, body: { questions: [{ type: 'order', prompt: 'رتّب', options: ['ب', 'أ'], answer: ['أ', 'ب'] }] } }), m.json.token);
+  assert.equal(okOrder.status, 201);
   const del = await ctx.call('DELETE', '/api/lessons/' + id, null, m.json.token);
   assert.equal(del.status, 200);
   const gone = await ctx.call('GET', '/api/lessons/' + id, null, m.json.token);
