@@ -86,7 +86,26 @@
       if (!window.KidHW || !KidHW.cfg || !KidHW.cfg()) return s;
       var hwNow = null;
       try { hwNow = (KidHW.hw && KidHW.hw()) || null; } catch (e) {}
-      s.insertBefore(rowsBox(KidHW.cached(), KidHW.cachedResults(), hwNow && hwNow.items), s.firstChild);
+      var box = rowsBox(KidHW.cached(), KidHW.cachedResults(), hwNow && hwNow.items);
+      /* (٢)(٣) الأهل لازم يعرفوا: كود غلط ≠ مفيش واجب · وواجب محفوظ مش محدّث ≠ واجب النهاردة */
+      var st = (KidHW.stale && KidHW.stale()) || null;
+      if (st) {
+        var bad = st.reason === 'bad_code';
+        var warn = el('div', bad ? 'par-hw-bad' : 'warn-card par-hw-stale',
+          bad ? 'كود الطفل مش موجود — اتأكد من الكود اللي وصلك، أو كلّم المعلمة.'
+              : 'مش قادر أجيب آخر تحديث — جرّب تاني');
+        warn.style.cssText = 'font-size:13px;font-weight:800;text-align:right;border-radius:14px;padding:9px 12px;margin:0 0 10px' +
+          (bad ? ';color:#B3261E;background:#FEF3F2;border:1.5px solid #E8B4AE' : ';color:#8A5A00;background:#FFF7E6;border:1.5px solid #E8C15A');
+        var rt = el('button', 'par-hw-retry', 'جرّب تاني');
+        rt.type = 'button';
+        rt.style.cssText = 'display:block;width:100%;margin-top:7px;font-family:inherit;font-size:13px;font-weight:800;background:#FFFDF8;color:#0F766E;border:1.5px solid #14B8A6;border-radius:12px;padding:7px 10px';
+        rt.onclick = function () {
+          try { (KidHW.retry ? KidHW.retry() : KidHW.refresh()).then(function () { App.go('#/parents'); }).catch(function () { App.go('#/parents'); }); } catch (e) {}
+        };
+        warn.appendChild(rt);
+        s.insertBefore(warn, s.firstChild);
+      }
+      s.insertBefore(box, s.firstChild);
       /* تحديث هادي في الخلفية — مرة كل دقيقة بالكتير.
          (من غير المهلة دي، إعادة الرسم بعد التحديث بتعمل تحديث تاني → حلقة لا نهائية
           والشاشة تفضل شفافة لأن أنيميشن الدخول بيبدأ من الصفر كل مرة.) */

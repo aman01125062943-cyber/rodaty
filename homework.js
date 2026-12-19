@@ -242,7 +242,10 @@
     if (!hw && !badLink) hw = HW.lastHw();
     var s = el('section', 'screen hw-screen');
     if (!hw && badLink) {
-      s.appendChild(el('div', 'hw-top', '<b>الواجب ده مش موجود</b><span>اتأكد إن اللينك كامل، أو اطلبه من المعلمة تاني</span>'));
+      /* (٤) لينك غلط = تحذير أحمر، مش كارت أخضر بيقول «تمام» */
+      var badTop = el('div', 'hw-top hw-top-bad', '<b>الواجب ده مش موجود</b><span>اتأكد إن اللينك كامل، أو اطلبه من المعلمة تاني</span>');
+      badTop.style.cssText = 'color:#B3261E;background:#FEF3F2;border:1.5px solid #E8B4AE;border-radius:16px;padding:12px';
+      s.appendChild(badTop);
       var b1 = el('button', 'btn primary wide', 'ارجع للبيت');
       b1.onclick = function () { App.go('#/home'); };
       s.appendChild(b1);
