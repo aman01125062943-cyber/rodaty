@@ -71,7 +71,12 @@
         var node = steps[i] && steps[i].node;
         if (!node) return;
         var btns = [].slice.call(node.querySelectorAll('button')).filter(function (b) {
-          return !/(say-btn|say-again|kid-full|steps-next)/.test(b.className || '');
+          /* say-btn: سماع · kid-full: النص للكبير · kid-next: تنقّل جوّه الكارت
+             steps-next: الزرار نفسه. كل دي مش «مهمة» على الخطوة.
+             وكمان أي زرار مخفي (زي «خلّصت الدرس» اللي بيظهر بعد النطق) مش مهمة. */
+          if (/(say-btn|say-again|kid-full|kid-next|steps-next)/.test(b.className || '')) return false;
+          if (b.offsetParent === null) return false;
+          return true;
         });
         var task = btns.length || node.querySelector('input, canvas, textarea, .mic-wrap, .trace-pad');
         if (!task) complete(i);
