@@ -1142,7 +1142,12 @@ const CURRICULUM = [
     /* الشخصية والفقاعة بيخلصوا شغلهم هنا — الشريط أهم وميلمسهمش */
     try { if (window.LevelKid) LevelKid.hide(); } catch (e) {}
     /* الزرار الأساسي بيختفي بعد ما الدرس يخلص — الشريط بياخد مكانه */
-    try { var _nx = host.querySelector('.steps-next'); if (_nx) _nx.style.display = 'none'; } catch (e) {}
+    /* R10: مفيش زرارين لنفس الحاجة — «التالي» بيختفي والشريط هو الفعل الوحيد */
+    try { window.__lessonDone = true; } catch (e) {}
+    try {
+      var _nxs = document.querySelectorAll('.steps-next, .steps-lock');
+      for (var _ni = 0; _ni < _nxs.length; _ni++) _nxs[_ni].style.display = 'none';
+    } catch (e) {}
     /* كارت الفوز: الطفل لازم يشوف إنه كسب حاجة */
     try {
       if (!host.querySelector('.win-card')) {
@@ -1162,7 +1167,7 @@ const CURRICULUM = [
         /* النجوم اللي طلعت فعلاً في الدرس ده (مقيسة من عدّاد النجوم نفسه) */
         var gotN = 0;
         try { gotN = +(window.__lessonStars || 0); } catch (e) { gotN = 0; }
-        if (!gotN) gotN = stD;
+        gotN = stN || gotN || stD;   /* الدرس مكوّن من stN خطوة، وكل خطوة = نجمة */
         if (gotN) wc.appendChild(el('div', 'wc-s wc-stars', 'نجومك في الدرس: ' + arNum(gotN)));
         host.appendChild(wc);
       }
@@ -1794,7 +1799,7 @@ const CURRICULUM = [
   }
 
   S.dars = function (bookId, idx) {
-    try { lessonStarHook(); } catch (e) {}
+    try { lessonStarHook(); window.__lessonDone = false; } catch (e) {}
     var f = findBook(bookId);
     var s = el('section', 'screen');
     if (!f || !(f.book.lessons || []).length) return S.home();

@@ -81,7 +81,7 @@
         d.classList.toggle('is-on', k === i);
         d.classList.toggle('is-done', k < i);
       });
-      next.style.display = '';   /* الزرار ظاهر دايمًا — بس مقفول لحد ما الخطوة تخلص */
+      next.style.display = window.__lessonDone ? 'none' : '';   /* الدرس خلص؟ مفيش زرار تاني — الشريط هو الفعل */
       refresh();
       /* خطوة مفيهاش مهمة (نص بس) مينفعش تقفل «التالي» — الطفل مش هيعرف يعمل إيه */
       setTimeout(function () {
