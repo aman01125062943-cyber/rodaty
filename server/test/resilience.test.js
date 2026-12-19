@@ -65,3 +65,31 @@ test('ensureSchema: كل خطوة بتتنفّذ، وفشل خطوة ما بيو
   assert.equal(res.length, ran.length);
   assert.ok(res.every(x => x.ok === true || typeof x.error === 'string'));
 });
+
+test('المعلمة ما بتحذفش طفل — المديرة بس', async () => {
+  const http2 = require('http');
+  const { makeApp: mk } = require('../src/app');
+  const { memoryStore: ms } = require('../src/store');
+  const store = ms();
+  const app = mk(store);
+  const srv = http2.createServer(app);
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  srv.unref();
+  const base = 'http://127.0.0.1:' + srv.address().port;
+  const call = async (m, p, b, tok) => {
+    const r = await fetch(base + p, { method: m, headers: Object.assign({ 'content-type': 'application/json' }, tok ? { authorization: 'Bearer ' + tok } : {}), body: b ? JSON.stringify(b) : undefined });
+    let j = null; try { j = await r.json(); } catch (e) {}
+    return { status: r.status, json: j };
+  };
+  const n = await store.createNursery({ name: 'ح', code: 'DEL1' });
+  const c = await store.createClass({ nursery_id: n.id, name: 'أ', level: 'kg1' });
+  const kid = await store.createChild({ nursery_id: n.id, class_id: c.id, name: 'طفل', level: 'kg1' });
+  const uT = await store.createUser({ email: 't@x.com', password: 'pw123456' });
+  const row = await store.addStaff({ user_id: uT.id, nursery_id: n.id, role: 'teacher', class_id: c.id, name: 'معلمة' });
+  const { hashPassword } = require('../src/auth');
+  const h = hashPassword('111111'); await store.setStaffPin(row.id, h.salt + ':' + h.hash);
+  const t = (await call('POST', '/api/staff/login', { code: 'DEL1', pin: '111111' })).json.token;
+  const del = await call('DELETE', '/api/children/' + kid.id, null, t);
+  assert.equal(del.status, 403);
+  srv.close();
+});

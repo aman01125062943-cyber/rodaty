@@ -341,7 +341,8 @@ function makeApp(store) {
     return res.json({ child: row });
   });
 
-  app.delete('/api/children/:id', auth, requireRole('manager', 'teacher'), async (req, res) => {
+  /* حذف طفل: المديرة بس — المعلمة ما بتحذفش أطفال */
+  app.delete('/api/children/:id', auth, requireRole('manager'), async (req, res) => {
     const c = await store.child(req.params.id);
     if (!c || c.nursery_id !== req.me.nursery) return res.status(404).json({ error: 'not_found' });
     if (req.me.role === 'teacher' && c.class_id !== req.me.class) return forbidden(res, 'other_class');
