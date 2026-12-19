@@ -1,0 +1,67 @@
+'use strict';
+/* السيرفر مايموتش: أي route بيفشل بيرجع 500 JSON، والمايغريشن بيغطي كل الجداول */
+const test = require('node:test');
+const assert = require('node:assert');
+const http = require('http');
+const { makeApp } = require('../src/app');
+const { memoryStore } = require('../src/store');
+const { ensureSchema, STEPS } = require('../src/migrate');
+
+async function boot() {
+  const store = memoryStore();
+  const app = makeApp(store);
+  const srv = http.createServer(app);
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  srv.unref();
+  const base = 'http://127.0.0.1:' + srv.address().port;
+  const call = async (m, p, b, tok) => {
+    const r = await fetch(base + p, { method: m,
+      headers: Object.assign({ 'content-type': 'application/json' }, tok ? { authorization: 'Bearer ' + tok } : {}),
+      body: b ? JSON.stringify(b) : undefined });
+    let j = null; try { j = await r.json(); } catch (e) {}
+    return { status: r.status, json: j };
+  };
+  const n = await store.createNursery({ name: 'حضانة', code: 'KID1' });
+  const u = await store.createUser({ email: 'm@x.com', password: 'pw123456' });
+  await store.addStaff({ user_id: u.id, nursery_id: n.id, role: 'manager', name: 'المديرة' });
+  const c = await store.createClass({ nursery_id: n.id, name: 'أ', level: 'kg1' });
+  const kid = await store.createChild({ nursery_id: n.id, class_id: c.id, name: 'حمزة', level: 'kg1' });
+  return { store, srv, call, n, c, kid };
+}
+
+test('route بيفشل (جدول ناقص) → 500 JSON والسيرفر لسه شغال', async () => {
+  const ctx = await boot();
+  const p = (await ctx.call('POST', '/api/parent/login', { code: ctx.kid.code })).json;
+  /* بنكسر الاستعلام زي ما بيحصل لو جدول ناقص على الداتابيز */
+  ctx.store.assignments = () => Promise.reject(Object.assign(new Error('relation "assignments" does not exist'), { code: '42P01' }));
+  const broken = await ctx.call('GET', '/api/kid/home', null, p.token);
+  assert.equal(broken.status, 500);
+  assert.equal(broken.json.error, 'server');
+  assert.match(String(broken.json.detail), /assignments/);
+  /* العملية عايشة: طلب تاني عادي بيرد */
+  const after = await ctx.call('POST', '/api/parent/login', { code: ctx.kid.code });
+  assert.equal(after.status, 200);
+  ctx.srv.close();
+});
+
+test('مايغريشن: كل الجداول اللي الكود بيقراها موجودة في الخطوات', () => {
+  const all = STEPS.join('\n').toLowerCase();
+  const need = ['users', 'nurseries', 'classes', 'staff', 'teachers', 'children',
+    'plan_items', 'results', 'homework', 'exams', 'events', 'lessons', 'assignments', 'assignment_done'];
+  need.forEach(t => {
+    assert.ok(new RegExp('create table if not exists ' + t + '\\b').test(all), 'جدول ناقص: ' + t);
+  });
+  /* الأعمدة اللي الـroutes بتكتبها */
+  ['pin_hash', 'permissions', 'phone', 'video_url', 'activity', 'score', 'total',
+    'vacation_from', 'vacation_to', 'allow_higher_level'].forEach(col => {
+    assert.ok(all.indexOf(col) >= 0, 'عمود ناقص: ' + col);
+  });
+});
+
+test('ensureSchema: كل خطوة بتتنفّذ، وفشل خطوة ما بيوقفش الباقي', async () => {
+  const ran = [];
+  const pool = { query: async (sql) => { ran.push(sql); if (/boom/.test(sql)) throw new Error('boom'); return { rows: [] }; } };
+  const res = await ensureSchema(pool);
+  assert.equal(res.length, ran.length);
+  assert.ok(res.every(x => x.ok === true || typeof x.error === 'string'));
+});

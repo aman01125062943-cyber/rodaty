@@ -50,6 +50,9 @@ function memoryStore() {
       if (!n) return null;
       if (patch.name != null) n.name = String(patch.name);
       if (patch.code != null) n.code = String(patch.code).toUpperCase();
+      if (patch.vacation_from !== undefined) n.vacation_from = patch.vacation_from || null;
+      if (patch.vacation_to !== undefined) n.vacation_to = patch.vacation_to || null;
+      if (patch.allow_higher_level !== undefined) n.allow_higher_level = !!patch.allow_higher_level;
       return n;
     },
     async updateClass(id, patch) {
@@ -228,8 +231,15 @@ function pgStore(pool) {
     setStaffPin: (id, pinHash) => q('update staff set pin_hash=$2 where id=$1 returning *', [id, pinHash]).then(r => r[0] || null),
     classes: (nurseryId) => q('select * from classes where nursery_id=$1 order by name', [nurseryId]),
     createClass: ({ nursery_id, name, level }) => q('insert into classes(nursery_id,name,level) values($1,$2,$3) returning *', [nursery_id, name, level || 'pre']).then(r => r[0]),
-    updateNursery: (id, patch) => q(`update nurseries set name=coalesce($2,name), code=coalesce($3,code) where id=$1 returning *`,
-      [id, patch.name === undefined ? null : String(patch.name), patch.code === undefined ? null : String(patch.code).toUpperCase()]).then(r => r[0] || null),
+    updateNursery: (id, patch) => q(`update nurseries set name=coalesce($2,name), code=coalesce($3,code),
+        vacation_from = case when $4::boolean then $5::date else vacation_from end,
+        vacation_to   = case when $4::boolean then $6::date else vacation_to end,
+        allow_higher_level = case when $7::boolean then $8::boolean else allow_higher_level end
+      where id=$1 returning *`,
+      [id, patch.name === undefined ? null : String(patch.name), patch.code === undefined ? null : String(patch.code).toUpperCase(),
+       patch.vacation_from !== undefined || patch.vacation_to !== undefined,
+       patch.vacation_from || null, patch.vacation_to || null,
+       patch.allow_higher_level !== undefined, !!patch.allow_higher_level]).then(r => r[0] || null),
     updateClass: (id, patch) => q('update classes set name=coalesce($2,name), level=coalesce($3,level) where id=$1 returning *',
       [id, patch.name === undefined ? null : String(patch.name), patch.level === undefined ? null : patch.level]).then(r => r[0] || null),
     deleteClass: (id) => q('delete from classes where id=$1 returning id', [id]).then(r => r.length > 0),

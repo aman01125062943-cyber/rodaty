@@ -180,3 +180,8 @@ alter table if exists assignments add column if not exists activity text not nul
 -- درجة الطفل في الواجب
 alter table if exists assignment_done add column if not exists score int;
 alter table if exists assignment_done add column if not exists total int;
+
+-- وضع الإجازة: فترة + شارة، وخيار إن الطفل ياخد المستوى الأعلى
+alter table if exists nurseries add column if not exists vacation_from date;
+alter table if exists nurseries add column if not exists vacation_to date;
+alter table if exists nurseries add column if not exists allow_higher_level boolean not null default false;

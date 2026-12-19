@@ -6,6 +6,13 @@ const { hashPassword, checkPassword, sign, verify } = require('./auth');
 
 function forbidden(res, why) { return res.status(403).json({ error: 'forbidden', why: why || null }); }
 
+/* وضع الإجازة: النهاردة بين تاريخين؟ */
+function onVacation(n) {
+  if (!n || !n.vacation_from || !n.vacation_to) return false;
+  const today = new Date().toISOString().slice(0, 10);
+  return String(n.vacation_from).slice(0, 10) <= today && today <= String(n.vacation_to).slice(0, 10);
+}
+
 /* أرقام عربية-هندية في أي نص بيظهر للمستخدم */
 function arNum(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
 
@@ -14,6 +21,24 @@ function makeApp(store) {
   /* ورا Caddy: هوب واحد، عشان req.ip يبقى IP العميل الحقيقي (بيساعد الـrate limit) */
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '256kb' }));
+
+  /* كل route ملفوف: أي throw أو promise مرفوض بيروح لمعالج الأخطاء ويرجع 500 JSON —
+     مفيش خطأ غير متلقط يقتل العملية ويوقّع السيرفر كله. */
+  ['get', 'post', 'put', 'patch', 'delete', 'all'].forEach(function (m) {
+    const orig = app[m].bind(app);
+    app[m] = function (routePath) {
+      const handlers = Array.prototype.slice.call(arguments, 1).map(function (h) {
+        if (typeof h !== 'function' || h.length >= 4) return h; /* error middleware زي ما هو */
+        return function (req, res, next) {
+          try {
+            const r = h(req, res, next);
+            if (r && typeof r.then === 'function') r.catch(next);
+          } catch (e) { next(e); }
+        };
+      });
+      return orig.apply(null, [routePath].concat(handlers));
+    };
+  });
 
   /* ---------- CORS: قائمة أصول مسموحة بالسويت ---------- */
   const ALLOWED_ORIGINS = ['https://aminkhaled054-byte.github.io', 'http://localhost:5173'];
@@ -328,19 +353,27 @@ function makeApp(store) {
   app.get('/api/nursery', auth, async (req, res) => {
     const n = await store.nursery(req.me.nursery);
     if (!n) return res.status(404).json({ error: 'not_found' });
-    return res.json({ nursery: { id: n.id, name: n.name, code: n.code } });
+    return res.json({ nursery: { id: n.id, name: n.name, code: n.code,
+      vacation_from: n.vacation_from || null, vacation_to: n.vacation_to || null,
+      allow_higher_level: !!n.allow_higher_level, on_vacation: onVacation(n) } });
   });
 
   app.patch('/api/nursery', auth, requireRole('manager'), async (req, res) => {
     const b = req.body || {};
     if (b.name != null && !String(b.name).trim()) return res.status(400).json({ error: 'bad_name' });
+    for (const k of ['vacation_from', 'vacation_to']) {
+      if (b[k] != null && b[k] !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(String(b[k]))) return res.status(400).json({ error: 'bad_date', field: k });
+    }
+    if (b.vacation_from && b.vacation_to && String(b.vacation_to) < String(b.vacation_from)) return res.status(400).json({ error: 'bad_range' });
     if (b.code != null && !/^[A-Za-z0-9-]{4,40}$/.test(String(b.code))) return res.status(400).json({ error: 'bad_code' });
     if (b.code != null) {
       const other = await store.nurseryByCode(String(b.code).toUpperCase());
       if (other && other.id !== req.me.nursery) return res.status(409).json({ error: 'duplicate_code' });
     }
     const n = await store.updateNursery(req.me.nursery, b);
-    return res.json({ nursery: { id: n.id, name: n.name, code: n.code } });
+    return res.json({ nursery: { id: n.id, name: n.name, code: n.code,
+      vacation_from: n.vacation_from || null, vacation_to: n.vacation_to || null,
+      allow_higher_level: !!n.allow_higher_level, on_vacation: onVacation(n) } });
   });
 
   /* ---------- المعلمات ---------- */
@@ -690,7 +723,9 @@ function makeApp(store) {
       .map(a => ({ id: a.id, due_date: a.due_date, title: byId[a.lesson_id].title || '',
         book: byId[a.lesson_id].book, idx: byId[a.lesson_id].idx,
         activity: a.activity || 'read', video_url: byId[a.lesson_id].video_url || null }));
-    return res.json({ nursery: { name: nursery.name }, level: level, lessons: lessons, assignments: assignments });
+    return res.json({ nursery: { name: nursery.name }, level: level, lessons: lessons, assignments: assignments,
+      vacation: { on: onVacation(nursery), from: nursery.vacation_from || null, to: nursery.vacation_to || null,
+        allow_higher_level: !!nursery.allow_higher_level } });
   });
 
   /* ---------- النتائج ---------- */
@@ -798,7 +833,12 @@ function makeApp(store) {
     return res.status(201).json({ event: await store.addEvent({ nursery_id: req.me.nursery, day: b.day, level: b.level || null, title: String(b.title) }) });
   });
 
-  app.use((err, req, res, next) => { res.status(500).json({ error: 'server', detail: String(err && err.message) }); });
+  /* معالج الأخطاء: أي route بيفشل بيرجع 500 JSON، والعملية تفضل عايشة (بتتسجل في اللوج) */
+  app.use((err, req, res, next) => {
+    try { console.error('route error ' + req.method + ' ' + req.path + ': ' + ((err && err.stack) || err)); } catch (e) {}
+    if (res.headersSent) return next(err);
+    res.status(500).json({ error: 'server', detail: String((err && err.message) || 'error') });
+  });
   return app;
 }
 
