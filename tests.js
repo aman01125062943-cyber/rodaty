@@ -284,7 +284,7 @@
       };
       if (kind === 'match') { paintMatch(card, q, fb, okAll, miss); host.appendChild(card); card.appendChild(fb); return; }
       if (kind === 'order') { paintOrder(card, q, fb, okAll, miss); host.appendChild(card); card.appendChild(fb); return; }
-      var hearBtn = el('button', 'ts-hear', '🔊 اسمع السؤال');
+      var hearBtn = el('button', 'ts-hear', (window.SVGI ? SVGI('sound', 18) : '') + '<span>اسمع السؤال</span>');
       hearBtn.type = 'button';
       hearBtn.onclick = function () { hear(q.prompt, answerLetter(q)); };
       card.appendChild(hearBtn);
@@ -309,7 +309,7 @@
         }
         var tx = el('span', 'ts-tile-tx' + (String(label).length > 3 ? ' sm' : ''), label);
         b.appendChild(tx);
-        var spk = el('span', 'ts-ospk', '🔊');
+        var spk = el('span', 'ts-ospk', (window.SVGI ? SVGI('sound', 13) : '🔊'));
         spk.setAttribute('role', 'button');
         spk.setAttribute('aria-label', 'اسمع ' + label);
         spk.onclick = function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); hear(label); };
@@ -341,24 +341,73 @@
       var hasAnswer = (q.options || []).some(function (o) { return String(o) === String(q.answer); });
       if (!hasAnswer) setTimeout(function () { i++; paint(); }, 30);
     }
+    function nextHashFor(hash) {
+      /* «الدرس اللي بعده» من نفس الكتاب — بنقرا المنهج نفسه مش قائمة مكتوبة.
+         بنفهم الشكلين: #/test/<lesson> و #/dars/<book>/<index> */
+      try {
+        var h = String(hash || '');
+        var dm = /^#\/dars\/([^\/]+)\/(\d+)/.exec(h);
+        var tm = /^#\/test\/(.+)$/.exec(h);
+        var C = window.CURRICULUM || [];
+        for (var a = 0; a < C.length; a++) {
+          var subs = C[a].subjects || [];
+          for (var b = 0; b < subs.length; b++) {
+            var books = subs[b].books || [];
+            for (var c = 0; c < books.length; c++) {
+              var ls = books[c].lessons || [];
+              if (dm && books[c].id === dm[1]) {
+                var n = ls[+dm[2] + 1];
+                if (n) return '#/dars/' + dm[1] + '/' + (+dm[2] + 1);
+              }
+              for (var d = 0; d < ls.length; d++) {
+                if (tm && ls[d].id === tm[1] && ls[d + 1]) return '#/dars/' + books[c].id + '/' + (d + 1);
+              }
+            }
+          }
+        }
+      } catch (e) {}
+      return '';
+    }
     function done() {
       saveResult(key, firstTry, qs.length);
       paintTop();
       host.innerHTML = '';
-      var res = el('div', 'ts-res');
-      res.appendChild(el('div', 'big', ar(firstTry) + ' من ' + ar(qs.length)));
-      res.appendChild(el('div', 'lbl', firstTry === qs.length ? 'كله صح من أول مرة 🌟' : 'خلّصت الاختبار — جرّب تاني وتطلع أحسن'));
-      var again = el('button', 'ts-btn', 'جرّب تاني');
+      var kid = {};
+      try { kid = (window.KidProfile && KidProfile.get && KidProfile.get()) || {}; } catch (e) {}
+      var nm = kid.name || 'بطل';
+      var pic = kid.img || 'img/hamza.png';
+      var stars = qs.length ? Math.max(1, Math.round((firstTry / qs.length) * 5)) : 5;
+      var cel = el('div', 'ts-cel');
+      cel.innerHTML =
+        '<img src="' + pic + '" alt="">' +
+        '<div class="h">برافو يا ' + nm + '!</div>' +
+        '<div class="s">خلّصت النشاط كله — ' + ar(firstTry) + ' من ' + ar(qs.length) + ' من أول مرة</div>' +
+        '<div class="stars">' + (window.SVGI ? new Array(stars + 1).join(SVGI('star', 26)) : new Array(stars + 1).join('★')) +
+        (window.SVGI ? new Array(6 - stars).join('<span style="opacity:.28">' + SVGI('star', 26) + '</span>') : new Array(6 - stars).join('☆')) + '</div>';
+      host.appendChild(cel);
+      /* صوت الاحتفال: كليب جاهز لو موجود، وإلا صوت الجهاز */
+      try {
+        if (window.Voice && Voice.play) Voice.play('praise-generic-1');
+        else if (window.Speak && Speak.arabic) Speak.arabic('برافو يا ' + nm);
+      } catch (e) { try { if (window.Speak) Speak.arabic('برافو يا ' + nm); } catch (e2) {} }
+      var nh = nextHashFor(backHash);
+      if (nh) {
+        var nx = el('button', 'ts-btn', 'الدرس اللي بعده ←');
+        nx.type = 'button';
+        nx.onclick = function () { App.go(nh); };
+        cel.appendChild(nx);
+      }
+      var again = el('button', 'ts-btn alt', 'العب مرة تانية');
       again.type = 'button';
       again.onclick = function () { i = 0; firstTry = 0; tried = false; paint(); };
-      res.appendChild(again);
+      cel.appendChild(again);
       var back = el('button', 'ts-btn alt', 'ارجع');
       back.type = 'button';
       back.onclick = function () { App.go(backHash || '#/home'); };
-      res.appendChild(back);
-      host.appendChild(res);
-      if (window.confetti && firstTry === qs.length) { try { confetti(40); } catch (e) {} }
+      cel.appendChild(back);
+      if (window.confetti) { try { confetti(50); } catch (e) {} }
     }
+
     paint();
     return s;
   }
