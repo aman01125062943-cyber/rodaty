@@ -34,6 +34,7 @@ const byBook={};adab.forEach(r=>byBook[r.level+'/'+r.book]=(byBook[r.level+'/'+r
 console.log(JSON.stringify(byBook,null,0));
 // bank questions
 const qmap={};Object.keys(TB).forEach(k=>(TB[k].lessons||[]).forEach(L=>{qmap[L.lesson_id]=L.questions||[];}));
+const WPIC=(ctx&&ctx.WORD_PIC)||{};
 const DICT=JSON.parse(fs.readFileSync(_root+'/tools/word-emoji.json','utf8'));
 const _DN={};(()=>{for(const k in DICT){_DN[String(k).replace(/[\u064B-\u065F\u0670]/g,'').replace(/^ال/,'').trim()]=DICT[k];}})();
 const strip=s=>String(s||'').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/^ال/,'').trim();
@@ -56,6 +57,7 @@ adab.forEach(r=>{
     
     if(opts.length && (!imgs.length || imgs.filter(Boolean).length<opts.length)){stats.noImg++;bad++;}
     const texts=opts.map(o=>String(o.text||o).trim());
+    for (var _j=0;_j<texts.length;_j++) { if (!imgs[_j] && WPIC[texts[_j]]) imgs[_j]=WPIC[texts[_j]]; }
     { var _n=0; for (var _i=0;_i<imgs.length;_i++) if (imgs[_i] && String(imgs[_i]).trim()) _n++;
       if (_n>0 && _n<opts.length) { stats.partialImg++; bad++; } }
     texts.forEach((t,ix)=>{

@@ -76,7 +76,8 @@
       '.ts-p{font-size:15.5px;font-weight:800;color:#243B34;line-height:1.45;margin-bottom:7px}',
       '.ts-opt{width:100%;min-height:48px;border:1.5px solid #E4D8C3;background:#FFF9EE;border-radius:13px;font-family:inherit;font-size:20px;font-weight:800;color:#3A2E1E;margin-bottom:8px;padding:8px}',
       '.ts-opt-pic{display:flex;align-items:center;gap:10px;justify-content:center;min-height:64px}',
-      '.ts-opt-pic .ts-opt-im{font-size:30px;line-height:1}',
+      '.ts-opt-pic .ts-opt-im{font-size:30px;line-height:1;display:inline-flex;align-items:center;justify-content:center}',
+      '.ts-opt-pic .ts-opt-im svg{width:30px;height:30px;display:block}',
       '.ts-opt-pic .ts-opt-tx{font-size:20px;font-weight:800}',
       '.ts-opt.ok{background:#DCFCE7;border-color:#86EFAC;color:#166534}',
       '.ts-opt.try{background:#FEF3F2;border-color:#F5C2BC;color:#9B3B30}',
@@ -233,12 +234,16 @@
       (q.options || []).forEach(function (opt, oi) {
         /* الصورة/الإيموجي اللي في البنك كانت بتتكتب ومحدش بيقراها —
            الطفل ٥ سنين مش بيقرا، فالكلمة لوحدها مش اختيار */
-        var pic = (q.option_images || [])[oi];
         var label = (typeof opt === 'number') ? ar(opt) : opt;
+        var pic = (q.option_images || [])[oi];
+        if (!pic && window.WORD_PIC) {
+          pic = window.WORD_PIC[label] || window.WORD_PIC[String(label).replace(/^ال/, '')] || '';
+        }
         var b = el('button', 'ts-opt');
         if (pic) {
           b.classList.add('ts-opt-pic');
-          var im = el('span', 'ts-opt-im', pic);
+          var im = el('span', 'ts-opt-im');
+          if (/^\s*<svg/i.test(String(pic))) im.innerHTML = pic; else im.textContent = pic;
           var tx = el('span', 'ts-opt-tx', label);
           b.appendChild(im); b.appendChild(tx);
           b.setAttribute('aria-label', label);
