@@ -142,3 +142,8 @@ body:not(.in-lesson) #app{
 }
 /* لابلز التابات ١٢px */
 #tabs a{ font-size: 12px; }
+
+/* نصوص الشاشة الصغيرة: مفيش أقل من ١٢px (كان «تعلّم والعب» ١٠٫٥ ولابلز التابات ١١٫٥) */
+#topbar .sub, #topbar small, .t-label, #tabs .t-label, .brand-sub{ font-size: 12px !important; }
+#tabs a, #tabs a .t-label{ font-size: 12px !important; }
+.logo-sub{ font-size: 12px !important; }

@@ -79,7 +79,7 @@
     var skip = document.createElement('button');
     skip.type = 'button';
     skip.textContent = 'مش عندي كود — جرّب من غير تسجيل';
-    skip.style.cssText = 'width:100%;font-family:inherit;font-size:14px;font-weight:800;background:none;border:0;color:#8A7F6B;padding:6px';
+    skip.style.cssText = 'width:100%;min-height:44px;font-family:inherit;font-size:14px;font-weight:800;background:none;border:0;color:#8A7F6B;padding:10px 6px';
     skip.onclick = function () { beGuest(); wrap.remove(); };
     card.appendChild(h); card.appendChild(sub); card.appendChild(inp); card.appendChild(msg);
     card.appendChild(go); card.appendChild(skip);
