@@ -127,11 +127,44 @@ function makeApp(store) {
   app.get('/api/me', auth, (req, res) => res.json({ me: req.me }));
 
   /* ---------- القاعات ---------- */
+  async function decorateClasses(rows, nurseryId) {
+    const teachers = await store.teachers(nurseryId);
+    const out = [];
+    for (const c of rows) {
+      const kids = await store.childrenOfClass(c.id);
+      const mine = teachers.filter(t => t.class_id === c.id);
+      out.push({ id: c.id, name: c.name, level: c.level, children_count: kids.length,
+        teachers_count: mine.length, teacher: (mine[0] || {}).name || '' });
+    }
+    return out;
+  }
+
   app.get('/api/classes', auth, async (req, res) => {
     const all = await store.classes(req.me.nursery);
-    if (req.me.role === 'manager') return res.json({ classes: all });
-    if (req.me.role === 'teacher') return res.json({ classes: all.filter(c => c.id === req.me.class) });
+    if (req.me.role === 'manager') return res.json({ classes: await decorateClasses(all, req.me.nursery) });
+    if (req.me.role === 'teacher') return res.json({ classes: await decorateClasses(all.filter(c => c.id === req.me.class), req.me.nursery) });
     return forbidden(res);
+  });
+
+  /* تعديل/حذف قاعة — المديرة بس */
+  app.patch('/api/classes/:id', auth, requireRole('manager'), async (req, res) => {
+    const c = (await store.classes(req.me.nursery)).find(x => x.id === req.params.id);
+    if (!c) return res.status(404).json({ error: 'not_found' });
+    const b = req.body || {};
+    if (b.name != null && !String(b.name).trim()) return res.status(400).json({ error: 'bad_name' });
+    if (b.level != null && !['pre', 'kg1', 'kg2'].includes(b.level)) return res.status(400).json({ error: 'bad_level' });
+    if (b.name != null && (await store.classes(req.me.nursery)).some(x => x.id !== c.id && x.name === String(b.name))) {
+      return res.status(409).json({ error: 'duplicate_name' });
+    }
+    const row = await store.updateClass(c.id, b);
+    return res.json({ class: row });
+  });
+
+  app.delete('/api/classes/:id', auth, requireRole('manager'), async (req, res) => {
+    const c = (await store.classes(req.me.nursery)).find(x => x.id === req.params.id);
+    if (!c) return res.status(404).json({ error: 'not_found' });
+    await store.deleteClass(c.id);
+    return res.json({ ok: true });
   });
 
   /* القاعة بالتفصيل — معلمة على قاعة تانية = 403 */
@@ -170,6 +203,71 @@ function makeApp(store) {
     if (req.me.role === 'teacher' && c.class_id !== req.me.class) return forbidden(res, 'other_class');
     if (req.me.role === 'parent' && c.id !== req.me.child) return forbidden(res, 'other_child');
     return res.json({ child: c, results: await store.results({ child_id: c.id }) });
+  });
+
+  app.patch('/api/children/:id', auth, requireRole('manager', 'teacher'), async (req, res) => {
+    const c = await store.child(req.params.id);
+    if (!c || c.nursery_id !== req.me.nursery) return res.status(404).json({ error: 'not_found' });
+    if (req.me.role === 'teacher' && c.class_id !== req.me.class) return forbidden(res, 'other_class');
+    const b = req.body || {};
+    if (b.class_id != null) {
+      if (req.me.role === 'teacher' && b.class_id !== req.me.class) return forbidden(res, 'other_class');
+      const cls = (await store.classes(req.me.nursery)).find(x => x.id === b.class_id);
+      if (!cls) return res.status(400).json({ error: 'bad_class' });
+    }
+    if (b.name != null && !String(b.name).trim()) return res.status(400).json({ error: 'bad_name' });
+    const row = await store.updateChild(c.id, b);
+    return res.json({ child: row });
+  });
+
+  app.delete('/api/children/:id', auth, requireRole('manager', 'teacher'), async (req, res) => {
+    const c = await store.child(req.params.id);
+    if (!c || c.nursery_id !== req.me.nursery) return res.status(404).json({ error: 'not_found' });
+    if (req.me.role === 'teacher' && c.class_id !== req.me.class) return forbidden(res, 'other_class');
+    await store.deleteChild(c.id);
+    return res.json({ ok: true });
+  });
+
+  /* ---------- بيانات الحضانة ---------- */
+  app.get('/api/nursery', auth, async (req, res) => {
+    const n = await store.nursery(req.me.nursery);
+    if (!n) return res.status(404).json({ error: 'not_found' });
+    return res.json({ nursery: { id: n.id, name: n.name, code: n.code } });
+  });
+
+  app.patch('/api/nursery', auth, requireRole('manager'), async (req, res) => {
+    const b = req.body || {};
+    if (b.name != null && !String(b.name).trim()) return res.status(400).json({ error: 'bad_name' });
+    if (b.code != null && !/^[A-Za-z0-9-]{4,40}$/.test(String(b.code))) return res.status(400).json({ error: 'bad_code' });
+    if (b.code != null) {
+      const other = await store.nurseryByCode(String(b.code).toUpperCase());
+      if (other && other.id !== req.me.nursery) return res.status(409).json({ error: 'duplicate_code' });
+    }
+    const n = await store.updateNursery(req.me.nursery, b);
+    return res.json({ nursery: { id: n.id, name: n.name, code: n.code } });
+  });
+
+  /* ---------- المعلمات ---------- */
+  app.get('/api/teachers', auth, async (req, res) => {
+    if (req.me.role === 'parent') return forbidden(res);
+    const classId = req.me.role === 'teacher' ? req.me.class : (req.query.class_id || null);
+    return res.json({ teachers: await store.teachers(req.me.nursery, classId) });
+  });
+
+  app.post('/api/teachers', auth, requireRole('manager'), async (req, res) => {
+    const b = req.body || {};
+    if (!b.name || !String(b.name).trim()) return res.status(400).json({ error: 'bad_name' });
+    const cls = (await store.classes(req.me.nursery)).find(c => c.id === b.class_id);
+    if (!cls) return res.status(400).json({ error: 'bad_class' });
+    const t = await store.addTeacher({ nursery_id: req.me.nursery, class_id: cls.id, name: String(b.name).trim(), phone: b.phone ? String(b.phone) : null });
+    return res.status(201).json({ teacher: t });
+  });
+
+  app.delete('/api/teachers/:id', auth, requireRole('manager'), async (req, res) => {
+    const t = await store.teacherById(req.params.id);
+    if (!t || t.nursery_id !== req.me.nursery) return res.status(404).json({ error: 'not_found' });
+    await store.removeTeacher(t.id);
+    return res.json({ ok: true });
   });
 
   /* ---------- خطة الدروس ---------- */

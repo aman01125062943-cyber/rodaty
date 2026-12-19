@@ -35,6 +35,54 @@ function memoryStore() {
       if (db.classes.some(c => c.nursery_id === nursery_id && c.name === name)) throw Object.assign(new Error('duplicate'), { code: 'DUP' });
       const c = { id: uid(), nursery_id, name, level: level || 'pre' }; db.classes.push(c); return c;
     },
+    async updateNursery(id, patch) {
+      const n = db.nurseries.find(x => x.id === id);
+      if (!n) return null;
+      if (patch.name != null) n.name = String(patch.name);
+      if (patch.code != null) n.code = String(patch.code).toUpperCase();
+      return n;
+    },
+    async updateClass(id, patch) {
+      const c = db.classes.find(x => x.id === id);
+      if (!c) return null;
+      if (patch.name != null) c.name = String(patch.name);
+      if (patch.level != null) c.level = patch.level;
+      return c;
+    },
+    async deleteClass(id) {
+      const i = db.classes.findIndex(x => x.id === id);
+      if (i < 0) return false;
+      db.classes.splice(i, 1);
+      db.children = db.children.filter(k => k.class_id !== id);
+      db.teachers = db.teachers.filter(t => t.class_id !== id);
+      db.results = db.results.filter(r => r.class_id !== id);
+      return true;
+    },
+    async teachers(nurseryId, classId) {
+      return db.teachers.filter(t => t.nursery_id === nurseryId && (!classId || t.class_id === classId));
+    },
+    async addTeacher(row) { const t = Object.assign({ id: uid() }, row); db.teachers.push(t); return t; },
+    async teacherById(id) { return db.teachers.find(t => t.id === id) || null; },
+    async removeTeacher(id) {
+      const i = db.teachers.findIndex(t => t.id === id);
+      if (i < 0) return false;
+      db.teachers.splice(i, 1); return true;
+    },
+    async updateChild(id, patch) {
+      const c = db.children.find(x => x.id === id);
+      if (!c) return null;
+      if (patch.name != null) c.name = String(patch.name);
+      if (patch.class_id != null) c.class_id = patch.class_id;
+      if (patch.level != null) c.level = patch.level;
+      return c;
+    },
+    async deleteChild(id) {
+      const i = db.children.findIndex(x => x.id === id);
+      if (i < 0) return false;
+      db.children.splice(i, 1);
+      db.results = db.results.filter(r => r.child_id !== id);
+      return true;
+    },
     async childrenOfClass(classId) { return db.children.filter(c => c.class_id === classId); },
     async child(id) { return db.children.find(c => c.id === id) || null; },
     async childByCode(code) { return db.children.find(c => c.code === code) || null; },
@@ -118,6 +166,22 @@ function pgStore(pool) {
     setStaffPin: (id, pinHash) => q('update staff set pin_hash=$2 where id=$1 returning *', [id, pinHash]).then(r => r[0] || null),
     classes: (nurseryId) => q('select * from classes where nursery_id=$1 order by name', [nurseryId]),
     createClass: ({ nursery_id, name, level }) => q('insert into classes(nursery_id,name,level) values($1,$2,$3) returning *', [nursery_id, name, level || 'pre']).then(r => r[0]),
+    updateNursery: (id, patch) => q(`update nurseries set name=coalesce($2,name), code=coalesce($3,code) where id=$1 returning *`,
+      [id, patch.name === undefined ? null : String(patch.name), patch.code === undefined ? null : String(patch.code).toUpperCase()]).then(r => r[0] || null),
+    updateClass: (id, patch) => q('update classes set name=coalesce($2,name), level=coalesce($3,level) where id=$1 returning *',
+      [id, patch.name === undefined ? null : String(patch.name), patch.level === undefined ? null : patch.level]).then(r => r[0] || null),
+    deleteClass: (id) => q('delete from classes where id=$1 returning id', [id]).then(r => r.length > 0),
+    teachers: (nurseryId, classId) => q('select * from teachers where nursery_id=$1 and ($2::uuid is null or class_id=$2) order by name',
+      [nurseryId, classId || null]),
+    addTeacher: (row) => q('insert into teachers(nursery_id,class_id,name,phone) values($1,$2,$3,$4) returning *',
+      [row.nursery_id, row.class_id, row.name, row.phone || null]).then(r => r[0]),
+    teacherById: (id) => q('select * from teachers where id=$1', [id]).then(r => r[0] || null),
+    removeTeacher: (id) => q('delete from teachers where id=$1 returning id', [id]).then(r => r.length > 0),
+    updateChild: (id, patch) => q('update children set name=coalesce($2,name), class_id=coalesce($3,class_id), level=coalesce($4,level) where id=$1 returning *',
+      [id, patch.name === undefined ? null : String(patch.name),
+        patch.class_id === undefined ? null : patch.class_id,
+        patch.level === undefined ? null : patch.level]).then(r => r[0] || null),
+    deleteChild: (id) => q('delete from children where id=$1 returning id', [id]).then(r => r.length > 0),
     childrenOfClass: (classId) => q('select * from children where class_id=$1 order by name', [classId]),
     child: (id) => q('select * from children where id=$1', [id]).then(r => r[0] || null),
     childByCode: (code) => q('select * from children where code=$1', [code]).then(r => r[0] || null),

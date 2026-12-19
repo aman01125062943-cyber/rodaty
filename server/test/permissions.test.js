@@ -246,3 +246,57 @@ test('دخول ستاف: ٥ محاولات غلط → 429 في السادسة', 
   assert.equal(after.json.nursery, s.n.id);
   ctx.srv.close();
 });
+
+test('القاعات: المديرة تعدّل وتحذف، والمعلمة ممنوعة', async () => {
+  const ctx = await boot();
+  const s = await seed(ctx);
+  const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
+  const t = await ctx.call('POST', '/api/login', { email: 't1@x.com', password: 'pw123456' });
+  const ren = await ctx.call('PATCH', '/api/classes/' + s.c2.id, { name: 'قاعة ج', level: 'kg1' }, m.json.token);
+  assert.equal(ren.status, 200);
+  assert.equal(ren.json.class.name, 'قاعة ج');
+  const dup = await ctx.call('PATCH', '/api/classes/' + s.c2.id, { name: 'قاعة أ' }, m.json.token);
+  assert.equal(dup.status, 409);
+  const byTeacher = await ctx.call('PATCH', '/api/classes/' + s.c2.id, { name: 'قاعة ك' }, t.json.token);
+  assert.equal(byTeacher.status, 403);
+  const del = await ctx.call('DELETE', '/api/classes/' + s.c2.id, null, m.json.token);
+  assert.equal(del.status, 200);
+  const list = await ctx.call('GET', '/api/classes', null, m.json.token);
+  assert.deepEqual(list.json.classes.map(c => c.id), [s.c1.id]);
+  ctx.srv.close();
+});
+
+test('المعلمات: إضافة وحذف للمديرة · قراءة للمعلمة على قاعتها', async () => {
+  const ctx = await boot();
+  const s = await seed(ctx);
+  const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
+  const t = await ctx.call('POST', '/api/login', { email: 't1@x.com', password: 'pw123456' });
+  const add = await ctx.call('POST', '/api/teachers', { name: 'أ. هدى', class_id: s.c1.id }, m.json.token);
+  assert.equal(add.status, 201);
+  const byTeacher = await ctx.call('POST', '/api/teachers', { name: 'أ. سارة', class_id: s.c1.id }, t.json.token);
+  assert.equal(byTeacher.status, 403);
+  const mine = await ctx.call('GET', '/api/teachers', null, t.json.token);
+  assert.equal(mine.status, 200);
+  assert.equal(mine.json.teachers.length, 1);
+  const del = await ctx.call('DELETE', '/api/teachers/' + add.json.teacher.id, null, m.json.token);
+  assert.equal(del.status, 200);
+  ctx.srv.close();
+});
+
+test('الأطفال: المعلمة تعدّل طفل قاعتها · وطفل قاعة تانية 403 · والحضانة تعدّل اسمها', async () => {
+  const ctx = await boot();
+  const s = await seed(ctx);
+  const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
+  const t = await ctx.call('POST', '/api/login', { email: 't1@x.com', password: 'pw123456' });
+  const ok = await ctx.call('PATCH', '/api/children/' + s.ch.id, { name: 'حمزة أحمد' }, t.json.token);
+  assert.equal(ok.status, 200);
+  assert.equal(ok.json.child.name, 'حمزة أحمد');
+  const other = await ctx.call('PATCH', '/api/children/' + s.ch2.id, { name: 'سلمى م' }, t.json.token);
+  assert.equal(other.status, 403);
+  const nur = await ctx.call('PATCH', '/api/nursery', { name: 'حضانة النور ٢' }, m.json.token);
+  assert.equal(nur.status, 200);
+  assert.equal(nur.json.nursery.name, 'حضانة النور ٢');
+  const byTeacher = await ctx.call('PATCH', '/api/nursery', { name: 'تغيير' }, t.json.token);
+  assert.equal(byTeacher.status, 403);
+  ctx.srv.close();
+});
