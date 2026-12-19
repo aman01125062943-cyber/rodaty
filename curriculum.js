@@ -1174,7 +1174,7 @@ const CURRICULUM = [
     } catch (e) {}
     /* الدرس خلص: بلوك المايك والإرشاد والتخطي بيختفوا مع بعض — مفيش إرشاد بيطلب حاجة اختفت */
     try {
-      ['.mic-wrap', '.mic-card', '.mic-skip', '.train-card', '.step-h'].forEach(function (q) {
+      ['.mic-wrap', '.mic-card', '.mic-skip', '.train-card', '.step-h', '.steps-body', '.steps-dots'].forEach(function (q) {
         Array.prototype.forEach.call(document.querySelectorAll(q), function (e) { e.style.display = 'none'; });
       });
     } catch (e) {}
