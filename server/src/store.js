@@ -223,17 +223,22 @@ function pgStore(pool) {
     createNursery: ({ name, code }) => q('insert into nurseries(name,code) values($1,$2) returning *', [name, code]).then(r => r[0]),
     staffOf: (userId) => q('select * from staff where user_id=$1', [userId]),
     addStaff: async (row) => {
-      const vals = [row.user_id, row.nursery_id, row.role, row.class_id || null, row.name || ''];
-      if (row.phone) {
-        try {
-          const r = await q('insert into staff(user_id,nursery_id,role,class_id,name,phone) values($1,$2,$3,$4,$5,$6) returning *', vals.concat([row.phone]));
-          return r[0];
-        } catch (e) {
-          /* عمود phone لسه مش موجود على داتابيز قديمة — نسجّل الاسم بدل ما نفشل */
-          if (!e || e.code !== '42703') throw e;
-        }
+      const base = { user_id: row.user_id, nursery_id: row.nursery_id, role: row.role, class_id: row.class_id || null, name: row.name || '' };
+      const extra = {};
+      if (row.phone) extra.phone = row.phone;
+      if (row.login_code) extra.login_code = String(row.login_code).toUpperCase();
+      const cols = Object.keys(base).concat(Object.keys(extra));
+      const vals = cols.map(c => (c in base ? base[c] : extra[c]));
+      try {
+        const r = await q('insert into staff(' + cols.join(',') + ') values(' +
+          cols.map((_, i) => '$' + (i + 1)).join(',') + ') returning *', vals);
+        return r[0];
+      } catch (e) {
+        /* عمود لسه مش موجود على داتابيز قديمة (phone / login_code) — نسجّل الأساسي بدل ما نفشل */
+        if (!e || e.code !== '42703') throw e;
       }
-      const r = await q('insert into staff(user_id,nursery_id,role,class_id,name) values($1,$2,$3,$4,$5) returning *', vals);
+      const bc = Object.keys(base);
+      const r = await q('insert into staff(' + bc.join(',') + ') values($1,$2,$3,$4,$5) returning *', bc.map(c => base[c]));
       return r[0];
     },
     nurseryByCode: (code) => q('select * from nurseries where code=$1', [code]).then(r => r[0] || null),

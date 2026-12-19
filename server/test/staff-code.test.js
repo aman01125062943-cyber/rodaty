@@ -90,3 +90,23 @@ test('معلمة قديمة من غير كود: بيتولّد لها كود و�
   assert.equal(li.status, 200);
   ctx.srv.close();
 });
+
+test('الـINSERT في نسخة postgres بيكتب login_code (مش بس الـstore بتاع الذاكرة)', async () => {
+  const fs = require('node:fs');
+  const src = fs.readFileSync(__dirname + '/../src/store.js', 'utf8');
+  const i = src.indexOf('addStaff: async (row) =>');
+  assert.ok(i > 0, 'لقيت addStaff');
+  const block = src.slice(i, i + 1200);
+  assert.match(block, /login_code/, 'الـINSERT لازم يمرّر login_code للعمود');
+  assert.match(block, /extra\.login_code/, 'login_code لازم يتحط في الأعمدة الإضافية');
+});
+
+test('رد الإنشاء نفسه فيه الكود (المديرة مش محتاجة تفتح القايمة)', async () => {
+  const ctx = await boot();
+  const add = await ctx.call('POST', '/api/staff', { name: 'أ. جديدة', role: 'teacher', class_id: ctx.c.id, pin: '473829' }, ctx.tok);
+  assert.equal(add.status, 201);
+  assert.match(String(add.json.staff.login_code), /^[A-Z0-9]{4,5}$/);
+  const li = await ctx.call('POST', '/api/staff/login', { code: add.json.staff.login_code, pin: '473829' });
+  assert.equal(li.status, 200, 'الكود اللي رجع في الإنشاء لازم يشتغل فورًا');
+  ctx.srv.close();
+});
