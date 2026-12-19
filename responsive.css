@@ -51,3 +51,22 @@ body.in-lesson .steps-next{
 @media (min-width: 1024px){
   :root{ --app-max: 620px; }   /* نفس العرض للمحتوى والشريط */
 }
+
+/* (٧) الشاشة الداخلية ما تتعداش عرض الحاوية — كانت ٦٢٠ جوه ٥٦٠ على ٧٦٨ */
+#app > .screen{
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+  box-sizing: border-box;
+}
+
+/* (٧) مكوّنات الدرس كانت بعرض ثابت ٦٢٠px فبتخرج عن الحاوية على ٧٦٨ */
+#app .steps,
+#app .steps-body,
+#app .steps-dots,
+#app .crumbs,
+#app .step-card,
+#app .letter-page{ width: auto !important; max-width: 100% !important; }
+#app .pre-ill,
+#app .pre-ill img,
+#app .lesson-ill{ width: auto !important; max-width: 100% !important; }

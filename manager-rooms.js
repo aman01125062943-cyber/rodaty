@@ -1,3 +1,9 @@
+/* تشكيل عربي — للعرض بس. بعض الخطوط مش بتعمل shaping صح للحركات على الأحجام الصغيرة،
+   فالاسم بيتشوّه. البيانات بتفضل زي ما هي. */
+function noTashkeel(s) {
+  return String(s == null ? '' : s).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '');
+}
+window.noTashkeel = noTashkeel;
 /* لوحة الحضانة — القاعات: إنشاء/تعديل/حذف قاعة، معلمات القاعة، أطفالها */
 (function () {
   /* اسم القاعة بيتعرض مرة واحدة — لو الاسم نفسه بيبدأ بـ«قاعة» مانكررهوش */
@@ -131,7 +137,7 @@
           var permTxt = (t.permissions && (t.permissions.add_lessons || t.permissions.assign))
             ? [t.permissions.add_lessons ? 'بتضيف دروس' : '', t.permissions.assign ? 'بتعيّن واجب' : ''].filter(Boolean).join(' · ')
             : 'قراءة بس';
-          var main = h('div', 'm-row-main', '<b>' + t.name + '</b><span>' + (t.phone || 'من غير رقم') + ' · ' + permTxt + '</span>');
+          var main = h('div', 'm-row-main', '<b>' + noTashkeel(t.name) + '</b><span>' + (t.phone || 'من غير رقم') + ' · ' + permTxt + '</span>');
           /* كود الدخول القصير بتاع المعلمة — المديرة هي اللي بتشوفه وتقوله لها */
           if (t.login_code) main.appendChild(h('span', null, 'كود دخولها: <b>' + t.login_code + '</b>'));
           /* قرار أمين: المديرة تدّي المعلمة رمز جديد من نفس المكان */
@@ -302,7 +308,7 @@
         }
         kids.forEach(function (k) {
           var tr = h('tr');
-          var tdN = h('td', null, k.name); tdN.dataset.l = 'الاسم';
+          var tdN = h('td', null, noTashkeel(k.name)); tdN.dataset.l = 'الاسم';
           /* كود الطفل: الأهل بيدخلوا بيه التطبيق — بالضغط عليه بيتنسخ */
           var tdB = h('td', 'm-kidcode'); tdB.dataset.l = 'الكود';
           var codeBtn = btn(k.code || '—', 'ghost sm m-code-btn', function () {

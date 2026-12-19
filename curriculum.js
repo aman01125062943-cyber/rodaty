@@ -2751,7 +2751,8 @@ const CURRICULUM = [
       var row = el('div', 'row');
       row.appendChild(el('div', 'r-emoji', pf.avatar));
       var main = el('div', 'r-main');
-      main.appendChild(el('div', 'r-title', pf.name + (pf.id === App.currentProfileId() ? ' — بيلعب دلوقتي' : '')));
+      /* الاسم من غير تشكيل في العرض — بعض الخطوط بتشوّه الحركات على الأحجام الصغيرة */
+      main.appendChild(el('div', 'r-title', String(pf.name || '').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '') + (pf.id === App.currentProfileId() ? ' — بيلعب دلوقتي' : '')));
       main.appendChild(el('div', 'r-sub', App.arNum(pf.stars) + ' نجمة'));
       row.appendChild(main);
       if (pf.id !== App.currentProfileId()) {
