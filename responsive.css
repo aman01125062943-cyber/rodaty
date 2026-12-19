@@ -124,3 +124,13 @@ body.in-lesson .steps-lock{ padding-bottom: 84px; }
   #tabs a{ width: 100%; flex-direction: row; justify-content: flex-start; gap: 10px; font-size: 15px; padding: 10px 12px; }
   #app{ max-width: 800px !important; margin-left: auto !important; margin-right: 260px !important; }
 }
+
+/* ===== الخط: التطبيق بيحمّل AppArabic ٤٠٠ و٧٠٠ بس، والعناصر كتير منها weight 800/900.
+   المتصفح كان بيعمل faux-bold على العربي → الحروف بتتشوّه (بيلعب تبان ييلعب).
+   بنعلن نفس ملف الـ700 لمدى ٨٠٠–٩٠٠ عشان مفيش تصنيع. ===== */
+@font-face{
+  font-family:'AppArabic';
+  src:url('assets/fonts/IBMPlexSansArabic-700.woff2') format('woff2');
+  font-weight:800 900;
+  font-display:swap;
+}

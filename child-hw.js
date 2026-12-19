@@ -175,6 +175,32 @@
   window.KidHW = { cfg: cfg, save: saveCfg, refresh: refreshSafe, retry: retry, stale: stale, markStale: markStale, clearStale: clearStale, cached: cached, hw: hw, key: key, clearChild: clearChild, code: codeNow, fetched: fetched, markDone: markDone, vac: vac,
     reportScore: reportScore, results: results, cachedResults: cachedResults, base: BASE };
 
+  /* ---------- شريط «مفيش نت» في شاشة الطفل ----------
+     بيظهر لما الطلب يفشل، وبيختفي أول ما الشبكة ترجع، ومن غير ما يمسح الواجب الظاهر. */
+  function offlineBar(show) {
+    var id = 'rodaty-offline-bar';
+    var el0 = document.getElementById(id);
+    if (!show) { if (el0 && el0.parentNode) el0.parentNode.removeChild(el0); return; }
+    if (el0) return;
+    var d = el('div', 'offline-bar');
+    d.id = id;
+    d.textContent = 'مفيش نت — بتشوف آخر حاجة محفوظة';
+    d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:90;background:#FFF7E6;color:#8A5A00;' +
+      'border-bottom:2px solid #E8C15A;font-family:inherit;font-size:14px;font-weight:800;text-align:center;padding:8px 12px';
+    document.body.appendChild(d);
+  }
+  window.addEventListener('online', function () {
+    offlineBar(false);
+    try { refreshSafe().catch(function () {}); } catch (e) {}
+  });
+  window.addEventListener('offline', function () { offlineBar(true); });
+  document.addEventListener('kidhfault', function (ev) {
+    var r = ev && ev.detail && ev.detail.reason;
+    if (r && String(r).indexOf('bad_code') >= 0) return;   /* كود غلط ≠ نت */
+    offlineBar(true);
+  });
+  document.addEventListener('kidhw', function () { offlineBar(false); });
+
   /* ---------- كارت «واجب النهاردة» فوق الرئيسية ---------- */
   var open = false;
   var origHome = App.Screens.home;
