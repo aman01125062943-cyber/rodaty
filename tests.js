@@ -236,8 +236,12 @@
            الطفل ٥ سنين مش بيقرا، فالكلمة لوحدها مش اختيار */
         var label = (typeof opt === 'number') ? ar(opt) : opt;
         var pic = (q.option_images || [])[oi];
-        if (!pic && window.WORD_PIC) {
-          pic = window.WORD_PIC[label] || window.WORD_PIC[String(label).replace(/^ال/, '')] || '';
+        if (window.WORD_PIC) {
+          /* رسمتنا للكلمة تغلب أي إيموجي قديم في البنك (رُمَّان كان بيطلع تفاحة) */
+          var _nk = function (x) { return String(x).replace(/[\u064B-\u065F\u0670]/g, '').replace(/^ال/, '').trim(); };
+          if (!window.__WPICN) { window.__WPICN = {}; for (var _k in window.WORD_PIC) window.__WPICN[_nk(_k)] = window.WORD_PIC[_k]; }
+          var wp = window.WORD_PIC[label] || window.__WPICN[_nk(label)];
+          if (wp) pic = wp;
         }
         var b = el('button', 'ts-opt');
         if (pic) {
