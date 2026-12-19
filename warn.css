@@ -1,0 +1,79 @@
+/* عالم حمزة — تنسيق التحذير الموحّد (warn.js)
+   رسالة حمراء واضحة، وخط أحمر تحت الحقل الغلط، وهزة خفيفة. */
+
+#warn-top{
+  position:fixed; top:0; left:0; right:0; z-index:99999;
+  display:flex; flex-direction:column; gap:6px; padding:8px;
+  pointer-events:none; box-sizing:border-box;
+}
+#warn-top:empty{ display:none; }
+
+.warn-card{
+  pointer-events:auto;
+  display:flex; align-items:center; gap:10px;
+  background:#B42318; color:#fff;
+  border:2px solid #8F1B12; border-radius:16px;
+  padding:11px 13px;
+  font-family:inherit; font-size:15px; font-weight:800; line-height:1.45;
+  text-align:right; direction:rtl;
+  box-shadow:0 10px 26px rgba(90,20,12,.32);
+  animation:warnIn .12s ease-out;
+}
+.warn-card .warn-ic{ font-size:19px; flex:0 0 auto; }
+.warn-card .warn-tx{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.warn-card .warn-title{ font-size:15px; font-weight:900; }
+.warn-card .warn-text{ font-size:15px; font-weight:800; }
+.warn-card .warn-sub{ font-size:12.5px; font-weight:700; opacity:.95; margin-top:3px; }
+.warn-card .warn-btn{
+  flex:0 0 auto; font-family:inherit; font-size:13.5px; font-weight:900;
+  background:#fff; color:#B42318; border:0; border-radius:12px; padding:9px 13px;
+  cursor:pointer; min-height:38px;
+}
+.warn-card .warn-btn[disabled]{ opacity:.6; }
+.warn-card .warn-x{
+  flex:0 0 auto; background:none; border:0; color:#fff; font-size:22px; line-height:1;
+  padding:4px 6px; cursor:pointer; font-family:inherit;
+}
+.warn-card.ok{ background:#0F766E; border-color:#0B5A54; box-shadow:0 10px 26px rgba(6,70,64,.28); }
+.warn-card.ok .warn-btn{ color:#0F766E; }
+
+/* الحقل الغلط */
+.warn-bad, .warn-bad:focus{
+  border-color:#D93025 !important;
+  background:#FFF6F5 !important;
+  box-shadow:0 0 0 3px rgba(217,48,37,.20) !important;
+  outline:none !important;
+}
+.warn-f-msg{
+  display:flex; align-items:center; gap:6px;
+  color:#B42318; font-family:inherit; font-size:13px; font-weight:800;
+  margin:5px 2px 0; line-height:1.4; text-align:right; direction:rtl;
+}
+.warn-f-msg .warn-ic{ font-size:14px; }
+
+/* رسالة جوه كارت (حفظ/تحميل) */
+.warn-inline{
+  display:flex; align-items:center; gap:6px;
+  color:#B42318; font-family:inherit; font-size:13.5px; font-weight:800;
+  margin:6px 0; line-height:1.45; text-align:right; direction:rtl;
+}
+.warn-inline.ok{ color:#0F766E; }
+.warn-inline .warn-ic{ font-size:15px; }
+
+/* زرار شغال دلوقتي — مقفول ضد الضغط المزدوج */
+.warn-busy{ opacity:.65; cursor:progress; }
+
+.warn-shake{ animation:warnShake .18s ease-in-out; }
+
+@keyframes warnIn{ from{ opacity:0; transform:translateY(-8px); } to{ opacity:1; transform:none; } }
+@keyframes warnShake{
+  0%,100%{ transform:translateX(0); }
+  20%{ transform:translateX(-5px); }
+  45%{ transform:translateX(4px); }
+  70%{ transform:translateX(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .warn-card{ animation:none; }
+  .warn-shake{ animation:none; }
+}

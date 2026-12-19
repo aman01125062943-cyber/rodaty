@@ -7,6 +7,20 @@
 
   function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
 
+  /* الشاشات الكبيرة: كارت البوابة كان في الركن فوق يمين والصفحة فاضية تحته. */
+  (function wideFix() {
+    try {
+      if (document.getElementById('gate-wide-fix')) return;
+      var st = document.createElement('style');
+      st.id = 'gate-wide-fix';
+      st.textContent = '@media (min-width:760px){' +
+        '.screen > .gate-box{display:block;max-width:520px;margin:24px auto 0;box-sizing:border-box}' +
+        '.screen > .gate-box .gate-grid{gap:12px}' +
+        '}';
+      (document.head || document.documentElement).appendChild(st);
+    } catch (e) {}
+  })();
+
   /* بترجّع صندوق السؤال. onPass بتتنادى لما الإجابة تبقى صح. */
   function challenge(onPass, noteText) {
     var box = App.el('div', 'gate-box');
@@ -34,7 +48,11 @@
         } else {
           if (window.Sound && Sound.sfx && Sound.sfx.wrong) Sound.sfx.wrong();
           btn.classList.add('bad');
-          if (window.navigator && navigator.vibrate) navigator.vibrate(60);
+          /* تحذير أحمر واضح + صوت + هزة (warn.js) */
+          if (window.Warn) {
+            Warn.show({ text: 'الإجابة غلط — جرّب سؤال تاني.', sub: 'دي بوابة الأهل، عشان الطفل ما يغيّرش الإعدادات لوحده.' });
+            Warn.shake(btn);
+          } else if (window.navigator && navigator.vibrate) navigator.vibrate(60);
           /* سؤال جديد بدل ما البوابة تفضل مقفولة */
           var fresh = challenge(onPass, 'مش صح — جرّب سؤال تاني.');
           if (box.parentNode) box.parentNode.replaceChild(fresh, box);
