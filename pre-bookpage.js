@@ -120,10 +120,11 @@
     wrap.__starHooked = true;
     var earned = {};
     var orig = wrap.__complete;
-    wrap.__complete = function (i) {
+    wrap.__complete = function (i, auto) {
       var first = !earned[i];
-      if (typeof orig === 'function') orig(i);
-      if (first && i >= 0 && i < count) {
+      if (typeof orig === 'function') orig(i, auto);
+      /* النجمة لفعل من الطفل بس — الإتمام التلقائي (خطوة مفيهاش مهمة) مابيديش نجمة */
+      if (first && !auto && i >= 0 && i < count) {
         earned[i] = true;
         try { if (window.App && App.addStars) App.addStars(1); } catch (e) {}
         var dots = [].slice.call(wrap.querySelectorAll('.step-dot'));
@@ -191,7 +192,18 @@
     }
     if (!body.querySelector('[data-book-page="' + ls.id + '"]')) {
       /* مكانها ٤: بعد يسمع → كلمة+صورة → يرسم/يكتب */
-      wrap.__addStep(card(ls, 1), 3);
+      var bpCard = card(ls, 1);
+      /* الدوس على صفحة الكتاب = فعل الطفل اللي بياخد النجمة (مش إتمام تلقائي) */
+      bpCard.style.cursor = 'pointer';
+      bpCard.addEventListener('click', function () {
+        try {
+          var ix = -1;
+          var all = [].slice.call(document.querySelectorAll('.step-card'));
+          all.forEach(function (c2, k2) { if (c2 === bpCard) ix = k2; });
+          if (ix >= 0 && wrap.__complete) wrap.__complete(ix);
+        } catch (e) {}
+      });
+      wrap.__addStep(bpCard, 3);
     }
     if (wrap) hookStars(wrap, m[1], +m[2], wrap.__count ? wrap.__count() : body.querySelectorAll('.step-card').length);
     try { window.__preBookPage = ls.id; } catch (e) {}

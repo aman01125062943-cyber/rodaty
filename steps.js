@@ -64,13 +64,13 @@
       var last = (cur === steps.length - 1);
       next.textContent = last ? (ok ? 'خلّص الدرس' : 'العب الأول') : 'التالي ←';
     }
-    function complete(i) {
+    function complete(i, auto) {
       if (i < 0 || i >= steps.length) return;
       done[i] = true;
       if (storeKey) { try { var n = Math.max(+(localStorage.getItem(storeKey) || 0), i + 1); localStorage.setItem(storeKey, String(n)); } catch (e) {} }
       refresh();
     }
-    wrap.__complete = complete;
+    wrap.__complete = function (i, auto) { return complete(i, auto); };
     /* إتمام الخطوة الأخيرة من غير ما نغيّر الخطوة المعروضة:
        بيستخدمها مسار نجاح المايك ومسار «كمّل من غير المايك» */
     wrap.__finish = function () { done[steps.length - 1] = true; refresh(); };
@@ -97,7 +97,7 @@
           return true;
         });
         var task = btns.length || node.querySelector('input, canvas, textarea, .mic-wrap, .trace-pad');
-        if (!task) complete(i);
+        if (!task) complete(i, true);   /* إتمام تلقائي: مش فعل طفل، ومينفعش ياخد نجمة عليه */
       }, 450);
       if (opts.onStep) opts.onStep(i);
       /* اللوحة بتترسم وهي مخفية بعرض صفر — نعيد الرسم بعد ما تظهر */

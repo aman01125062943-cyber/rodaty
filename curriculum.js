@@ -1167,7 +1167,7 @@ const CURRICULUM = [
         /* النجوم اللي طلعت فعلاً في الدرس ده (مقيسة من عدّاد النجوم نفسه) */
         var gotN = 0;
         try { gotN = +(window.__lessonStars || 0); } catch (e) { gotN = 0; }
-        gotN = stN || gotN || stD;   /* الدرس مكوّن من stN خطوة، وكل خطوة = نجمة */
+        if (!gotN) gotN = stD;   /* النجوم اللي طلعت فعلاً — مش عدد الخطوات */
         if (gotN) wc.appendChild(el('div', 'wc-s wc-stars', 'نجومك في الدرس: ' + arNum(gotN)));
         /* زر الدرس الجاي — الفعل الوحيد في الشاشة، وبيشتغل بالدوس بس */
         var goNext = el('button', 'btn sun wide wc-next', 'الدرس الجاي: ' + nx.title + ' ←');
@@ -1574,13 +1574,13 @@ const CURRICULUM = [
         listen.disabled = false;
         listen.textContent = '🔊 اسمع تاني';
         if (!letterRetried) { letterRetried = true; playLetter(true); return; }
-        if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0);
+        if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0, true);   /* سماع تلقائي = مش فعل طفل */
       }, 6000);
       Voice.play(hitKey, { onEnd: function () {
         audioDone = true; clearTimeout(guard);
         listen.disabled = false;
         listen.textContent = '🔊 اسمع تاني';
-        if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0);
+        if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0, true);   /* سماع تلقائي = مش فعل طفل */
         sayAlong.classList.add('is-now');
       } });
     }
@@ -1659,17 +1659,16 @@ const CURRICULUM = [
         var cards = [].slice.call(document.querySelectorAll('.step-card'));
         var mi = -1;
         cards.forEach(function (c, k) { if (c.contains(micWrapL)) mi = k; });
-        if (mi >= 0 && stepsWrap && stepsWrap.__complete) stepsWrap.__complete(mi);
+        if (mi >= 0 && stepsWrap && stepsWrap.__complete) stepsWrap.__complete(mi, true);   /* المايك لسه ما اتجربش */
         if (skipWrapL && skipWrapL.__show) skipWrapL.__show('كمّل من غير مايك ←');
       } catch (e) {}
     }, 700);
     (function micPermissionPath() {
+      /* العيب: لو المايك مش متاح كان بيقفل الدرس لوحده بعد ١٫٢ ثانية —
+         الطفل بيشوف «برافو يا بَطَل» ونجمة من غير ما يعمل حاجة.
+         دلوقتي بنعرض «كمّل من غير مايك» والطفل هو اللي يدوس. */
       var autoOn = function (msg) {
         skipWrapL.__show(msg);
-        setTimeout(function () {
-          try { if (stepsWrap && stepsWrap.__finish) stepsWrap.__finish(); } catch (e) {}
-          try { doneBtn.click(); } catch (e) {}
-        }, 1200);
       };
       var showSkip = function (msg) { skipWrapL.__show(msg); };
       if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { showSkip('مفيش مايك — كمّل عادي'); return; }
@@ -2030,14 +2029,9 @@ const CURRICULUM = [
       stepPlay.appendChild(skipWrapG);
       guideG = attachMicGuide(micWrapG, skipWrapG, (rt.targets && rt.targets[0]) || ls.title, ls.id);
       /* مفيش مايك أو إذن مرفوض: لازم يبقى فيه طريق يعدّي بدل ما الدرس يقف */
+      /* نفس إصلاح التمهيدي: مفيش مايك = «كمّل من غير مايك» ظاهر، ومفيش إتمام لوحده */
       function autoSkip(msg) {
         skipWrapG.__show(msg);
-        setTimeout(function () {
-          try {
-            if (stepsWrap && stepsWrap.__finish) stepsWrap.__finish();
-            if (doneBtn) doneBtn.click();
-          } catch (e) {}
-        }, 1400);
       }
       if (!micUsable()) {
         autoSkip('مفيش مايك — بنكمّل عادي');
