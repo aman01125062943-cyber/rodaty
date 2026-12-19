@@ -1,0 +1,86 @@
+-- قاعدة البيانات للسيرفر — نفس الجداول السبعة في manager-schema.sql
+-- الفرق الوحيد: جدول users بدل auth.users بتاع سوبابيز (كلمة السر مخزّنة hashed).
+create extension if not exists pgcrypto;
+
+create table if not exists users (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique,
+  name text,
+  salt text not null,
+  hash text not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists nurseries (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(name) between 1 and 80),
+  code text not null unique check (char_length(code) between 4 and 40),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists classes (
+  id uuid primary key default gen_random_uuid(),
+  nursery_id uuid not null references nurseries(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 40),
+  level text not null default 'pre' check (level in ('pre','kg1','kg2')),
+  created_at timestamptz not null default now(),
+  unique (nursery_id, name)
+);
+
+create table if not exists staff (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(id) on delete cascade,
+  nursery_id uuid not null references nurseries(id) on delete cascade,
+  role text not null check (role in ('manager','teacher')),
+  class_id uuid references classes(id) on delete set null,
+  name text,
+  created_at timestamptz not null default now(),
+  unique (user_id, nursery_id)
+);
+
+create table if not exists teachers (
+  id uuid primary key default gen_random_uuid(),
+  nursery_id uuid not null references nurseries(id) on delete cascade,
+  class_id uuid not null references classes(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 60),
+  phone text,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists children (
+  id uuid primary key default gen_random_uuid(),
+  nursery_id uuid not null references nurseries(id) on delete cascade,
+  class_id uuid not null references classes(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 40),
+  level text not null default 'pre' check (level in ('pre','kg1','kg2')),
+  code text unique,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists plan_items (
+  id uuid primary key default gen_random_uuid(),
+  nursery_id uuid not null references nurseries(id) on delete cascade,
+  level text not null check (level in ('pre','kg1','kg2')),
+  subject text not null,
+  book text not null,
+  idx int not null,
+  title text,
+  position int not null default 0,
+  hidden boolean not null default false,
+  unique (nursery_id, level, subject, book, idx)
+);
+
+create table if not exists results (
+  id uuid primary key default gen_random_uuid(),
+  nursery_id uuid not null references nurseries(id) on delete cascade,
+  class_id uuid not null references classes(id) on delete cascade,
+  child_id uuid not null references children(id) on delete cascade,
+  subject text not null check (subject in ('ar','ma','en','re')),
+  kind text not null default 'exam' check (kind in ('exam','lesson','homework')),
+  score int not null default 0 check (score >= 0),
+  total int not null default 0 check (total >= 0),
+  at timestamptz not null default now()
+);
+create index if not exists results_class_idx on results(class_id, subject);
+create index if not exists children_class_idx on children(class_id);
+create index if not exists plan_key_idx on plan_items(nursery_id, level, subject, position);
