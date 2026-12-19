@@ -22,7 +22,7 @@
   var LABEL = { todo: 'لم يُراجع', clean: 'سليم', fixed: 'اتصلح', decision: 'محتاج قرار أمين' };
   var ALIAS = { 'kg1-man-truth': 'kg1-sidq' };
 
-  var lessons = [], verdicts = {}, filter = { book: 'all', verdict: 'all', q: '' };
+  var lessons = [], verdicts = {}, texts = {}, filter = { book: 'all', verdict: 'all', q: '' };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
@@ -63,6 +63,15 @@
     return (v && v.verdict) ? v : { verdict: 'todo', note: '' };
   }
 
+  function stepHtml(id) {
+    var t = texts[id];
+    if (!t || !(t.steps || []).length) return '<div class="rv-note">مفيش نص محفوظ للدرس ده</div>';
+    return '<div class="rv-steps">' + t.steps.map(function (s) {
+      return '<div class="rv-step"><div class="rv-step-h">' + esc(s.h) + '</div>' +
+        (s.lines || []).map(function (l) { return '<div class="rv-line">' + esc(l) + '</div>'; }).join('') + '</div>';
+    }).join('') + '</div>';
+  }
+
   function render() {
     var q = filter.q.trim();
     var rows = lessons.filter(function (L) {
@@ -70,7 +79,8 @@
       var v = verdictOf(L.id).verdict;
       if (filter.verdict !== 'all' && v !== filter.verdict) return false;
       if (!q) return true;
-      var hay = L.title + ' ' + L.bookName + ' ' + L.qs.map(function (x) { return (x.prompt || '') + ' ' + (x.options || []).join(' '); }).join(' ');
+      var tx = ((texts[L.id] || {}).steps || []).map(function (s) { return (s.lines || []).join(' '); }).join(' ');
+      var hay = L.title + ' ' + L.bookName + ' ' + tx + ' ' + L.qs.map(function (x) { return (x.prompt || '') + ' ' + (x.options || []).join(' '); }).join(' ');
       return hay.indexOf(q) >= 0;
     });
     if (!rows.length) { list.innerHTML = '<div class="rv-empty">مفيش دروس بالفلتر ده</div>'; return; }
@@ -90,6 +100,7 @@
         '<span class="rv-badge ' + v.verdict + '">' + LABEL[v.verdict] + '</span></div>' +
         '<div class="rv-book">' + esc(L.level) + ' · ' + esc(L.subject) + ' · ' + esc(L.bookName) + ' · ' + esc(L.id) + '</div>' +
         (v.note ? '<div class="rv-note">' + esc(v.note) + '</div>' : '') +
+        stepHtml(L.id) +
         (qs || '<div class="rv-note">مفيش أسئلة في البنك لهذا الدرس</div>') + '</article>';
     }).join('');
   }
@@ -132,6 +143,8 @@
     stats_();
     render();
     foot.textContent = 'الأحكام بتوصل من review-verdicts.json. الصفحة بتقرا المحتوى من التطبيق نفسه — أي إصلاح بيتنشر بيظهر هنا على طول.';
+    fetch('lesson-text.json?t=' + Date.now()).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && typeof d === 'object') { texts = d; render(); } }).catch(function () {});
     fetch('review-verdicts.json?t=' + Date.now()).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { if (d && typeof d === 'object') { verdicts = d; stats_(); render(); } })
       .catch(function () {});
