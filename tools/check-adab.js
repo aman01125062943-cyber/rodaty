@@ -28,13 +28,14 @@ C.forEach(lv=>(lv.subjects||[]).forEach(su=>(su.books||[]).forEach(bk=>(bk.lesso
 }))));
 const _qm={};Object.keys(TB).forEach(k=>(TB[k].lessons||[]).forEach(L=>{_qm[L.lesson_id]=L.questions||[];}));
 const isAdab=r=>{const qs=_qm[r.id]||[];return qs.some(q=>/أهم حاجة اتعلمناها/.test(q.prompt||''))||/آداب|اداب|أداب|سلوك|أخلاق|اخلاق/.test((r.bookTitle||'')+(r.title||''))||/adab|man-/.test(r.id);};
-const adab=rows.filter(r=>isAdab(r)&&(r.book==='kg1-adab2'||r.book==='kg2-manners'));
+const adab=rows.filter(r=>r.book==='kg1-adab2'||r.book==='kg2-manners');
 console.log('TOTAL LESSONS',rows.length,'ADAB CANDIDATES',adab.length);
 const byBook={};adab.forEach(r=>byBook[r.level+'/'+r.book]=(byBook[r.level+'/'+r.book]||0)+1);
 console.log(JSON.stringify(byBook,null,0));
 // bank questions
 const qmap={};Object.keys(TB).forEach(k=>(TB[k].lessons||[]).forEach(L=>{qmap[L.lesson_id]=L.questions||[];}));
 const DICT=JSON.parse(fs.readFileSync(_root+'/tools/word-emoji.json','utf8'));
+const _DN={};(()=>{for(const k in DICT){_DN[String(k).replace(/[\u064B-\u065F\u0670]/g,'').replace(/^ال/,'').trim()]=DICT[k];}})();
 const strip=s=>String(s||'').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/^ال/,'').trim();
 const NAMES=['أَلِف','بَاء','تَاء','ثَاء','جِيم','حَاء','خَاء','دَال','ذَال','رَاء','زَاي','سِين','شِين','صَاد','ضَاد','طَاء','ظَاء','عَيْن','غَيْن','فَاء','قَاف','كَاف','لَام','مِيم','نُون','هَاء','وَاو','يَاء'];
 const wc=s=>String(s||'').trim().split(/\s+/).filter(Boolean).length;
@@ -57,7 +58,7 @@ adab.forEach(r=>{
     const texts=opts.map(o=>String(o.text||o).trim());
     texts.forEach((t,ix)=>{
       const k=strip(t);
-      const want=DICT[t]||DICT[k]||DICT['ال'+k];
+      const want=_DN[k]||DICT[t]||DICT[k];
       const have=(imgs[ix]||'').trim();
       if(!want){ stats.imgUnmapped++; }
       else if(have!==want) stats.imgMatch++;

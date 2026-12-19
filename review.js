@@ -135,7 +135,7 @@
 
   function buildFilters() {
     var books = {};
-    lessons.forEach(function (L) { books[L.book] = L.bookName; });
+    lessons.forEach(function (L) { books[L.book] = L.bookName + ' · ' + (L.level || ''); });
     var opts = ['<option value="all">كل الكتب (' + Object.keys(books).length + ')</option>'];
     Object.keys(books).forEach(function (k) {
       opts.push('<option value="' + esc(k) + '">' + esc(books[k]) + '</option>');
@@ -232,7 +232,20 @@
       .catch(function () { box.innerHTML = '<p>التقرير مش متاح دلوقتي.</p>'; });
   }
 
-  if (frame.contentWindow && frame.contentWindow.eval) {
-    if (frame.contentWindow.TEST_BANKS) boot(); else frame.addEventListener('load', function () { setTimeout(boot, 300); });
-  } else { frame.addEventListener('load', function () { setTimeout(boot, 300); }); }
+  var booted = false, tries = 0;
+  function bootOnce() {
+    if (booted) return;
+    try {
+      if (frame.contentWindow && frame.contentWindow.TEST_BANKS) { booted = true; boot(); return; }
+    } catch (e) { /* الـiframe لسه مش جاهز */ }
+    tries++;
+    if (tries < 20) setTimeout(bootOnce, 300);
+    else if (stats) stats.textContent = 'التطبيق مش راضي يفتح — جرّب تحديث الصفحة.';
+  }
+  if (stats && !stats.textContent.trim()) stats.textContent = 'بيتحمّل…';
+  frame.addEventListener('load', function () { setTimeout(bootOnce, 300); });
+  bootOnce();
+  try {
+    new MutationObserver(bootOnce).observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
 })();
