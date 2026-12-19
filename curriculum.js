@@ -597,8 +597,27 @@ const CURRICULUM = [
   }
 
   /* يقسّم نص السورة لخطوات: كل خطوة فيها عدد آيات محدد */
+  /* علامة ۝+الرقم في النصوص كانت مكتوبة **قبل** الآية، والصح إنها تيجي بعدها.
+     بنعيد ترتيبها مرة واحدة هنا: كل رقم بيتنقل لآخر الآية اللي بيعنيه. */
+  function fixAyahMarks(t) {
+    if (!t) return t;
+    /* العلامة ممكن تكون ۝+الرقم أو ﴿الرقم﴾ — الاتنين بنعيد ترتيبهم لآخر الآية */
+    var MARK = /^\s*(?:\u06DD([\u0660-\u0669]+)|\uFD3F([\u0660-\u0669]+)\uFD3E)\s*/;
+    if (!MARK.test(t)) return t;
+    var out = '', rest = t, guard = 0, m;
+    while ((m = MARK.exec(rest)) && guard++ < 400) {
+      var num = m[1] || m[2];
+      rest = rest.slice(m[0].length);
+      var next = rest.search(/\u06DD[\u0660-\u0669]+|\uFD3F[\u0660-\u0669]+\uFD3E/);
+      var seg = next < 0 ? rest : rest.slice(0, next);
+      out += seg.replace(/\s+$/, '') + ' \u06DD' + num + ' ';
+      rest = next < 0 ? '' : rest.slice(next);
+    }
+    return (out + ' ' + rest).replace(/\s{2,}/g, ' ').trim();
+  }
   function ayahChunks(txt, per) {
-    var marks = [], re = /\uFD3F[\u0660-\u0669]+\uFD3E/g, m;
+    txt = fixAyahMarks(txt);
+    var marks = [], re = /\u06DD[\u0660-\u0669]+|\uFD3F[\u0660-\u0669]+\uFD3E/g, m;
     while ((m = re.exec(txt))) marks.push(m.index + m[0].length);
     if (!marks.length) return [txt];
     var out = [], start = 0, count = 0;
@@ -622,10 +641,16 @@ const CURRICULUM = [
       p.appendChild(sayBtn(b.x));
       return p;
     }
+    if (b.t === 'basmala') {
+      /* البسملة سطر لوحدها قبل الآية ١، من غير رقم آية */
+      var bs = el('div', 'blk blk-basmala');
+      bs.appendChild(el('div', 'blk-txt', b.x));
+      return bs;
+    }
     if (b.t === 'verse' || b.t === 'hadith') {
       var v = el('div', 'blk ' + (b.t === 'verse' ? 'blk-verse' : 'blk-hadith'));
       if (b.ref && !b.noRef) v.appendChild(el('div', 'blk-ref', b.ref));
-      v.appendChild(el('div', 'blk-txt', b.x));
+      v.appendChild(el('div', 'blk-txt', b.t === 'verse' ? fixAyahMarks(b.x) : b.x));
       /* نص قرآني: مفيش صوت ومفيش TTS — الصوت بيتضاف بس من مصدر مرخّص أو تسجيل أمين */
       if (b.t !== 'verse') v.appendChild(sayBtn(b.x));
       return v;
