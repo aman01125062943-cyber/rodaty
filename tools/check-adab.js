@@ -55,7 +55,9 @@ adab.forEach(r=>{
     if(/مش من درس|مش من الدرس/.test(q.prompt||'')){stats.negPrompt++;bad++;}
     if((q.type||'')==='match'){stats.matchMulti++;bad++;}
     
-    if(opts.length && (!imgs.length || imgs.filter(Boolean).length<opts.length)){stats.noImg++;bad++;}
+    /* «بلا صور» مسموح لو كل الخيارات بلا صورة (قاعدة أمين: صورة غلط أسوأ من مفيش).
+       المخالفة الحقيقية هي الصور الجزئية — بتتحسب تحت partialImg. */
+    if(opts.length && (!imgs.length || imgs.filter(Boolean).length<opts.length)){stats.noImg++;}
     const texts=opts.map(o=>String(o.text||o).trim());
     for (var _j=0;_j<texts.length;_j++) { if (!imgs[_j] && WPIC[texts[_j]]) imgs[_j]=WPIC[texts[_j]]; }
     { var _n=0; for (var _i=0;_i<imgs.length;_i++) if (imgs[_i] && String(imgs[_i]).trim()) _n++;

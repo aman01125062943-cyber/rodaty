@@ -127,6 +127,11 @@
   css();
 
   /* ---------- التوصيل: دوس على الشمال وبعده على اليمين ---------- */
+  function _svgSound(sz) {
+    var x = window.SVGI ? SVGI('sound', sz) : '';
+    if (x) return x;
+    return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3l5 4V5.5l-5 4H4Z"/><path d="M16 9a4.2 4.2 0 0 1 0 6"/><path d="M18.6 6.4a7.8 7.8 0 0 1 0 11.2"/></svg>';
+  }
   function shuffle(a) { var x = a.slice(); for (var i = x.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = x[i]; x[i] = x[j]; x[j] = t; } return x; }
   function paintMatch(card, q, fb, okAll, miss) {
     var pairs = q.pairs || [];
@@ -288,11 +293,14 @@
       };
       if (kind === 'match') { paintMatch(card, q, fb, okAll, miss); host.appendChild(card); card.appendChild(fb); return; }
       if (kind === 'order') { paintOrder(card, q, fb, okAll, miss); host.appendChild(card); card.appendChild(fb); return; }
-      var hearBtn = el('button', 'ts-hear', (window.SVGI ? SVGI('sound', 18) : '') + '<span>اسمع السؤال</span>');
+      var hearBtn = el('button', 'ts-hear', _svgSound(18) + '<span>اسمع السؤال</span>');
       hearBtn.type = 'button';
       hearBtn.onclick = function () { hear(q.prompt, answerLetter(q)); };
       card.appendChild(hearBtn);
       var grid = el('div', 'ts-tiles');
+      var _nOpt = (q.options || []).length;
+      grid.style.gridTemplateColumns = 'repeat(' + (_nOpt === 4 ? 2 : Math.min(_nOpt || 3, 3)) + ',1fr)';
+      if (_nOpt === 4) grid.style.gridAutoRows = '1fr';
       card.appendChild(grid);
       (q.options || []).forEach(function (opt, oi) {
         /* ٣ مربعات كبيرة ملوّنة: مساحة لمس كبيرة وحرف كبير — الطفل مش بيقرا سطر رفيع */
@@ -315,7 +323,7 @@
         var tx = el('span', 'ts-tile-tx' + (_L > 3 ? ' sm' : ''), label);
         tx.style.fontSize = (_L <= 2 ? 44 : _L <= 5 ? 30 : _L <= 8 ? 24 : 18) + 'px';
         b.appendChild(tx);
-        var spk = el('span', 'ts-ospk', (window.SVGI ? SVGI('sound', 13) : '🔊'));
+        var spk = el('span', 'ts-ospk', _svgSound(13));
         spk.setAttribute('role', 'button');
         spk.setAttribute('aria-label', 'اسمع ' + label);
         spk.onclick = function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); hear(label); };
