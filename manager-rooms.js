@@ -124,7 +124,10 @@
           var permTxt = (t.permissions && (t.permissions.add_lessons || t.permissions.assign))
             ? [t.permissions.add_lessons ? 'بتضيف دروس' : '', t.permissions.assign ? 'بتعيّن واجب' : ''].filter(Boolean).join(' · ')
             : 'قراءة بس';
-          r.appendChild(h('div', 'm-row-main', '<b>' + t.name + '</b><span>' + (t.phone || 'من غير رقم') + ' · ' + permTxt + '</span>'));
+          var main = h('div', 'm-row-main', '<b>' + t.name + '</b><span>' + (t.phone || 'من غير رقم') + ' · ' + permTxt + '</span>');
+          /* كود الدخول القصير بتاع المعلمة — المديرة هي اللي بتشوفه وتقوله لها */
+          if (t.login_code) main.appendChild(h('span', null, 'كود دخولها: <b>' + t.login_code + '</b>'));
+          r.appendChild(main);
           if (isMgr) {
             /* صلاحيات المعلمة: بتضيف دروس؟ بتعيّن واجب؟ */
             r.appendChild(btn('صلاحيات', 'ghost sm', function () {
@@ -159,6 +162,9 @@
               box.appendChild(btn('احفظ', 'teal sm', function () {
                 var v = String(pin.value || '').trim();
                 if (!/^\d{6}$/.test(v)) { msg.textContent = 'الرمز لازم ٦ أرقام'; return; }
+                if (/^(\d)\1{5}$/.test(v) || '0123456789'.indexOf(v) >= 0 || '9876543210'.indexOf(v) >= 0) {
+                  msg.textContent = 'الرمز ده سهل — اختاري ٦ أرقام مش متكررة ومش متسلسلة'; return;
+                }
                 db.resetStaffPin(t.id, v).then(function () {
                   M.toast('اتغيّر رمز ' + t.name);
                   box.parentNode && box.parentNode.removeChild(box);
@@ -194,7 +200,11 @@
         tForm.appendChild(btn('ضيفي معلمة', 'teal sm', function () {
           db.addTeacher({ class_id: c.id, name: tName.value, phone: tPhone.value, pin: tPin.value || '0000',
             permissions: { add_lessons: !!pLessons.cb.checked, assign: !!pAssign.cb.checked } })
-            .then(function () { tName.value = tPhone.value = tPin.value = ''; M.toast('اتضافت'); load(); })
+            .then(function (st) {
+              tName.value = tPhone.value = tPin.value = '';
+              M.toast(st && st.login_code ? ('اتضافت · كود دخولها ' + st.login_code) : 'اتضافت');
+              load();
+            })
             .catch(M.errBox);
         }));
         tCard.appendChild(tForm);

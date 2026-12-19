@@ -25,6 +25,19 @@ function memoryStore() {
     async nurseryByCode(code) { return db.nurseries.find(n => n.code === code) || null; },
     async staffOfNursery(nurseryId) { return db.staff.filter(s => s.nursery_id === nurseryId); },
     async staffById(id) { return db.staff.find(s => s.id === id) || null; },
+    async staffByLoginCode(code) {
+      const c = String(code || '').trim().toUpperCase();
+      if (!c) return null;
+      return db.staff.filter(s => String(s.login_code || '').toUpperCase() === c)[0] || null;
+    },
+    async staffFail(id) {
+      const s = db.staff.find(x => x.id === id); if (!s) return null;
+      s.fail_count = (+s.fail_count || 0) + 1;
+      if (s.fail_count >= 5) { s.locked_until = new Date(Date.now() + 15 * 60000).toISOString(); s.fail_count = 0; }
+      return s;
+    },
+    async staffOk(id) { const s = db.staff.find(x => x.id === id); if (s) { s.fail_count = 0; s.locked_until = null; } return s; },
+    async staffSetLoginCode(id, code) { const s = db.staff.find(x => x.id === id); if (s) s.login_code = String(code || '').toUpperCase(); return s; },
     async removeStaff(id) {
       const i = db.staff.findIndex(s => s.id === id);
       if (i < 0) return false;
@@ -226,6 +239,12 @@ function pgStore(pool) {
     nurseryByCode: (code) => q('select * from nurseries where code=$1', [code]).then(r => r[0] || null),
     staffOfNursery: (nurseryId) => q('select * from staff where nursery_id=$1', [nurseryId]),
     staffById: (id) => q('select * from staff where id=$1', [id]).then(r => r[0] || null),
+    staffByLoginCode: (code) => q('select * from staff where lower(login_code)=lower($1)', [String(code || '')]).then(r => r[0] || null),
+    staffFail: (id) => q(`update staff set fail_count = case when coalesce(fail_count,0)+1 >= 5 then 0 else coalesce(fail_count,0)+1 end,
+        locked_until = case when coalesce(fail_count,0)+1 >= 5 then now() + interval '15 minutes' else locked_until end
+      where id=$1 returning *`, [id]).then(r => r[0] || null),
+    staffOk: (id) => q('update staff set fail_count=0, locked_until=null where id=$1 returning *', [id]).then(r => r[0] || null),
+    staffSetLoginCode: (id, code) => q('update staff set login_code=$2 where id=$1 returning *', [id, String(code || '').toUpperCase()]).then(r => r[0] || null),
     removeStaff: (id) => q('delete from staff where id=$1 returning id', [id]).then(r => r.length > 0),
     setStaffPerms: (id, perms) => q('update staff set permissions=$2::jsonb where id=$1 returning *', [id, JSON.stringify(perms || {})]).then(r => r[0] || null),
     setStaffPin: (id, pinHash) => q('update staff set pin_hash=$2 where id=$1 returning *', [id, pinHash]).then(r => r[0] || null),

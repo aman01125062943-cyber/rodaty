@@ -33,7 +33,7 @@ async function boot() {
 test('موبايل المعلمة بيتحفظ ويرجع في قايمة الستاف', async () => {
   const ctx = await boot();
   const add = await ctx.call('POST', '/api/staff', {
-    name: 'أ. سارة', role: 'teacher', class_id: ctx.c.id, pin: '222222', phone: '01000000000',
+    name: 'أ. سارة', role: 'teacher', class_id: ctx.c.id, pin: '592641', phone: '01000000000',
     permissions: { add_lessons: true }
   }, ctx.token);
   assert.equal(add.status, 201);

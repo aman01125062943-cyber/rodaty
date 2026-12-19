@@ -6,6 +6,28 @@ const { hashPassword, checkPassword, sign, verify } = require('./auth');
 
 function forbidden(res, why) { return res.status(403).json({ error: 'forbidden', why: why || null }); }
 
+/* PIN ضعيف: أرقام متكررة (111111) أو متسلسلة (123456 / 654321) */
+function weakPin(pin) {
+  const p = String(pin || '');
+  if (!/^\d{6}$/.test(p)) return true;
+  if (/^(\d)\1{5}$/.test(p)) return true;
+  let up = true, down = true;
+  for (let i = 1; i < p.length; i++) {
+    const d = +p[i] - +p[i - 1];
+    if (d !== 1) up = false;
+    if (d !== -1) down = false;
+  }
+  return up || down;
+}
+
+/* كود دخول قصير لكل معلمة — من غير حروف متلخبطة */
+function newLoginCode() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s2 = '';
+  for (let i = 0; i < 4; i++) s2 += A[crypto.randomInt(0, A.length)];
+  return s2;
+}
+
 /* وضع الإجازة: النهاردة بين تاريخين؟ */
 function onVacation(n) {
   if (!n || !n.vacation_from || !n.vacation_to) return false;
@@ -136,9 +158,34 @@ function makeApp(store) {
 
   /* دخول المدرسين: كود الحضانة + PIN ٦ أرقام — نفس شكل توكن /api/login بالحرف */
   app.post('/api/staff/login', async (req, res) => {
-    const code = String((req.body || {}).code || '').trim().toUpperCase();
-    const pin = String((req.body || {}).pin || '').trim();
+    const b = req.body || {};
+    const code = String(b.code || '').trim().toUpperCase();
+    const pin = String(b.pin || '').trim();
     if (!code) return res.status(400).json({ error: 'bad_code' });
+
+    /* ١) كود معلمة قصير (٤ حروف/أرقام): المحاولات بتتحسب على المعلمة نفسها */
+    const byCode = await store.staffByLoginCode(code);
+    if (byCode) {
+      const locked = byCode.locked_until && new Date(byCode.locked_until).getTime() > Date.now();
+      if (locked) return res.status(429).json({ error: 'locked', why: 'staff_locked' });
+      if (!/^\d{6}$/.test(pin) || !byCode.pin_hash || byCode.pin_hash.indexOf(':') < 0) {
+        await store.staffFail(byCode.id);
+        return res.status(401).json({ error: 'bad_credentials' });
+      }
+      const [salt, hash] = byCode.pin_hash.split(':');
+      const okPin = checkPassword(pin, salt, hash);
+      if (!okPin) {
+        await store.staffFail(byCode.id);
+        return res.status(401).json({ error: 'bad_credentials' });
+      }
+      await store.staffOk(byCode.id);
+      return res.json({
+        token: sign({ sub: byCode.user_id, role: byCode.role, nursery: byCode.nursery_id, staff: byCode.id, class: byCode.class_id || null, name: byCode.name || '' }),
+        role: byCode.role, name: byCode.name || '', staff_id: byCode.id, class_id: byCode.class_id || null, nursery: byCode.nursery_id
+      });
+    }
+
+    /* ٢) كود الحضانة (الطريقة القديمة) — حد محاولات لكل IP+كود */
     const key = String(req.ip || '') + '|' + code;
     if (!pinAllowed(key)) return res.status(429).json({ error: 'too_many_attempts' });
     if (!/^\d{6}$/.test(pin)) return res.status(401).json({ error: 'bad_credentials' });
@@ -146,28 +193,35 @@ function makeApp(store) {
     if (!nursery) return res.status(401).json({ error: 'bad_credentials', why: 'no_nursery' });
     const rows = await store.staffOfNursery(nursery.id);
     let hit = null;
-    for (const s of rows) {
-      if (!s.pin_hash || s.pin_hash.indexOf(':') < 0) continue;
-      const [salt, hash] = s.pin_hash.split(':');
-      try { if (checkPassword(pin, salt, hash)) { hit = s; break; } } catch (e) { /* هاش تالف → تجاهل */ }
+    for (const s2 of rows) {
+      if (!s2.pin_hash || s2.pin_hash.indexOf(':') < 0) continue;
+      const [salt2, hash2] = s2.pin_hash.split(':');
+      if (checkPassword(pin, salt2, hash2)) { hit = s2; break; }
     }
     if (!hit) return res.status(401).json({ error: 'bad_credentials', why: 'bad_pin' });
-    pinClear(key);
     return res.json({
-      token: sign({ sub: hit.user_id, role: hit.role, nursery: hit.nursery_id, class: hit.class_id || null, name: hit.name || '', perms: hit.permissions || {} }),
-      role: hit.role, nursery: hit.nursery_id, class_id: hit.class_id || null, name: hit.name || '',
-      perms: hit.permissions || {}
+      token: sign({ sub: hit.user_id, role: hit.role, nursery: hit.nursery_id, staff: hit.id, class: hit.class_id || null, name: hit.name || '' }),
+      role: hit.role, name: hit.name || '', staff_id: hit.id, class_id: hit.class_id || null, nursery: hit.nursery_id
     });
   });
 
-  /* الستاف: المديرة بس — من غير pin_hash في الرد */
   app.get('/api/staff', auth, requireRole('manager', 'teacher'), async (req, res) => {
     let rows = await store.staffOfNursery(req.me.nursery);
     /* المعلمة بتشوف ستاف قاعتها بس — مش كل الحضانة */
     if (req.me.role === 'teacher') rows = rows.filter(s => s.class_id === req.me.class);
+    /* معلمات اتضافوا قبل ميزة الكود: نولّد لهم كود مرة واحدة ويثبت */
+    for (const s of rows) {
+      if (s.role === 'teacher' && !s.login_code) {
+        for (let i = 0; i < 8; i++) {
+          const cand = newLoginCode();
+          if (!(await store.staffByLoginCode(cand))) { s.login_code = cand; await store.staffSetLoginCode(s.id, cand); break; }
+        }
+      }
+    }
     return res.json({
       staff: rows.map(s => ({ id: s.id, user_id: s.user_id, role: s.role, class_id: s.class_id || null,
-        name: s.name || '', phone: s.phone || null, has_pin: !!s.pin_hash, permissions: s.permissions || {} }))
+        name: s.name || '', phone: s.phone || null, login_code: s.login_code || null,
+        has_pin: !!s.pin_hash, permissions: s.permissions || {} }))
     });
   });
 
@@ -175,6 +229,7 @@ function makeApp(store) {
   app.post('/api/staff/:id/pin', auth, requireRole('manager'), async (req, res) => {
     const pin = String((req.body || {}).pin || '').trim();
     if (!/^\d{6}$/.test(pin)) return res.status(400).json({ error: 'bad_pin', why: 'six_digits' });
+    if (weakPin(pin)) return res.status(400).json({ error: 'bad_pin', why: 'weak_pin' });
     const s = await store.staffById(req.params.id);
     if (!s) return res.status(404).json({ error: 'not_found' });
     if (s.nursery_id !== req.me.nursery) return forbidden(res, 'other_nursery');
@@ -192,6 +247,7 @@ function makeApp(store) {
     const role = b.role === 'manager' ? 'manager' : 'teacher';
     const pin = String(b.pin || '').trim();
     if (!/^\d{6}$/.test(pin)) return res.status(400).json({ error: 'bad_pin', why: 'six_digits' });
+    if (weakPin(pin)) return res.status(400).json({ error: 'bad_pin', why: 'weak_pin' });
     let classId = null;
     if (role === 'teacher') {
       const cls = (await store.classes(req.me.nursery)).find(c => c.id === b.class_id);
@@ -204,7 +260,16 @@ function makeApp(store) {
       name
     });
     const phone = b.phone ? String(b.phone).trim() : null;
-    const row = await store.addStaff({ user_id: user.id, nursery_id: req.me.nursery, role, class_id: classId, name, phone });
+    /* كود دخول قصير فريد للمعلمة */
+    let loginCode = null;
+    if (role === 'teacher') {
+      for (let i = 0; i < 8; i++) {
+        const cand = newLoginCode();
+        if (!(await store.staffByLoginCode(cand))) { loginCode = cand; break; }
+      }
+      if (!loginCode) loginCode = newLoginCode() + crypto.randomInt(10);
+    }
+    const row = await store.addStaff({ user_id: user.id, nursery_id: req.me.nursery, role, class_id: classId, name, phone, login_code: loginCode });
     const perms = {};
     if (b.permissions && typeof b.permissions === 'object') {
       if (b.permissions.add_lessons === true) perms.add_lessons = true;
@@ -213,7 +278,7 @@ function makeApp(store) {
     if (role === 'teacher' && Object.keys(perms).length) await store.setStaffPerms(row.id, perms);
     const p = hashPassword(pin);
     await store.setStaffPin(row.id, p.salt + ':' + p.hash);
-    return res.status(201).json({ staff: { id: row.id, role: row.role, class_id: row.class_id || null, name: row.name || '', phone: row.phone || null, has_pin: true } });
+    return res.status(201).json({ staff: { id: row.id, role: row.role, class_id: row.class_id || null, name: row.name || '', phone: row.phone || null, login_code: row.login_code || null, has_pin: true } });
   });
 
   /* المديرة تحدد صلاحيات المعلمة */

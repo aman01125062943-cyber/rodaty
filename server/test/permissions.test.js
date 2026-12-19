@@ -197,9 +197,10 @@ test('دخول ستاف: المديرة تحدد PIN ٦ أرقام، والمع�
   assert.equal(staffList.status, 200);
   const teacherRow = staffList.json.staff.find(x => x.role === 'teacher');
   assert.equal(teacherRow.has_pin, false);
-  const set = await ctx.call('POST', '/api/staff/' + teacherRow.id + '/pin', { pin: '123456' }, m.json.token);
+  /* 123456 بقى مرفوض (أرقام متسلسلة) — بنستخدم رمز قوي */
+  const set = await ctx.call('POST', '/api/staff/' + teacherRow.id + '/pin', { pin: '473829' }, m.json.token);
   assert.equal(set.status, 200);
-  const li = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '123456' });
+  const li = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '473829' });
   assert.equal(li.status, 200);
   assert.equal(li.json.role, 'teacher');
   assert.equal(li.json.class_id, s.c1.id);
@@ -218,9 +219,9 @@ test('دخول ستاف: PIN ٤ أرقام مرفوض · وكود حضانة ت�
   const teacherRow = staffList.json.staff.find(x => x.role === 'teacher');
   const bad = await ctx.call('POST', '/api/staff/' + teacherRow.id + '/pin', { pin: '1234' }, m.json.token);
   assert.equal(bad.status, 400);
-  const okPin = await ctx.call('POST', '/api/staff/' + teacherRow.id + '/pin', { pin: '654321' }, m.json.token);
+  const okPin = await ctx.call('POST', '/api/staff/' + teacherRow.id + '/pin', { pin: '829471' }, m.json.token);
   assert.equal(okPin.status, 200);
-  const wrongNursery = await ctx.call('POST', '/api/staff/login', { code: 'OTHER1', pin: '654321' });
+  const wrongNursery = await ctx.call('POST', '/api/staff/login', { code: 'OTHER1', pin: '829471' });
   assert.equal(wrongNursery.status, 401);
   const shortPin = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '1234' });
   assert.equal(shortPin.status, 401);
@@ -233,16 +234,16 @@ test('دخول ستاف: ٥ محاولات غلط → 429 في السادسة', 
   const m = await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' });
   const staffList = await ctx.call('GET', '/api/staff', null, m.json.token);
   const teacherRow = staffList.json.staff.find(x => x.role === 'teacher');
-  await ctx.call('POST', '/api/staff/' + teacherRow.id + '/pin', { pin: '112233' }, m.json.token);
+  await ctx.call('POST', '/api/staff/' + teacherRow.id + '/pin', { pin: '473829' }, m.json.token);
   for (let i = 0; i < 5; i++) {
     const r = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '999999' });
     assert.equal(r.status, 401, 'محاولة ' + (i + 1));
   }
-  const sixth = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '112233' });
+  const sixth = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '473829' });
   assert.equal(sixth.status, 429);
   /* مسح العدّاد → الرمز الصح بيدخل */
   ctx.app.locals.pinTries.clear();
-  const after = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '112233' });
+  const after = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '473829' });
   assert.equal(after.status, 200);
   assert.equal(after.json.nursery, s.n.id);
   ctx.srv.close();

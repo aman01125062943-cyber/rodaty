@@ -29,6 +29,7 @@ const STEPS = [
     nursery_id uuid not null references nurseries(id) on delete cascade,
     role text not null, class_id uuid references classes(id) on delete set null, name text,
     pin_hash text, permissions jsonb not null default '{}'::jsonb, phone text,
+    login_code text, fail_count int not null default 0, locked_until timestamptz,
     created_at timestamptz not null default now(), unique (user_id, nursery_id))`,
   `create table if not exists teachers (
     id uuid primary key default gen_random_uuid(),
@@ -107,7 +108,11 @@ const STEPS = [
   'alter table if exists assignment_done add column if not exists total int',
   'alter table if exists nurseries add column if not exists vacation_from date',
   'alter table if exists nurseries add column if not exists vacation_to date',
-  'alter table if exists nurseries add column if not exists allow_higher_level boolean not null default false'
+  'alter table if exists nurseries add column if not exists allow_higher_level boolean not null default false',
+  'alter table if exists staff add column if not exists login_code text',
+  'alter table if exists staff add column if not exists fail_count int not null default 0',
+  'alter table if exists staff add column if not exists locked_until timestamptz',
+  'create unique index if not exists staff_login_code_idx on staff(nursery_id, lower(login_code))'
 ];
 
 /* بنقرا schema.sql لو موجود — هو المصدر الكامل. تحته fallback. */
