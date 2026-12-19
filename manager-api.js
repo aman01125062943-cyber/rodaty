@@ -1,0 +1,237 @@
+/* لوحة الحضانة — نسخة السيرفر (API حقيقي).
+   نفس واجهة manager-local.js بالحرف (db.signIn · db.classes · db.plan …)،
+   فالشاشات ما بتتغيرش. الفرق إن كل حاجة بتروح على /api بـfetch + توكن. */
+(function () {
+  'use strict';
+  var M = window.Mgr;
+  if (!M) return;
+
+  var MSG = {
+    bad_credentials: 'الكود أو الرمز غلط',
+    bad_code: 'كود الحضانة غلط',
+    bad_pin: 'الرمز لازم ٦ أرقام',
+    too_many_attempts: 'محاولات كتير — استني ١٥ دقيقة',
+    unauthorized: 'الجلسة انتهت — سجّلي الدخول تاني',
+    forbidden: 'مش مسموح لك بالإجراء ده',
+    not_found: 'الحاجة دي مش موجودة',
+    duplicate_name: 'فيه حاجة بالاسم ده',
+    duplicate_code: 'الكود ده مستخدم',
+    other_class: 'ده مش قاعتك',
+    other_child: 'ده مش طفلك',
+    bad_name: 'اكتبي الاسم',
+    bad_level: 'المستوى غلط',
+    bad_class: 'اختاري القاعة',
+    bad_day: 'التاريخ غلط',
+    bad_subject: 'المادة غلط',
+    no_class: 'القاعة مش موجودة',
+    other_nursery: 'ده مش بتاع حضانتك',
+    bad_item: 'بيانات الدرس ناقصة'
+  };
+
+  window.MgrApi = function (cfg) {
+    var base = String((cfg && cfg.url) || '').replace(/\/+$/, '');
+    var TOKEN_KEY = 'rodaty.mgr.token';
+    var token = null;
+    try { token = sessionStorage.getItem(TOKEN_KEY) || null; } catch (e) { token = null; }
+    function setToken(t) {
+      token = t || null;
+      try { if (t) sessionStorage.setItem(TOKEN_KEY, t); else sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    }
+    function S(v) { return Promise.resolve(v); }
+    function fail(code, msg) { return M.err(code, msg || MSG[code] || 'حصلت مشكلة'); }
+
+    function call(method, path, body) {
+      var headers = { 'Content-Type': 'application/json' };
+      if (token) headers.Authorization = 'Bearer ' + token;
+      return fetch(base + path, {
+        method: method,
+        headers: headers,
+        body: body === undefined ? undefined : JSON.stringify(body)
+      }).then(function (res) {
+        return res.text().then(function (txt) {
+          var json = null;
+          try { json = txt ? JSON.parse(txt) : null; } catch (e) { json = null; }
+          if (!res.ok) {
+            var code = (json && (json.error || json.why)) || ('http_' + res.status);
+            if (res.status === 401 && token) { setToken(null); M.sessionWrite(null); }
+            throw fail(code);
+          }
+          return json;
+        });
+      }, function () {
+        throw fail('offline', 'مش قادر أوصل للسيرفر — اتأكدي من النت');
+      });
+    }
+
+    var db = { kind: 'api', base: base };
+
+    /* ---------- فحص إن السيرفر الجديد شغال ---------- */
+    db.probe = function () {
+      return fetch(base + '/api/health', { method: 'GET' })
+        .then(function (r) { return r.ok; })
+        .catch(function () { return false; });
+    };
+
+    /* ---------- دخول ---------- */
+    db.signIn = function (o) {
+      o = o || {};
+      var p = (o.role === 'admin')
+        ? call('POST', '/api/login', { email: String(o.email || '').trim(), password: String(o.password || '') })
+        : call('POST', '/api/staff/login', { code: String(o.code || '').trim().toUpperCase(), pin: String(o.pin || '').trim() });
+      return p.then(function (r) {
+        setToken(r.token);
+        var s = { role: r.role, nursery_id: r.nursery, class_id: r.class_id || null, name: r.name || '', at: Date.now() };
+        M.sessionWrite(s);
+        return s;
+      });
+    };
+    db.signOut = function () { setToken(null); M.sessionWrite(null); return S(true); };
+    db.demoHint = null;
+
+    /* ---------- الحضانة ---------- */
+    db.nursery = function () {
+      return call('GET', '/api/nursery').then(function (r) { return r.nursery; });
+    };
+    db.updateNursery = function (patch) {
+      return call('PATCH', '/api/nursery', patch || {}).then(function (r) { return r.nursery; });
+    };
+
+    /* ---------- القاعات ---------- */
+    db.classes = function () {
+      return call('GET', '/api/classes').then(function (r) { return r.classes || []; });
+    };
+    db.createClass = function (o) {
+      var name = String((o && o.name) || '').trim();
+      if (!name) return Promise.reject(fail('bad_name'));
+      return call('POST', '/api/classes', { name: name, level: (o && o.level) || 'pre' })
+        .then(function (r) {
+          var c = r.class;
+          return { id: c.id, name: c.name, level: c.level, children_count: 0, teachers_count: 0, teacher: '' };
+        });
+    };
+    db.renameClass = function (id, name, level) {
+      var body = {};
+      if (name != null) body.name = String(name).trim();
+      if (level) body.level = level;
+      return call('PATCH', '/api/classes/' + encodeURIComponent(id), body).then(function () {
+        return db.classes().then(function (list) {
+          var hit = list.filter(function (c) { return c.id === id; })[0];
+          if (!hit) return Promise.reject(fail('not_found'));
+          return hit;
+        });
+      });
+    };
+    db.deleteClass = function (id) {
+      return call('DELETE', '/api/classes/' + encodeURIComponent(id)).then(function () { return true; });
+    };
+
+    /* ---------- المعلمات ---------- */
+    db.teachers = function (classId) {
+      var q = classId ? ('?class_id=' + encodeURIComponent(classId)) : '';
+      return call('GET', '/api/teachers' + q).then(function (r) { return r.teachers || []; });
+    };
+    db.addTeacher = function (o) {
+      return call('POST', '/api/teachers', {
+        name: String((o && o.name) || '').trim(), class_id: (o && o.class_id) || null,
+        phone: (o && o.phone) ? String(o.phone) : null
+      }).then(function (r) { return r.teacher; });
+    };
+    db.removeTeacher = function (id) {
+      return call('DELETE', '/api/teachers/' + encodeURIComponent(id)).then(function () { return true; });
+    };
+
+    /* ---------- الأطفال ---------- */
+    function kidsOfClass(classId) {
+      return call('GET', '/api/classes/' + encodeURIComponent(classId))
+        .then(function (r) { return r.children || []; });
+    }
+    db.children = function (classId) {
+      if (classId) return kidsOfClass(classId);
+      return db.classes().then(function (list) {
+        return list.reduce(function (chain, c) {
+          return chain.then(function (all) {
+            return kidsOfClass(c.id).then(function (kids) { return all.concat(kids); });
+          });
+        }, S([]));
+      });
+    };
+    db.addChild = function (o) {
+      var classId = (o && o.class_id) || (M.session && M.session.class_id);
+      if (!classId) return Promise.reject(fail('bad_class'));
+      var name = String((o && o.name) || '').trim();
+      if (!name) return Promise.reject(fail('bad_name'));
+      return call('POST', '/api/children', { class_id: classId, name: name, level: (o && o.level) || undefined })
+        .then(function (r) { return r.child; });
+    };
+    db.updateChild = function (id, patch) {
+      return call('PATCH', '/api/children/' + encodeURIComponent(id), patch || {})
+        .then(function (r) { return r.child; });
+    };
+    db.deleteChild = function (id) {
+      return call('DELETE', '/api/children/' + encodeURIComponent(id)).then(function () { return true; });
+    };
+
+    /* ---------- خطة الدروس ---------- */
+    function planItem(row) {
+      return { book: row.book, idx: row.idx, title: row.title || '', position: row.position || 0, hidden: !!row.hidden };
+    }
+    db.plan = function (level, subject) {
+      var q = [];
+      if (level) q.push('level=' + encodeURIComponent(level));
+      if (subject) q.push('subject=' + encodeURIComponent(subject));
+      return call('GET', '/api/plan' + (q.length ? '?' + q.join('&') : ''))
+        .then(function (r) { return (r.items || []).map(planItem); });
+    };
+    db.allPlans = function () {
+      return call('GET', '/api/plan').then(function (r) {
+        var out = {};
+        (r.items || []).forEach(function (it) {
+          var key = it.level + '|' + it.subject;
+          (out[key] = out[key] || []).push(planItem(it));
+        });
+        return out;
+      });
+    };
+    db.savePlan = function (level, subject, items) {
+      var list = (items || []).map(function (it, i) {
+        return { level: level, subject: subject, book: it.book, idx: it.idx,
+          title: it.title || '', position: i, hidden: !!it.hidden };
+      });
+      return list.reduce(function (chain, row) {
+        return chain.then(function () { return call('PUT', '/api/plan', row); });
+      }, S(null)).then(function () {
+        return list.map(function (row, i) {
+          return { book: row.book, idx: row.idx, title: row.title, position: i, hidden: row.hidden };
+        });
+      });
+    };
+
+    /* ---------- النتائج ---------- */
+    db.results = function (classId) {
+      var q = classId ? ('?class_id=' + encodeURIComponent(classId)) : '';
+      return call('GET', '/api/results' + q).then(function (r) { return r.results || []; });
+    };
+    db.pushResult = function (r) {
+      return call('POST', '/api/results', {
+        child_id: r.child_id, subject: r.subject, kind: r.kind || 'exam',
+        score: +r.score || 0, total: +r.total || 0
+      }).then(function (x) { return x.result; });
+    };
+
+    /* ---------- نسخة احتياطية ---------- */
+    db.exportAll = function () {
+      return Promise.all([db.nursery(), db.classes(), db.children(), db.allPlans()])
+        .then(function (a) {
+          return { v: 1, nursery: a[0], classes: a[1], children: a[2], plans: a[3],
+            exported_at: new Date().toISOString(), source: 'api' };
+        });
+    };
+    db.importAll = function () { return Promise.reject(fail('not_in_api', 'الاستيراد من ملف مش متاح في وضع السيرفر')); };
+    db.reset = function () { return Promise.reject(fail('not_in_api', 'إعادة التصفير مش متاحة في وضع السيرفر')); };
+
+    /* جلسة محفوظة من قبل → نرجّع التوكن؟ التوكن مش بيتخزن على الجهاز، فبنسجّل دخول تاني */
+    db.hasToken = function () { return !!token; };
+
+    return db;
+  };
+})();

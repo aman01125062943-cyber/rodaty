@@ -221,6 +221,11 @@
     var bM = btn('مديرة', 'on', function () { role = 'manager'; paint(); });
     var bT = btn('معلمة', '', function () { role = 'teacher'; paint(); });
     seg.appendChild(bM); seg.appendChild(bT);
+    var bA = null;
+    if (M.mode === 'api') {
+      bA = btn('أدمن', '', function () { role = 'admin'; paint(); });
+      seg.appendChild(bA);
+    }
     card.appendChild(seg);
 
     var code = input({ placeholder: 'كود الحضانة', autocomplete: 'off', inputmode: 'text' });
@@ -241,14 +246,16 @@
     card.appendChild(fPass);
 
     function paint() {
+      var remote = M.mode === 'supabase';
+      var admin = (M.mode === 'api' && role === 'admin');
       bM.classList.toggle('on', role === 'manager');
       bT.classList.toggle('on', role === 'teacher');
-      var remote = M.mode === 'supabase';
-      fEmail.style.display = remote ? '' : 'none';
-      fPass.style.display = remote ? '' : 'none';
-      fCode.style.display = remote ? 'none' : '';
-      fWho.style.display = (!remote && role === 'teacher') ? '' : 'none';
-      fPin.style.display = remote ? 'none' : '';
+      if (bA) bA.classList.toggle('on', admin);
+      fEmail.style.display = (remote || admin) ? '' : 'none';
+      fPass.style.display = (remote || admin) ? '' : 'none';
+      fCode.style.display = (remote || admin) ? 'none' : '';
+      fWho.style.display = (!remote && M.mode !== 'api' && role === 'teacher') ? '' : 'none';
+      fPin.style.display = (remote || admin) ? 'none' : '';
     }
     paint();
 
@@ -257,8 +264,8 @@
     var goBtn = btn('دخول', 'teal wide', function () {
       msg.textContent = '';
       goBtn.disabled = true;
-      var o = M.mode === 'supabase'
-        ? { email: email.value, password: pass.value }
+      var o = (M.mode === 'supabase' || (M.mode === 'api' && role === 'admin'))
+        ? { role: 'admin', email: email.value, password: pass.value }
         : { role: role, code: code.value, pin: pin.value, who: who.value };
       M.db.signIn(o).then(function (s) {
         M.sessionWrite(s);
@@ -294,10 +301,11 @@
   M.boot = boot;
 
   function start() {
-    M.init();
-    if (M.mode === 'supabase' && M.db._restore) M.db._restore();
-    window.addEventListener('hashchange', render);
-    boot();
+    Promise.resolve(M.init()).then(function () {
+      if (M.mode === 'supabase' && M.db._restore) M.db._restore();
+      window.addEventListener('hashchange', render);
+      boot();
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

@@ -134,6 +134,17 @@
   M.init = function () {
     M.sessionRead();
     var cfg = window.MGR_SUPABASE;
+    var api = window.MGR_API;
+    if (api && api.url && window.MgrApi) {
+      /* سيرفر حقيقي: بنفحص /api/health الأول. لو مش متاح، اللوحة بتنزل للوضع المحلي
+         وبتقول ده بوضوح — مش بنوهم حد إنه متصل. */
+      var client = window.MgrApi(api);
+      return client.probe().then(function (ok) {
+        if (ok) { M.db = client; M.mode = 'api'; M.offline = false; }
+        else { M.db = window.MgrLocal(); M.mode = 'local'; M.offline = true; }
+        return M.db;
+      });
+    }
     if (cfg && cfg.url && cfg.key && window.MgrSupabase) {
       M.db = window.MgrSupabase(cfg);
       M.mode = 'supabase';
@@ -144,6 +155,8 @@
     return M.db;
   };
   M.modeLabel = function () {
-    return M.mode === 'supabase' ? 'متصل بالسيرفر' : 'وضع محلي (البيانات على الجهاز ده)';
+    if (M.mode === 'api') return 'متصل بالسيرفر';
+    if (M.mode === 'supabase') return 'متصل بالسيرفر';
+    return M.offline ? 'وضع محلي (السيرفر مش متاح دلوقتي)' : 'وضع محلي (البيانات على الجهاز ده)';
   };
 })();
