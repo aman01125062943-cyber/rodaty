@@ -510,9 +510,18 @@ const CURRICULUM = [
       if (locked) {
         a.addEventListener('click', function (ev) {
           ev.preventDefault();
-          if (window.App && App.toast) App.toast('كمّل «' + prev.title + '» الأول 💪');
-          if (window.Sound) Sound.sfx.tap();
-        });
+          ev.stopPropagation();
+          a.classList.remove('is-shake');
+          /* نقرأ الـreflow عشان الأنيميشن يشتغل تاني لو الطفل دوس مرتين */
+          void a.offsetWidth;
+          a.classList.add('is-shake');
+          setTimeout(function () { a.classList.remove('is-shake'); }, 500);
+          try {
+            if (window.Sound && Sound.sfx) (Sound.sfx.lock || Sound.sfx.tap || function () {})();
+          } catch (e) {}
+          try { if (window.App && App.toast) App.toast('خلص «' + prev.title + '» الأول 💪'); } catch (e) {}
+          return false;
+        }, false);
       }
       wrap.appendChild(a);
     });
@@ -704,12 +713,12 @@ const CURRICULUM = [
           return;
         }
         tries++;
+        /* المحاولة الغلط مبتعديش ومبتديش نجمة أبدًا — بنسهّل الطلب بس:
+           بنقول الحرف ببطء وبنقرب الكلمة، والطفل يفضل يحاول. */
         if (tries >= 2) {
-          /* طفل ٣ سنين — بنقبل ومبنقولوش غلط */
-          b.textContent = '👏 تمام، كمّل';
-          App.addStars(1);
-          if (window.Praise) Praise.show();
-          setTimeout(function () { b.textContent = old; }, 2200);
+          b.textContent = '🎤 قول معايا بالراحة: ' + ch;
+          try { if (window.Voice && Voice.slow) Voice.slow(ch); else if (window.Voice && Voice.say) Voice.say(ch); } catch (e) {}
+          setTimeout(function () { b.textContent = old; }, 3000);
           return;
         }
         b.textContent = '🎤 قولها تاني يا بطل';

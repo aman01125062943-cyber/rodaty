@@ -187,3 +187,7 @@ body.home-mode .duelo-card { margin-top: 32px !important; }
 
 /* سطر المصدر: بيقول لحدود المنهج بالظبط — من غير ما ندّعي أكتر من اللي عندنا */
 .bh-note{font-size:11.5px;line-height:1.5;color:#6B5B4B;background:#FFF9EE;border:1px solid #E8D9BE;border-radius:8px;padding:4px 8px;margin-top:5px;max-width:34ch}
+/* رجّة الدرس المقفول: رد فعل واضح بدل ما التطبيق يبان واقف */
+@keyframes cardShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.dars-card.is-shake{animation:cardShake .45s ease-in-out}
+@media (prefers-reduced-motion: reduce){.dars-card.is-shake{animation:none;outline:2px solid #C9A227}}
