@@ -1,1065 +1,983 @@
-/* عالم حمزة — قلب التطبيق: الحالة، الراوتر، الشاشات */
-var App = (function () {
-  var KEY = 'rodaty_v2';
-  var OLDKEY = 'rodaty_v1';
+'use strict';
+/* API لوحة الحضانة — الصلاحيات بتتحقق هنا في السيرفر، مش في الشاشة. */
+const express = require('express');
+const crypto = require('crypto');
+const { hashPassword, checkPassword, sign, verify } = require('./auth');
 
-  /* كل حاجة بتاعة الطفل في بروفايل لوحده — الاستخدام مشترك على نفس الموبايل */
-  var store = { profiles: [], currentId: null, sound: true };
+function forbidden(res, why) { return res.status(403).json({ error: 'forbidden', why: why || null }); }
 
-  var state = {
-    stars: 0, name: '', avatar: '\uD83E\uDD81', color: 'coral', sound: true, level: 2, levels: null,
-    learned: {}, plays: 0, games: {}, created: null, curLevel: 'kg2', lastBook: null, lastLesson: null, grade: null, usage: null
-  };
-
-  var AVATARS = ['\uD83E\uDD81', '\uD83D\uDC30', '\uD83D\uDC3C', '\uD83E\uDD8A', '\uD83D\uDC2F',
-                 '\uD83D\uDC38', '\uD83D\uDC28', '\uD83E\uDD84', '\uD83D\uDC19', '\uD83D\uDC35'];
-  var COLORS = ['coral', 'teal', 'sun', 'purple', 'blue', 'green'];
-
-  function uid() {
-    return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+/* PIN ضعيف: أرقام متكررة (111111) أو متسلسلة (123456 / 654321) */
+function weakPin(pin) {
+  const p = String(pin || '');
+  if (!/^\d{6}$/.test(p)) return true;
+  if (/^(\d)\1{5}$/.test(p)) return true;
+  let up = true, down = true;
+  for (let i = 1; i < p.length; i++) {
+    const d = +p[i] - +p[i - 1];
+    if (d !== 1) up = false;
+    if (d !== -1) down = false;
   }
-  function mkProfile(name, src) {
-    src = src || {};
-    return {
-      id: uid(),
-      name: name || 'بَطَل',
-      avatar: src.avatar || AVATARS[Math.floor(Math.random() * AVATARS.length)],
-      color: src.color || COLORS[Math.floor(Math.random() * COLORS.length)],
-      stars: src.stars || 0,
-      learned: src.learned || {},
-      plays: src.plays || 0,
-      games: src.games || {},
-      level: src.level || 2,
-      curLevel: src.curLevel || 'kg2',
-      levels: src.levels || null,
-      lastBook: src.lastBook || null,
-      lastLesson: src.lastLesson || null,
-      grade: src.grade || null,
-      usage: src.usage || null,
-      created: src.created || new Date().toISOString().slice(0, 10)
+  return up || down;
+}
+
+/* كود دخول قصير لكل معلمة — من غير حروف متلخبطة */
+function newLoginCode() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s2 = '';
+  for (let i = 0; i < 4; i++) s2 += A[crypto.randomInt(0, A.length)];
+  return s2;
+}
+
+/* وضع الإجازة: النهاردة بين تاريخين؟ */
+function onVacation(n) {
+  if (!n || !n.vacation_from || !n.vacation_to) return false;
+  const today = new Date().toISOString().slice(0, 10);
+  return String(n.vacation_from).slice(0, 10) <= today && today <= String(n.vacation_to).slice(0, 10);
+}
+
+/* أرقام عربية-هندية في أي نص بيظهر للمستخدم */
+function arNum(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+
+function makeApp(store) {
+  const app = express();
+  /* ورا Caddy: هوب واحد، عشان req.ip يبقى IP العميل الحقيقي (بيساعد الـrate limit) */
+  app.set('trust proxy', 1);
+  app.use(express.json({ limit: '256kb' }));
+
+  /* كل route ملفوف: أي throw أو promise مرفوض بيروح لمعالج الأخطاء ويرجع 500 JSON —
+     مفيش خطأ غير متلقط يقتل العملية ويوقّع السيرفر كله. */
+  ['get', 'post', 'put', 'patch', 'delete', 'all'].forEach(function (m) {
+    const orig = app[m].bind(app);
+    app[m] = function (routePath) {
+      const handlers = Array.prototype.slice.call(arguments, 1).map(function (h) {
+        if (typeof h !== 'function' || h.length >= 4) return h; /* error middleware زي ما هو */
+        return function (req, res, next) {
+          try {
+            const r = h(req, res, next);
+            if (r && typeof r.then === 'function') r.catch(next);
+          } catch (e) { next(e); }
+        };
+      });
+      return orig.apply(null, [routePath].concat(handlers));
     };
+  });
+
+  /* ---------- CORS: قائمة أصول مسموحة بالسويت ---------- */
+  const ALLOWED_ORIGINS = ['https://aminkhaled054-byte.github.io', 'http://localhost:5173'];
+  app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin && ALLOWED_ORIGINS.indexOf(origin) >= 0) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      res.setHeader('Access-Control-Max-Age', '600');
+    }
+    if (req.method === 'OPTIONS') return res.status(204).end();
+    return next();
+  });
+
+  /* ---------- حد المحاولات: ٥ لكل (IP + كود) كل ١٥ دقيقة ---------- */
+  const PIN_TRIES = new Map();
+  const PIN_MAX = 5;
+  const PIN_WINDOW_MS = 15 * 60 * 1000;
+  function pinAllowed(key, max, windowMs) {
+    const now = Date.now();
+    const lim = max || PIN_MAX;
+    const row = PIN_TRIES.get(key);
+    if (!row || now > row.until) { PIN_TRIES.set(key, { n: 1, until: now + (windowMs || PIN_WINDOW_MS) }); return true; }
+    if (row.n >= lim) return false;
+    row.n += 1;
+    return true;
   }
-  function profileById(id) {
-    for (var i = 0; i < store.profiles.length; i++) if (store.profiles[i].id === id) return store.profiles[i];
+  function pinClear(key) { PIN_TRIES.delete(key); }
+  /* قفل الحساب على كود الحضانة: ٥ محاولات غلط / ١٥ دقيقة، والمديرة ما تتقفلش */
+  const NUR_MAX = 5, NUR_WINDOW_MS = 15 * 60 * 1000;
+  function nurFails(key) { const r = PIN_TRIES.get(key); return (r && Date.now() <= r.until) ? r.n : 0; }
+  function nurFail(key) {
+    const r = PIN_TRIES.get(key);
+    if (!r || Date.now() > r.until) PIN_TRIES.set(key, { n: 1, until: Date.now() + NUR_WINDOW_MS });
+    else r.n += 1;
+  }
+  app.locals.pinTries = PIN_TRIES;
+
+  /* ---------- فحص الصحة: من غير توكن ---------- */
+  app.get('/api/health', (req, res) => res.json({ ok: true }));
+
+  /* ---------- المصادقة ---------- */
+  function auth(req, res, next) {
+    const h = req.headers.authorization || '';
+    const t = h.startsWith('Bearer ') ? h.slice(7) : '';
+    const p = verify(t);
+    if (!p) return res.status(401).json({ error: 'unauthorized' });
+    req.me = p;
+    next();
+  }
+  function requireRole(...roles) {
+    return (req, res, next) => (roles.includes(req.me.role) ? next() : forbidden(res, 'role:' + req.me.role));
+  }
+  /* صلاحية داخل الدور: المديرة دايمًا مسموح لها، المعلمة حسب اللي المديرة حددته */
+  function can(me, perm) {
+    if (!me) return false;
+    if (me.role === 'manager') return true;
+    if (me.role !== 'teacher') return false;
+    var p = me.perms || {};
+    return p[perm] === true;
+  }
+  function requirePerm(perm) {
+    return (req, res, next) => (can(req.me, perm) ? next() : forbidden(res, 'perm:' + perm));
+  }
+
+  app.post('/api/login', async (req, res) => {
+    const { email, password } = req.body || {};
+    const u = await store.findUserByEmail(String(email || '').toLowerCase());
+    if (!u || !checkPassword(password || '', u.salt, u.hash)) return res.status(401).json({ error: 'bad_credentials' });
+    const staff = await store.staffOf(u.id);
+    const s = staff[0];
+    if (!s) return forbidden(res, 'no_staff');
+    return res.json({
+      token: sign({ sub: u.id, role: s.role, nursery: s.nursery_id, class: s.class_id || null, name: s.name || u.name, perms: s.permissions || {} }),
+      role: s.role, nursery: s.nursery_id, class_id: s.class_id || null, name: s.name || u.name || '',
+      perms: s.permissions || {}
+    });
+  });
+
+  /* ولي الأمر: يدخل بكود الطفل — مفيش حساب، ومفيش وصول لغير ولاده */
+  app.post('/api/parent/login', async (req, res) => {
+    const code = String((req.body || {}).code || '').trim().toUpperCase();
+    const child = await store.childByCode(code);
+    if (!child) return res.status(401).json({ error: 'bad_code' });
+    return res.json({ token: sign({ sub: child.id, role: 'parent', nursery: child.nursery_id, child: child.id }) });
+  });
+
+  /* دخول الطفل بكوده — نفس توكن ولي الأمر (نفس الصلاحيات: بياناته هو بس) */
+  app.post('/api/child/login', async (req, res) => {
+    const code = String((req.body || {}).code || '').trim().toUpperCase();
+    if (!code) return res.status(400).json({ error: 'bad_code' });
+    const child = await store.childByCode(code);
+    if (!child) return res.status(401).json({ error: 'bad_code' });
+    const cls = await store.classes(child.nursery_id);
+    const c = (cls || []).filter(x => x.id === child.class_id)[0] || null;
+    return res.json({
+      token: sign({ sub: child.id, role: 'parent', nursery: child.nursery_id, child: child.id }),
+      child: { id: child.id, name: child.name, level: child.level, class_id: child.class_id,
+        class_name: c ? c.name : '' }
+    });
+  });
+
+  /* دخول المدرسين: كود الحضانة + PIN ٦ أرقام — نفس شكل توكن /api/login بالحرف */
+  app.post('/api/staff/login', async (req, res) => {
+    const b = req.body || {};
+    const code = String(b.code || '').trim().toUpperCase();
+    const pin = String(b.pin || '').trim();
+    if (!code) return res.status(400).json({ error: 'bad_code' });
+
+    /* ١) كود معلمة قصير (٤ حروف/أرقام): المحاولات بتتحسب على المعلمة نفسها */
+    const byCode = await store.staffByLoginCode(code);
+    if (byCode) {
+      const locked = byCode.locked_until && new Date(byCode.locked_until).getTime() > Date.now();
+      if (locked) return res.status(429).json({ error: 'locked', why: 'staff_locked' });
+      if (!/^\d{6}$/.test(pin) || !byCode.pin_hash || byCode.pin_hash.indexOf(':') < 0) {
+        await store.staffFail(byCode.id);
+        return res.status(401).json({ error: 'bad_credentials' });
+      }
+      const [salt, hash] = byCode.pin_hash.split(':');
+      const okPin = checkPassword(pin, salt, hash);
+      if (!okPin) {
+        await store.staffFail(byCode.id);
+        return res.status(401).json({ error: 'bad_credentials' });
+      }
+      await store.staffOk(byCode.id);
+      return res.json({
+        token: sign({ sub: byCode.user_id, role: byCode.role, nursery: byCode.nursery_id, staff: byCode.id, class: byCode.class_id || null, name: byCode.name || '' }),
+        role: byCode.role, name: byCode.name || '', staff_id: byCode.id, class_id: byCode.class_id || null, nursery: byCode.nursery_id
+      });
+    }
+
+    /* ٢) كود الحضانة (الطريقة القديمة) — حد محاولات لكل IP+كود */
+    /* مسار كود الحضانة مش منسوب لحساب معيّن، فالقفل هنا قصير (٦٠ ثانية) وبعد ١٠ محاولات
+       عشان غلطة معلمة ماتقفلش المديرة ١٥ دقيقة. القفل الحقيقي على حساب المعلمة في المسار فوق. */
+    const key = String(req.ip || '') + '|' + code;
+    if (!pinAllowed(key, 10, 60 * 1000)) return res.status(429).json({ error: 'too_many_attempts' });
+    if (!/^\d{6}$/.test(pin)) return res.status(401).json({ error: 'bad_credentials' });
+    const nursery = await store.nurseryByCode(code);
+    if (!nursery) return res.status(401).json({ error: 'bad_credentials', why: 'no_nursery' });
+    const nkey = 'nur|' + nursery.id;
+    const rows = await store.staffOfNursery(nursery.id);
+    let hit = null;
+    for (const s2 of rows) {
+      if (!s2.pin_hash || s2.pin_hash.indexOf(':') < 0) continue;
+      const [salt2, hash2] = s2.pin_hash.split(':');
+      if (checkPassword(pin, salt2, hash2)) { hit = s2; break; }
+    }
+    /* البند الأمني: ٥ محاولات غلط على نفس الحضانة = قفل ١٥ دقيقة.
+       المديرة مستثناة (بتدخل عادي) والقفل بيتصفّر مع دخولها. */
+    const isManager = !!(hit && hit.role === 'manager');
+    if (nurFails(nkey) >= NUR_MAX && !isManager) return res.status(429).json({ error: 'locked', why: 'nursery_locked' });
+    if (!hit) { nurFail(nkey); return res.status(401).json({ error: 'bad_credentials', why: 'bad_pin' }); }
+    if (isManager) pinClear(nkey);
+    return res.json({
+      token: sign({ sub: hit.user_id, role: hit.role, nursery: hit.nursery_id, staff: hit.id, class: hit.class_id || null, name: hit.name || '' }),
+      role: hit.role, name: hit.name || '', staff_id: hit.id, class_id: hit.class_id || null, nursery: hit.nursery_id
+    });
+  });
+
+  app.get('/api/staff', auth, requireRole('manager', 'teacher'), async (req, res) => {
+    let rows = await store.staffOfNursery(req.me.nursery);
+    /* المعلمة بتشوف ستاف قاعتها بس — مش كل الحضانة */
+    if (req.me.role === 'teacher') rows = rows.filter(s => s.class_id === req.me.class);
+    /* معلمات اتضافوا قبل ميزة الكود: نولّد لهم كود مرة واحدة ويثبت */
+    for (const s of rows) {
+      if (s.role === 'teacher' && !s.login_code) {
+        for (let i = 0; i < 8; i++) {
+          const cand = newLoginCode();
+          if (!(await store.staffByLoginCode(cand))) { s.login_code = cand; await store.staffSetLoginCode(s.id, cand); break; }
+        }
+      }
+    }
+    return res.json({
+      staff: rows.map(s => ({ id: s.id, user_id: s.user_id, role: s.role, class_id: s.class_id || null,
+        name: s.name || '', phone: s.phone || null, login_code: s.login_code || null,
+        has_pin: !!s.pin_hash, permissions: s.permissions || {} }))
+    });
+  });
+
+  /* المديرة تحدد PIN ٦ أرقام لعضو ستاف في حضانتها */
+  app.post('/api/staff/:id/pin', auth, requireRole('manager'), async (req, res) => {
+    const pin = String((req.body || {}).pin || '').trim();
+    if (!/^\d{6}$/.test(pin)) return res.status(400).json({ error: 'bad_pin', why: 'six_digits' });
+    if (weakPin(pin)) return res.status(400).json({ error: 'bad_pin', why: 'weak_pin' });
+    const s = await store.staffById(req.params.id);
+    if (!s) return res.status(404).json({ error: 'not_found' });
+    if (s.nursery_id !== req.me.nursery) return forbidden(res, 'other_nursery');
+    const p = hashPassword(pin);
+    await store.setStaffPin(s.id, p.salt + ':' + p.hash);
+    return res.json({ ok: true, staff: s.id });
+  });
+
+  /* المديرة تضيف معلمة/مديرة جديدة: عضوية ستاف + PIN ٦ أرقام في خطوة واحدة.
+     المدرسين مش عندهم إيميل، فبنعمل مستخدم داخلي بإيميل مولّد (مش بيتعرض ولا بيتستخدم). */
+  app.post('/api/staff', auth, requireRole('manager'), async (req, res) => {
+    const b = req.body || {};
+    const name = String(b.name || '').trim();
+    if (!name || name.length > 60) return res.status(400).json({ error: 'bad_name' });
+    const role = b.role === 'manager' ? 'manager' : 'teacher';
+    const pin = String(b.pin || '').trim();
+    if (!/^\d{6}$/.test(pin)) return res.status(400).json({ error: 'bad_pin', why: 'six_digits' });
+    if (weakPin(pin)) return res.status(400).json({ error: 'bad_pin', why: 'weak_pin' });
+    let classId = null;
+    if (role === 'teacher') {
+      const cls = (await store.classes(req.me.nursery)).find(c => c.id === b.class_id);
+      if (!cls) return res.status(400).json({ error: 'bad_class' });
+      classId = cls.id;
+    }
+    const user = await store.createUser({
+      email: 'staff-' + crypto.randomUUID() + '@nursery.local',
+      password: crypto.randomUUID(),
+      name
+    });
+    const phone = b.phone ? String(b.phone).trim() : null;
+    /* كود دخول قصير فريد للمعلمة */
+    let loginCode = null;
+    if (role === 'teacher') {
+      for (let i = 0; i < 8; i++) {
+        const cand = newLoginCode();
+        if (!(await store.staffByLoginCode(cand))) { loginCode = cand; break; }
+      }
+      if (!loginCode) loginCode = newLoginCode() + crypto.randomInt(10);
+    }
+    const row = await store.addStaff({ user_id: user.id, nursery_id: req.me.nursery, role, class_id: classId, name, phone, login_code: loginCode });
+    const perms = {};
+    if (b.permissions && typeof b.permissions === 'object') {
+      if (b.permissions.add_lessons === true) perms.add_lessons = true;
+      if (b.permissions.assign === true) perms.assign = true;
+    }
+    if (role === 'teacher' && Object.keys(perms).length) await store.setStaffPerms(row.id, perms);
+    const p = hashPassword(pin);
+    await store.setStaffPin(row.id, p.salt + ':' + p.hash);
+    return res.status(201).json({ staff: { id: row.id, role: row.role, class_id: row.class_id || null, name: row.name || '', phone: row.phone || null, login_code: row.login_code || null, has_pin: true } });
+  });
+
+  /* المديرة تحدد صلاحيات المعلمة */
+  app.patch('/api/staff/:id/permissions', auth, requireRole('manager'), async (req, res) => {
+    const row = await store.staffById(req.params.id);
+    if (!row || row.nursery_id !== req.me.nursery) return res.status(404).json({ error: 'not_found' });
+    if (row.role !== 'teacher') return res.status(400).json({ error: 'not_teacher' });
+    const b = req.body || {};
+    const perms = {};
+    if (b.add_lessons === true) perms.add_lessons = true;
+    if (b.assign === true) perms.assign = true;
+    const out = await store.setStaffPerms(row.id, perms);
+    return res.json({ staff: { id: out.id, permissions: out.permissions || {} } });
+  });
+
+  app.delete('/api/staff/:id', auth, requireRole('manager'), async (req, res) => {
+    const row = await store.staffById(req.params.id);
+    if (!row || row.nursery_id !== req.me.nursery) return res.status(404).json({ error: 'not_found' });
+    if (row.user_id === req.me.sub) return forbidden(res, 'self');
+    await store.removeStaff(row.id);
+    return res.json({ ok: true });
+  });
+
+  app.get('/api/me', auth, (req, res) => res.json({ me: req.me }));
+
+  /* تغيير الرمز بنفسه: الرمز القديم + الجديد (٦ أرقام) — مديرة أو معلمة */
+  app.post('/api/me/pin', auth, async (req, res) => {
+    const b = req.body || {};
+    const oldPin = String(b.old_pin || '').trim();
+    const newPin = String(b.new_pin || '').trim();
+    if (!/^\d{6}$/.test(newPin)) return res.status(400).json({ error: 'bad_pin', why: 'six_digits' });
+    const rows = await store.staffOf(req.me.sub);
+    const staff = rows.find(s => s.nursery_id === req.me.nursery);
+    if (!staff) return forbidden(res, 'no_staff');
+    if (staff.pin_hash) {
+      if (!/^\d{6}$/.test(oldPin)) return res.status(401).json({ error: 'bad_old_pin' });
+      const parts = String(staff.pin_hash).split(':');
+      let ok = false;
+      try { ok = checkPassword(oldPin, parts[0], parts[1]); } catch (e) { ok = false; }
+      if (!ok) return res.status(401).json({ error: 'bad_old_pin' });
+    }
+    const p = hashPassword(newPin);
+    await store.setStaffPin(staff.id, p.salt + ':' + p.hash);
+    return res.json({ ok: true });
+  });
+
+  /* ---------- القاعات ---------- */
+  async function decorateClasses(rows, nurseryId) {
+    const staff = (await store.staffOfNursery(nurseryId)).filter(x => x.role === 'teacher');
+    const legacy = await store.teachers(nurseryId);
+    const teachers = staff.length ? staff : legacy;
+    const out = [];
+    for (const c of rows) {
+      const kids = await store.childrenOfClass(c.id);
+      const mine = teachers.filter(t => t.class_id === c.id);
+      out.push({ id: c.id, name: c.name, level: c.level, children_count: kids.length,
+        teachers_count: mine.length, teacher: (mine[0] || {}).name || '' });
+    }
+    return out;
+  }
+
+  app.get('/api/classes', auth, async (req, res) => {
+    const all = await store.classes(req.me.nursery);
+    if (req.me.role === 'manager') return res.json({ classes: await decorateClasses(all, req.me.nursery) });
+    if (req.me.role === 'teacher') return res.json({ classes: await decorateClasses(all.filter(c => c.id === req.me.class), req.me.nursery) });
+    return forbidden(res);
+  });
+
+  /* تعديل/حذف قاعة — المديرة بس */
+  app.patch('/api/classes/:id', auth, requireRole('manager'), async (req, res) => {
+    const c = (await store.classes(req.me.nursery)).find(x => x.id === req.params.id);
+    if (!c) return res.status(404).json({ error: 'not_found' });
+    const b = req.body || {};
+    if (b.name != null && !String(b.name).trim()) return res.status(400).json({ error: 'bad_name' });
+    if (b.level != null && !['pre', 'kg1', 'kg2'].includes(b.level)) return res.status(400).json({ error: 'bad_level' });
+    if (b.name != null && (await store.classes(req.me.nursery)).some(x => x.id !== c.id && x.name === String(b.name))) {
+      return res.status(409).json({ error: 'duplicate_name' });
+    }
+    const row = await store.updateClass(c.id, b);
+    return res.json({ class: row });
+  });
+
+  app.delete('/api/classes/:id', auth, requireRole('manager'), async (req, res) => {
+    const c = (await store.classes(req.me.nursery)).find(x => x.id === req.params.id);
+    if (!c) return res.status(404).json({ error: 'not_found' });
+    await store.deleteClass(c.id);
+    return res.json({ ok: true });
+  });
+
+  /* القاعة بالتفصيل — معلمة على قاعة تانية = 403 */
+  app.get('/api/classes/:id', auth, async (req, res) => {
+    const c = (await store.classes(req.me.nursery)).find(x => x.id === req.params.id);
+    if (!c) return res.status(404).json({ error: 'not_found' });
+    if (req.me.role === 'teacher' && req.me.class !== c.id) return forbidden(res, 'other_class');
+    if (req.me.role === 'parent') return forbidden(res, 'parent_no_class');
+    return res.json({ class: c, children: await store.childrenOfClass(c.id) });
+  });
+
+  app.post('/api/classes', auth, requireRole('manager'), async (req, res) => {
+    const { name, level } = req.body || {};
+    if (!name || String(name).length > 40) return res.status(400).json({ error: 'bad_name' });
+    try {
+      const c = await store.createClass({ nursery_id: req.me.nursery, name: String(name), level });
+      return res.status(201).json({ class: c });
+    } catch (e) {
+      if (e.code === 'DUP') return res.status(409).json({ error: 'duplicate_name' });
+      throw e;
+    }
+  });
+
+  /* ---------- الأطفال ---------- */
+  app.post('/api/children', auth, requireRole('manager', 'teacher'), async (req, res) => {
+    const { class_id, name, level } = req.body || {};
+    if (req.me.role === 'teacher' && class_id !== req.me.class) return forbidden(res, 'other_class');
+    if (!name || String(name).length > 40) return res.status(400).json({ error: 'bad_name' });
+    const c = await store.createChild({ nursery_id: req.me.nursery, class_id, name: String(name), level });
+    return res.status(201).json({ child: c });
+  });
+
+  app.get('/api/children/:id', auth, async (req, res) => {
+    const c = await store.child(req.params.id);
+    if (!c || c.nursery_id !== req.me.nursery) return res.status(404).json({ error: 'not_found' });
+    if (req.me.role === 'teacher' && c.class_id !== req.me.class) return forbidden(res, 'other_class');
+    if (req.me.role === 'parent' && c.id !== req.me.child) return forbidden(res, 'other_child');
+    return res.json({ child: c, results: await store.results({ child_id: c.id }) });
+  });
+
+  app.patch('/api/children/:id', auth, requireRole('manager', 'teacher'), async (req, res) => {
+    const c = await store.child(req.params.id);
+    if (!c || c.nursery_id !== req.me.nursery) return res.status(404).json({ error: 'not_found' });
+    if (req.me.role === 'teacher' && c.class_id !== req.me.class) return forbidden(res, 'other_class');
+    const b = req.body || {};
+    if (b.class_id != null) {
+      if (req.me.role === 'teacher' && b.class_id !== req.me.class) return forbidden(res, 'other_class');
+      const cls = (await store.classes(req.me.nursery)).find(x => x.id === b.class_id);
+      if (!cls) return res.status(400).json({ error: 'bad_class' });
+    }
+    if (b.name != null && !String(b.name).trim()) return res.status(400).json({ error: 'bad_name' });
+    const row = await store.updateChild(c.id, b);
+    return res.json({ child: row });
+  });
+
+  /* حذف طفل: المديرة بس — المعلمة ما بتحذفش أطفال */
+  app.delete('/api/children/:id', auth, requireRole('manager'), async (req, res) => {
+    const c = await store.child(req.params.id);
+    if (!c || c.nursery_id !== req.me.nursery) return res.status(404).json({ error: 'not_found' });
+    if (req.me.role === 'teacher' && c.class_id !== req.me.class) return forbidden(res, 'other_class');
+    await store.deleteChild(c.id);
+    return res.json({ ok: true });
+  });
+
+  /* ---------- بيانات الحضانة ---------- */
+  app.get('/api/nursery', auth, async (req, res) => {
+    const n = await store.nursery(req.me.nursery);
+    if (!n) return res.status(404).json({ error: 'not_found' });
+    return res.json({ nursery: { id: n.id, name: n.name, code: n.code,
+      vacation_from: n.vacation_from || null, vacation_to: n.vacation_to || null,
+      allow_higher_level: !!n.allow_higher_level, on_vacation: onVacation(n) } });
+  });
+
+  app.patch('/api/nursery', auth, requireRole('manager'), async (req, res) => {
+    const b = req.body || {};
+    if (b.name != null && !String(b.name).trim()) return res.status(400).json({ error: 'bad_name' });
+    for (const k of ['vacation_from', 'vacation_to']) {
+      if (b[k] != null && b[k] !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(String(b[k]))) return res.status(400).json({ error: 'bad_date', field: k });
+    }
+    if (b.vacation_from && b.vacation_to && String(b.vacation_to) < String(b.vacation_from)) return res.status(400).json({ error: 'bad_range' });
+    if (b.code != null && !/^[A-Za-z0-9-]{4,40}$/.test(String(b.code))) return res.status(400).json({ error: 'bad_code' });
+    if (b.code != null) {
+      const other = await store.nurseryByCode(String(b.code).toUpperCase());
+      if (other && other.id !== req.me.nursery) return res.status(409).json({ error: 'duplicate_code' });
+    }
+    const n = await store.updateNursery(req.me.nursery, b);
+    return res.json({ nursery: { id: n.id, name: n.name, code: n.code,
+      vacation_from: n.vacation_from || null, vacation_to: n.vacation_to || null,
+      allow_higher_level: !!n.allow_higher_level, on_vacation: onVacation(n) } });
+  });
+
+  /* ---------- المعلمات ---------- */
+  app.get('/api/teachers', auth, async (req, res) => {
+    if (req.me.role === 'parent') return forbidden(res);
+    const classId = req.me.role === 'teacher' ? req.me.class : (req.query.class_id || null);
+    return res.json({ teachers: await store.teachers(req.me.nursery, classId) });
+  });
+
+  app.post('/api/teachers', auth, requireRole('manager'), async (req, res) => {
+    const b = req.body || {};
+    if (!b.name || !String(b.name).trim()) return res.status(400).json({ error: 'bad_name' });
+    const cls = (await store.classes(req.me.nursery)).find(c => c.id === b.class_id);
+    if (!cls) return res.status(400).json({ error: 'bad_class' });
+    const t = await store.addTeacher({ nursery_id: req.me.nursery, class_id: cls.id, name: String(b.name).trim(), phone: b.phone ? String(b.phone) : null });
+    return res.status(201).json({ teacher: t });
+  });
+
+  app.delete('/api/teachers/:id', auth, requireRole('manager'), async (req, res) => {
+    const t = await store.teacherById(req.params.id);
+    if (!t || t.nursery_id !== req.me.nursery) return res.status(404).json({ error: 'not_found' });
+    await store.removeTeacher(t.id);
+    return res.json({ ok: true });
+  });
+
+  /* ---------- خطة الدروس ---------- */
+  app.get('/api/plan', auth, async (req, res) => {
+    if (req.me.role === 'parent') return forbidden(res);
+    const items = await store.plan(req.me.nursery, { level: req.query.level, subject: req.query.subject });
+    return res.json({ items });
+  });
+
+  app.put('/api/plan', auth, requireRole('manager'), async (req, res) => {
+    const b = req.body || {};
+    if (!b.level || !b.subject || !b.book || typeof b.idx !== 'number') return res.status(400).json({ error: 'bad_item' });
+    const row = await store.upsertPlanItem({
+      nursery_id: req.me.nursery, level: b.level, subject: b.subject, book: b.book,
+      idx: b.idx, title: b.title, position: b.position || 0, hidden: !!b.hidden
+    });
+    return res.json({ item: row });
+  });
+
+  /* ---------- الدروس (المرحلة أ): المنهج كبيانات في السيرفر ---------- */
+  const LEVELS = ['pre', 'kg1', 'kg2'];
+
+  /* مستوى المستخدم: المديرة كل المستويات · المعلمة مستوى قاعتها · ولي الأمر مستوى ولاده */
+  async function levelScope(me) {
+    if (me.role === 'manager') return null;
+    if (me.role === 'teacher') {
+      const c = (await store.classes(me.nursery)).find(x => x.id === me.class);
+      return c ? c.level : null;
+    }
+    if (me.role === 'parent') {
+      const ch = await store.child(me.child);
+      return ch ? ch.level : null;
+    }
     return null;
   }
-  function loadProfile(id) {
-    var p = profileById(id);
-    if (!p) return;
-    state.name = p.name;
-    state.avatar = p.avatar;
-    state.color = p.color;
-    state.stars = p.stars;
-    state.learned = p.learned;
-    state.plays = p.plays;
-    state.games = p.games;
-    state.level = p.level;
-    state.curLevel = p.curLevel;
-    state.levels = p.levels || null;
-    state.lastBook = p.lastBook;
-    state.lastLesson = p.lastLesson || null;
-    state.created = p.created;
-    state.grade = p.grade || null;
-    state.usage = p.usage || null;
-  }
 
-  function load() {
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (raw) {
-        var o = JSON.parse(raw);
-        if (o && o.profiles) store = o;
-      }
-    } catch (e) {}
-    if (!store.profiles) store = { profiles: [], currentId: null, sound: true };
-
-    /* ترحيل من النسخة القديمة (طفل واحد) */
-    if (!store.profiles.length) {
-      try {
-        var old = JSON.parse(localStorage.getItem(OLDKEY) || 'null');
-        if (old && (old.name || old.stars)) {
-          var p0 = mkProfile(old.name || 'بَطَل', old);
-          store.profiles.push(p0);
-          store.currentId = p0.id;
+  function lessonError(b) {
+    if (!b || typeof b !== 'object') return 'body';
+    if (!LEVELS.includes(b.level)) return 'level';
+    if (!b.subject || typeof b.subject !== 'string') return 'subject';
+    if (!b.book || typeof b.book !== 'string') return 'book';
+    if (!Number.isInteger(b.idx) || b.idx < 0) return 'idx';
+    if (b.title != null && typeof b.title !== 'string') return 'title';
+    if (b.video_url != null && String(b.video_url).trim() !== '' && !/^https?:\/\//i.test(String(b.video_url))) return 'video_url';
+    if (b.body != null) {
+      if (typeof b.body !== 'object' || Array.isArray(b.body)) return 'body_obj';
+      const qs = b.body.questions;
+      if (qs != null) {
+        if (!Array.isArray(qs)) return 'questions';
+        for (const q of qs) {
+          if (!q || typeof q.prompt !== 'string' || !String(q.prompt).trim()) return 'question_prompt';
+          const t = q.type || 'choice';
+          if (t === 'match') {
+            if (!(Array.isArray(q.pairs) && q.pairs.length >= 2)) return 'match_pairs';
+            for (const pr of q.pairs) {
+              if (!pr || !String(pr.left || '').trim() || !String(pr.right || '').trim()) return 'match_pair_shape';
+            }
+          } else if (t === 'order') {
+            if (!(Array.isArray(q.answer) && q.answer.length >= 2)) return 'order_answer';
+            if (!(Array.isArray(q.options) && q.options.length >= 2)) return 'order_options';
+          } else {
+            if (!(Array.isArray(q.options) && q.options.length >= 2)) return 'choice_options';
+            if (q.answer == null || String(q.answer).trim() === '') return 'question_answer';
+            /* الإجابة لازم تكون واحدة من الخيارات — نفس قاعدة المحتوى */
+            if (!q.options.map(String).includes(String(q.answer))) return 'answer_not_in_options';
+          }
         }
-      } catch (e) {}
-    }
-    store.sound = store.sound !== false;
-    if (store.currentId && profileById(store.currentId)) loadProfile(store.currentId);
-    Sound.setEnabled(store.sound);
-  }
-
-  function save() {
-    var p = profileById(store.currentId);
-    if (p) {
-      p.name = state.name; p.avatar = state.avatar; p.color = state.color;
-      p.stars = state.stars; p.learned = state.learned; p.plays = state.plays;
-      p.games = state.games; p.level = state.level; p.curLevel = state.curLevel;
-      p.levels = state.levels || null;
-      p.lastBook = state.lastBook;
-      p.lastLesson = state.lastLesson || null;
-      p.grade = state.grade || null;
-      p.usage = state.usage || null;
-    }
-    store.sound = state.sound !== false;
-    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
-  }
-
-  /* ---- البروفايلات ---- */
-  /* البروفايل كامل — للأهل بس (فيه الصف والدروس) */
-  function fullProfiles() {
-    return store.profiles.map(function (p) {
-      return {
-        id: p.id, name: p.name, avatar: p.avatar, color: p.color,
-        stars: p.stars || 0, plays: p.plays || 0,
-        learned: p.learned || {}, grade: p.grade || null, usage: p.usage || null,
-        games: p.games || {},
-        lastBook: p.lastBook || null, lastLesson: p.lastLesson || null,
-        curLevel: p.curLevel || null, levels: p.levels || null, created: p.created || null
-      };
-    });
-  }
-
-  function profiles() {
-    return store.profiles.map(function (p) {
-      return { id: p.id, name: p.name, avatar: p.avatar, color: p.color, stars: p.stars, plays: p.plays || 0 };
-    });
-  }
-  function currentProfileId() { return store.currentId; }
-  function addProfile(o) {
-    o = o || {};
-    save();
-    var p = mkProfile(o.name, o);
-    store.profiles.push(p);
-    store.currentId = p.id;
-    loadProfile(p.id);
-    save();
-    return { id: p.id, name: p.name, avatar: p.avatar, color: p.color, stars: p.stars, grade: p.grade || null };
-  }
-  /* مسح قيمة مفتاح «مين يظهر على اللوحة» اللي اتشال — من الملف المخزّن مباشرة
-     (مش من الستور اللي في الذاكرة، عشان ما نكتبش نسخة فاضية قبل ما التطبيق يحمّل) */
-  function clearBoardFlags() {
-    var n = 0;
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (!raw) return 0;
-      var o = JSON.parse(raw);
-      if (!o || !o.profiles) return 0;
-      o.profiles.forEach(function (p) { if ('board' in p) { delete p.board; n++; } });
-      if (n) localStorage.setItem(KEY, JSON.stringify(o));
-    } catch (e) {}
-    return n;
-  }
-
-  function switchProfile(id) {
-    if (!profileById(id)) return false;
-    save();
-    store.currentId = id;
-    loadProfile(id);
-    save();
-    return true;
-  }
-  function exportProfile(id) {
-    if (id === store.currentId) save();
-    var p = profileById(id);
-    if (!p) return null;
-    return {
-      app: 'rodaty', kind: 'profile', version: 2,
-      exported: new Date().toISOString(),
-      profile: {
-        name: p.name, avatar: p.avatar, color: p.color, stars: p.stars,
-        learned: p.learned, plays: p.plays, games: p.games,
-        level: p.level, curLevel: p.curLevel, created: p.created
-      }
-    };
-  }
-  function importProfile(obj) {
-    if (!obj || obj.kind !== 'profile' || !obj.profile) throw new Error('الملف مش ملف طفل من عالم حمزة');
-    var src = obj.profile;
-    var p = mkProfile(String(src.name || 'بَطَل').slice(0, 20), src);
-    store.profiles.push(p);
-    store.currentId = p.id;
-    loadProfile(p.id);
-    save();
-    return { id: p.id, name: p.name };
-  }
-
-  function deleteProfile(id) {
-    var wasCurrent = store.currentId === id;
-    store.profiles = store.profiles.filter(function (p) { return p.id !== id; });
-    if (wasCurrent) {
-      store.currentId = store.profiles.length ? store.profiles[0].id : null;
-      if (store.currentId) loadProfile(store.currentId);
-    }
-    save();
-    return true;
-  }
-
-  function settings() { return state; }
-
-  function arNum(n) {
-    var map = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-    return String(n).replace(/\d/g, function (d) { return map[+d]; });
-  }
-
-  function el(tag, cls, html) {
-    var e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (html != null) e.innerHTML = html;
-    return e;
-  }
-
-  function toast(msg) {
-    var t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(t._tm);
-    t._tm = setTimeout(function () { t.classList.remove('show'); }, 2000);
-  }
-
-  function confetti(n) {
-    var box = document.getElementById('confetti');
-    var colors = ['#F2704F', '#FFC53D', '#2FB3A6', '#8E7CC3', '#FF9FB2'];
-    for (var i = 0; i < n; i++) {
-      var b = document.createElement('i');
-      b.className = 'confetti-bit';
-      b.style.left = Math.random() * 100 + '%';
-      b.style.background = colors[i % colors.length];
-      b.style.animationDelay = (Math.random() * 0.5) + 's';
-      b.style.transform = 'rotate(' + Math.random() * 360 + 'deg)';
-      box.appendChild(b);
-      (function (node) { setTimeout(function () { node.remove(); }, 2400); })(b);
-    }
-  }
-
-  function addStars(n) {
-    state.stars += n;
-    if (window.Sound && Sound.ui) Sound.ui('star');
-    save();
-    var sc = document.getElementById('star-count');
-    if (sc) sc.textContent = arNum(state.stars);
-  }
-
-  /* عدّ عربي سليم: ١ / ٢ / ٣-١٠ / ١١+ */
-  function countAr(n, zero, one, two, few, many) {
-    if (!n) return zero;
-    if (n === 1) return one;
-    if (n === 2) return two;
-    if (n >= 3 && n <= 10) return arNum(n) + ' ' + few;
-    return arNum(n) + ' ' + many;
-  }
-  /* زرار صوت: لو مفيش كليب مسجّل بيختفي بدل ما يبقى زرار ميت */
-  function bindAudio(btn, key) {
-    if (window.Voice && key) { Voice.bind(btn, key); } else { btn.style.display = 'none'; }
-    return btn;
-  }
-
-  function lettersAr(n) { return countAr(n, 'ولا حرف', 'حرف واحد', 'حرفين', 'حروف', 'حرفًا'); }
-  function starsAr(n) { return countAr(n, 'ولا نجمة', 'نجمة واحدة', 'نجمتين', 'نجوم', 'نجمة'); }
-
-  function markLearned(id) {
-    if (!state.learned[id]) { state.learned[id] = true; save(); }
-  }
-
-  function mascotSVG(size) {
-    return '<svg viewBox="0 0 120 120" width="' + size + '" height="' + size + '" aria-hidden="true">' +
-      '<circle cx="60" cy="60" r="40" fill="#FFC53D"/>' +
-      '<g stroke="#F2A93B" stroke-width="5" stroke-linecap="round">' +
-      '<line x1="60" y1="6" x2="60" y2="18"/><line x1="60" y1="102" x2="60" y2="114"/>' +
-      '<line x1="6" y1="60" x2="18" y2="60"/><line x1="102" y1="60" x2="114" y2="60"/>' +
-      '<line x1="22" y1="22" x2="30" y2="30"/><line x1="90" y1="90" x2="98" y2="98"/>' +
-      '<line x1="98" y1="22" x2="90" y2="30"/><line x1="30" y1="90" x2="22" y2="98"/>' +
-      '</g>' +
-      '<circle cx="46" cy="52" r="5.5" fill="#4A3427"/><circle cx="74" cy="52" r="5.5" fill="#4A3427"/>' +
-      '<path d="M45 72 Q60 86 75 72" stroke="#4A3427" stroke-width="5" fill="none" stroke-linecap="round"/>' +
-      '<circle cx="38" cy="66" r="6" fill="#FF9FB2" opacity=".7"/><circle cx="82" cy="66" r="6" fill="#FF9FB2" opacity=".7"/>' +
-      '</svg>';
-  }
-
-  /* ---------------- الشاشات ---------------- */
-  var Screens = {};
-
-  Screens.home = function (compact) {
-    var s = el('section', 'screen' + (compact === false ? '' : ' home-compact'));
-    var hero = el('div', 'hero');
-    var hello = state.name ? 'أَهْلًا يَا ' + state.name + '!' : ((window.PlayerVoice && PlayerVoice.girl()) ? 'أَهْلًا يَا بَطَلَة!' : 'أَهْلًا يَا بَطَل!');
-    hero.appendChild(el('div', 'hero-inner',
-      '<h2>' + hello + '</h2><p>إيه اللي هنلعبه النهاردة؟</p>'));
-    var st = el('div', 'hero-stage');
-    st.setAttribute('data-hero3d', '1');
-    st.setAttribute('data-h', '300');
-    st.setAttribute('data-balloons', JSON.stringify([
-      { side: 'l', text: (window.PlayerVoice && PlayerVoice.girl()) ? 'أَهْلًا يَا بَطَلَة!' : 'أَهْلًا يَا بَطَل!' },
-      { side: 'r', text: 'يَلَّا نِلْعَب وِنِتْعَلِّم!' }
-    ]));
-    hero.appendChild(st);
-    s.appendChild(hero);
-    /* الرئيسية = شاشة واحدة: هيدر + عنوان + الشخصيتين + «يلا نلعب» + التابات.
-       باقي الأقسام زي ما هي على مسار #/unit والتابات. */
-    if (compact !== false) {
-      var lb = el('a', 'btn btn-go home-play', '<span>▶</span> يلا نلعب');
-      lb.href = '#/games';
-      s.appendChild(lb);
-      return s;
-    }
-
-    var g = el('div', 'tile-grid');
-    var tiles = [
-      { href: '#/ar', cls: 'coral', e: '🔤', t: 'حروفي', sub: 'حروف عربي بالصوت' },
-      { href: '#/en', cls: 'teal', e: '🔠', t: 'English', sub: 'Letters & words' },
-      { href: '#/num', cls: 'sun', e: '🔢', t: 'أرقامي', sub: '٠ لـ ١٠٠ وأشكال' },
-      { href: '#/games', cls: 'purple', e: '🎮', t: 'ألعاب', sub: '٨ ألعاب تعلّم' },
-      { href: '#/board', cls: 'green', e: '🏅', t: 'لوحة الشطار', sub: 'نجومك ومكانك' }
-    ];
-    tiles.forEach(function (t) {
-      var a = el('a', 'tile ' + t.cls,
-        '<span class="t-emoji">' + t.e + '</span><span class="t-title">' + t.t + '</span><span class="t-sub">' + t.sub + '</span>');
-      a.href = t.href;
-      g.appendChild(a);
-    });
-    s.appendChild(g);
-
-    s.appendChild(el('h2', 'section-title', '🔢 ألعاب أرقامي ٢'));
-    s.appendChild(el('p', 'sub', 'سبع مهارات من كتاب الأرقام — من الترتيب للعشرات والآحاد.'));
-    s.appendChild(gameCards('num'));
-
-    s.appendChild(el('h2', 'section-title', '📚 منهج الحضانة'));
-    var unitsWrap = el('div', 'tile-grid');
-    UNITS_AR.forEach(function (u) {
-      var a = el('a', 'tile', '<span class="t-emoji">' + u.emoji + '</span><span class="t-title">' + u.title + '</span><span class="t-sub">' + u.sub + '</span>');
-      a.href = '#/unit/' + u.id;
-      unitsWrap.appendChild(a);
-    });
-    var kg2 = el('a', 'tile soon', '<span class="t-emoji">🎒</span><span class="t-title">KG2</span><span class="badge-soon">قريبًا</span>');
-    kg2.href = '#/unit/kg2';
-    unitsWrap.appendChild(kg2);
-    s.appendChild(unitsWrap);
-
-    s.appendChild(el('h2', 'section-title', '🌟 تقدّمي'));
-    var known = Object.keys(state.learned).length;
-    var card = el('div', 'list-card');
-    var row = el('div', 'row');
-    row.appendChild(el('div', 'r-emoji', '🔤'));
-    var main = el('div', 'r-main');
-    main.appendChild(el('div', 'r-title', 'حروفي اللي اتعلمتها: ' + arNum(known) + ' من ' + arNum(AR_LETTERS.length)));
-    var bar = el('div', 'progress-bar');
-    var fill = el('i');
-    fill.style.width = Math.min(100, Math.round((known / AR_LETTERS.length) * 100)) + '%';
-    bar.appendChild(fill);
-    main.appendChild(bar);
-    row.appendChild(main);
-    card.appendChild(row);
-    s.appendChild(card);
-
-    var cert = el('button', 'btn sun wide', '🏅 شهادة الطفل');
-    cert.type = 'button';
-    cert.onclick = function () { Sound.sfx.tap(); go('#/cert'); };
-    s.appendChild(cert);
-    return s;
-  };
-
-  Screens.ar = function () {
-    var s = el('section', 'screen');
-    s.appendChild(el('h1', 'page-title', '🔤 حروفي العربي'));
-    s.appendChild(el('p', 'sub', 'حروف منهج KG1 بالترتيب اللي في كتاب الوزارة — دوس على أي حرف تسمعه وتكتبه.'));
-    var grid = el('div', 'grid');
-    AR_LETTERS.forEach(function (L, i) {
-      var a = el('a', 'cell' + (state.learned['ar_' + L.ch] ? ' learned' : ''),
-        '<span class="ch">' + L.ch + '</span><span class="nm">' + L.name + '</span>' +
-        (state.learned['ar_' + L.ch] ? '<span class="done">✅</span>' : ''));
-      a.href = '#/ar/' + i;
-      grid.appendChild(a);
-    });
-    s.appendChild(grid);
-
-    s.appendChild(el('h2', 'section-title', '🔠 كل حروف الهجاء'));
-    s.appendChild(el('p', 'sub', 'استكشف كل الحروف — منها اللي هتتعلمه السنة الجاية.'));
-    var all = el('div', 'grid');
-    AR_ALPHABET.forEach(function (ch) {
-      var a = el('a', 'cell', '<span class="ch">' + ch + '</span>');
-      a.href = '#/letter/' + encodeURIComponent(ch);
-      all.appendChild(a);
-    });
-    s.appendChild(all);
-    return s;
-  };
-
-  function wordList(words, lang) {
-    var wrap = el('div', 'word-list');
-    words.forEach(function (w) {
-      var row = el('div', 'word-row',
-        '<span class="we">' + w.e + '</span><span class="ww">' + w.w + '</span>');
-      var b = el('button', 'spk', '🔊');
-      b.type = 'button';
-      b.setAttribute('aria-label', 'اسمع ' + w.w);
-      if (window.Voice) { Voice.bind(b, Voice.wordKey(w.w)); } else { b.style.display = 'none'; }
-      row.appendChild(b);
-      wrap.appendChild(row);
-    });
-    return wrap;
-  }
-
-  /* كارت الكلمة: كلمة واحدة بس + صورتها، نفس اللي في كليب الصوت */
-  function wordCard(ch) {
-    var LW = window.LETTER_WORDS || {};
-    var W = LW[ch] || LW[String(ch).replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')];
-    var card = el('div', 'word-card');
-    if (!W) return card;
-    var pic = el('div', 'wc-pic');
-    if (W.svg) { pic.innerHTML = W.svg; } else { pic.textContent = W.e || ''; }
-    card.appendChild(pic);
-    card.appendChild(el('div', 'wc-word', W.w));
-    var b = el('button', 'spk', '🔊');
-    b.type = 'button';
-    b.setAttribute('aria-label', 'اسمع ' + W.w);
-    if (window.Voice) { Voice.bind(b, Voice.wordKey(W.w)); } else { b.style.display = 'none'; }
-    card.appendChild(b);
-    return card;
-  }
-
-  Screens.letter = function (idx) {
-    var s = el('section', 'screen');
-    var L = AR_LETTERS[+idx];
-    if (!L) return Screens.ar();
-    var head = el('div', 'detail-head');
-    head.appendChild(el('div', 'big-letter', L.ch));
-    var info = el('div', 'detail-info');
-    info.appendChild(el('h1', null, 'حَرْف ' + L.name));
-    info.appendChild(el('p', null, 'من وحدة ' + (L.unit === 'u2' ? 'أنا وأسرتي' : 'الطبيعة من حولي')));
-    head.appendChild(info);
-    s.appendChild(head);
-
-    var actions = el('div', 'actions');
-    var listen = el('button', 'btn', '🔊 اسمع الحرف');
-    listen.type = 'button';
-    if (window.Voice) {
-      Voice.bind(listen, Voice.letterKey(L.ch));
-    } else { listen.style.display = 'none'; }
-    var trace = el('button', 'btn teal', '✍️ اكتب الحرف');
-    trace.type = 'button';
-    trace.onclick = function () { Sound.sfx.tap(); go('#/trace/ar/' + idx); };
-    var play = el('button', 'btn purple', '🎮 العب');
-    play.type = 'button';
-    play.onclick = function () { Sound.sfx.tap(); go('#/games'); };
-    actions.appendChild(listen); actions.appendChild(trace); actions.appendChild(play);
-    s.appendChild(actions);
-    if (Screens.micBtn) { s.appendChild(Screens.micBtn(L.ch)); }
-
-    s.appendChild(el('h2', 'section-title', '🖼️ كلمة بحرف ' + L.ch));
-    s.appendChild(wordCard(L.ch));
-    return s;
-  };
-
-  Screens.letterAll = function (ch) {
-    var s = el('section', 'screen');
-    var head = el('div', 'detail-head');
-    head.appendChild(el('div', 'big-letter', ch));
-    var info = el('div', 'detail-info');
-    info.appendChild(el('h1', null, 'حَرْف ' + ch));
-    info.appendChild(el('p', null, 'من حروف الهجاء'));
-    head.appendChild(info);
-    s.appendChild(head);
-    var actions = el('div', 'actions');
-    var listen = el('button', 'btn', '🔊 اسمع');
-    listen.type = 'button';
-    if (window.Voice) { Voice.bind(listen, Voice.letterKey(ch)); } else { listen.style.display = 'none'; }
-    var trace = el('button', 'btn teal', '✍️ اكتبه');
-    trace.type = 'button';
-    trace.onclick = function () { go('#/trace/ch/' + encodeURIComponent(ch)); };
-    actions.appendChild(listen); actions.appendChild(trace);
-    s.appendChild(actions);
-    if (Screens.micBtn) { s.appendChild(Screens.micBtn(ch)); }
-    s.appendChild(el('h2', 'section-title', '🖼️ كلمة بحرف ' + ch));
-    s.appendChild(wordCard(ch));
-    return s;
-  };
-
-  Screens.num = function () {
-    var s = el('section', 'screen');
-    s.appendChild(el('h1', 'page-title', '🔢 أرقامي'));
-    s.appendChild(el('p', 'sub', 'الأرقام من ٠ لـ ١٠ من كراس الرياضيات KG1.'));
-    var grid = el('div', 'grid num');
-    NUMBERS.forEach(function (N, i) {
-      var a = el('a', 'cell', '<span class="ch">' + arNum(N.n) + '</span><span class="nm">' + N.ar + '</span>');
-      a.href = '#/number/' + i;
-      grid.appendChild(a);
-    });
-    s.appendChild(grid);
-
-    s.appendChild(el('h2', 'section-title', '🔷 الأشكال'));
-    var shapes = el('div', 'tile-grid');
-    SHAPES.forEach(function (sh) {
-      var b = el('div', 'tile sun', '<span class="t-emoji">' + sh.emoji + '</span><span class="t-title">' + sh.ar + '</span><span class="t-sub">' + sh.en + '</span>');
-      shapes.appendChild(b);
-    });
-    s.appendChild(shapes);
-
-    s.appendChild(el('h2', 'section-title', '🎨 الألوان'));
-    var colors = el('div', 'tile-grid');
-    COLORS.forEach(function (c) {
-      var b = el('div', 'tile',
-        '<span class="t-emoji"><i style="display:inline-block;width:40px;height:40px;border-radius:50%;background:' + c.hex + '"></i></span><span class="t-title">' + c.ar + '</span><span class="t-sub">' + c.en + '</span>');
-      b.type = 'button';
-      colors.appendChild(b);
-    });
-    s.appendChild(colors);
-
-    s.appendChild(el('h2', 'section-title', '🎮 ألعاب الأرقام'));
-    s.appendChild(el('p', 'sub', 'سبع مهارات من كتاب أرقامي ٢.'));
-    s.appendChild(gameCards('num'));
-    return s;
-  };
-
-  Screens.number = function (i) {
-    var s = el('section', 'screen');
-    var N = NUMBERS[+i];
-    if (!N) return Screens.num();
-    var head = el('div', 'detail-head');
-    head.appendChild(el('div', 'big-letter', arNum(N.n)));
-    var info = el('div', 'detail-info');
-    info.appendChild(el('h1', null, N.ar));
-    info.appendChild(el('p', null, N.en));
-    head.appendChild(info);
-    s.appendChild(head);
-    var p = el('div', 'prompt');
-    var dots = el('div');
-    dots.style.fontSize = '30px'; dots.style.letterSpacing = '6px';
-    dots.textContent = new Array(N.n + 1).join('🟠');
-    p.appendChild(dots);
-    s.appendChild(p);
-    var actions = el('div', 'actions');
-    var listen = el('button', 'btn', '🔊 اسمع الرقم');
-    listen.type = 'button';
-    var whoNum = 'boy';
-    try { if (window.PlayerVoice && PlayerVoice.girl && PlayerVoice.girl()) whoNum = 'girl'; } catch (e) {}
-    bindAudio(listen, ['say-num-' + (N.n < 10 ? '0' + N.n : N.n) + '-' + whoNum, 'num-' + N.n, 'pre-num-' + N.n]);
-    var trace = el('button', 'btn teal', '✍️ اكتب الرقم');
-    trace.type = 'button';
-    trace.onclick = function () { go('#/trace/num/' + i); };
-    actions.appendChild(listen); actions.appendChild(trace);
-    s.appendChild(actions);
-    setTimeout(function () { Sound.say([{ t: N.ar, lang: 'ar' }]); }, 300);
-    return s;
-  };
-
-  Screens.en = function () {
-    var s = el('section', 'screen');
-    s.appendChild(el('h1', 'page-title', '🔠 English'));
-    s.appendChild(el('p', 'sub', 'حروف وكلمات KG1 — من كتاب الوزارة.'));
-    var grid = el('div', 'grid en');
-    EN_LETTERS.forEach(function (L, i) {
-      var a = el('a', 'cell en', '<span class="ch">' + L.ch + L.lower + '</span><span class="nm">' + L.word + '</span>');
-      a.href = '#/en/' + i;
-      grid.appendChild(a);
-    });
-    s.appendChild(grid);
-
-    s.appendChild(el('h2', 'section-title', '💬 كلمات'));
-    var words = el('div', 'word-list');
-    EN_WORDS.forEach(function (w) {
-      var row = el('div', 'word-row', '<span class="we">' + w.e + '</span><span class="ww">' + w.w + '<div style="font-size:13px;color:#8A7461;font-weight:600">' + w.ar + '</div></span>');
-      var b = el('button', 'spk', '🔊');
-      b.type = 'button';
-      bindAudio(b, 'en-word-' + String(w.w).toLowerCase().replace(/[^a-z0-9]+/g, '-'));
-      row.appendChild(b);
-      words.appendChild(row);
-    });
-    s.appendChild(words);
-
-    s.appendChild(el('h2', 'section-title', '📚 الوحدات'));
-    var u = el('div', 'tile-grid');
-    UNITS_EN.forEach(function (unit) {
-      var b = el('button', 'tile teal', '<span class="t-emoji">' + unit.emoji + '</span><span class="t-title">' + unit.title + '</span><span class="t-sub">' + unit.ar + '</span>');
-      b.type = 'button';
-      b.onclick = function () {
-        Sound.say([{ t: unit.title, lang: 'en' }]);
-        unit.words.forEach(function (w, k) { setTimeout(function () { Sound.say([{ t: w.w, lang: 'en' }]); }, 900 + k * 900); });
-      };
-      u.appendChild(b);
-    });
-    s.appendChild(u);
-    return s;
-  };
-
-  Screens.enLetter = function (i) {
-    var s = el('section', 'screen');
-    var L = EN_LETTERS[+i];
-    if (!L) return Screens.en();
-    var head = el('div', 'detail-head');
-    head.appendChild(el('div', 'big-letter en', L.ch + L.lower));
-    var info = el('div', 'detail-info');
-    info.appendChild(el('h1', null, L.ch + ' ' + L.lower));
-    info.appendChild(el('p', null, L.word));
-    head.appendChild(info);
-    s.appendChild(head);
-    var actions = el('div', 'actions');
-    var listen = el('button', 'btn teal', '🔊 Listen');
-    listen.type = 'button';
-    /* الملفات المتسجلة اسمها en-l1-<letter> — الشاشة كانت بتطلب en-letter-<letter> فالصوت ماكانش بيشتغل */
-    bindAudio(listen, 'en-l1-' + String(L.ch).toLowerCase());
-    actions.appendChild(listen);
-    s.appendChild(actions);
-    var p = el('div', 'prompt');
-    p.appendChild(el('div', 'big-emoji', L.e));
-    p.appendChild(el('div', 'q', L.word));
-    s.appendChild(p);
-    setTimeout(function () { Sound.say([{ t: L.ch, lang: 'en' }, { t: L.word, lang: 'en' }]); }, 320);
-    return s;
-  };
-
-  Screens.units = function () { return Screens.home(false); };
-
-  Screens.unit = function (id) {
-    var s = el('section', 'screen');
-    if (id === 'kg2') {
-      s.appendChild(el('h1', 'page-title', '🎒 KG2'));
-      var card = el('div', 'soon-card');
-      card.appendChild(el('div', 'big', '🎒'));
-      card.appendChild(el('h3', null, 'محتوى KG2 قريبًا'));
-      card.appendChild(el('p', null, 'KG1 جاهز بالكامل وتقدر تلعب فيه دلوقتي.<br>محتوى KG2 بيتجهز من صور المنهج، وأول ما يخلص هتلاقي هنا الحروف والأرقام وألعاب KG2.'));
-      var badge = el('div');
-      badge.style.marginTop = '14px';
-      badge.innerHTML = '<span class="badge-soon">قريبًا</span>';
-      card.appendChild(badge);
-      s.appendChild(card);
-      var backBtn = el('button', 'btn teal wide', '🎮 العب KG1 دلوقتي');
-      backBtn.type = 'button';
-      backBtn.style.marginTop = '16px';
-      backBtn.onclick = function () { go('#/games'); };
-      s.appendChild(backBtn);
-      return s;
-    }
-    var u = UNITS_AR.filter(function (x) { return x.id === id; })[0];
-    if (!u) return Screens.home();
-    s.appendChild(el('h1', 'page-title', u.emoji + ' ' + u.title));
-    s.appendChild(el('p', 'sub', u.sub));
-    var list = el('div', 'word-list');
-    var items = u.lessons || u.chapters || [];
-    items.forEach(function (it, i) {
-      var row = el('a', 'word-row');
-      row.href = '#/lesson/' + u.id + '/' + i;
-      row.style.textDecoration = 'none'; row.style.color = 'inherit';
-      row.appendChild(el('span', 'we', it.emoji));
-      var main = el('div', 'ww');
-      main.innerHTML = it.title + (it.letter ? '<div style="font-size:13px;color:#8A7461;font-weight:600">حرف ' + it.letter + '</div>' : '');
-      row.appendChild(main);
-      row.appendChild(el('span', null, '➜'));
-      list.appendChild(row);
-    });
-    s.appendChild(list);
-    return s;
-  };
-
-  Screens.lesson = function (uid, idx) {
-    var s = el('section', 'screen');
-    var u = UNITS_AR.filter(function (x) { return x.id === uid; })[0];
-    if (!u) return Screens.home();
-    var items = u.lessons || u.chapters || [];
-    var it = items[+idx];
-    if (!it) return Screens.unit(uid);
-    s.appendChild(el('h1', 'page-title', it.emoji + ' ' + it.title));
-    s.appendChild(el('p', 'sub', u.title + ' · ' + u.sub));
-    s.appendChild(wordList(it.words));
-    if (it.letter) {
-      var letterIdx = -1;
-      AR_LETTERS.forEach(function (L, i) { if (L.ch === it.letter) letterIdx = i; });
-      if (letterIdx >= 0) {
-        var b = el('button', 'btn teal wide', '🔤 اتعلم حرف ' + it.letter);
-        b.type = 'button';
-        b.style.marginTop = '16px';
-        b.onclick = function () { go('#/ar/' + letterIdx); };
-        s.appendChild(b);
       }
     }
-    return s;
-  };
+    return null;
+  }
 
-  function gameCards(group, keys, hero) {
-    var g = el('div', 'game-grid');
-    GAME_LIST.filter(function (x) {
-      if (keys) return keys.indexOf(x.key) >= 0;
-      return x.group === group && x.key !== 'add';
-    }).forEach(function (gm, i) {
-      var a = el('a', 'game-card ' + gm.color + (hero && i === 0 ? ' hero' : ''),
-        '<span class="g-emoji">' + gm.emoji + '</span><span class="g-name">' + gm.name + '</span><span class="g-desc">' + gm.desc + '</span>');
-      a.href = '#/game/' + gm.key;
-      g.appendChild(a);
+  /* دمج: الأساسي الأول وبعدين صف الحضانة يغلب اللي بنفس المفتاح */
+  function mergeLessons(rows) {
+    const key = l => [l.level, l.subject, l.book, l.idx].join('|');
+    const map = new Map();
+    rows.filter(l => !l.nursery_id).forEach(l => map.set(key(l), l));
+    rows.filter(l => l.nursery_id).forEach(l => map.set(key(l), l));
+    return Array.from(map.values()).sort((a, b) =>
+      String(a.level).localeCompare(String(b.level)) ||
+      String(a.subject).localeCompare(String(b.subject)) ||
+      String(a.book).localeCompare(String(b.book)) ||
+      (a.idx - b.idx));
+  }
+
+  app.get('/api/lessons', auth, async (req, res) => {
+    const scope = await levelScope(req.me);
+    if (!scope && req.me.role !== 'manager') return forbidden(res, 'no_level');
+    const filter = { level: scope || req.query.level || null, subject: req.query.subject || null, book: req.query.book || null };
+    let rows = mergeLessons(await store.lessons(req.me.nursery, filter));
+    const q = String(req.query.q || '').trim();
+    if (q) {
+      const needle = q.toLowerCase();
+      rows = rows.filter(l => String(l.title || '').toLowerCase().includes(needle) ||
+        String(l.subject || '').toLowerCase().includes(needle));
+    }
+    if (req.me.role !== 'manager' && req.query.include_hidden !== '1') rows = rows.filter(l => !l.hidden);
+    return res.json({
+      lessons: rows.map(l => ({
+        id: l.id, level: l.level, subject: l.subject, book: l.book, idx: l.idx,
+        title: l.title || '', hidden: !!l.hidden, position: l.position || 0,
+        video_url: l.video_url || null, activity: l.activity || 'read',
+        mine: !!l.nursery_id, questions: (l.body && l.body.questions || []).length
+      }))
     });
-    return g;
-  }
+  });
 
-  Screens.games = function () {
-    var s = el('section', 'screen');
-    var lvName = (typeof CURRICULUM !== 'undefined' && state.curLevel)
-      ? (CURRICULUM.filter(function (x) { return x.id === state.curLevel; })[0] || {}).short || ''
-      : '';
-    s.appendChild(el('h1', 'page-title', '🎮 ألعاب حرة'));
-    s.appendChild(el('p', 'sub', 'كل لعبة بتتفتح بعد درسها' + (lvName ? ' — ' + lvName : '') + '. «الذاكرة» مفتوحة دايمًا.'));
-    /* قسم الحروف والحركات — الألعاب التعليمية الجديدة (games-hub) */
-    var hubCard = document.createElement('a');
-    hubCard.className = 'hub-card';
-    hubCard.href = 'games-hub.html';
-    /* الأرقام بالحساب مش باللاتيني: ٧ وحدات · ١٦ درسًا (٦ حروف + ٣ حركات + ٢ مدود + ١ سكون + ٢ تنوين + ١ شدة + ١ وصل) */
-    var hubSub = '٧ وحدات · ١٦ درسًا · بالونات وصيد وذاكرة';
-    hubCard.innerHTML = '<span class="hub-card-emoji">🎈</span><span class="hub-card-txt"><b>الحروف والحركات</b><small></small></span><span class="hub-card-go">ابدأ ➜</span>';
-    hubCard.querySelector('.hub-card-txt small').textContent = hubSub;
-    s.appendChild(hubCard);
-    /* كل الألعاب لكل المستويات — مفيش شاشة ألعاب فاضية أبدًا */
-    if (App.profiles().length > 1) {
-      var quizCard = el('a', 'duel-banner quiz-banner');
-      quizCard.href = '#/quiz';
-      quizCard.innerHTML = '<span class="db-e">🎯</span><span class="db-t"><b>امتحان بين طفلين</b>' +
-        '<span>دور ورا دور — ونتيجة لايف قدام الاتنين</span></span>';
-      s.appendChild(quizCard);
-      var duelCard = el('a', 'duel-banner');
-      duelCard.href = '#/duel';
-      duelCard.innerHTML = '<span class="db-e">⚔️</span><span class="db-t"><b>مسابقة بين طفلين</b>' +
-        '<span>اللي بيلعب قبال التاني — كل واحد بدوره واسمه</span></span>';
-      s.appendChild(duelCard);
-    }
-    /* كل لعبة هنا اتفتحت واتجربت فعلًا قبل ما تتعرض.
-       «اجري واقفز» (platform) اتصلحت: بتفتح وبتتلعب — اتأكدت من جوه الإطار
-       (عدّاد الحروف والأرقام بيتغيّر والقفزة بتشتغل) قبل ما تتعرض. */
-    function cards(list) { return gameCards(null, list); }
-    s.appendChild(el('h2', 'section-title', '🔢 أرقام'));
-    s.appendChild(cards(['platform', 'arq-order', 'arq-before', 'arq-missing', 'arq-compare',
-      'arq-addend', 'arq-tens', 'arq-bigger', 'count', 'add', 'train']));
-    s.appendChild(el('h2', 'section-title', '🃏 ذاكرة'));
-    s.appendChild(cards(['memory', 'pairs']));
-    s.appendChild(el('h2', 'section-title', '🎨 أشكال وألوان'));
-    s.appendChild(cards(['shapes', 'colors', 'tools']));
-    s.appendChild(el('h2', 'section-title', '📖 كلمات وحروف'));
-    s.appendChild(cards(['find', 'first', 'build', 'read', 'ball', 'sling', 'catch', 'order', 'verse']));
-    return s;
-  };
+  app.get('/api/lessons/:id', auth, async (req, res) => {
+    const l = await store.lesson(req.params.id);
+    if (!l) return res.status(404).json({ error: 'not_found' });
+    const isGlobal = !l.nursery_id;
+    if (!isGlobal && l.nursery_id !== req.me.nursery) return forbidden(res, 'other_nursery');
+    const scope = await levelScope(req.me);
+    if (scope && l.level !== scope) return forbidden(res, 'other_level');
+    if (req.me.role !== 'manager' && l.hidden) return res.status(404).json({ error: 'not_found' });
+    return res.json({
+      lesson: { id: l.id, level: l.level, subject: l.subject, book: l.book, idx: l.idx,
+        title: l.title || '', hidden: !!l.hidden, position: l.position || 0,
+        video_url: l.video_url || null, activity: l.activity || 'read',
+        mine: !isGlobal, body: l.body || {} }
+    });
+  });
 
-  Screens.game = function (key) {
-    var s = el('section', 'screen');
-    var host = el('div', 'play');
-    s.appendChild(host);
-    /* مين في الحلقة دي — صور دايرية من ريندرات الحلقات نفسها */
-    /* خلية واحدة: شخصية الطفل المختارة (بدل شريط التلات شخصيات) */
-    var kid = (window.KidProfile && KidProfile.get()) ? KidProfile.get() : null;
-    if (kid) {
-      var cast = el('div', 'play-cast');
-      var cell = el('div', 'cast-cell');
-      var av = el('img', 'cast-av');
-      av.src = /^data:/.test(kid.img) ? kid.img : (kid.img + '?v=' + (window.ASSET_V || '1'));
-      av.alt = '';
-      av.width = 50; av.height = 50;
-      av.loading = 'lazy';
-      cell.appendChild(av);
-      var _nm = String(kid.name || kid.charName || '');
-      if (_nm.length > 14) _nm = _nm.slice(0, 14).replace(/\s+$/, '') + '…';
-      cell.appendChild(el('span', 'cast-n', _nm));
-      cell.setAttribute('role', 'button');
-      cell.setAttribute('tabindex', '0');
-      cell.setAttribute('aria-label', 'تغيير الشخصية');
-      cell.onclick = function () { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); go('#/welcome/edit'); };
-      cast.appendChild(cell);
-      s.appendChild(cast);
+  app.post('/api/lessons', auth, requireRole('manager', 'teacher'), requirePerm('add_lessons'), async (req, res) => {
+    const b = req.body || {};
+    const bad = lessonError(b);
+    if (bad) return res.status(400).json({ error: 'bad_lesson', why: bad });
+    /* المعلمة بتنزّل لمستوى قاعتها بس */
+    if (req.me.role === 'teacher') {
+      const sc = await levelScope(req.me);
+      if (!sc || b.level !== sc) return forbidden(res, 'other_level');
     }
-    Sound.stop();
-    var done = function (action) {
-      if (action === 'again') { Screens.render(Screens.game(key)); return; }
-      /* جاي من درس؟ نرجع للدرس نفسه بدل قائمة الألعاب */
-      var back = (window.__lessonGame && window.__lessonGame.back) || null;
-      window.__lessonGame = null;
-      if (back) { go(back); return; }
-      go(state.lastBook ? '#/book/' + state.lastBook : '#/games');
+    const row = await store.addLesson({
+      nursery_id: req.me.nursery, level: b.level, subject: String(b.subject).trim(),
+      book: String(b.book).trim(), idx: b.idx, title: b.title || '',
+      body: b.body || {}, hidden: !!b.hidden, position: b.position || 0,
+      activity: ['read', 'quiz', 'game'].includes(b.activity) ? b.activity : 'read',
+      video_url: b.video_url ? String(b.video_url).trim() : null
+    });
+    return res.status(201).json({ lesson: row });
+  });
+
+  /* مدى دروس: من idx لـ idx بنفس الإعدادات → صف لكل درس في المدى */
+  app.post('/api/lessons/bulk', auth, requireRole('manager', 'teacher'), requirePerm('add_lessons'), async (req, res) => {
+    const b = req.body || {};
+    const from = Number(b.from_idx), to = Number(b.to_idx);
+    if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < from || (to - from) > 60) {
+      return res.status(400).json({ error: 'bad_range' });
+    }
+    if (!LEVELS.includes(b.level) || !b.subject || !b.book) return res.status(400).json({ error: 'bad_lesson', why: 'level' });
+    if (req.me.role === 'teacher') {
+      const sc = await levelScope(req.me);
+      if (!sc || b.level !== sc) return forbidden(res, 'other_level');
+    }
+    const activity = ['read', 'quiz', 'game'].includes(b.activity) ? b.activity : 'read';
+    const made = [];
+    for (let i = from; i <= to; i++) {
+      const title = String(b.title || '').trim() ? String(b.title).trim() + ' — ' + arNum(i - from + 1) : (String(b.subject) + ' · درس ' + arNum(i + 1));
+      made.push(await store.addLesson({
+        nursery_id: req.me.nursery, level: b.level, subject: String(b.subject).trim(), book: String(b.book).trim(),
+        idx: i, title: title, body: { questions: [] }, hidden: false, position: i, activity: activity,
+        video_url: b.video_url ? String(b.video_url).trim() : null
+      }));
+    }
+    return res.status(201).json({ created: made.length, lessons: made.map(l => ({ id: l.id, idx: l.idx, title: l.title, activity: l.activity })) });
+  });
+
+  app.patch('/api/lessons/:id', auth, requireRole('manager', 'teacher'), requirePerm('add_lessons'), async (req, res) => {
+    const l = await store.lesson(req.params.id);
+    if (!l) return res.status(404).json({ error: 'not_found' });
+    if (!l.nursery_id) return forbidden(res, 'global_lesson');
+    if (l.nursery_id !== req.me.nursery) return forbidden(res, 'other_nursery');
+    const b = req.body || {};
+    const patch = {};
+    if (b.title != null) patch.title = String(b.title);
+    if (b.video_url != null) {
+      var vu = String(b.video_url).trim();
+      if (vu && !/^https?:\/\//i.test(vu)) return res.status(400).json({ error: 'bad_lesson', why: 'video_url' });
+      patch.video_url = vu || null;
+    }
+    if (b.hidden != null) patch.hidden = !!b.hidden;
+    if (b.activity != null) {
+      if (!['read', 'quiz', 'game'].includes(b.activity)) return res.status(400).json({ error: 'bad_lesson', why: 'activity' });
+      patch.activity = b.activity;
+    }
+    if (b.idx != null) {
+      if (!Number.isInteger(b.idx) || b.idx < 0) return res.status(400).json({ error: 'bad_lesson', why: 'idx' });
+      patch.idx = b.idx;
+    }
+    if (b.position != null) patch.position = +b.position || 0;
+    if (b.body != null) {
+      const bad = lessonError({ level: l.level, subject: l.subject, book: l.book, idx: l.idx, body: b.body });
+      if (bad) return res.status(400).json({ error: 'bad_lesson', why: bad });
+      patch.body = b.body;
+    }
+    if (b.subject != null) {
+      if (!String(b.subject).trim()) return res.status(400).json({ error: 'bad_lesson', why: 'subject' });
+      patch.subject = String(b.subject).trim();
+    }
+    if (b.book != null) {
+      if (!String(b.book).trim()) return res.status(400).json({ error: 'bad_lesson', why: 'book' });
+      patch.book = String(b.book).trim();
+    }
+    const row = await store.updateLesson(l.id, patch);
+    return res.json({ lesson: row });
+  });
+
+  app.delete('/api/lessons/:id', auth, requireRole('manager', 'teacher'), requirePerm('add_lessons'), async (req, res) => {
+    const l = await store.lesson(req.params.id);
+    if (!l) return res.status(404).json({ error: 'not_found' });
+    if (!l.nursery_id) return forbidden(res, 'global_lesson');
+    if (l.nursery_id !== req.me.nursery) return forbidden(res, 'other_nursery');
+    await store.deleteLesson(l.id);
+    return res.json({ ok: true });
+  });
+
+  /* ---------- الواجبات ---------- */
+  app.post('/api/assignments', auth, requireRole('manager', 'teacher'), requirePerm('assign'), async (req, res) => {
+    const b = req.body || {};
+    const cls = (await store.classes(req.me.nursery)).find(c => c.id === b.class_id);
+    if (!cls) return res.status(400).json({ error: 'bad_class' });
+    if (req.me.role === 'teacher' && cls.id !== req.me.class) return forbidden(res, 'other_class');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.due_date || ''))) return res.status(400).json({ error: 'bad_due' });
+    const lesson = await store.lesson(b.lesson_id);
+    if (!lesson) return res.status(404).json({ error: 'no_lesson' });
+    if (lesson.nursery_id && lesson.nursery_id !== req.me.nursery) return forbidden(res, 'other_nursery');
+    const activity = ['read', 'quiz', 'game'].includes(b.activity) ? b.activity
+      : (['read', 'quiz', 'game'].includes(lesson.activity) ? lesson.activity : 'read');
+    const row = await store.addAssignment({
+      nursery_id: req.me.nursery, lesson_id: lesson.id, class_id: cls.id,
+      due_date: String(b.due_date), created_by: req.me.sub, activity: activity
+    });
+    return res.status(201).json({ assignment: row });
+  });
+
+  app.get('/api/assignments', auth, async (req, res) => {
+    if (req.me.role === 'parent') {
+      const ch = await store.child(req.me.child);
+      if (!ch) return res.status(404).json({ error: 'not_found' });
+      return res.json({ assignments: await store.assignments(req.me.nursery, { class_id: ch.class_id }) });
+    }
+    const classId = req.me.role === 'teacher' ? req.me.class : (req.query.class_id || null);
+    return res.json({ assignments: await store.assignments(req.me.nursery, {
+      class_id: classId, from: req.query.from || null, to: req.query.to || null
+    }) });
+  });
+
+  app.delete('/api/assignments/:id', auth, requireRole('manager', 'teacher'), async (req, res) => {
+    const a = await store.assignment(req.params.id);
+    if (!a || a.nursery_id !== req.me.nursery) return res.status(404).json({ error: 'not_found' });
+    if (req.me.role === 'teacher' && a.class_id !== req.me.class) return forbidden(res, 'other_class');
+    await store.deleteAssignment(a.id);
+    return res.json({ ok: true });
+  });
+
+  /* مين خلّص ومين لأ — للمديرة والمعلمة على قاعتها */
+  app.get('/api/assignments/:id/done', auth, requireRole('manager', 'teacher'), async (req, res) => {
+    const a = await store.assignment(req.params.id);
+    if (!a || a.nursery_id !== req.me.nursery) return res.status(404).json({ error: 'not_found' });
+    if (req.me.role === 'teacher' && a.class_id !== req.me.class) return forbidden(res, 'other_class');
+    const kids = await store.childrenOfClass(a.class_id);
+    const done = await store.doneOf([a.id]);
+    const doneIds = done.map(d => d.child_id);
+    return res.json({
+      assignment: a,
+      children: kids.map(k => {
+        const d = done.filter(x => x.child_id === k.id)[0];
+        return { id: k.id, name: k.name, done: !!d, score: d ? (d.score == null ? null : d.score) : null,
+          total: d ? (d.total == null ? null : d.total) : null };
+      })
+    });
+  });
+
+  /* الرئيسية عند الطفل: واجبات النهاردة بعناوينها + اللي خلص — بتوكن كود الطفل */
+  app.get('/api/kid/home', auth, requireRole('parent'), async (req, res) => {
+    const ch = await store.child(req.me.child);
+    if (!ch) return res.status(404).json({ error: 'not_found' });
+    const today = new Date().toISOString().slice(0, 10);
+    const asg = await store.assignments(req.me.nursery, { class_id: ch.class_id, to: today });
+    const all = await store.lessons(req.me.nursery, {});
+    const byId = {};
+    all.forEach(l => { byId[l.id] = l; });
+    const done = await store.doneOf(asg.map(a => a.id));
+    const shape = (a) => {
+      const l = byId[a.lesson_id];
+      /* إتمام كل طفل لوحده — قبل كده كان بياخد أول صف للواجب مهما كان الطفل */
+      const d = done.filter(x => x.assignment_id === a.id && x.child_id === ch.id)[0];
+      return { id: a.id, due_date: a.due_date, title: l.title || '', book: l.book, idx: l.idx,
+        level: l.level, activity: a.activity || 'read', video_url: l.video_url || null,
+        done: !!d, score: d && d.score != null ? d.score : null, total: d && d.total != null ? d.total : null };
     };
-    setTimeout(function () { startGame(key, host, done); }, 0);
-    var gm = GAME_LIST.filter(function (x) { return x.key === key; })[0];
-    if (gm) document.getElementById('logo').innerHTML = gm.emoji + ' ' + gm.name + '<span class="logo-star">⭐</span>';
-    return s;
-  };
+    /* واجبات مستوى الطفل بس — المستوى الأعلى ليه قايمة لوحده (higher) */
+    const out = asg.filter(a => byId[a.lesson_id] && byId[a.lesson_id].level === ch.level).map(shape);
+    /* الإجازة: شارة + لو مسموح، واجبات المستوى الأعلى تبان كمان */
+    const nur = await store.nursery(req.me.nursery);
+    const vac = { on: onVacation(nur), from: (nur && nur.vacation_from) || null, to: (nur && nur.vacation_to) || null,
+      allow_higher_level: !!(nur && nur.allow_higher_level) };
+    const NEXT = { pre: 'kg1', kg1: 'kg2', kg2: null };
+    let higher = [];
+    if (vac.on && vac.allow_higher_level && NEXT[ch.level]) {
+      const hAsg = await store.assignments(req.me.nursery, { class_id: ch.class_id, to: today });
+      higher = hAsg.filter(a => byId[a.lesson_id] && byId[a.lesson_id].level === NEXT[ch.level])
+        .map(shape).map(x => Object.assign(x, { higher: true }));
+    }
+    /* واجب النهاردة اللي المديرة كتبته لقاعة الطفل — من نفس جدول homework */
+    const hwItems = (await store.homework(req.me.nursery, today, ch.class_id))
+      .filter(h => h && String(h.body || '').trim());
+    return res.json({ child: { id: ch.id, name: ch.name, level: ch.level, class_id: ch.class_id },
+      assignments: out, vacation: vac, higher_level: NEXT[ch.level] || null, higher: higher,
+      homework: { day: today, items: hwItems.map(h => ({ subject: h.subject, body: h.body })) } });
+  });
 
-  /* التطبيق مش بيفتح على نص الشاشة: مفيش استرجاع سكرول تلقائي، وأول بيت دايما من فوق */
-  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
-  function pinTop() {
-    try {
-      if ((location.hash || '#/home').replace(/^#\/?/, '').split('/')[0] !== '') return;
-      /* أكتر من محاولة: أحيانًا المتصفح بيرجّع الشاشة لتحت بعد أول paint (focus أو استرجاع) */
-      var pin = function () { if (window.scrollY && window.scrollY < 120) window.scrollTo(0, 0); };
-      pin();
-      if (window.requestAnimationFrame) requestAnimationFrame(pin);
-      [60, 200, 500, 900].forEach(function (ms) { setTimeout(pin, ms); });
-    } catch (e) {}
-  }
+  /* الطفل يعلّم إنه خلّص — بتوكن ولي الأمر (كود الطفل) */
+  app.post('/api/assignments/:id/done', auth, async (req, res) => {
+    if (req.me.role !== 'parent') return forbidden(res, 'parent_only');
+    const b = req.body || {};
+    const a = await store.assignment(req.params.id);
+    if (!a) return res.status(404).json({ error: 'not_found' });
+    const ch = await store.child(req.me.child);
+    if (!ch || ch.class_id !== a.class_id) return forbidden(res, 'other_class');
+    const score = b.score == null ? null : Math.max(0, +b.score || 0);
+    const total = b.total == null ? null : Math.max(0, +b.total || 0);
+    const row = await store.markDone(a.id, ch.id, score, total);
+    return res.json({ ok: true, done: { assignment_id: a.id, child_id: ch.id, score: row.score, total: row.total } });
+  });
 
-  /* ---------- خلصت المستوى؟ ---------- */
-  function levelTotals(lv) {
-    var total = 0, done = 0;
-    (lv.subjects || []).forEach(function (su) {
-      (su.books || []).forEach(function (bk) {
-        (bk.lessons || []).forEach(function (ls) {
-          total++;
-          if (state.learned['dars_' + ls.id]) done++;
-        });
+  /* ---------- محتوى عام للتطبيق (من غير بيانات شخصية) ---------- */
+  app.get('/api/content', async (req, res) => {
+    const code = String(req.query.code || '').trim().toUpperCase();
+    const level = String(req.query.level || '').trim();
+    if (!code || !LEVELS.includes(level)) return res.status(400).json({ error: 'bad_query' });
+    const nursery = await store.nurseryByCode(code);
+    if (!nursery) return res.status(404).json({ error: 'not_found' });
+    const lessons = mergeLessons(await store.lessons(nursery.id, { level: level }))
+      .filter(l => !l.hidden)
+      .map(l => ({ level: l.level, subject: l.subject, book: l.book, idx: l.idx,
+        title: l.title || '', video_url: l.video_url || null, activity: l.activity || 'read' }));
+    const today = new Date().toISOString().slice(0, 10);
+    const asg = await store.assignments(nursery.id, { to: today });
+    const byId = {};
+    (await store.lessons(nursery.id, {})).forEach(l => { byId[l.id] = l; });
+    const assignments = asg.filter(a => byId[a.lesson_id] && byId[a.lesson_id].level === level)
+      .map(a => ({ id: a.id, due_date: a.due_date, title: byId[a.lesson_id].title || '',
+        book: byId[a.lesson_id].book, idx: byId[a.lesson_id].idx,
+        activity: a.activity || 'read', video_url: byId[a.lesson_id].video_url || null }));
+    return res.json({ nursery: { name: nursery.name }, level: level, lessons: lessons, assignments: assignments,
+      vacation: { on: onVacation(nursery), from: nursery.vacation_from || null, to: nursery.vacation_to || null,
+        allow_higher_level: !!nursery.allow_higher_level } });
+  });
+
+  /* ---------- النتائج ---------- */
+  app.get('/api/results', auth, async (req, res) => {
+    const f = {};
+    if (req.me.role === 'parent') f.child_id = req.me.child;
+    else if (req.me.role === 'teacher') f.class_id = req.me.class;
+    else if (req.query.class_id) f.class_id = req.query.class_id;
+    if (req.query.child_id) {
+      if (req.me.role === 'parent' && req.query.child_id !== req.me.child) return forbidden(res, 'other_child');
+      if (req.me.role === 'teacher') {
+        const c = await store.child(req.query.child_id);
+        if (!c || c.class_id !== req.me.class) return forbidden(res, 'other_class');
+      }
+      f.child_id = req.query.child_id;
+    }
+    return res.json({ results: await store.results(f) });
+  });
+
+  app.post('/api/results', auth, requireRole('manager', 'teacher'), async (req, res) => {
+    const b = req.body || {};
+    const child = await store.child(b.child_id);
+    if (!child) return res.status(404).json({ error: 'not_found' });
+    if (req.me.role === 'teacher' && child.class_id !== req.me.class) return forbidden(res, 'other_class');
+    if (!['ar', 'ma', 'en', 're'].includes(b.subject)) return res.status(400).json({ error: 'bad_subject' });
+    const r = await store.addResult({
+      nursery_id: req.me.nursery, class_id: child.class_id, child_id: child.id,
+      subject: b.subject, kind: b.kind || 'exam', score: Math.max(0, +b.score || 0), total: Math.max(0, +b.total || 0)
+    });
+    return res.status(201).json({ result: r });
+  });
+
+  /* ---------- الواجب اليومي + رسالة الأهل ---------- */
+  const SUBJ = { ar: 'لغة عربية', ma: 'حساب', en: 'لغة إنجليزية', re: 'تربية دينية إسلامية' };
+  const SUBJ_ORDER = ['ar', 'ma', 'en', 're'];
+
+  app.get('/api/homework', auth, async (req, res) => {
+    const day = String(req.query.day || new Date().toISOString().slice(0, 10));
+    if (req.me.role === 'parent') {
+      const c = await store.child(req.me.child);
+      if (!c) return res.status(404).json({ error: 'not_found' });
+      return res.json({ day, items: await store.homework(req.me.nursery, day, c.class_id) });
+    }
+    if (req.me.role === 'teacher') return res.json({ day, items: await store.homework(req.me.nursery, day, req.me.class) });
+    return res.json({ day, items: await store.homework(req.me.nursery, day, req.query.class_id || null) });
+  });
+
+  app.put('/api/homework', auth, requireRole('manager', 'teacher'), async (req, res) => {
+    const b = req.body || {};
+    const day = String(b.day || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return res.status(400).json({ error: 'bad_day' });
+    if (!SUBJ_ORDER.includes(b.subject)) return res.status(400).json({ error: 'bad_subject' });
+    const classId = b.class_id;
+    if (req.me.role === 'teacher' && classId !== req.me.class) return forbidden(res, 'other_class');
+    const cls = (await store.classes(req.me.nursery)).find(c => c.id === classId);
+    if (!cls) return res.status(404).json({ error: 'no_class' });
+    const row = await store.setHomework({
+      nursery_id: req.me.nursery, class_id: classId, day, subject: b.subject,
+      body: String(b.body || ''), book: b.book ? String(b.book) : null
+    });
+    return res.json({ item: row });
+  });
+
+  /* رسالة الأهل: نص جاهز للنسخ على واتساب — بيتولد من البيانات، مش مكتوب بالإيد */
+  app.get('/api/homework/message', auth, requireRole('manager', 'teacher'), async (req, res) => {
+    const day = String(req.query.day || new Date().toISOString().slice(0, 10));
+    const classes = (await store.classes(req.me.nursery))
+      .filter(c => req.me.role === 'manager' || c.id === req.me.class)
+      .sort((a, b) => String(a.name).localeCompare(String(b.name), 'en'));
+    const items = await store.homework(req.me.nursery, day, req.me.role === 'teacher' ? req.me.class : null);
+    const only = req.query.class_id || null;
+    const parts = [];
+    const HEAD = 'واجب يوم ' + day;
+    parts.push(HEAD);
+    classes.forEach(c => {
+      if (only && c.id !== only) return;
+      const mine = items.filter(h => h.class_id === c.id);
+      if (!mine.length) return;
+      parts.push('');
+      parts.push('قاعة ' + c.name + ':');
+      SUBJ_ORDER.forEach(su => {
+        const h = mine.find(x => x.subject === su);
+        if (!h || !String(h.body || '').trim()) return;
+        parts.push('• ' + SUBJ[su] + ': ' + String(h.body).trim() + (h.book ? ' — ' + h.book : ''));
       });
     });
-    return { total: total, done: done };
-  }
-  function checkLevelUp(levelId) {
-    if (typeof CURRICULUM === 'undefined') return;
-    var lv = null;
-    for (var i = 0; i < CURRICULUM.length; i++) if (CURRICULUM[i].id === levelId) lv = CURRICULUM[i];
-    if (!lv) return;
-    var t = levelTotals(lv);
-    if (!t.total || t.done < t.total) return;
-    state.levelDone = state.levelDone || {};
-    if (state.levelDone[lv.id]) return;
-    state.levelDone[lv.id] = true;
-    save();
-    showLevelUp(lv);
-  }
-  function showLevelUp(lv) {
-    if (window.Sound && Sound.ui) Sound.ui('levelup');
-    if (window.Praise && Praise.show) { try { Praise.show(); } catch (e) {} }
-    var back = document.createElement('div');
-    back.className = 'lvlup-back';
-    var box = document.createElement('div');
-    box.className = 'lvlup';
-    /* المستوى اللي بعده في المنهج — لو مفيش، آخر مستوى */
-    var lvIds = CURRICULUM.map(function (x) { return x.id; });
-    var lvAt = lvIds.indexOf(lv.id);
-    var nextLv = (lvAt >= 0 && lvAt + 1 < CURRICULUM.length) ? CURRICULUM[lvAt + 1] : null;
-    box.innerHTML =
-      '<div class="lvlup-emoji">🎉</div>' +
-      '<div class="lvlup-t">خلصت ' + (lv.short || lv.name) + '!</div>' +
-      '<div class="lvlup-s">' + (nextLv ? ('كل دروس المستوى خلصتها — يلا نبدأ ' + (nextLv.short || nextLv.name)) : 'كل دروس المستوى خلصتها — خد نجمة كبيرة ⭐') + '</div>' +
-      '<div class="lvlup-star">' +
-        '<svg viewBox="0 0 24 24" width="64" height="64" aria-hidden="true">' +
-        '<path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4 6.2 20.4l1.1-6.4L2.6 9.4l6.5-.9z" fill="#FFC53D" stroke="#F2A93B" stroke-width="1.2" stroke-linejoin="round"/>' +
-        '</svg></div>';
-    var b = document.createElement('button');
-    b.className = 'btn coral wide';
-    b.type = 'button';
-    b.textContent = nextLv ? 'المستوى اللي بعده ←' : 'رجوع للمستويات ←';
-    b.onclick = function (e) {
-      e.preventDefault();
-      back.remove();
-      if (nextLv) {
-        state.curLevel = nextLv.id;
-        save();
-        go('#/level/' + nextLv.id);
-      } else {
-        go('#/home');
-      }
-    };
-    box.appendChild(b);
-    back.appendChild(box);
-    back.onclick = function (e) { if (e.target === back) back.remove(); };
-    document.body.appendChild(back);
-  }
-  window.__checkLevelUp = checkLevelUp;
+    /* D11: لينك التطبيق في آخر الرسالة — الأهل يفتحوه ويدخلوا بكود الطفل */
+    const APP_URL = 'https://aminkhaled054-byte.github.io/rodaty/';
+    const tail = ['', 'افتحوا التطبيق واكتبوا كود الطفل عشان تشوفوا الواجب والنجوم:', APP_URL];
+    const text = parts.length > 1 ? parts.concat(tail).join('\n') : (HEAD + '\n' + 'مفيش واجب مسجّل');
+    return res.json({ day, text, per_class: classes.map(c => ({ class_id: c.id, name: c.name })) });
+  });
 
-  /* ---------------- الراوتر ---------------- */
-  var currentTab = 'home';
-  function parse() {
-    var h = (location.hash || '#/home').replace(/^#\/?/, '');
-    return h.split('/').map(decodeURIComponent);
-  }
-
-  function go(hash) {
-    if (location.hash === hash) render();
-    else location.hash = hash;
-  }
-
-  /* أي تنقّل: كل صوت شغال يتوقف ويرجع من أوله */
-  function stopAllAudio() {
-    try { if (window.HeroVoice && HeroVoice.stop) HeroVoice.stop(); } catch (e) {}
-    try { if (window.Voice && Voice.stop) Voice.stop(); } catch (e) {}
-    try { if (window.Sound && Sound.stop) Sound.stop(); } catch (e) {}
-    try {
-      var as = document.querySelectorAll('audio');
-      for (var i = 0; i < as.length; i++) { try { as[i].pause(); as[i].currentTime = 0; } catch (e) {} }
-    } catch (e) {}
-  }
-  window.__playingAudio = function () {
-    var as = document.querySelectorAll('audio'), n = 0;
-    for (var i = 0; i < as.length; i++) if (!as[i].paused && as[i].currentTime > 0) n++;
-    return n;
-  };
-
-  function render() {
-    var p = parse();
-    var name = p[0] || 'home';
-    /* أول مرة: مفيش شخصية محفوظة → شاشة الاختيار، إلا لو رايح لوحة الأبوين */
-    if (window.KidProfile && !KidProfile.has() && name !== 'welcome' && name !== 'parents' && name !== 'hw' && name !== 'homework' && name !== 'revision' && name !== 'test' && name !== 'exam' && name !== 'tests') name = 'welcome';
-    stopAllAudio();
-    var view;
-    switch (name) {
-      case '': case 'home': view = Screens.home(); currentTab = 'home'; break;
-      case 'ar': view = p[1] != null ? Screens.letter(p[1]) : Screens.ar(); currentTab = 'ar'; break;
-      case 'letter': view = Screens.letterAll(p[1]); currentTab = 'ar'; break;
-      case 'num': view = p[1] != null ? Screens.number(p[1]) : Screens.num(); currentTab = 'num'; break;
-      case 'number': view = Screens.number(p[1]); currentTab = 'num'; break;
-      case 'en': view = p[1] != null ? Screens.enLetter(p[1]) : Screens.en(); currentTab = 'en'; break;
-      case 'unit': view = Screens.unit(p[1]); currentTab = 'home'; break;
-      case 'lesson': view = Screens.lesson(p[1], p[2]); currentTab = 'home'; break;
-      case 'sections': view = Screens.sections ? Screens.sections() : Screens.games(); currentTab = 'games'; break;
-      case 'section': view = Screens.section ? Screens.section(p[1]) : Screens.games(); currentTab = 'games'; break;
-      case 'games': view = Screens.games(); currentTab = 'games'; break;
-      case 'welcome': view = (window.KidProfile ? KidProfile.screen(p[1] === 'edit') : Screens.home()); currentTab = 'home'; break;
-      case 'duel': view = Screens.duel ? Screens.duel() : Screens.home(); currentTab = 'games'; break;
-      case 'quiz': view = Screens.quiz ? Screens.quiz() : Screens.home(); currentTab = 'games'; break;
-      case 'review': view = Screens.review ? Screens.review(p[1]) : Screens.home(); currentTab = 'home'; break;
-      case 'videos': view = Screens.videos ? Screens.videos() : Screens.home(); currentTab = 'videos'; break;
-      case 'watch': view = Screens.watch ? Screens.watch(p[1]) : Screens.home(); currentTab = 'videos'; break;
-      case 'hikayat':
-        view = Screens.hikayat
-          ? (p[2] != null ? Screens.hikayatScene(p[1], p[2])
-            : (p[1] ? Screens.hikayatEp(p[1]) : Screens.hikayat()))
-          : Screens.home();
-        currentTab = 'videos'; break;
-      case 'level': view = Screens.level ? Screens.level(p[1]) : Screens.home(); currentTab = 'home'; break;
-      case 'subject': view = Screens.subject ? Screens.subject(p[1], p[2]) : Screens.home(); currentTab = 'home'; break;
-      case 'book': view = Screens.book ? Screens.book(p[1]) : Screens.home(); currentTab = 'home'; break;
-      case 'write': view = Screens.write ? Screens.write(p[1]) : Screens.home(); currentTab = 'home'; break;
-      case 'sura': view = Screens.sura ? Screens.sura(p[1]) : Screens.home(); currentTab = 'home'; break;
-      case 'test':
-        view = Screens.test ? Screens.test(p[1]) : Screens.home(); currentTab = 'home'; break;
-      case 'exam':
-        view = Screens.exam ? Screens.exam(p[1]) : Screens.home(); currentTab = 'home'; break;
-      case 'tests':
-        view = Screens.testsHome ? Screens.testsHome() : Screens.home(); currentTab = 'home'; break;
-      case 'revision':
-        view = Screens.revision ? Screens.revision(p[1], p[2]) : Screens.home(); currentTab = 'home'; break;
-      case 'hw':
-        view = Screens.homework ? Screens.homework(p[1]) : Screens.home(); currentTab = 'home'; break;
-      case 'homework':
-        view = Screens.homeworkManager ? Screens.homeworkManager() : Screens.home(); currentTab = 'home'; break;
-      case 'dars':
-        view = Screens.dars ? Screens.dars(p[1], p[2]) : Screens.home(); currentTab = 'home';
-        if (window.Usage && window.CURRICULUM) {
-          try {
-            var _bk = null;
-            CURRICULUM.forEach(function (lv) { (lv.subjects || []).forEach(function (su) { (su.books || []).forEach(function (b) { if (b.id === p[1]) _bk = b; }); }); });
-            var _ls = _bk && _bk.lessons ? _bk.lessons[+p[2]] : null;
-            if (_ls) Usage.lesson(_ls.id, _ls.title);
-          } catch (e) {}
-        }
-        break;
-      case 'lessons': view = Screens.lessonsTab ? Screens.lessonsTab() : Screens.home(); currentTab = 'lessons'; break;
-      case 'game': view = Screens.game(p[1]); currentTab = 'games'; break;
-      case 'trace': view = Screens.trace(p[1], p[2]); currentTab = 'ar'; break;
-      case 'parents': view = Screens.parents(); currentTab = 'parents'; break;
-      case 'report': view = Screens.report ? Screens.report() : Screens.parents(); currentTab = 'parents'; break;
-      case 'roster': view = Screens.roster ? Screens.roster() : Screens.parents(); currentTab = 'parents'; break;
-      case 'board': view = Screens.board ? Screens.board() : Screens.home(); currentTab = 'home'; break;
-      case 'admin': view = Screens.admin ? Screens.admin() : Screens.parents(); currentTab = 'parents'; break;
-      case 'stats': view = Screens.stats ? Screens.stats() : Screens.parents(); currentTab = 'parents'; break;
-      case 'duel-online': view = Screens['duel-online'] ? Screens['duel-online']() : Screens.home(); currentTab = 'games'; break;
-      case 'privacy': view = Screens.privacy ? Screens.privacy() : Screens.home(); currentTab = 'parents'; break;
-      case 'terms': view = Screens.terms ? Screens.terms() : Screens.home(); currentTab = 'parents'; break;
-      case 'cert': view = Screens.cert(); currentTab = 'cert'; break;
-      case 'album': view = Screens.album ? Screens.album() : Screens.cert(); currentTab = 'cert'; break;
-      case 'journey': view = Screens.journey ? Screens.journey() : Screens.home(); currentTab = 'home'; break;
-      default: view = Screens.home(); currentTab = 'home';
+  /* ---------- الامتحانات والمناسبات ---------- */
+  app.get('/api/exams', auth, async (req, res) => res.json({ exams: await store.exams(req.me.nursery) }));
+  /* قرار أمين: المعلمة تعمل امتحان — لقاعتها بس */
+  app.post('/api/exams', auth, requireRole('manager', 'teacher'), async (req, res) => {
+    const b = req.body || {};
+    if (req.me.role === 'teacher') {
+      if (!b.class_id) return res.status(400).json({ error: 'class_required', message: 'اختاري القاعة بتاعتك' });
+      if (b.class_id !== req.me.class) return forbidden(res, 'other_class');
     }
-    var app = document.getElementById('app');
-    app.innerHTML = '';
-    app.appendChild(view);
-    /* كروت الألعاب المقفولة: بتقول اسم الدرس اللي بيفتحها وبتوّدي عليه */
-    if (window.Unlock && Unlock.decorate) { try { Unlock.decorate(app); } catch (e) {} }
-    /* ترحيب حمزة وتسنيم: يبدأ من الأول كل مرة ترجع للرئيسية */
-    if ((name === 'home' || name === '') && window.HeroVoice && HeroVoice.start) { try { HeroVoice.start(); } catch (e) {} }
-    /* حمزة وتسنيم جوّه شاشة اللعب */
-    if (name === 'game' && window.Characters) {
-      /* بوابة الصوت بس — الشخصيات المرسومة اتشالت من شاشة اللعب (شكلها ماكانش لايق) */
-      try { Characters.hook(); } catch (e) {}
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.day || ''))) return res.status(400).json({ error: 'bad_day' });
+    if (!SUBJ_ORDER.includes(b.subject)) return res.status(400).json({ error: 'bad_subject' });
+    /* المستوى بيتبع القاعة لو اتبعتت — مش المستوى المختار في الفورم */
+    let level = b.level;
+    if (b.class_id) {
+      const cls = (await store.classes(req.me.nursery)).find(c => c.id === b.class_id);
+      if (!cls) return res.status(404).json({ error: 'no_class', message: 'القاعة مش موجودة' });
+      level = cls.level;
     }
-    document.body.classList.toggle('game-mode', name === 'game');
-    document.body.classList.toggle('dars-mode', name === 'dars');
-    document.body.classList.toggle('videos-mode', name === 'videos');
-    document.body.classList.toggle('watch-mode', name === 'watch');
-    document.body.classList.toggle('sec-mode', name === 'sections' || name === 'section');
-    document.body.classList.toggle('home-mode', name === 'home' || name === '');
-    document.body.classList.toggle('browse-mode',
-      ['home', 'level', 'subject', 'book', 'games', 'videos', 'dars', 'duel', 'roster', 'quiz', 'board', 'admin', 'stats', 'duel-online'].indexOf(name) >= 0);
-    window.scrollTo(0, 0); pinTop();
-    // التابات
-    Array.prototype.forEach.call(document.querySelectorAll('#tabs a'), function (a) {
-      a.classList.toggle('active', a.dataset.tab === currentTab);
-    });
-    // زر الرجوع
-    var back = document.getElementById('btn-back');
-    var isRoot = ['home', 'ar', 'num', 'en', 'games', 'videos'].indexOf(name) >= 0 && p[1] == null;
-    back.classList.toggle('hidden', isRoot);
-    // اللوجو
-    document.getElementById('logo').innerHTML = '<span class="logo-wrap">عالم حمزة<span class="logo-sub">تعلّم والعب</span></span><span class="logo-star">⭐</span>';
-    // النجمة
-    document.getElementById('star-count').textContent = arNum(state.stars);
-    Sound.stop();
-  }
+    if (!['pre', 'kg1', 'kg2'].includes(level)) return res.status(400).json({ error: 'bad_level' });
+    const dup = (await store.exams(req.me.nursery))
+      .some(e => String(e.day || '').slice(0, 10) === b.day && e.subject === b.subject && e.level === level);
+    if (dup) return res.status(409).json({ error: 'exists', message: 'فيه امتحان للمادة دي في اليوم ده بالفعل' });
+    return res.status(201).json({ exam: await store.addExam({ nursery_id: req.me.nursery, day: b.day, subject: b.subject, level: level, note: b.note }) });
+  });
 
-  function registerSW() {
-    if (!('serviceWorker' in navigator)) return;
-    if (location.protocol === 'file:') return;
-    window.addEventListener('load', function () {
-      /* updateViaCache:'none' = المتصفح يسأل عن sw.js نفسه دايمًا، والإصلاح يوصل من أول فتحة */
-      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
-        try { reg.update(); } catch (e) {}
-      }).catch(function () {});
-    });
-    /* لو نسخة جديدة من الـ SW مسكت الصفحة وأحنا لسه في أول ثواني التحميل:
-       نعمل refresh واحد عشان المستخدم يشوف النسخة الجديدة من أول فتحة */
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (window.__rodatyReloaded) return;
-        if (performance.now() > 12000) return;
-        window.__rodatyReloaded = true;
-        location.reload();
-      });
-    }
-  }
+  app.get('/api/events', auth, async (req, res) => res.json({ events: await store.events(req.me.nursery) }));
+  app.post('/api/events', auth, requireRole('manager'), async (req, res) => {
+    const b = req.body || {};
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.day || '')) || !b.title) return res.status(400).json({ error: 'bad_event' });
+    return res.status(201).json({ event: await store.addEvent({ nursery_id: req.me.nursery, day: b.day, level: b.level || null, title: String(b.title) }) });
+  });
 
-  function init() {
-    load();
-    registerSW();
-    if (window.Mascot) Mascot.mountHeader();
-    window.addEventListener('hashchange', function () {
-      if (window.__clearAutoNext) { try { window.__clearAutoNext(); } catch (e) {} }
-      if (window.Sound && Sound.ui) Sound.ui('nav');
-      render();
-    });
-    document.addEventListener('click', function (e) {
-      var t = e.target;
-      if (t && t.closest && t.closest('button, a, .cell, .opt, .tile, .game-card, .lv-card')) {
-        if (window.Sound && Sound.ui) Sound.ui('click');
-      }
-    }, true);
-    if (window.Sound && Sound.uiLoad) { try { Sound.uiLoad(); } catch (e) {} }
-    document.getElementById('btn-back').addEventListener('click', function () {
-      Sound.sfx.tap();
-      if (history.length > 1) history.back(); else go('#/home');
-    });
-    document.getElementById('btn-parents').addEventListener('click', function () {
-      Sound.sfx.tap();
-      go('#/parents');
-    });
-    document.body.addEventListener('touchstart', function () { Sound.unlock(); }, { once: true });
-    document.body.addEventListener('click', function () { Sound.unlock(); }, { once: true });
-    render();
-    /* أول مرة: شاشة اختيار الشخصية قبل أي حاجة */
-    try { if (window.KidProfile && !KidProfile.has()) go('#/welcome'); } catch (e) {}
-  }
+  /* معالج الأخطاء: أي route بيفشل بيرجع 500 JSON، والعملية تفضل عايشة (بتتسجل في اللوج) */
+  /* الاشتراكات والمدفوعات والإحالات — ملف مستقل، صفر تعديل على المسارات الموجودة */
+  require('./billing').mount(app, { store: store, auth: auth });
 
-  return {
-    init: init, go: go, render: render, addStars: addStars, arNum: arNum, checkLevelUp: checkLevelUp,
-    profiles: profiles, fullProfiles: fullProfiles, addProfile: addProfile, switchProfile: switchProfile, clearBoardFlags: clearBoardFlags,
-    deleteProfile: deleteProfile, currentProfileId: currentProfileId,
-    exportProfile: exportProfile, importProfile: importProfile,
-    AVATARS: AVATARS, COLORS: COLORS,
-    settings: settings, save: save, state: state, markLearned: markLearned,
-    el: el, toast: toast, confetti: confetti, mascotSVG: mascotSVG, Screens: Screens,
-    lettersAr: lettersAr, starsAr: starsAr, countAr: countAr,
-    refreshStars: function () { document.getElementById('star-count').textContent = arNum(state.stars); }
-  };
-})();
+  app.use((err, req, res, next) => {
+    try { console.error('route error ' + req.method + ' ' + req.path + ': ' + ((err && err.stack) || err)); } catch (e) {}
+    if (res.headersSent) return next(err);
+    res.status(500).json({ error: 'server', message: 'حصلت مشكلة في السيرفر — جرّب تاني' });
+  });
+  return app;
+}
 
-window.confetti = function (n) { App.confetti(n); };
-window.praise = window.praise || function () { return 'أحسنت!'; };
-
-document.addEventListener('DOMContentLoaded', App.init);
+module.exports = { makeApp };
