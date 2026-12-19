@@ -135,3 +135,10 @@ body.in-lesson .steps-lock{ padding-bottom: 84px; }
   font-display:swap;
 }
 
+
+/* الـnav السفلي: مساحة كفاية تحته على كل المقاسات (كان بيغطي ٥٧px على ٣٩٠) */
+body:not(.in-lesson) #app{
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+}
+/* لابلز التابات ١٢px */
+#tabs a{ font-size: 12px; }
