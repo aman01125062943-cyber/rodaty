@@ -88,7 +88,8 @@ const PRE_LESSONS_SKILLS = PRE_SKILLS.map(function (s, i) {
 });
 
 /* سور قصار — النص بيتجاب من SURAHS (نفس المصدر المصحفي)، والدرس بيوريك السورة */
-const PRE_SURAH_NAMES = ['الفاتحة', 'الإخلاص', 'الفلق', 'الناس', 'الكوثر', 'العصر'];
+/* الكوثر والعصر اتنقلوا لـKG1 — التمهيدي سماع وترديد لسور قصار، مش أرقام وترتيب مصحف */
+const PRE_SURAH_NAMES = ['الفاتحة', 'الإخلاص', 'الفلق', 'الناس'];
 const PRE_LESSONS_SURAHS = PRE_SURAH_NAMES.map(function (nm, i) {
   var data = (window.SURAHS || {})[nm];
   var lines = data ? data.ayahs : ['(النص مش محمّل)'];

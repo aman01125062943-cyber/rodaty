@@ -26,7 +26,7 @@ const CURRICULUM = [
           term: '٦ مهارات', emoji: '✏️', color: 'blue', games: [], lessons: PRE_LESSONS_SKILLS }] },
       { id: 'quran', name: 'سور قصار', emoji: '📖', color: 'teal',
         books: [{ id: 'pre-quran', name: 'سور قصار أحفظها', author: 'عالم حمزة',
-          term: '٦ سور', emoji: '📖', color: 'teal', games: [], lessons: PRE_LESSONS_SURAHS }] }
+          term: '٤ سور', emoji: '📖', color: 'teal', games: [], lessons: PRE_LESSONS_SURAHS }] }
     ]
   },
   {
