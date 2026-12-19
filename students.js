@@ -43,6 +43,14 @@
     try {
       if (/[?&]qa=1\b/.test(location.search) || /[?&]qa=1\b/.test(location.hash)) return true;
       if (sessionStorage.getItem('an_qa') === '1') return true;
+      /* فتحة تحقق داخلية: مايتعملش ليها صف طالب ولا تنعدّ جهاز */
+      if (/[?&#](?:instinct_verify=1|src=instinct_verify)\b/.test((location.search || '') + '&' + (location.hash || ''))) return true;
+      if (sessionStorage.getItem('an_verify') === '1') return true;
+      /* جهاز آلي (هيدلس/بوت/لينكس مكتبي) = مش طفل حقيقي */
+      var ua = String(navigator.userAgent || '');
+      if (/HeadlessChrome|headless|PhantomJS|puppeteer|playwright|Lighthouse|bot\b|crawl|spider|slurp|curl|wget/i.test(ua)) return true;
+      if (/X11;\s*Linux/i.test(ua) && !/Android|Mobile/i.test(ua)) return true;
+      if (navigator.webdriver === true) return true;
     } catch (e) {}
     return false;
   }
@@ -51,6 +59,8 @@
   function touch() {
     var c = cfg();
     if (!c.url || !c.key) return;
+    /* فحص/تحقق/جهاز آلي: مفيش صف طالب ومفيش تحديث آخر ظهور */
+    if (isTest()) return;
     var d = dev();
     fetch(String(c.url).replace(/\/+$/, '') + '/rest/v1/rpc/student_touch', {
       method: 'POST',

@@ -43,11 +43,36 @@
     } catch (e) { return false; }
   }
 
+  /* جهاز حقيقي ولا فتحة آلية؟ (هيدلس، بوت، لينكس مكتبي من غير لمس) */
+  function isFake() {
+    try {
+      var ua = String(navigator.userAgent || '');
+      if (/HeadlessChrome|headless|PhantomJS|puppeteer|playwright|Lighthouse|bot\b|crawl|spider|slurp|curl|wget|python-requests|node-fetch/i.test(ua)) return true;
+      /* لينكس مكتبي (مش أندرويد) = مش جهاز طفل */
+      if (/X11;\s*Linux/i.test(ua) && !/Android|Mobile/i.test(ua)) return true;
+      if (navigator.webdriver === true) return true;
+      return false;
+    } catch (e) { return false; }
+  }
+
+  /* بصمة محلية ثابتة للجهاز — بتتولد مرة وبتفضل، عشان «أجهزة» مش «جلسات».
+     مش مبنية على أي حاجة عن الشخص: رقم عشوائي بيتخزن على الجهاز بس. */
+  var DEVICE_ID_KEY = 'hamza.device.id';
+  function deviceId() {
+    try {
+      var v = localStorage.getItem(DEVICE_ID_KEY);
+      if (!v) { v = randomId(); localStorage.setItem(DEVICE_ID_KEY, v); }
+      return v;
+    } catch (e) { return null; }
+  }
+
   function hit(k) {
     try {
-      /* فتحة داخلية (فحص أو تحقق): متزوّدش عدّاد الزوار */
+      /* فتحة داخلية (فحص أو تحقق) أو جهاز آلي أو من غير بصمة: متزوّدش أي عدّاد */
       if (isQA()) return;
       if (isVerify()) return;
+      if (isFake()) return;
+      if (!deviceId()) return;
       fetch(ENDPOINT + k, {
         method: 'GET',
         mode: 'cors',
@@ -111,6 +136,9 @@
   }
 
   function deviceCounters() {
+    /* نفس الشروط: فحص/تحقق/جهاز آلي/من غير تخزين = مفيش عدّ */
+    if (isQA() || isVerify() || isFake()) return;
+    if (!deviceId()) return;
     var t = stamp();
     var s = readDev();
 
@@ -333,6 +361,13 @@ window.APP_ANALYTICS = { app: 'kids', url: 'https://shmxwqxejeuyitvfuoie.supabas
        الوسم بيتسجل في عمود src بس (عمود موجود فعلًا). */
     if (VERIFY) { if (!row.src) row.src = 'instinct_verify'; }
     if (SRC) row.src = SRC;
+    /* معرّف الجهاز الثابت — بيتبعت بس لو العمود device_id موجود في الجدول
+       (APP_ANALYTICS.deviceIdColumn = true). من غير العمود الطلب بيترفض 400،
+       عشان كده مش بنبعته افتراضيًا. */
+    if (window.APP_ANALYTICS && window.APP_ANALYTICS.deviceIdColumn) {
+      var did = deviceId();
+      if (did) row.device_id = did;
+    }
     return JSON.stringify([row]);
   }
 
@@ -464,7 +499,10 @@ window.APP_ANALYTICS = { app: 'kids', url: 'https://shmxwqxejeuyitvfuoie.supabas
         send({ kind: 'screen', screen: current.screen });
       } catch (e) {}
     },
-    session: function () { return SID; }
+    session: function () { return SID; },
+    deviceId: deviceId,
+    isFake: isFake,
+    isVerify: isVerify
   };
 
   /* ---------- تشغيل ---------- */
